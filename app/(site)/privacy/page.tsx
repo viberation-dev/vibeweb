@@ -23,13 +23,13 @@ export const metadata: Metadata = {
  *   - anonymous clicks → migration 13; tool_clicks is (tool_id, clicked_at),
  *                        no user_id and no request metadata
  *   - history cap      → migration 05's prune trigger
- *   - analytics        → none since the move to Netlify (2026-11-27);
- *                        Vercel Analytics (VIB-171) went with it. No
- *                        error-reporting or advertising dependency at all
+ *   - analytics        → lib/integrations/umami.tsx; page counts only, query
+ *                        strings and hashes dropped. No error-reporting or
+ *                        advertising dependency at all
  *   - sign-in options  → lib/integrations/supabase/auth.ts
  *
- * If any of those change, this page changes with them. Adding analytics
- * back, or Sentry, means rewriting section 3 the same day.
+ * If any of those change, this page changes with them. Adding
+ * Sentry, or sending Umami more, means rewriting section 3 the same day.
  */
 
 function Section({
@@ -102,6 +102,14 @@ export default function PrivacyPage() {
           not linked to your account whether you are signed in or not.
         </p>
         <p className="text-muted-foreground">
+          <strong className="text-foreground">Page visits.</strong> We count
+          visits with Umami, an analytics service. It records the page address
+          without anything after a ? or #, the page title, the site you came
+          from, your browser, operating system, device type, screen size and
+          language, and your approximate location. We do not send it your
+          name, email address or account.
+        </p>
+        <p className="text-muted-foreground">
           <strong className="text-foreground">Server logs.</strong> Our host
           produces ordinary web-server logs, which include IP addresses and
           browser user agents. See section 4.
@@ -113,7 +121,7 @@ export default function PrivacyPage() {
           To give you an account and keep you signed in; to show you your own
           bookmarks, history and walkthrough progress; to tailor which guides we
           surface to the experience level you selected; to understand in
-          aggregate which tools people find useful; and to keep the site
+          aggregate which pages and tools people find useful; and to keep the site
           running, secure and free of abuse.
         </p>
         <p className="text-muted-foreground">
@@ -128,8 +136,13 @@ export default function PrivacyPage() {
           <strong className="text-foreground">
             There is no advertising technology on this site.
           </strong>{" "}
-          No advertising or retargeting pixels, no analytics scripts, no
-          session recording, no cross-site tracking.
+          No advertising or retargeting pixels, no session recording,
+          no cross-site tracking.
+        </p>
+        <p className="text-muted-foreground">
+          We use one analytics script, Umami, to count page visits. It does not
+          use cookies. If your browser sends a Do Not Track signal, your visits
+          are not counted.
         </p>
         <p className="text-muted-foreground">
           The only cookies we set are the ones our authentication provider needs
@@ -158,6 +171,11 @@ export default function PrivacyPage() {
             database.
           </li>
           <li>
+            <strong className="text-foreground">Umami</strong> counts page
+            visits, as described in section 1. Like any web service, it
+            receives your IP address when your browser contacts it.
+          </li>
+          <li>
             <strong className="text-foreground">Resend</strong> sends our
             emails: account confirmation, password resets and welcome emails.
             It receives your email address and the content of those emails.
@@ -182,7 +200,8 @@ export default function PrivacyPage() {
           automatically — older entries are removed as new ones arrive, rather
           than accumulating indefinitely. Anonymous click records are kept as
           aggregate statistics; because they identify nobody, they are not
-          removed when an account is deleted.
+          removed when an account is deleted. Umami keeps page visit records
+          for the period set by our plan with them, currently six months.
         </p>
       </Section>
 

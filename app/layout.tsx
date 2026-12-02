@@ -3,6 +3,7 @@ import { Geist, Geist_Mono, Inter } from "next/font/google";
 
 import { JsonLd } from "@/components/features/seo/JsonLd";
 import { designTokensCss } from "@/lib/design-tokens";
+import { UmamiAnalytics } from "@/lib/integrations/umami";
 import { getDesignTokens } from "@/lib/queries/settings";
 import { siteUrl } from "@/lib/site-url";
 import { siteLd } from "@/lib/structured-data";
@@ -129,6 +130,7 @@ export default async function RootLayout({
         <JsonLd data={siteLd} />
         {children}
         {/* Cookieless page counts, so no consent banner (VIB-171). */}
+        <UmamiAnalytics />
       </body>
     </html>
   );

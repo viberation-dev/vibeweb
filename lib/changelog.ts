@@ -55,6 +55,12 @@ export const CHANGELOG_KIND_LABELS: Record<ChangelogKind, string> = {
  */
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    date: "2026-12-07",
+    kind: "improved",
+    title: "Search finds what is inside a guide",
+    body: "Search used to read only a guide's title and its one-paragraph summary, so a section about context windows or read-only mode was invisible unless the title happened to say so. It now reads the whole guide: every heading, paragraph, prompt and command.",
+  },
+  {
     date: "2026-10-14",
     kind: "added",
     title: "A Complete depth for the agency walkthrough",

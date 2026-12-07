@@ -33,10 +33,22 @@
 -- a blank, and its `options` are the example answers. All three were absent
 -- from the first draft of this migration and a reviewer caught it.
 --
+-- THE GENERATED BLOCKS NEED THEIR INPUTS INDEXED. `mcp_install`,
+-- `mcp_connect` and `skill_install` store parameters and build their tabs at
+-- render time, so the text a reader sees is not the text in the column. The
+-- Playwright guide stores `command: npx @playwright/mcp@latest` and the
+-- Supabase guide stores its endpoint URL; both are the most distinctive
+-- strings on those pages and neither would be findable if only the authored
+-- prose were indexed. `server`, `command`, `url` and `repo` are therefore
+-- taken, even though they look like configuration. A second reviewer catch:
+-- the first draft dismissed them as machine ids, which was wrong.
+--
 -- Deliberately excluded: `kind`, `tone`, `level`, `language`, `key`,
--- `token`, and the identifier keys the generated blocks carry (`server`,
--- `url`, `command`, `owner`, `repo`, `skill`, `clients`, `clis`, `agents`).
--- Those are structure and machine ids, not words anyone searches for.
+-- `token`, `skill`, `clients`, `clis` and `agents` — structure and client
+-- ids, not words anyone searches for. Also `owner`, which looks like it
+-- belongs with `repo` but is reused by promptPlaceholder.setting for a
+-- nested object; taking it would put the words "mine" and "client" in the
+-- index. A skill is findable by its repo name without it.
 --
 -- JOINED WITH A STOP WORD, not a space. `to_tsvector` discards "the" but
 -- still counts its position, so the gap it leaves stops the last word of one
@@ -96,6 +108,14 @@ as $$
     select 9, v #>> '{}' from jsonb_path_query(coalesce(blocks, '[]'::jsonb), '$.**.code') v
     union all
     select 10, v #>> '{}' from jsonb_path_query(coalesce(blocks, '[]'::jsonb), '$.**.expected') v
+    union all
+    select 11, v #>> '{}' from jsonb_path_query(coalesce(blocks, '[]'::jsonb), '$.**.server') v
+    union all
+    select 12, v #>> '{}' from jsonb_path_query(coalesce(blocks, '[]'::jsonb), '$.**.command') v
+    union all
+    select 13, v #>> '{}' from jsonb_path_query(coalesce(blocks, '[]'::jsonb), '$.**.url') v
+    union all
+    select 14, v #>> '{}' from jsonb_path_query(coalesce(blocks, '[]'::jsonb), '$.**.repo') v
   ) parts
 $$;
 
@@ -121,6 +141,9 @@ begin
       "placeholders": [
         {"token": "[blank]", "label": "BlankLabelProbe", "tip": "TipProbe", "options": ["ExampleAnswerProbe"]}
       ]},
+    {"kind": "mcp_install", "server": "ServerNameProbe", "command": "CommandTextProbe"},
+    {"kind": "mcp_connect", "server": "ConnectServerProbe", "url": "https://example.com/UrlPathProbe"},
+    {"kind": "skill_install", "owner": "OwnerShouldNotAppearProbe", "repo": "RepoNameProbe"},
     {"kind": "tabs", "label": "TabsLabelProbe", "tabs": [
       {"key": "first", "title": "TabTitleProbe", "blocks": [
         {"kind": "text", "body": "NestedBodyProbe NeighbourWordProbe"},
@@ -158,6 +181,22 @@ begin
 
   if position('TipProbe' in probe) = 0 or position('ExampleAnswerProbe' in probe) = 0 then
     raise exception 'content_blocks_text misses placeholder tips or example answers. Got: %', probe;
+  end if;
+
+  -- The generated blocks' inputs. These never appear as authored prose:
+  -- mcp_install and mcp_connect build their tabs at render time, so without
+  -- these the command and endpoint a reader can see on the page are not in
+  -- the index at all.
+  if position('ServerNameProbe' in probe) = 0
+     or position('CommandTextProbe' in probe) = 0
+     or position('UrlPathProbe' in probe) = 0
+     or position('RepoNameProbe' in probe) = 0 then
+    raise exception 'content_blocks_text misses the inputs the generated blocks render from. Got: %', probe;
+  end if;
+
+  -- `owner` is excluded on purpose; see the header comment.
+  if position('OwnerShouldNotAppearProbe' in probe) > 0 then
+    raise exception 'content_blocks_text is taking `owner`, which is reused for a nested object. Got: %', probe;
   end if;
 
   -- Negative assertion. `language` is deliberately not extracted, so the

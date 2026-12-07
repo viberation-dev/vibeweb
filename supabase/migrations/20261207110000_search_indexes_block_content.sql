@@ -21,10 +21,29 @@
 --
 -- WHICH KEYS. The content-bearing ones only. Indexing every string in the
 -- document would put `kind` and `tone` in the index, so every guide would
--- match a search for "callout" or "warning". The keys taken are body, title,
--- eyebrow, label, prompt, code and expected, which between them cover prose,
--- headings, tab titles, copyable prompts and commands across every block
--- kind, including the generated ones.
+-- match a search for "callout" or "warning". The keys taken are title,
+-- eyebrow, body, label, prompt, description, tip, options, code and
+-- expected, which between them cover prose, headings, tab titles, copyable
+-- prompts and commands across every block kind, including the generated
+-- ones.
+--
+-- `description`, `tip` and `options` are easy to miss and all three are
+-- real reading. A promptOption's `description` is shown under the picker and
+-- says which version is yours; a promptPlaceholder's `tip` is the tooltip on
+-- a blank, and its `options` are the example answers. All three were absent
+-- from the first draft of this migration and a reviewer caught it.
+--
+-- Deliberately excluded: `kind`, `tone`, `level`, `language`, `key`,
+-- `token`, and the identifier keys the generated blocks carry (`server`,
+-- `url`, `command`, `owner`, `repo`, `skill`, `clients`, `clis`, `agents`).
+-- Those are structure and machine ids, not words anyone searches for.
+--
+-- JOINED WITH A STOP WORD, not a space. `to_tsvector` discards "the" but
+-- still counts its position, so the gap it leaves stops the last word of one
+-- block sitting adjacent to the first word of the next. Without it a quoted
+-- phrase search could match across a boundary that does not exist in the
+-- guide — a phrase the reader never wrote, spanning two unrelated blocks.
+-- Nothing extra lands in the index, because the stop word is dropped.
 --
 -- `$.**` is the recursive accessor and lax mode unwraps arrays, so prose
 -- nested inside a `tabs` block is reached as well as top-level prose. The
@@ -55,7 +74,7 @@ language sql
 immutable
 parallel safe
 as $$
-  select coalesce(string_agg(part, ' ' order by key_rank, part), '')
+  select coalesce(string_agg(part, ' the ' order by key_rank, part), '')
   from (
     select 1 as key_rank, v #>> '{}' as part
       from jsonb_path_query(coalesce(blocks, '[]'::jsonb), '$.**.title') v
@@ -68,9 +87,15 @@ as $$
     union all
     select 5, v #>> '{}' from jsonb_path_query(coalesce(blocks, '[]'::jsonb), '$.**.prompt') v
     union all
-    select 6, v #>> '{}' from jsonb_path_query(coalesce(blocks, '[]'::jsonb), '$.**.code') v
+    select 6, v #>> '{}' from jsonb_path_query(coalesce(blocks, '[]'::jsonb), '$.**.description') v
     union all
-    select 7, v #>> '{}' from jsonb_path_query(coalesce(blocks, '[]'::jsonb), '$.**.expected') v
+    select 7, v #>> '{}' from jsonb_path_query(coalesce(blocks, '[]'::jsonb), '$.**.tip') v
+    union all
+    select 8, v #>> '{}' from jsonb_path_query(coalesce(blocks, '[]'::jsonb), '$.**.options[*]') v
+    union all
+    select 9, v #>> '{}' from jsonb_path_query(coalesce(blocks, '[]'::jsonb), '$.**.code') v
+    union all
+    select 10, v #>> '{}' from jsonb_path_query(coalesce(blocks, '[]'::jsonb), '$.**.expected') v
   ) parts
 $$;
 
@@ -88,9 +113,17 @@ begin
   probe := public.content_blocks_text('[
     {"kind": "heading", "level": 2, "title": "ToplevelHeadingProbe"},
     {"kind": "text", "body": "ToplevelBodyProbe"},
+    {"kind": "prompt", "label": "PromptLabelProbe", "prompt": "PromptTextProbe [blank]",
+      "prompts": [
+        {"title": "OptionOneProbe", "prompt": "PromptTextProbe", "description": "DescriptionProbe"},
+        {"title": "OptionTwoProbe", "prompt": "SecondPromptTextProbe"}
+      ],
+      "placeholders": [
+        {"token": "[blank]", "label": "BlankLabelProbe", "tip": "TipProbe", "options": ["ExampleAnswerProbe"]}
+      ]},
     {"kind": "tabs", "label": "TabsLabelProbe", "tabs": [
       {"key": "first", "title": "TabTitleProbe", "blocks": [
-        {"kind": "text", "body": "NestedBodyProbe"},
+        {"kind": "text", "body": "NestedBodyProbe NeighbourWordProbe"},
         {"kind": "code", "language": "bash", "code": "NestedCodeProbe", "expected": "NestedExpectedProbe"}
       ]},
       {"key": "second", "title": "SecondTabTitleProbe", "blocks": [
@@ -117,6 +150,16 @@ begin
     raise exception 'content_blocks_text does not reach prose nested inside a tabs block. Got: %', probe;
   end if;
 
+  -- The three that were missing from the first draft: a promptOption's
+  -- description, and a promptPlaceholder's tip and example options.
+  if position('DescriptionProbe' in probe) = 0 then
+    raise exception 'content_blocks_text misses the explanatory text under prompt choices. Got: %', probe;
+  end if;
+
+  if position('TipProbe' in probe) = 0 or position('ExampleAnswerProbe' in probe) = 0 then
+    raise exception 'content_blocks_text misses placeholder tips or example answers. Got: %', probe;
+  end if;
+
   -- Negative assertion. `language` is deliberately not extracted, so the
   -- probe's "bash" must NOT appear. If it does, the extraction is taking
   -- every string rather than the chosen keys, and `kind` and `tone` values
@@ -124,6 +167,18 @@ begin
   -- "callout" or "warning".
   if position('bash' in probe) > 0 then
     raise exception 'content_blocks_text is taking every string, not the content-bearing keys. Got: %', probe;
+  end if;
+
+  -- The phrase-boundary pair, asserted both ways so the gap cannot pass by
+  -- accident. A phrase WITHIN one block must still match; a phrase spanning
+  -- two blocks must not. OptionOneProbe and OptionTwoProbe are both titles,
+  -- so they sort adjacent and would be neighbours without the stop word.
+  if not (to_tsvector('english', probe) @@ phraseto_tsquery('english', 'NestedBodyProbe NeighbourWordProbe')) then
+    raise exception 'the join separator broke phrase search inside a single block. Got: %', probe;
+  end if;
+
+  if to_tsvector('english', probe) @@ phraseto_tsquery('english', 'OptionOneProbe OptionTwoProbe') then
+    raise exception 'blocks are joined with no position gap, so a quoted phrase can match across two unrelated blocks. Got: %', probe;
   end if;
 end $$;
 

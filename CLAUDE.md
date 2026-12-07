@@ -55,6 +55,7 @@ The site runs on **Netlify** (free plan), moved from Vercel on 2026-11-27 after 
 - The two daily crons are Netlify scheduled functions in `netlify/functions/` (09:00 and 09:30 UTC). They call the `/api/cron/*` routes with the `CRON_SECRET` bearer header. `CRON_SECRET` in Netlify must match the `welcome_cron` row in `private.app_secrets`; if you rotate one, upsert the other (see the welcome_emails migration), or both crons return 500.
 - `DEPLOY_ENV` is `production` on the live site and `preview` everywhere else. It decides indexing (`app/robots.ts`) and newsletter behaviour, so keep it set per deploy context.
 - `hosting-backup/` holds the old Vercel and Cloudflare configs. Nothing in it runs. Its README says how to switch back.
+- The full story (why Vercel suspended us, why Cloudflare Workers and Oracle were ruled out, the free-tier limits each host has, and what to update on a host move) is the **Hosting history** page in the Notion Bible. Read it before changing hosts or deploy setup.
 
 ## GitHub workflow
 

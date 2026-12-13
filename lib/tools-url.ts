@@ -32,7 +32,7 @@ export function toolsHref(params: {
  * they take in its path. `q` is not among them: every search is different,
  * so caching it would only fill the cache.
  */
-const CACHED_FILTERS = ["category", "tag", "sort", "pricing", "page"] as const;
+export const CACHED_FILTERS = ["category", "tag", "sort", "pricing", "page"] as const;
 
 /**
  * next.config rewrites that serve /tools?… from /tools/directory/…, one

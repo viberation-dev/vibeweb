@@ -1,6 +1,6 @@
 import type { NextConfig } from "next";
 
-import { toolsListingRewrites } from "./lib/tools-url";
+import { CACHED_FILTERS, toolsListingRewrites } from "./lib/tools-url";
 
 const nextConfig: NextConfig = {
   experimental: {
@@ -11,6 +11,21 @@ const nextConfig: NextConfig = {
   // beforeFiles, because /tools is a real page and would otherwise win.
   async rewrites() {
     return { beforeFiles: toolsListingRewrites(), afterFiles: [], fallback: [] };
+  },
+  /*
+   * Netlify's CDN leaves the query string out of its cache key unless told
+   * otherwise, so without this every /tools?… URL, a search included, was
+   * served the cached unfiltered directory.
+   */
+  async headers() {
+    return [
+      {
+        source: "/tools",
+        headers: [
+          { key: "Netlify-Vary", value: `query=${[...CACHED_FILTERS, "q"].join("|")}` },
+        ],
+      },
+    ];
   },
 };
 

@@ -20,11 +20,16 @@ export default function robots(): MetadataRoute.Robots {
   }
 
   return {
-    rules: {
-      userAgent: "*",
-      allow: "/",
-      disallow: ["/admin", "/account", "/api", "/onboarding", "/email", "/go"],
-    },
+    rules: [
+      {
+        userAgent: "*",
+        allow: "/",
+        disallow: ["/admin", "/account", "/api", "/onboarding", "/email", "/go"],
+      },
+      // An SEO crawler with no visitors behind it: every page it fetches is a
+      // server render that costs Netlify compute credits.
+      { userAgent: "SemrushBot", disallow: "/" },
+    ],
     sitemap: `${siteUrl}/sitemap.xml`,
   };
 }

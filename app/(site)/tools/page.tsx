@@ -8,7 +8,7 @@ import {
 
 /*
  * /tools with a search (`q`) renders here, per request. Every other /tools
- * URL is rewritten by middleware to ./directory/[key], which is cached.
+ * URL is rewritten by next.config to ./directory/…, which is cached.
  */
 type Props = { searchParams: Promise<ToolsParams> };
 

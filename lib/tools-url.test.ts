@@ -1,39 +1,25 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { fromToolsListingKey, toolsListingKey } from "./tools-url.ts";
+import { fromToolsListingPath, toolsListingRewrites } from "./tools-url.ts";
 
-const roundTrip = (qs: string) =>
-  fromToolsListingKey(toolsListingKey(new URLSearchParams(qs))!);
+test("one rewrite per filter set, and none of them serves a search", () => {
+  const rules = toolsListingRewrites();
+  assert.equal(rules.length, 32);
+  assert.ok(rules.every((r) => r.missing.some((m) => m.key === "q")));
+  assert.equal(rules[0].destination, "/tools/directory");
+  assert.equal(rules[0].has.length, 0);
+  // A slash would split the value across path segments, so it is not cached.
+  const value = new RegExp(`^${rules[1].has[0].value}$`);
+  assert.ok(value.test("ides") && !value.test("a/b"));
+  assert.equal(rules[31].destination, "/tools/directory/category/:category/tag/:tag/sort/:sort/pricing/:pricing/page/:page");
+});
 
-test("a listing key carries the filters through, odd tag values included", () => {
-  assert.deepEqual(roundTrip("category=models&tag=a/b+c%25&page=2"), {
-    category: "models",
-    tag: "a/b c%",
+test("the listing path reads back into the filters, unknown keys dropped", () => {
+  assert.deepEqual(fromToolsListingPath(["category", "ides", "junk", "x", "page", "2"]), {
+    category: "ides",
     page: "2",
   });
-});
-
-test("the unfiltered directory and unknown params share one key", () => {
-  assert.equal(
-    toolsListingKey(new URLSearchParams("")),
-    toolsListingKey(new URLSearchParams("utm_source=x&_rsc=1")),
-  );
-  assert.deepEqual(roundTrip(""), {});
-});
-
-test("one filter set makes one key whatever the order", () => {
-  assert.equal(
-    toolsListingKey(new URLSearchParams("sort=new&category=ides")),
-    toolsListingKey(new URLSearchParams("category=ides&sort=new")),
-  );
-});
-
-test("a search is not cached", () => {
-  assert.equal(toolsListingKey(new URLSearchParams("q=agent")), null);
-  assert.notEqual(toolsListingKey(new URLSearchParams("q=")), null);
-});
-
-test("a junk key falls back to the whole directory", () => {
-  assert.deepEqual(fromToolsListingKey("!!!"), {});
+  assert.deepEqual(fromToolsListingPath(), {});
+  assert.deepEqual(fromToolsListingPath(["tag"]), {});
 });

@@ -77,7 +77,7 @@ export function toolsMetadata(params: ToolsParams): Metadata {
  *
  * Rendered by two routes. A search (`q`) renders per request in
  * app/(site)/tools/page.tsx; every other filter combination is rewritten by
- * middleware to app/(site)/tools/directory/[key], which is cached.
+ * next.config to app/(site)/tools/directory/[[...filters]], which is cached.
  */
 export async function ToolsDirectory({ params }: { params: ToolsParams }) {
   // Unknown category values are dropped rather than 404'd: a stale or

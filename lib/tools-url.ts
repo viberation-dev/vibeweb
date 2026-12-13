@@ -28,37 +28,47 @@ export function toolsHref(params: {
 }
 
 /**
- * The directory filters that the cached listing route can serve, in a fixed
- * order so one filter set always makes one key. `q` is not among them: every
- * search is different, so caching it would only fill the cache.
+ * The directory filters the cached listing can serve, in the fixed order
+ * they take in its path. `q` is not among them: every search is different,
+ * so caching it would only fill the cache.
  */
 const CACHED_FILTERS = ["category", "tag", "sort", "pricing", "page"] as const;
 
 /**
- * Middleware's half of caching /tools: turns a query string into a path
- * segment for /tools/directory/[key], or null when it holds a search. The
- * segment is base64url, so no tag value can need escaping on the way through.
+ * next.config rewrites that serve /tools?… from /tools/directory/…, one
+ * cached page per filter set, with the /tools URL kept in the browser.
+ *
+ * One rule per subset of the filters: a rule matches only when exactly its
+ * filters are present and `q` is not, so a search stays on /tools. These are
+ * config rewrites rather than middleware ones on purpose: Next re-matches the
+ * route for a config rewrite and serves the cached page, but treats a
+ * middleware rewrite to a dynamic route as uncacheable.
  */
-export function toolsListingKey(search: URLSearchParams): string | null {
-  if (search.get("q")?.trim()) return null;
-  const kept = new URLSearchParams();
-  for (const name of CACHED_FILTERS) {
-    const value = search.get(name);
-    if (value) kept.set(name, value);
-  }
-  return btoa(kept.toString() || "all")
-    .replace(/\+/g, "-")
-    .replace(/\//g, "_")
-    .replace(/=+$/, "");
+export function toolsListingRewrites() {
+  return Array.from({ length: 2 ** CACHED_FILTERS.length }, (_, mask) => {
+    const used = CACHED_FILTERS.filter((_, i) => mask & (1 << i));
+    const unused = CACHED_FILTERS.filter((name) => !used.includes(name));
+    return {
+      source: "/tools",
+      has: used.map((key) => ({
+        type: "query" as const,
+        key,
+        // A value with a slash would split into two path segments, so it
+        // matches no rule and renders per request on /tools instead.
+        value: `(?<${key}>[^/]+)`,
+      })),
+      missing: [...unused, "q"].map((key) => ({ type: "query" as const, key })),
+      destination: ["/tools/directory", ...used.map((key) => `${key}/:${key}`)].join("/"),
+    };
+  });
 }
 
-/** The route's half: the key back into the filters it was made from. */
-export function fromToolsListingKey(key: string): Record<string, string> {
-  try {
-    const text = atob(key.replace(/-/g, "+").replace(/_/g, "/"));
-    return text === "all" ? {} : Object.fromEntries(new URLSearchParams(text));
-  } catch {
-    // A hand-typed key is just the unfiltered directory.
-    return {};
+/** The route's half: `["category", "ides", "page", "2"]` back into filters. */
+export function fromToolsListingPath(segments: string[] = []): Record<string, string> {
+  const filters: Record<string, string> = {};
+  for (let i = 0; i + 1 < segments.length; i += 2) {
+    const [key, value] = [segments[i], segments[i + 1]];
+    if ((CACHED_FILTERS as readonly string[]).includes(key)) filters[key] = value;
   }
+  return filters;
 }

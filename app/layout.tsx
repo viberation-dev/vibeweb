@@ -134,11 +134,12 @@ export default async function RootLayout({
         <UmamiAnalytics />
         {/*
           Display ads. Sets cookies, so unlike Umami it needs consent: the
-          component renders nothing outside production, and EU/UK/US-state
+          component renders nothing outside production or on token-bearing
+          and account routes (lib/ad-free-paths.ts), and EU/UK/US-state
           consent comes from Google's own message (AdSense, Privacy &
           messaging), which runs before ad cookies are set. See /privacy.
         */}
-        <AdSense />
+        <AdSense enabled={process.env.DEPLOY_ENV === "production"} />
       </body>
     </html>
   );

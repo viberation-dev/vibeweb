@@ -1,15 +1,26 @@
+"use client";
+
+import { usePathname } from "next/navigation";
 import Script from "next/script";
+
+import { isAdFreePath } from "@/lib/ad-free-paths";
 
 /** Google AdSense publisher ID. Public: it ships in the page and in public/ads.txt. */
 export const ADSENSE_CLIENT = "ca-pub-2430806558356508";
 
 /**
- * Loads AdSense on the live site only, so previews and localhost serve no ads.
- * Consent for EU/UK visitors comes from Google's own CMP (AdSense → Privacy &
- * messaging), not from code here. Any change means updating the privacy page.
+ * Loads AdSense when `enabled` (the layout passes DEPLOY_ENV === "production",
+ * so previews and localhost serve no ads) and the route is not one that
+ * carries a token in its URL or shows private data (lib/ad-free-paths.ts).
+ * Pages reached by email link are always a fresh load, so the script is never
+ * already running when a token arrives.
+ *
+ * Consent for EU/UK and US-state visitors comes from Google's own messages
+ * (AdSense, Privacy & messaging). Any change means updating the privacy page.
  */
-export function AdSense() {
-  if (process.env.DEPLOY_ENV !== "production") return null;
+export function AdSense({ enabled }: { enabled: boolean }) {
+  const pathname = usePathname();
+  if (!enabled || isAdFreePath(pathname)) return null;
   return (
     <Script
       async

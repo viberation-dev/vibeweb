@@ -1,0 +1,5 @@
+# A production deploy costs 15 credits, so skip it when only docs changed.
+# Exit 0 skips the build. The first test lets a manual re-deploy of the same
+# commit (or a cleared cache) through, where the two refs are equal.
+[context.production]
+  ignore = "test \"$CACHED_COMMIT_REF\" != \"$COMMIT_REF\" && git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- . ':(exclude)docs' ':(exclude)*.md'"

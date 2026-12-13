@@ -185,10 +185,11 @@ export default function PrivacyPage() {
 
       <Section title="4. Who else handles your information">
         <p className="text-muted-foreground">
-          We do not sell your personal information for money. Google AdSense,
-          described below this list, receives visitor data for advertising,
-          which some US state laws count as a sale or sharing. We use these
-          service providers, each acting on our instructions:
+          Nobody pays us for your personal information. Google AdSense,
+          described below this list, does receive visitor data for advertising,
+          and some US state laws count that as a sale or sharing of personal
+          information; section 8 explains how to opt out. We use these service
+          providers, each acting on our instructions:
         </p>
         <ul className="list-disc space-y-2 pl-6 text-muted-foreground">
           <li>

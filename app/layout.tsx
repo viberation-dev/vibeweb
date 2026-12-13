@@ -132,7 +132,12 @@ export default async function RootLayout({
         {children}
         {/* Cookieless page counts, so no consent banner (VIB-171). */}
         <UmamiAnalytics />
-        {/* Display ads, live site only. Sets cookies; see /privacy section 3. */}
+        {/*
+          Display ads. Sets cookies, so unlike Umami it needs consent: the
+          component renders nothing outside production, and EU/UK/US-state
+          consent comes from Google's own message (AdSense, Privacy &
+          messaging), which runs before ad cookies are set. See /privacy.
+        */}
         <AdSense />
       </body>
     </html>

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { LEGAL_CONTACT_EMAIL, LEGAL_LAST_UPDATED } from "@/lib/legal";
+import { LEGAL_CONTACT_EMAIL, PRIVACY_LAST_UPDATED } from "@/lib/legal";
 
 export const metadata: Metadata = {
   title: "Privacy policy",
@@ -30,7 +30,11 @@ export const metadata: Metadata = {
  *   - sign-in options  → lib/integrations/supabase/auth.ts
  *
  * If any of those change, this page changes with them. Adding
- * Sentry, a second ad network, or sending Umami more, means rewriting section 3 the same day.
+ * Sentry or sending Umami more means rewriting section 3 the same day. Ad
+ * statements live in sections 1, 2, 3, 4 and 8: a second ad network, or any
+ * change to what AdSense does, means rewriting all five.
+ *
+ * The date shown is PRIVACY_LAST_UPDATED, separate from the terms page's.
  */
 
 function Section({
@@ -54,7 +58,7 @@ export default function PrivacyPage() {
       <header className="space-y-2">
         <h1 className="text-3xl font-semibold">Privacy policy</h1>
         <p className="text-sm text-muted-foreground">
-          Last updated {LEGAL_LAST_UPDATED}
+          Last updated {PRIVACY_LAST_UPDATED}
         </p>
       </header>
 
@@ -114,6 +118,12 @@ export default function PrivacyPage() {
           <strong className="text-foreground">Server logs.</strong> Our host
           produces ordinary web-server logs, which include IP addresses and
           browser user agents. See section 4.
+        </p>
+        <p className="text-muted-foreground">
+          <strong className="text-foreground">Ads.</strong> The ads on the site
+          are served by Google AdSense. Your browser sends Google your IP
+          address, browser details and the address of the page you are viewing,
+          and Google may set or read cookies. See sections 3 and 4.
         </p>
       </Section>
 
@@ -175,7 +185,9 @@ export default function PrivacyPage() {
 
       <Section title="4. Who else handles your information">
         <p className="text-muted-foreground">
-          We do not sell your personal information for money. We use these
+          We do not sell your personal information for money. Google AdSense,
+          described below this list, receives visitor data for advertising,
+          which some US state laws count as a sale or sharing. We use these
           service providers, each acting on our instructions:
         </p>
         <ul className="list-disc space-y-2 pl-6 text-muted-foreground">

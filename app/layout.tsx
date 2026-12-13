@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, Inter } from "next/font/google";
 
+import { AdSense } from "@/lib/integrations/adsense";
 import { JsonLd } from "@/components/features/seo/JsonLd";
 import { designTokensCss } from "@/lib/design-tokens";
 import { UmamiAnalytics } from "@/lib/integrations/umami";
@@ -131,6 +132,8 @@ export default async function RootLayout({
         {children}
         {/* Cookieless page counts, so no consent banner (VIB-171). */}
         <UmamiAnalytics />
+        {/* Display ads, live site only. Sets cookies; see /privacy section 3. */}
+        <AdSense />
       </body>
     </html>
   );

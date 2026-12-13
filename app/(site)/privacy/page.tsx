@@ -24,12 +24,13 @@ export const metadata: Metadata = {
  *                        no user_id and no request metadata
  *   - history cap      → migration 05's prune trigger
  *   - analytics        → lib/integrations/umami.tsx; page counts only, query
- *                        strings and hashes dropped. No error-reporting or
- *                        advertising dependency at all
+ *                        strings and hashes dropped
+ *   - advertising      → lib/integrations/adsense.tsx; Google AdSense, live
+ *                        site only, sets cookies. No error-reporting dependency
  *   - sign-in options  → lib/integrations/supabase/auth.ts
  *
  * If any of those change, this page changes with them. Adding
- * Sentry, or sending Umami more, means rewriting section 3 the same day.
+ * Sentry, a second ad network, or sending Umami more, means rewriting section 3 the same day.
  */
 
 function Section({
@@ -125,8 +126,9 @@ export default function PrivacyPage() {
           running, secure and free of abuse.
         </p>
         <p className="text-muted-foreground">
-          We do not use your information to build an advertising profile, and we
-          do not make automated decisions about you that produce legal or
+          We do not use your account information to build an advertising
+          profile. The site shows ads served by Google, which may use cookies
+          as described in section 3. We do not make automated decisions about you that produce legal or
           similarly significant effects.
         </p>
       </Section>
@@ -134,10 +136,28 @@ export default function PrivacyPage() {
       <Section title="3. Cookies and tracking">
         <p className="text-muted-foreground">
           <strong className="text-foreground">
-            There is no advertising technology on this site.
+            The site shows ads from Google AdSense.
           </strong>{" "}
-          No advertising or retargeting pixels, no session recording,
-          no cross-site tracking.
+          Google and its partners use cookies and similar technologies to serve
+          those ads, to measure them and, where you allow it, to personalise
+          them based on your visits to this and other websites. Visitors in the
+          EU, the UK and Switzerland are asked for consent before any of that
+          happens, and can change their choice at any time. You can turn off
+          personalised ads in Google&apos;s{" "}
+          <a
+            href="https://adssettings.google.com"
+            className="text-foreground underline underline-offset-4"
+          >
+            Ad Settings
+          </a>{" "}
+          or learn more at{" "}
+          <a
+            href="https://policies.google.com/technologies/ads"
+            className="text-foreground underline underline-offset-4"
+          >
+            how Google uses cookies in advertising
+          </a>
+          . We do not use session recording or retargeting pixels of our own.
         </p>
         <p className="text-muted-foreground">
           We use one analytics script, Umami, to count page visits. It does not
@@ -145,7 +165,8 @@ export default function PrivacyPage() {
           are not counted.
         </p>
         <p className="text-muted-foreground">
-          The only cookies we set are the ones our authentication provider needs
+          Apart from Google&apos;s advertising cookies, the only cookies set
+          are the ones our authentication provider needs
           to keep you signed in and to keep that session secure. They are
           strictly necessary for the site to work, which is why you are not
           asked to consent to them. Signing out clears them.
@@ -154,8 +175,7 @@ export default function PrivacyPage() {
 
       <Section title="4. Who else handles your information">
         <p className="text-muted-foreground">
-          We do not sell your personal information, and we do not share it for
-          advertising. We use these service providers, each acting on our
+          We do not sell your personal information. We use these service providers, each acting on our
           instructions:
         </p>
         <ul className="list-disc space-y-2 pl-6 text-muted-foreground">
@@ -174,6 +194,11 @@ export default function PrivacyPage() {
             <strong className="text-foreground">Umami</strong> counts page
             visits, as described in section 1. Like any web service, it
             receives your IP address when your browser contacts it.
+          </li>
+          <li>
+            <strong className="text-foreground">Google AdSense</strong> serves
+            the ads on the site. It receives your IP address, browser details
+            and the pages you view, and sets cookies as described in section 3.
           </li>
           <li>
             <strong className="text-foreground">Resend</strong> sends our
@@ -242,9 +267,9 @@ export default function PrivacyPage() {
           restrict how we use it, ask for it in a portable format, or withdraw
           consent. Residents of California and other US states with comparable
           laws have the right not to be treated differently for exercising these
-          rights — and note that we do not sell or share personal information
-          for cross-context behavioural advertising, so there is nothing to opt
-          out of.
+          rights. Google AdSense may use cookies for personalised advertising,
+          which some US state laws treat as sharing. You can opt out in
+          Google&apos;s Ad Settings, linked in section 3.
         </p>
         <p className="text-muted-foreground">
           There is currently no self-service delete button. To request a copy of

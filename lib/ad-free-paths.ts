@@ -4,7 +4,7 @@
  *
  * Email links carry signed tokens in the URL (unsubscribe, password reset,
  * sign-in confirmation), and any script on the page can read them. Account
- * and admin pages show a member's own data. Add a prefix here whenever a new
+ * admin and onboarding pages show a member's own data. Add a prefix here whenever a new
  * route takes a token in its URL.
  */
 const AD_FREE_PREFIXES = [
@@ -15,6 +15,7 @@ const AD_FREE_PREFIXES = [
   "/forgot-password",
   "/reset-password",
   "/account",
+  "/onboarding",
   "/admin",
 ] as const;
 

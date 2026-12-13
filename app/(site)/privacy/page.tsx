@@ -175,8 +175,8 @@ export default function PrivacyPage() {
 
       <Section title="4. Who else handles your information">
         <p className="text-muted-foreground">
-          We do not sell your personal information. We use these service providers, each acting on our
-          instructions:
+          We do not sell your personal information for money. We use these
+          service providers, each acting on our instructions:
         </p>
         <ul className="list-disc space-y-2 pl-6 text-muted-foreground">
           <li>
@@ -196,16 +196,27 @@ export default function PrivacyPage() {
             receives your IP address when your browser contacts it.
           </li>
           <li>
-            <strong className="text-foreground">Google AdSense</strong> serves
-            the ads on the site. It receives your IP address, browser details
-            and the pages you view, and sets cookies as described in section 3.
-          </li>
-          <li>
             <strong className="text-foreground">Resend</strong> sends our
             emails: account confirmation, password resets and welcome emails.
             It receives your email address and the content of those emails.
           </li>
         </ul>
+        <p className="text-muted-foreground">
+          <strong className="text-foreground">Google AdSense</strong> is
+          different: it is not acting only on our instructions. It serves the
+          ads on the site, receives your IP address, browser details and the
+          pages you view, and sets cookies as described in section 3. Google
+          uses that information for its own purposes too, including
+          personalising ads, under{" "}
+          <a
+            href="https://policies.google.com/privacy"
+            className="text-foreground underline underline-offset-4"
+          >
+            its own privacy policy
+          </a>
+          . Some US state laws count this as sharing personal information for
+          advertising; see section 8 for how to opt out.
+        </p>
         <p className="text-muted-foreground">
           If you sign in with GitHub or Google, that provider necessarily learns
           that you signed in to Viberation. Their handling of that is governed
@@ -268,8 +279,11 @@ export default function PrivacyPage() {
           consent. Residents of California and other US states with comparable
           laws have the right not to be treated differently for exercising these
           rights. Google AdSense may use cookies for personalised advertising,
-          which some US state laws treat as sharing. You can opt out in
-          Google&apos;s Ad Settings, linked in section 3.
+          which some US state laws treat as sharing. US visitors in those
+          states are shown Google&apos;s privacy message on this site, with a
+          link to opt out of that sharing. Your browser&apos;s Global Privacy
+          Control signal and Google&apos;s Ad Settings, linked in section 3,
+          also turn it off.
         </p>
         <p className="text-muted-foreground">
           There is currently no self-service delete button. To request a copy of

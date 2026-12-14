@@ -1,0 +1,90 @@
+name: Release
+
+# Netlify credits: the team is on the Free plan (300 credits a month), and
+# every production deploy costs 15 however small the change. So merges to main
+# do not go live one by one: netlify.toml skips every production build that the
+# build hook did not start, and this workflow calls the hook in batches:
+#   * Every Monday 06:00 UTC: main goes live, if something that ships changed
+#     since the last release and CI passed on main.
+#   * Run workflow by hand: release main now (15 credits), skipping the diff
+#     check. Keep it for real needs, and for re-running a release whose Netlify
+#     build failed.
+# The last released commit is tagged `production`, which is how the weekly run
+# knows whether anything is waiting. Same arrangement as FiberFlow's deploy.yml.
+
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: write # move the production tag
+      actions: read # check CI on main
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Decide whether to release
+        id: shipping
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha=$(git rev-parse HEAD)
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            if git rev-parse -q --verify refs/tags/production >/dev/null; then
+              changed=$(git diff --name-only production HEAD)
+              echo "Changed since the last release:"; echo "${changed:-nothing}"
+              # Docs, CI config and migrations do not change what Netlify serves.
+              # Migrations are applied to the live database by hand.
+              if ! echo "$changed" | grep -qvE '^(docs/|supabase/|\.github/|[^/]*\.md$|$)'; then
+                echo "Nothing that ships has changed; no release this week."
+                echo "release=false" >> "$GITHUB_OUTPUT"
+                exit 0
+              fi
+            fi
+          fi
+          # Release only a main commit that passed CI. Wait out a run still going.
+          # ponytail: waiting bills nothing on a public repo; capped at 30 minutes.
+          for attempt in $(seq 30); do
+            state=$(gh run list -R "$GITHUB_REPOSITORY" -w CI -b main -c "$sha" -L 1 \
+              --json status,conclusion -q '.[0] | "\(.status) \(.conclusion)"')
+            case "$state" in
+              "completed success") break ;;
+              completed*) echo "::error::CI failed on ${sha::7}; fix main, then re-run this job."; exit 1 ;;
+            esac
+            echo "CI on ${sha::7}: ${state:-not started}; waiting ($attempt/30)."
+            sleep 60
+          done
+          [ "$state" = "completed success" ] || { echo "::error::CI on ${sha::7} did not finish."; exit 1; }
+          echo "release=true" >> "$GITHUB_OUTPUT"
+
+      - name: Trigger the Netlify production build
+        if: steps.shipping.outputs.release == 'true'
+        env:
+          HOOK: ${{ secrets.NETLIFY_BUILD_HOOK }}
+        run: |
+          [ -n "$HOOK" ] || { echo "::error::Missing repository secret NETLIFY_BUILD_HOOK"; exit 1; }
+          commit=$(git rev-parse --short HEAD)
+          curl -fsS -X POST -d '{}' "$HOOK?trigger_title=Release%20$commit"
+          echo "Release of $commit started; it is live in a few minutes." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Mark this commit as released
+        if: steps.shipping.outputs.release == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        # Through the REST API: a tag push is refused when the commits it moves
+        # across changed a workflow file (the Actions token lacks `workflows`).
+        run: |
+          sha=$(git rev-parse HEAD)
+          gh api -X PATCH "repos/$GITHUB_REPOSITORY/git/refs/tags/production" -f sha="$sha" -F force=true \
+            || gh api -X POST "repos/$GITHUB_REPOSITORY/git/refs" -f ref=refs/tags/production -f sha="$sha"

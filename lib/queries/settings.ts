@@ -36,6 +36,7 @@ export async function getSiteSettings(client: Client): Promise<SiteSettings> {
       updated_at: new Date(0).toISOString(),
       design_tokens: {},
       design_token_defaults: {},
+      ad_slots: {},
       ...DEFAULT_BADGE_SETTINGS,
     };
   }

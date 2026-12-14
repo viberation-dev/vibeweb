@@ -17,10 +17,9 @@ type Client = SupabaseClient<Database>;
  * already been sent — a lost row must never be able to strand someone
  * between our site and the one they were trying to reach.
  *
- * ponytail: counts every request that reaches /go, prefetches and crawlers
- * included, exactly as view_count does. Fine for a relative popularity
- * signal; if a real affiliate deal ever needs defensible numbers, reconcile
- * against the partner's own dashboard rather than trying to filter bots here.
+ * The caller (/go/[slug]) skips bots and prefetches by user agent before
+ * calling this. Bots that pose as browsers still get through, so for a
+ * real affiliate deal, reconcile against the partner's own dashboard.
  */
 export async function recordClick(client: Client, toolId: string): Promise<void> {
   const { error } = await client.from("tool_clicks").insert({ tool_id: toolId });

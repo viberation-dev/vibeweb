@@ -1,3 +1,5 @@
+import { AdSlot } from "@/components/features/ads/AdSlot";
+import { Fragment } from "react";
 import { IconSearch, IconStar } from "@tabler/icons-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -235,6 +237,8 @@ export default async function ToolsPage({ searchParams }: Props) {
     />
   );
 
+  let rowsShown = 0;
+
   return (
     <BookmarksProvider targetType="tool">
       <main className="mx-auto w-full max-w-6xl p-6">
@@ -356,38 +360,44 @@ export default async function ToolsPage({ searchParams }: Props) {
                 </h2>
                 <div className="mt-4 space-y-8">
                   {group.categories.map((row) => (
-                    <div key={row.value}>
-                      <div className="flex items-end justify-between gap-4">
-                        <div>
-                          <h3 className="font-heading flex items-center gap-2 text-lg font-semibold">
-                            <CategoryIcon
-                              category={row.value}
-                              className="text-primary size-5"
-                            />
-                            {toolCategoryLabel(row.value)}
-                          </h3>
-                          <p className="text-muted-foreground mt-1 text-sm">
-                            {CATEGORY_BLURBS[row.value]}
-                          </p>
+                    <Fragment key={row.value}>
+                      <div>
+                        <div className="flex items-end justify-between gap-4">
+                          <div>
+                            <h3 className="font-heading flex items-center gap-2 text-lg font-semibold">
+                              <CategoryIcon
+                                category={row.value}
+                                className="text-primary size-5"
+                              />
+                              {toolCategoryLabel(row.value)}
+                            </h3>
+                            <p className="text-muted-foreground mt-1 text-sm">
+                              {CATEGORY_BLURBS[row.value]}
+                            </p>
+                          </div>
+                          <Link
+                            href={toolsHref({ category: row.value, sort })}
+                            className="text-primary shrink-0 text-sm font-semibold hover:underline"
+                          >
+                            See all {row.count}
+                            <span className="sr-only">
+                              {" "}
+                              {toolCategoryLabel(row.value)}
+                            </span>{" "}
+                            →
+                          </Link>
                         </div>
-                        <Link
-                          href={toolsHref({ category: row.value, sort })}
-                          className="text-primary shrink-0 text-sm font-semibold hover:underline"
-                        >
-                          See all {row.count}
-                          <span className="sr-only">
-                            {" "}
-                            {toolCategoryLabel(row.value)}
-                          </span>{" "}
-                          →
-                        </Link>
+                        <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                          {row.tools.map((tool) => (
+                            <li key={tool.id}>{card(tool)}</li>
+                          ))}
+                        </ul>
                       </div>
-                      <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                        {row.tools.map((tool) => (
-                          <li key={tool.id}>{card(tool)}</li>
-                        ))}
-                      </ul>
-                    </div>
+                      {/* After every 2nd category row, counted across groups. */}
+                      {++rowsShown % 2 === 0 ? (
+                        <AdSlot id="tools-index-rows" />
+                      ) : null}
+                    </Fragment>
                   ))}
                 </div>
               </section>

@@ -10,6 +10,8 @@ import {
   parseDesignTokens,
   type DesignState,
 } from "@/lib/design-tokens";
+import { adSlotsFromForm } from "@/lib/ad-slots";
+import { isSuperAdmin } from "@/lib/app-role";
 import { createClient } from "@/lib/integrations/supabase/server";
 import type { Profile } from "@/lib/queries/profiles";
 import {
@@ -137,4 +139,27 @@ export async function restoreDesignAction(formData: FormData): Promise<void> {
     design_token_defaults: after.defaults,
   });
   await recordDesignChange(client, staff, before, after, "Restored. ");
+}
+
+/**
+ * Switch hand-placed ad units on or off. Super admins only: other staff can
+ * see the settings page but get an error here. The `site_settings_write`
+ * policy still allows any staff, so this check is the app's, not the
+ * database's.
+ */
+export async function saveAdSlotsAction(
+  _previous: SettingsFormState,
+  formData: FormData,
+): Promise<SettingsFormState> {
+  const staff = await requireStaff("/admin/settings");
+  if (!isSuperAdmin(staff.app_role)) {
+    return { error: "Only a super admin can change ad slots." };
+  }
+
+  const client = await createClient();
+  await updateSiteSettings(client, { ad_slots: adSlotsFromForm(formData) });
+
+  revalidatePath("/blog", "layout");
+  revalidatePath("/tools", "layout");
+  return { saved: true };
 }

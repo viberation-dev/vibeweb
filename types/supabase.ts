@@ -561,6 +561,7 @@ export type Database = {
       }
       site_settings: {
         Row: {
+          ad_slots: Json
           badge_new_days: number
           badge_popular_views: number
           design_token_defaults: Json
@@ -570,6 +571,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          ad_slots?: Json
           badge_new_days?: number
           badge_popular_views?: number
           design_token_defaults?: Json
@@ -579,6 +581,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          ad_slots?: Json
           badge_new_days?: number
           badge_popular_views?: number
           design_token_defaults?: Json

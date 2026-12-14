@@ -55,6 +55,12 @@ export const CHANGELOG_KIND_LABELS: Record<ChangelogKind, string> = {
  */
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    date: "2026-12-13",
+    kind: "improved",
+    title: "Ads, and an updated privacy policy",
+    body: "The site now shows ads from Google AdSense, which keeps it free. The privacy policy explains the cookies Google uses and how to turn off personalised ads.",
+  },
+  {
     date: "2026-10-14",
     kind: "added",
     title: "A Complete depth for the agency walkthrough",

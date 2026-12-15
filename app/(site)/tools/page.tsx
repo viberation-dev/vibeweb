@@ -21,7 +21,7 @@ import { toPageNumber } from "@/lib/pagination";
 import { cardBadges } from "@/lib/card-badges";
 import { getSiteSettingsCached } from "@/lib/queries/settings";
 import { toolBadgeLabel } from "@/lib/tool-badges";
-import { listCategoryTagsCached } from "@/lib/queries/tags";
+import { listCategoryTagsCached, listUseCasesCached } from "@/lib/queries/tags";
 import {
   getToolTagsByIdsCached,
   listTools,
@@ -49,6 +49,7 @@ type Props = {
   searchParams: Promise<{
     category?: string;
     tag?: string;
+    use?: string;
     sort?: string;
     q?: string;
     pricing?: string;
@@ -85,6 +86,7 @@ export default async function ToolsPage({ searchParams }: Props) {
   // hand-edited URL should still show the directory, not an error.
   const category = toToolCategory(params.category);
   const tag = params.tag?.trim() || undefined;
+  const use = params.use?.trim() || undefined;
   const sort = toToolSort(params.sort);
   // Shares the site-wide trim-and-cap so a pasted essay cannot become
   // database work here either.
@@ -109,25 +111,26 @@ export default async function ToolsPage({ searchParams }: Props) {
    * each row's "See all" is the filtered grid. Any filter drops back to the
    * grid and pager.
    */
-  const browsing = !category && !tag && !q && !pricing;
+  const browsing = !category && !tag && !use && !q && !pricing;
 
   /*
    * Editor's picks (VIB-182): one curated row at the top of a category's
    * first page. Only unfiltered, since a filter is a reader asking for
    * something narrower than our recommendation.
    */
-  const showPicks = !!category && !tag && !q && !pricing && page === 1;
+  const showPicks = !!category && !tag && !use && !q && !pricing && page === 1;
 
-  const [result, tags, picks] = await Promise.all([
+  const [result, tags, useCases, picks] = await Promise.all([
     listing(
       browsing
         ? // ponytail: fetches every tool to fill the rows and count each
           // category in one round trip. Fine at a few hundred rows; switch
           // to a per-category query or a counts view past a few thousand.
           { sort, pageSize: 1000 }
-        : { category, tag, sort, q, pricing, page },
+        : { category, tag, use, sort, q, pricing, page },
     ),
     listCategoryTagsCached(category),
+    listUseCasesCached(),
     showPicks
       ? listToolsCached({
           category,
@@ -161,7 +164,15 @@ export default async function ToolsPage({ searchParams }: Props) {
 
   const [toolTags, liveModels, skillLines, settings] = await Promise.all([
     // One round trip for the whole grid's tag pills rather than one per card.
-    getToolTagsByIdsCached(onScreen.map((tool) => tool.id)),
+    getToolTagsByIdsCached(onScreen.map((tool) => tool.id)).then(
+      (byTool) =>
+        new Map(
+          [...byTool].map(([id, list]) => [
+            id,
+            list.filter((t) => t.kind !== "use_case"),
+          ]),
+        ),
+    ),
     // Only when this page shows a model with live specs; cached for an hour
     // and empty rather than throwing when OpenRouter is down (VIB-107).
     onScreen.some((tool) => tool.openrouter_family)
@@ -184,7 +195,7 @@ export default async function ToolsPage({ searchParams }: Props) {
       : undefined;
 
   // Come back to this exact filtered page after a signed-out visitor logs in.
-  const returnTo = toolsHref({ category, tag, sort, q, pricing, page });
+  const returnTo = toolsHref({ category, tag, use, sort, q, pricing, page });
 
   const card = (tool: Tool) => (
     <ResourceCard
@@ -260,7 +271,7 @@ export default async function ToolsPage({ searchParams }: Props) {
           */}
             <p className="text-muted-foreground mt-1 text-sm">
               {total} {total === 1 ? "tool" : "tools"}
-              {category || tag || q || pricing
+              {category || tag || use || q || pricing
                 ? ""
                 : ` across ${TOOL_CATEGORIES.length} categories`}
             </p>
@@ -298,6 +309,7 @@ export default async function ToolsPage({ searchParams }: Props) {
               <input type="hidden" name="category" value={category} />
             ) : null}
             {tag ? <input type="hidden" name="tag" value={tag} /> : null}
+            {use ? <input type="hidden" name="use" value={use} /> : null}
             {sort ? <input type="hidden" name="sort" value={sort} /> : null}
             {pricing ? (
               <input type="hidden" name="pricing" value={pricing} />
@@ -338,6 +350,8 @@ export default async function ToolsPage({ searchParams }: Props) {
           <DirectoryFilters
             category={category}
             tag={tag}
+            use={use}
+            useCases={useCases}
             sort={sort}
             q={q}
             pricing={pricing}
@@ -416,7 +430,7 @@ export default async function ToolsPage({ searchParams }: Props) {
               total={total}
               itemLabel="tools"
               href={(next) =>
-                toolsHref({ category, tag, sort, q, pricing, page: next })
+                toolsHref({ category, tag, use, sort, q, pricing, page: next })
               }
             />
           </>
@@ -426,7 +440,7 @@ export default async function ToolsPage({ searchParams }: Props) {
               ? "That page is past the end of the results. Try going back to the first page."
               : q
                 ? `Nothing matches “${q}”. Try a different word, or clear the filter.`
-                : "Nothing matches that filter yet. Try clearing the tag or picking another category."}
+                : "Nothing matches that filter yet. Try clearing a filter or picking another category."}
           </p>
         )}
       </main>

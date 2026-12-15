@@ -28,3 +28,19 @@ export function isStaff(role: AppRole | null | undefined): boolean {
 export function isSuperAdmin(role: AppRole | null | undefined): boolean {
   return role === "super_admin";
 }
+
+/** How the header badge names a staff role. Null for members. */
+export function staffLabel(role: AppRole | null | undefined): string | null {
+  if (role === "super_admin") return "Super Admin";
+  if (role === "admin") return "Admin";
+  return null;
+}
+
+/**
+ * Where a sign-in lands. Staff who were not sent somewhere specific start on
+ * the staff dashboard rather than the member home; an explicit redirectTo
+ * still wins, so deep links keep working.
+ */
+export function landingPath(role: AppRole | null | undefined, requested: string): string {
+  return requested === "/" && isStaff(role) ? "/admin" : requested;
+}

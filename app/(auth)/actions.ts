@@ -14,7 +14,9 @@ import {
   signUpWithPassword,
   updatePassword,
 } from "@/lib/integrations/supabase/auth";
+import { landingPath } from "@/lib/app-role";
 import { createClient } from "@/lib/integrations/supabase/server";
+import { getCurrentProfile } from "@/lib/queries/profiles";
 import {
   forgotPasswordSchema,
   oauthProviderSchema,
@@ -67,7 +69,8 @@ export async function signInAction(
   }
 
   revalidatePath("/", "layout");
-  redirect(safeRedirect(formData.get("redirectTo")?.toString()));
+  const profile = await getCurrentProfile(supabase).catch(() => null);
+  redirect(landingPath(profile?.app_role, safeRedirect(formData.get("redirectTo")?.toString())));
 }
 
 export async function signUpAction(

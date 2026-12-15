@@ -23,6 +23,18 @@ This reverses the 2026-08-27 flat-route decision. Ali confirmed the tabbed IA on
 
 Middleware gates the whole subtree with a single `/account` prefix, and every page under it still re-checks the session itself. A layout is not a gate.
 
+## Staff roles
+
+`app_role` is member | admin | super_admin (`lib/app-role.ts`). Both staff roles pass `is_staff()`, so both can open `/admin` and edit content, tools, testimonials, comments and comparisons.
+
+Super admin only, decided 2026-12-15 (PRs #258-#262):
+- **Site settings** (`/admin/settings`, ad slots included): `requireSuperAdmin()` in the app, and `is_super_admin()` in the `site_settings_write` and `design_token_history_insert` RLS policies.
+- **The `/admin` landing** after sign-in (`landingPath()`), when no `redirectTo` was given.
+- **The admin nav**: the tab bar on admin pages and the sidebar's Admin group.
+- Changing anyone's `app_role` (`set_app_role` RPC) and seeing the roadmap items in the sidebar, as before.
+
+Both staff roles get the header role badge ("Super Admin" / "Admin") and the Staff dashboard link in the avatar menu. A new super-admin-only feature needs the RLS check as well as the app check: the app gate alone is not a boundary.
+
 ## components/ui — styling yes, domain no
 
 The old rule said "shadcn primitives, **unmodified**". PR #37 modified four of them anyway — button heights, hover as a colour swap rather than an opacity change, a new `outbound` variant, card radius, input height — because those requirements are not expressible as CSS tokens alone. The rule and the code disagreed, which is worse than either.

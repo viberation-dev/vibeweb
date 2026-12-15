@@ -2,7 +2,6 @@ import { AdSlot } from "@/components/features/ads/AdSlot";
 import { Fragment } from "react";
 import {
   IconArrowUpRight,
-  IconPlus,
   IconSearch,
   IconSearchOff,
   IconStar,
@@ -20,6 +19,7 @@ import { ToolIcon } from "@/components/features/tools/ToolIcon";
 import { DirectoryFilters } from "@/components/features/tools/DirectoryFilters";
 import { PricingBadge } from "@/components/features/tools/PricingBadge";
 import { SlashToFocus } from "@/components/features/tools/SlashToFocus";
+import { SubmitToolCard } from "@/components/features/tools/SubmitToolCard";
 import { buttonVariants } from "@/components/ui/button";
 import { getOpenRouterModels } from "@/lib/integrations/openrouter";
 import { createAnonClient } from "@/lib/integrations/supabase/anon";
@@ -41,6 +41,7 @@ import { toPricingFilter } from "@/lib/tool-facts";
 import {
   CATEGORY_BLURBS,
   CATEGORY_GROUPS,
+  TOOL_CATEGORIES,
   toToolCategory,
   toolCategoryLabel,
 } from "@/lib/tool-categories";
@@ -272,6 +273,7 @@ export default async function ToolsPage({ searchParams }: Props) {
   );
 
   let rowsShown = 0;
+  const categoryLabels = TOOL_CATEGORIES.map((c) => c.label);
 
   return (
     <BookmarksProvider targetType="tool">
@@ -432,7 +434,7 @@ export default async function ToolsPage({ searchParams }: Props) {
                 </div>
               </section>
             ))}
-            <SuggestTool />
+            <SubmitToolCard categories={categoryLabels} />
           </div>
         ) : tools.length ? (
           <>
@@ -441,8 +443,8 @@ export default async function ToolsPage({ searchParams }: Props) {
                 <li key={tool.id}>{card(tool)}</li>
               ))}
               {page === pageCount ? (
-                <li className="sm:col-span-full">
-                  <SuggestTool />
+                <li className={submitSpan(tools.length)}>
+                  <SubmitToolCard categories={categoryLabels} />
                 </li>
               ) : null}
             </ul>
@@ -484,28 +486,13 @@ export default async function ToolsPage({ searchParams }: Props) {
   );
 }
 
-/** The grid's last cell: where a reader sends us the tool we are missing. */
-function SuggestTool() {
-  return (
-    <div className="bg-secondary border-border flex h-full flex-col justify-between gap-4 rounded-2xl border border-dashed p-6 sm:flex-row sm:items-center">
-      <div>
-        <h3 className="font-heading text-base font-semibold">
-          Missing a tool you rely on?
-        </h3>
-        <p className="text-muted-foreground mt-1 text-sm">
-          Tell us about it. A person reads every suggestion.
-        </p>
-      </div>
-      <Link
-        href="/feedback"
-        className={buttonVariants({
-          variant: "outline",
-          className: "bg-card rounded-full px-4",
-        })}
-      >
-        <IconPlus aria-hidden />
-        Suggest a tool
-      </Link>
-    </div>
-  );
+/**
+ * The submit card fills whatever the last row has left, as in the sample:
+ * one cell, two, or a full row when the tools fill theirs. Literal class
+ * names so Tailwind sees them.
+ */
+function submitSpan(count: number): string {
+  const sm = count % 2 === 1 ? "sm:col-span-1" : "sm:col-span-2";
+  const lg = ["lg:col-span-3", "lg:col-span-2", "lg:col-span-1"][count % 3];
+  return `${sm} ${lg}`;
 }

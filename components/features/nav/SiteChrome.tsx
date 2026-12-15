@@ -19,7 +19,7 @@ import { getProfile } from "@/lib/queries/profiles";
 type Member = {
   name: string;
   avatarSrc: string | null;
-  isStaff: boolean;
+  isSuperAdmin: boolean;
   /** "Super Admin" / "Admin" for staff, null for members. */
   staffLabel: string | null;
   sidebarMode: SidebarMode;
@@ -82,7 +82,7 @@ export function SiteChrome({
       setMember({
         name: answers?.display_name ?? profile?.username ?? email ?? "?",
         avatarSrc: avatarUrl(supabase, profile?.avatar_path ?? null),
-        isStaff: profile ? isSuperAdmin(profile.app_role) : false,
+        isSuperAdmin: profile ? isSuperAdmin(profile.app_role) : false,
         staffLabel: staffLabel(profile?.app_role),
         sidebarMode: toSidebarMode(readCookie(SIDEBAR_MODE_COOKIE)),
         sidebarClosed:
@@ -137,7 +137,7 @@ export function SiteChrome({
             }
           >
             <AppSidebar
-              showRoadmap={member.isStaff}
+              showRoadmap={member.isSuperAdmin}
               initialMode={member.sidebarMode}
               initialClosed={member.sidebarClosed}
               newHrefs={newWalkthrough ? ["/walkthroughs"] : []}

@@ -3,10 +3,9 @@ import type { Metadata } from "next";
 import { AdSlotsForm } from "@/components/features/admin/AdSlotsForm";
 import { DesignHistory } from "@/components/features/admin/DesignHistory";
 import { SettingsForm } from "@/components/features/admin/SettingsForm";
-import { isSuperAdmin } from "@/lib/app-role";
 import { createClient } from "@/lib/integrations/supabase/server";
 import { getSiteSettings, listDesignHistory } from "@/lib/queries/settings";
-import { requireStaff } from "@/lib/staff";
+import { requireSuperAdmin } from "@/lib/staff";
 
 import {
   restoreDesignAction,
@@ -24,7 +23,7 @@ export const metadata: Metadata = { title: "Site settings" };
  * with the traffic, and a decision that changes should not need a deploy.
  */
 export default async function AdminSettingsPage() {
-  const staff = await requireStaff("/admin/settings");
+  await requireSuperAdmin("/admin/settings");
 
   const client = await createClient();
   const [settings, history] = await Promise.all([
@@ -45,9 +44,7 @@ export default async function AdminSettingsPage() {
       </div>
 
       <SettingsForm settings={settings} action={saveSettingsAction} />
-      {isSuperAdmin(staff.app_role) ? (
-        <AdSlotsForm adSlots={settings.ad_slots} action={saveAdSlotsAction} />
-      ) : null}
+      <AdSlotsForm adSlots={settings.ad_slots} action={saveAdSlotsAction} />
       <DesignHistory entries={history} restoreAction={restoreDesignAction} />
     </main>
   );

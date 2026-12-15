@@ -17,12 +17,22 @@ const round =
   "border-border bg-card text-muted-foreground hover:text-foreground hover:border-muted-foreground/40 inline-flex size-8 shrink-0 items-center justify-center rounded-full border transition-colors";
 
 /**
- * The directory's category chips in one scrolling line, with arrows and an
+ * A row of filter chips (categories, or use cases) in one scrolling line, with arrows and an
  * "All categories" toggle that wraps them instead (2026-12 listing
  * redesign). The chips are server-built links, so filtering works without
  * JavaScript; this only scrolls and expands.
  */
-export function CategoryStrip({ items }: { items: StripItem[] }) {
+export function CategoryStrip({
+  items,
+  noun = "categories",
+  title,
+}: {
+  items: StripItem[];
+  /** Plural noun for the labels: "Scroll categories left", "All categories". */
+  noun?: string;
+  /** A short visible label before the chips, e.g. "Use case". */
+  title?: string;
+}) {
   const strip = useRef<HTMLDivElement>(null);
   const [expanded, setExpanded] = useState(false);
 
@@ -38,11 +48,16 @@ export function CategoryStrip({ items }: { items: StripItem[] }) {
 
   return (
     <div className="flex items-center gap-1.5">
+      {title ? (
+        <span className="text-muted-foreground w-16 shrink-0 self-start py-1 text-xs font-medium max-sm:hidden">
+          {title}
+        </span>
+      ) : null}
       {expanded ? null : (
         <button
           type="button"
           onClick={() => scroll(-240)}
-          aria-label="Scroll categories left"
+          aria-label={`Scroll ${noun} left`}
           className={cn(round, "max-sm:hidden")}
         >
           <IconChevronLeft aria-hidden className="size-4" />
@@ -52,7 +67,7 @@ export function CategoryStrip({ items }: { items: StripItem[] }) {
       <div
         ref={strip}
         role="group"
-        aria-label="Filter by category"
+        aria-label={`Filter by ${title?.toLowerCase() ?? "category"}`}
         className={cn(
           "flex min-w-0 flex-1 items-center gap-2 py-0.5",
           expanded
@@ -81,7 +96,7 @@ export function CategoryStrip({ items }: { items: StripItem[] }) {
         <button
           type="button"
           onClick={() => scroll(240)}
-          aria-label="Scroll categories right"
+          aria-label={`Scroll ${noun} right`}
           className={cn(round, "max-sm:hidden")}
         >
           <IconChevronRight aria-hidden className="size-4" />
@@ -94,7 +109,7 @@ export function CategoryStrip({ items }: { items: StripItem[] }) {
         aria-expanded={expanded}
         className="border-border bg-secondary hover:border-primary inline-flex shrink-0 items-center gap-1 self-start rounded-full border px-3 py-1 text-xs font-medium whitespace-nowrap transition-colors"
       >
-        {expanded ? "Show less" : "All categories"}
+        {expanded ? "Show less" : `All ${noun}`}
         {expanded ? (
           <IconChevronUp aria-hidden className="size-3.5" />
         ) : (

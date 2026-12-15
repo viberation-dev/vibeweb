@@ -32,7 +32,7 @@ type Props = {
   q?: string;
   pricing?: PricingFilter;
   tags: Tag[];
-  /** Use-case tags (`kind = use_case`), shown in the Tags popover. */
+  /** Use-case tags (`kind = use_case`), the strip's second row. */
   useCases: Tag[];
   /** How many tools the current filters match. */
   total: number;
@@ -55,7 +55,7 @@ const chipActive = "border-primary bg-primary text-primary-foreground";
  * and sort on the right.
  *
  * Category chips are back here beside the sidebar's list, because the
- * redesign asked for them. The sidebar is site navigation, and this is the
+ * redesign asked for them. Use cases follow as a second row (Ali, 2026-12-15). The sidebar is site navigation, and this is the
  * filter you change while you are on the page.
  *
  * Plain links, no client state: filter state lives entirely in the URL, so
@@ -88,6 +88,15 @@ export function DirectoryFilters({
     })),
   ];
 
+  const useStrip = [
+    { href: href({ use: undefined }), label: "All", active: !use },
+    ...useCases.map((u) => ({
+      href: href({ use: u.slug }),
+      label: u.name,
+      active: use === u.slug,
+    })),
+  ];
+
   const useName = useCases.find((u) => u.slug === use)?.name ?? use;
   const pricingLabel = PRICING_FILTERS.find((p) => p.value === pricing)?.label;
   const active = [
@@ -100,7 +109,6 @@ export function DirectoryFilters({
       href: href({ pricing: undefined }),
     },
   ].filter((f): f is { key: string; label: string; href: string } => !!f);
-  const tagCount = (tag ? 1 : 0) + (use ? 1 : 0);
 
   const chipLink = (t: Tag, axis: "tag" | "use", label: string) => {
     const on = current[axis] === t.slug;
@@ -118,7 +126,15 @@ export function DirectoryFilters({
 
   return (
     <section aria-label="Directory filters" className="flex flex-col gap-3">
-      <CategoryStrip items={strip} />
+      <CategoryStrip items={strip} title="Category" />
+      {/*
+        Use cases get their own row: they cut across categories (a landing
+        page touches app builders, hosting and templates), so they filter on
+        top of the category rather than replacing it.
+      */}
+      {useCases.length ? (
+        <CategoryStrip items={useStrip} title="Use case" noun="use cases" />
+      ) : null}
 
       <div className="border-border flex flex-wrap items-center justify-between gap-3 border-t pt-3">
         <div className="flex flex-wrap items-center gap-3">
@@ -190,46 +206,25 @@ export function DirectoryFilters({
 
           {/*
             Native <details>: no JavaScript, and each option stays a real link.
-            Use cases sit here with the tags, since both narrow by what a tool
-            is for rather than what kind of thing it is.
           */}
-          {tags.length || useCases.length ? (
+          {tags.length ? (
             <details name={MENU_NAME} className="relative">
               <summary className={control}>
                 <IconHash aria-hidden className="size-3.5" />
                 Tags
-                {tagCount ? (
+                {tag ? (
                   <span className="bg-primary text-primary-foreground rounded-full px-1.5 text-[0.6875rem] tabular-nums">
-                    {tagCount}
+                    1
                   </span>
                 ) : null}
               </summary>
               <div className="bg-card border-border absolute right-0 z-20 mt-2 w-80 max-w-[calc(100vw-3rem)] rounded-2xl border p-4 shadow-md">
-                {useCases.length ? (
-                  <>
-                    <p className="font-heading text-sm font-semibold">
-                      Use case
-                    </p>
-                    <div className="mt-2 flex flex-wrap gap-1">
-                      {useCases.map((u) => chipLink(u, "use", u.name))}
-                    </div>
-                  </>
-                ) : null}
-                {tags.length ? (
-                  <>
-                    <p
-                      className={cn(
-                        "font-heading text-sm font-semibold",
-                        useCases.length && "mt-4",
-                      )}
-                    >
-                      Filter by tag
-                    </p>
-                    <div className="mt-2 flex max-h-64 flex-wrap gap-1 overflow-y-auto">
-                      {tags.map((t) => chipLink(t, "tag", `#${t.slug}`))}
-                    </div>
-                  </>
-                ) : null}
+                <p className="font-heading text-sm font-semibold">
+                  Filter by tag
+                </p>
+                <div className="mt-2 flex max-h-64 flex-wrap gap-1 overflow-y-auto">
+                  {tags.map((t) => chipLink(t, "tag", `#${t.slug}`))}
+                </div>
               </div>
             </details>
           ) : null}

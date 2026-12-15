@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+import { Badge } from "@/components/ui/badge";
 import { ADMIN_NAV, isActiveNavItem } from "@/lib/nav";
 import { cn } from "@/lib/utils";
 
@@ -18,9 +19,9 @@ export function AdminNav({ roleLabel }: { roleLabel: string }) {
   return (
     <div className="bg-background border-b">
       <div className="mx-auto flex w-full max-w-5xl items-center gap-4 px-[clamp(1.25rem,4vw,2.5rem)]">
-        <span className="bg-highlight text-highlight-foreground shrink-0 rounded-4xl px-2 py-0.5 text-xs font-medium">
+        <Badge variant="highlight" className="shrink-0">
           {roleLabel}
-        </span>
+        </Badge>
         <nav aria-label="Staff" className="flex flex-1 gap-1 overflow-x-auto [scrollbar-width:none]">
           {ADMIN_NAV.map(({ href, label }) => {
             const active = isActiveNavItem(pathname, new URLSearchParams(), href);

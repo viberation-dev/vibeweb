@@ -21,7 +21,8 @@ import {
   updateSiteSettings,
   type SiteSettings,
 } from "@/lib/queries/settings";
-import { requireSuperAdmin } from "@/lib/staff";
+import { isSuperAdmin } from "@/lib/app-role";
+import { requireStaff } from "@/lib/staff";
 import { siteSettingsSchema } from "@/lib/validation/settings";
 
 export type SettingsFormState = { error?: string; saved?: boolean };
@@ -72,7 +73,8 @@ export async function saveSettingsAction(
   _previous: SettingsFormState,
   formData: FormData,
 ): Promise<SettingsFormState> {
-  const staff = await requireSuperAdmin("/admin/settings");
+  const staff = await requireStaff("/admin/settings");
+  if (!isSuperAdmin(staff.app_role)) return { error: "Only a super admin can change site settings." };
 
   const parsed = siteSettingsSchema.safeParse({
     tool_badge_mode: formData.get("tool_badge_mode"),
@@ -114,7 +116,8 @@ export async function saveSettingsAction(
  * changed since it was written.
  */
 export async function restoreDesignAction(formData: FormData): Promise<void> {
-  const staff = await requireSuperAdmin("/admin/settings");
+  const staff = await requireStaff("/admin/settings");
+  if (!isSuperAdmin(staff.app_role)) throw new Error("Only a super admin can change site settings.");
   const id = z.coerce.number().int().positive().parse(formData.get("id"));
 
   const client = await createClient();
@@ -142,7 +145,7 @@ export async function restoreDesignAction(formData: FormData): Promise<void> {
 
 /**
  * Switch hand-placed ad units on or off. Super admins only, like the rest of
- * this page (requireSuperAdmin). The `site_settings_write`
+ * this page. A plain admin with a stale tab gets a form error, not a 404. The `site_settings_write`
  * policy still allows any staff, so this check is the app's, not the
  * database's.
  */
@@ -150,7 +153,8 @@ export async function saveAdSlotsAction(
   _previous: SettingsFormState,
   formData: FormData,
 ): Promise<SettingsFormState> {
-  await requireSuperAdmin("/admin/settings");
+  const staff = await requireStaff("/admin/settings");
+  if (!isSuperAdmin(staff.app_role)) return { error: "Only a super admin can change site settings." };
 
   const client = await createClient();
   await updateSiteSettings(client, { ad_slots: adSlotsFromForm(formData) });

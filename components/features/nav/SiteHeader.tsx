@@ -14,6 +14,7 @@ import { SignOutButton } from "@/components/features/auth/SignOutButton";
 import { Logo } from "@/components/features/nav/Logo";
 import { Avatar } from "@/components/features/profile/Avatar";
 import { ThemeToggle } from "@/components/features/nav/ThemeToggle";
+import { Badge } from "@/components/ui/badge";
 import { TextSize } from "@/components/ui/text-size";
 import { TOOL_CATEGORIES } from "@/lib/tool-categories";
 import { toolsHref } from "@/lib/tools-url";
@@ -132,14 +133,14 @@ export function SiteHeader({
       <TextSize className="hidden shrink-0 sm:inline-flex" />
 
       {staffLabel && (
-        <Link
-          href="/admin"
-          title="Staff dashboard"
-          className="bg-highlight text-highlight-foreground hover:bg-[var(--highlight-hover)] inline-flex shrink-0 items-center gap-1 rounded-4xl px-2.5 py-0.5 text-xs font-medium"
+        <Badge
+          variant="highlight"
+          render={<Link href="/admin" title="Staff dashboard" />}
+          className="shrink-0"
         >
-          <IconShieldCheck aria-hidden className="size-3.5" />
+          <IconShieldCheck aria-hidden data-icon="inline-start" />
           {staffLabel}
-        </Link>
+        </Badge>
       )}
 
       <Link

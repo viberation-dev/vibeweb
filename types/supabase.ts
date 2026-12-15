@@ -1143,7 +1143,7 @@ export type Database = {
         | "security"
         | "marketing_content"
         | "documents_office"
-      tag_kind: "facet" | "audience" | "pricing"
+      tag_kind: "facet" | "audience" | "pricing" | "use_case"
       target_kind: "tool" | "content" | "prompt" | "collection" | "wizard"
       tool_badge: "new" | "popular"
       tool_category:
@@ -1332,7 +1332,7 @@ export const Constants = {
         "marketing_content",
         "documents_office",
       ],
-      tag_kind: ["facet", "audience", "pricing"],
+      tag_kind: ["facet", "audience", "pricing", "use_case"],
       target_kind: ["tool", "content", "prompt", "collection", "wizard"],
       tool_badge: ["new", "popular"],
       tool_category: [

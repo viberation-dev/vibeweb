@@ -31,6 +31,8 @@ export type ToolFilters = {
   bestFor?: RoleLevel;
   /** Tag *slug*, not id — it is what appears in the URL. */
   tag?: string;
+  /** Use-case tag slug (`?use=`), e.g. `marketing-growth`. */
+  use?: string;
   sort?: ToolSort;
   /** Free text, matched against the tools' own search_vector. */
   q?: string;
@@ -122,6 +124,10 @@ export async function listTools(
     // embedded !inner join, which the generated types infer badly. Fold it
     // into one query if the directory ever gets big enough to care.
     query = query.in("id", await toolIdsWithTag(client, filters.tag));
+  }
+
+  if (filters.use) {
+    query = query.in("id", await toolIdsWithTag(client, filters.use));
   }
 
   const { data, count, error } = await query;

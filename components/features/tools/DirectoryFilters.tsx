@@ -18,10 +18,13 @@ import { MENU_NAME } from "@/components/features/nav/MenuDismiss";
 type Props = {
   category?: ToolCategory;
   tag?: string;
+  use?: string;
   sort?: ToolSort;
   q?: string;
   pricing?: PricingFilter;
   tags: Tag[];
+  /** Use-case tags (`kind = use_case`), shown as their own row. */
+  useCases: Tag[];
 };
 
 const chip =
@@ -50,10 +53,12 @@ const chipActive =
 export function DirectoryFilters({
   category,
   tag,
+  use,
   sort,
   q,
   pricing,
   tags,
+  useCases,
 }: Props) {
   const activeSort = sort ?? DEFAULT_TOOL_SORT;
 
@@ -65,6 +70,7 @@ export function DirectoryFilters({
         href={toolsHref({
           category,
           tag: active ? undefined : t.slug,
+          use,
           sort,
           q,
           pricing,
@@ -92,6 +98,33 @@ export function DirectoryFilters({
 
   return (
     <div className="space-y-3">
+      {useCases.length ? (
+        <div className="flex flex-wrap items-center gap-2">
+          {/* What a tool is for, beside Category's what it is (2026-12-15). */}
+          <span className="text-muted-foreground text-xs">Use case:</span>
+          {useCases.map((u) => {
+            const active = use === u.slug;
+            return (
+              <Link
+                key={u.id}
+                href={toolsHref({
+                  category,
+                  tag,
+                  use: active ? undefined : u.slug,
+                  sort,
+                  q,
+                  pricing,
+                })}
+                aria-current={active ? "page" : undefined}
+                className={cn(chip, active && chipActive)}
+              >
+                {u.name}
+              </Link>
+            );
+          })}
+        </div>
+      ) : null}
+
       {tags.length ? (
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-muted-foreground text-xs">Tags:</span>
@@ -123,6 +156,7 @@ export function DirectoryFilters({
               href={toolsHref({
                 category,
                 tag,
+                use,
                 sort,
                 q,
                 pricing: active ? undefined : option.value,
@@ -158,6 +192,7 @@ export function DirectoryFilters({
                     href={toolsHref({
                       category,
                       tag,
+                      use,
                       q,
                       pricing,
                       sort: value === DEFAULT_TOOL_SORT ? undefined : value,

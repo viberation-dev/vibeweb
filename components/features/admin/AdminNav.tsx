@@ -18,7 +18,7 @@ const ADMIN_TABS = [
 /**
  * The staff area's tab strip: one way to move between editors from any admin
  * page, plus a way back to the public site. Rendered by app/(site)/admin/layout
- * for staff only.
+ * for super admins only.
  */
 export function AdminNav({ roleLabel }: { roleLabel: string }) {
   const pathname = usePathname();

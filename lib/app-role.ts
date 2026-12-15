@@ -37,10 +37,10 @@ export function staffLabel(role: AppRole | null | undefined): string | null {
 }
 
 /**
- * Where a sign-in lands. Staff who were not sent somewhere specific start on
- * the staff dashboard rather than the member home; an explicit redirectTo
+ * Where a sign-in lands. Super admins who were not sent somewhere specific
+ * start on the staff dashboard rather than the member home; an explicit redirectTo
  * still wins, so deep links keep working.
  */
 export function landingPath(role: AppRole | null | undefined, requested: string): string {
-  return requested === "/" && isStaff(role) ? "/admin" : requested;
+  return requested === "/" && isSuperAdmin(role) ? "/admin" : requested;
 }

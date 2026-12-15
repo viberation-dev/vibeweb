@@ -14,9 +14,9 @@ test("members and the signed-out do not", () => {
   assert.equal(isStaff(undefined), false);
 });
 
-test("staff land on /admin only when no target was asked for", () => {
+test("super admins land on /admin only when no target was asked for", () => {
   assert.equal(landingPath("super_admin", "/"), "/admin");
-  assert.equal(landingPath("admin", "/"), "/admin");
+  assert.equal(landingPath("admin", "/"), "/");
   assert.equal(landingPath("super_admin", "/tools"), "/tools");
   assert.equal(landingPath("member", "/"), "/");
   assert.equal(landingPath(null, "/"), "/");

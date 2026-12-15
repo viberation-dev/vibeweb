@@ -56,6 +56,12 @@ export const CHANGELOG_KIND_LABELS: Record<ChangelogKind, string> = {
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
     date: "2026-12-15",
+    kind: "improved",
+    title: "A cleaner tools directory",
+    body: "Pick a category from the strip at the top, filter by price and tags from one toolbar, and see each tool's price right under its name. Press / to jump to the search box.",
+  },
+  {
+    date: "2026-12-15",
     kind: "added",
     title: "Browse tools by use case",
     body: "The tools directory has a new Use case filter. Pick Marketing & Growth, Design & UX, Agent Workflows or one of 11 others to see only the skills, MCP servers and tools made for that job.",

@@ -1,6 +1,12 @@
 import { AdSlot } from "@/components/features/ads/AdSlot";
 import { Fragment } from "react";
-import { IconSearch, IconStar } from "@tabler/icons-react";
+import {
+  IconArrowUpRight,
+  IconPlus,
+  IconSearch,
+  IconSearchOff,
+  IconStar,
+} from "@tabler/icons-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -12,6 +18,8 @@ import { CategoryGuide } from "@/components/features/tools/CategoryGuide";
 import { CategoryIcon } from "@/components/features/tools/CategoryIcon";
 import { ToolIcon } from "@/components/features/tools/ToolIcon";
 import { DirectoryFilters } from "@/components/features/tools/DirectoryFilters";
+import { PricingBadge } from "@/components/features/tools/PricingBadge";
+import { SlashToFocus } from "@/components/features/tools/SlashToFocus";
 import { buttonVariants } from "@/components/ui/button";
 import { getOpenRouterModels } from "@/lib/integrations/openrouter";
 import { createAnonClient } from "@/lib/integrations/supabase/anon";
@@ -33,7 +41,6 @@ import { toPricingFilter } from "@/lib/tool-facts";
 import {
   CATEGORY_BLURBS,
   CATEGORY_GROUPS,
-  TOOL_CATEGORIES,
   toToolCategory,
   toolCategoryLabel,
 } from "@/lib/tool-categories";
@@ -201,31 +208,45 @@ export default async function ToolsPage({ searchParams }: Props) {
     <ResourceCard
       href={`/tools/${tool.slug}`}
       title={tool.name}
-      icon={<ToolIcon tool={tool} className="size-4" />}
+      icon={<ToolIcon tool={tool} className="size-5" />}
       description={tool.tagline}
+      subtitle={
+        tool.pricing_tier ? <PricingBadge tier={tool.pricing_tier} /> : null
+      }
       flag={toolBadgeLabel(tool, settings)}
       meta={familyFor(tool.openrouter_family) ?? skillLines.get(tool.id)}
       badges={
         // Hosts and app builders are chosen by price, trial and
         // what they do (VIB-141, VIB-142), so their cards carry
-        // those instead.
-        cardBadges(
-          tool.category,
-          tool.pricing_tier,
-          toolTags.get(tool.id) ?? [],
-          tool.category === "skills" ? skillCardExtras(tool) : [],
-        ) ?? [
-          toolCategoryLabel(tool.category),
-          ...(toolTags.get(tool.id) ?? []).slice(0, 1).map((t) => `#${t.slug}`),
-        ]
+        // those instead. Pricing has its own badge under the name, and
+        // two tags keep the footer one line beside Visit.
+        (
+          cardBadges(
+            tool.category,
+            tool.pricing_tier,
+            toolTags.get(tool.id) ?? [],
+            tool.category === "skills" ? skillCardExtras(tool) : [],
+          ) ?? [
+            toolCategoryLabel(tool.category),
+            ...(toolTags.get(tool.id) ?? [])
+              .slice(0, 1)
+              .map((t) => `#${t.slug}`),
+          ]
+        )
+          .filter((badge) => badge !== tool.pricing_tier)
+          .slice(0, 2)
+      }
+      corner={
+        <BookmarkButton
+          targetType="tool"
+          targetId={tool.id}
+          returnTo={returnTo}
+          iconOnly
+          itemName={tool.name}
+        />
       }
       action={
         <>
-          <BookmarkButton
-            targetType="tool"
-            targetId={tool.id}
-            returnTo={returnTo}
-          />
           {/*
             Through /go/[slug] (VIB-52), never straight to the
             vendor — a direct link loses the click and the
@@ -237,11 +258,13 @@ export default async function ToolsPage({ searchParams }: Props) {
             rel="sponsored noopener"
             target="_blank"
             className={buttonVariants({
-              variant: "outbound",
+              variant: "outbound-soft",
               size: "sm",
+              className: "rounded-full px-3",
             })}
           >
-            Visit ↗
+            Visit
+            <IconArrowUpRight aria-hidden />
           </a>
         </>
       }
@@ -252,58 +275,51 @@ export default async function ToolsPage({ searchParams }: Props) {
 
   return (
     <BookmarksProvider targetType="tool">
-      <main className="mx-auto w-full max-w-6xl p-6">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <h1 className="font-heading text-2xl font-semibold">
+      <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 p-6 md:py-8">
+        <section className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+          <div className="flex max-w-xl flex-col gap-1">
+            <h1 className="font-heading text-[1.875rem] leading-tight font-bold tracking-tight text-balance md:text-[2.5rem]">
               {category
                 ? toolCategoryLabel(category)
                 : "Find the right AI tool"}
             </h1>
-            {/*
-            Real counts, queried — not the mockup's "46 tools", which predates
-            the seed. A hero stat that contradicts the grid underneath it is
-            worse than no stat.
-
-            The "across N categories" half only holds for the unfiltered
-            directory: with any filter applied the number describes a subset,
-            and "1 tool across 13 categories" is a sentence that is not true.
-          */}
-            <p className="text-muted-foreground mt-1 text-sm">
-              {total} {total === 1 ? "tool" : "tools"}
-              {category || tag || use || q || pricing
-                ? ""
-                : ` across ${TOOL_CATEGORIES.length} categories`}
+            <p className="text-muted-foreground text-base text-pretty">
+              {category
+                ? CATEGORY_BLURBS[category]
+                : "Curated tools for AI builders, filtered by what you are building, what it costs and how it works."}
             </p>
           </div>
 
           {/*
-          Scoped to this table, unlike the header's site-wide search. A GET
-          form so it needs no JavaScript, and the hidden inputs carry the
-          active filters through rather than silently clearing them.
-        */}
+            Scoped to this table, unlike the header's site-wide search. A GET
+            form so it needs no JavaScript, and the hidden inputs carry the
+            active filters through rather than silently clearing them.
+          */}
           <form
             method="get"
             action="/tools"
             role="search"
-            className="w-full sm:w-72"
+            className="w-full shrink-0 md:w-96"
           >
             <label htmlFor="filter-tools" className="sr-only">
-              Filter within tools
+              Search tools
             </label>
-            <div className="focus-within:border-ring flex items-center gap-2 rounded-md border px-3 py-1.5">
+            <div className="bg-card border-border focus-within:border-primary focus-within:ring-primary/15 flex items-center gap-2 rounded-full border px-3 py-2 transition-colors focus-within:ring-2">
               <IconSearch
                 aria-hidden
-                className="text-muted-foreground size-4 shrink-0"
+                className="text-muted-foreground size-4.5 shrink-0"
               />
               <input
                 id="filter-tools"
                 type="search"
                 name="q"
                 defaultValue={q}
-                placeholder="Filter within tools…"
+                placeholder="Search tools, tags or workflows…"
                 className="placeholder:text-muted-foreground w-full bg-transparent text-sm outline-none"
               />
+              <kbd className="bg-secondary border-border text-muted-foreground rounded-md border px-2 py-0.5 text-[0.6875rem] font-medium max-sm:hidden">
+                /
+              </kbd>
             </div>
             {category ? (
               <input type="hidden" name="category" value={category} />
@@ -315,7 +331,20 @@ export default async function ToolsPage({ searchParams }: Props) {
               <input type="hidden" name="pricing" value={pricing} />
             ) : null}
           </form>
-        </div>
+          <SlashToFocus targetId="filter-tools" />
+        </section>
+
+        <DirectoryFilters
+          category={category}
+          tag={tag}
+          use={use}
+          useCases={useCases}
+          sort={sort}
+          q={q}
+          pricing={pricing}
+          tags={tags}
+          total={total}
+        />
 
         {/* First page only: a reader paging through already has the answer. */}
         {category && page === 1 ? (
@@ -327,7 +356,7 @@ export default async function ToolsPage({ searchParams }: Props) {
         ) : null}
 
         {category && picks.length ? (
-          <section aria-labelledby="editor-picks" className="mt-8">
+          <section aria-labelledby="editor-picks">
             <h2
               id="editor-picks"
               className="font-heading flex items-center gap-2 text-lg font-semibold"
@@ -346,21 +375,8 @@ export default async function ToolsPage({ searchParams }: Props) {
           </section>
         ) : null}
 
-        <div className="mt-6">
-          <DirectoryFilters
-            category={category}
-            tag={tag}
-            use={use}
-            useCases={useCases}
-            sort={sort}
-            q={q}
-            pricing={pricing}
-            tags={tags}
-          />
-        </div>
-
         {browsing ? (
-          <div className="mt-8 space-y-12">
+          <div className="mt-2 space-y-12">
             {rows.map((group) => (
               <section
                 key={group.label}
@@ -416,13 +432,19 @@ export default async function ToolsPage({ searchParams }: Props) {
                 </div>
               </section>
             ))}
+            <SuggestTool />
           </div>
         ) : tools.length ? (
           <>
-            <ul className="mt-6 grid gap-4 sm:grid-cols-2">
+            <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {tools.map((tool) => (
                 <li key={tool.id}>{card(tool)}</li>
               ))}
+              {page === pageCount ? (
+                <li className="sm:col-span-full">
+                  <SuggestTool />
+                </li>
+              ) : null}
             </ul>
             <DirectoryPager
               page={page}
@@ -435,15 +457,55 @@ export default async function ToolsPage({ searchParams }: Props) {
             />
           </>
         ) : (
-          <p className="text-muted-foreground mt-8">
-            {page > 1
-              ? "That page is past the end of the results. Try going back to the first page."
-              : q
-                ? `Nothing matches “${q}”. Try a different word, or clear the filter.`
-                : "Nothing matches that filter yet. Try clearing a filter or picking another category."}
-          </p>
+          <div className="bg-card border-border flex flex-col items-center gap-3 rounded-2xl border p-8 text-center">
+            <span className="bg-secondary text-muted-foreground flex size-12 items-center justify-center rounded-full">
+              <IconSearchOff aria-hidden className="size-6" />
+            </span>
+            <h2 className="font-heading text-xl font-semibold">
+              No matching tools found
+            </h2>
+            <p className="text-muted-foreground max-w-md text-sm">
+              {page > 1
+                ? "That page is past the end of the results. Try going back to the first page."
+                : q
+                  ? `Nothing matches “${q}”. Try a different word, or clear the filter.`
+                  : "Nothing matches that filter yet. Try clearing a filter or picking another category."}
+            </p>
+            <Link
+              href="/tools"
+              className={buttonVariants({ className: "rounded-full px-5" })}
+            >
+              Reset all filters
+            </Link>
+          </div>
         )}
       </main>
     </BookmarksProvider>
+  );
+}
+
+/** The grid's last cell: where a reader sends us the tool we are missing. */
+function SuggestTool() {
+  return (
+    <div className="bg-secondary border-border flex h-full flex-col justify-between gap-4 rounded-2xl border border-dashed p-6 sm:flex-row sm:items-center">
+      <div>
+        <h3 className="font-heading text-base font-semibold">
+          Missing a tool you rely on?
+        </h3>
+        <p className="text-muted-foreground mt-1 text-sm">
+          Tell us about it. A person reads every suggestion.
+        </p>
+      </div>
+      <Link
+        href="/feedback"
+        className={buttonVariants({
+          variant: "outline",
+          className: "bg-card rounded-full px-4",
+        })}
+      >
+        <IconPlus aria-hidden />
+        Suggest a tool
+      </Link>
+    </div>
   );
 }

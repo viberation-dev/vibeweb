@@ -55,6 +55,7 @@
      actions and sparingly elsewhere. Difficulty colours are fixed across
      themes/modes so "Beginner" reads the same everywhere. */
   --color-highlight: var(--highlight);
+  --color-success: var(--success);
   --color-highlight-hover: var(--highlight-hover);
   --color-highlight-foreground: var(--highlight-foreground);
   --color-difficulty-beginner: var(--difficulty-beginner);
@@ -138,6 +139,8 @@
      status tint into a hard outlined chip. A badge is a static label, not an
      interactive control, so the boundary that matters is the one against the
      surface it sits on. */
+  /* A positive status, e.g. a free price. Same green as Beginner. */
+  --success: #0b6b4f;
   --difficulty-beginner: #0b6b4f;
   --difficulty-beginner-bg: color-mix(
     in oklab,
@@ -231,6 +234,7 @@
 
   /* Lifted for the dark card (VIB-103). Same hues as light mode, brighter
      stops — a fixed hex across modes is what put these at 2.7:1. */
+  --success: #499b7c;
   --difficulty-beginner: #499b7c;
   --difficulty-beginner-bg: color-mix(
     in oklab,

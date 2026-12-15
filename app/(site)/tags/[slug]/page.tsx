@@ -94,12 +94,14 @@ export default async function TagPage({ params }: Props) {
                 badges={view.badges}
                 difficulty={view.difficulty}
                 meta={view.meta}
-                action={
+                corner={
                   <BookmarkButton
                     targetType={view.targetType}
                     targetId={view.id}
                     bookmarked={bookmarkedIds.has(view.id)}
                     returnTo={`/tags/${tag.slug}`}
+                    iconOnly
+                    itemName={view.title}
                   />
                 }
               />

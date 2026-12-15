@@ -21,6 +21,13 @@ type Props = BookmarkTarget & {
    * readers hear which model.
    */
   modelName?: string;
+  /**
+   * A round icon-only toggle for a card's corner (2026-12 listing redesign).
+   * The label stays for screen readers, with `itemName` so a grid of them
+   * does not read as twenty identical "Save" buttons.
+   */
+  iconOnly?: boolean;
+  itemName?: string;
 };
 
 /**
@@ -39,6 +46,8 @@ export function BookmarkButton({
   bookmarked: given,
   returnTo,
   modelName,
+  iconOnly,
+  itemName,
 }: Props) {
   const saved = useSaved();
   const bookmarked = given ?? saved?.has(targetId) ?? false;
@@ -59,12 +68,42 @@ export function BookmarkButton({
       <input type="hidden" name="target_id" value={targetId} />
       {modelId ? <input type="hidden" name="model_id" value={modelId} /> : null}
       <input type="hidden" name="return_to" value={returnTo} />
-      <input type="hidden" name="intent" value={bookmarked ? "remove" : "add"} />
-      <Button type="submit" variant={bookmarked ? "secondary" : "outline"}>
-        <IconBookmark aria-hidden className={bookmarked ? "fill-current" : undefined} />
-        {label}
-        {modelName ? <span className="sr-only">: {modelName}</span> : null}
-      </Button>
+      <input
+        type="hidden"
+        name="intent"
+        value={bookmarked ? "remove" : "add"}
+      />
+      {iconOnly ? (
+        <Button
+          type="submit"
+          variant="ghost"
+          size="icon-sm"
+          aria-pressed={bookmarked}
+          className={
+            bookmarked
+              ? "text-primary bg-primary/10 rounded-full"
+              : "text-muted-foreground rounded-full"
+          }
+        >
+          <IconBookmark
+            aria-hidden
+            className={bookmarked ? "fill-current" : undefined}
+          />
+          <span className="sr-only">
+            {label}
+            {itemName ? `: ${itemName}` : null}
+          </span>
+        </Button>
+      ) : (
+        <Button type="submit" variant={bookmarked ? "secondary" : "outline"}>
+          <IconBookmark
+            aria-hidden
+            className={bookmarked ? "fill-current" : undefined}
+          />
+          {label}
+          {modelName ? <span className="sr-only">: {modelName}</span> : null}
+        </Button>
+      )}
     </form>
   );
 }

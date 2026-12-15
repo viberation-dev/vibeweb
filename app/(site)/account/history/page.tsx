@@ -78,12 +78,14 @@ export default async function HistoryPage() {
                 eyebrow={target.eyebrow}
                 description={target.description}
                 badges={target.badges}
-                action={
+                corner={
                   <BookmarkButton
                     targetType={target.targetType}
                     targetId={target.id}
                     bookmarked={bookmarkedIds.has(target.id)}
                     returnTo="/account/history"
+                    iconOnly
+                    itemName={target.title}
                   />
                 }
               />

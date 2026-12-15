@@ -7,7 +7,8 @@ import { saveToolAction } from "@/app/(site)/admin/tools/actions";
 import { ToolForm } from "@/components/features/admin/ToolForm";
 import { createClient } from "@/lib/integrations/supabase/server";
 import { countLabel } from "@/lib/plural";
-import { getToolById } from "@/lib/queries/tools";
+import { listTags } from "@/lib/queries/tags";
+import { getToolById, getToolTags } from "@/lib/queries/tools";
 import { ButtonIcon, buttonVariants } from "@/components/ui/button";
 import { Panel } from "@/components/ui/panel";
 import { requireStaff } from "@/lib/staff";
@@ -28,6 +29,11 @@ export default async function EditToolPage({
   if (!tool) {
     notFound();
   }
+
+  const [useCases, tags] = await Promise.all([
+    listTags(supabase, "use_case"),
+    getToolTags(supabase, tool.id),
+  ]);
 
   return (
     <main className="mx-auto w-full max-w-3xl space-y-6 px-[clamp(1.25rem,4vw,2.5rem)] py-10">
@@ -58,7 +64,12 @@ export default async function EditToolPage({
         maintained automatically and are not editable.
       </p>
       <Panel>
-        <ToolForm tool={tool} action={saveToolAction.bind(null, tool.id)} />
+        <ToolForm
+          tool={tool}
+          action={saveToolAction.bind(null, tool.id)}
+          useCases={useCases}
+          selectedUseCases={tags.filter((tag) => tag.kind === "use_case").map((tag) => tag.id)}
+        />
       </Panel>
     </main>
   );

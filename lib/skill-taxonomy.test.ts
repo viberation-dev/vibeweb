@@ -83,15 +83,17 @@ test("filters: unknown values are dropped, and the URL round-trips", () => {
 
 test("matching and category counts respect the other filters", () => {
   const skills = [
-    { category: "design_ui", agentsExcluded: [], creator: "nextlevelbuilder" },
-    { category: "design_ui", agentsExcluded: ["chatgpt"], creator: "Leonxlnx" },
-    { category: "planning_workflow", agentsExcluded: [], creator: "obra" },
-    { category: null, agentsExcluded: [], creator: null },
+    { category: "design_ui", agentsExcluded: [], creator: "nextlevelbuilder", useCases: ["design-ux"] },
+    { category: "design_ui", agentsExcluded: ["chatgpt"], creator: "Leonxlnx", useCases: [] },
+    { category: "planning_workflow", agentsExcluded: [], creator: "obra", useCases: [] },
+    { category: null, agentsExcluded: [], creator: null, useCases: [] },
   ] as const;
 
   assert.equal(matchesSkillFilters(skills[1], { agent: "chatgpt" }), false);
   assert.equal(matchesSkillFilters(skills[1], { creator: "leonxlnx" }), true);
   assert.equal(matchesSkillFilters(skills[3], { category: "design_ui" }), false);
+  assert.equal(matchesSkillFilters(skills[0], { use: "design-ux" }), true);
+  assert.equal(matchesSkillFilters(skills[1], { use: "design-ux" }), false);
 
   const all = categoryCounts(skills, {});
   assert.equal(all.get("design_ui"), 2);

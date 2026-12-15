@@ -4,7 +4,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { createClient } from "@/lib/integrations/supabase/server";
-import { createTool, updateTool } from "@/lib/queries/tools";
+import { listTags } from "@/lib/queries/tags";
+import { createTool, setToolUseCases, updateTool } from "@/lib/queries/tools";
 import { requireStaff } from "@/lib/staff";
 import { toolEditorSchema } from "@/lib/validation/tool";
 
@@ -60,12 +61,18 @@ export async function saveToolAction(
 
   const supabase = await createClient();
 
+  // Only ids that are real use cases survive, so the form cannot attach
+  // any other tag (or a made-up id) through this field.
+  const useCaseIds = (await listTags(supabase, "use_case")).map((tag) => tag.id);
+  const picked = formData.getAll("use_case").filter(
+    (value): value is string => typeof value === "string" && useCaseIds.includes(value),
+  );
+
   try {
-    if (id) {
-      await updateTool(supabase, id, parsed.data);
-    } else {
-      await createTool(supabase, parsed.data);
-    }
+    const tool = id
+      ? await updateTool(supabase, id, parsed.data)
+      : await createTool(supabase, parsed.data);
+    await setToolUseCases(supabase, tool.id, picked, useCaseIds);
   } catch (error) {
     if (slugTaken(error)) {
       return { error: `The slug "${parsed.data.slug}" is already taken.` };

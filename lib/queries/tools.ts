@@ -465,3 +465,41 @@ const toolTagEntries = publicCached("toolTagsByIds", async (client, toolIds: str
 export async function getToolTagsByIdsCached(toolIds: string[]): Promise<Map<string, Tag[]>> {
   return new Map(await toolTagEntries(toolIds));
 }
+
+/**
+ * Replace a tool's use cases with `tagIds`. Other tag kinds are untouched.
+ *
+ * `useCaseIds` is every use case there is, so the delete can be limited to
+ * them: PostgREST cannot filter a delete on the joined tag's kind. Two
+ * statements, not one transaction; a failure between them leaves the tool
+ * with fewer use cases, and saving again repairs it.
+ */
+export async function setToolUseCases(
+  client: Client,
+  toolId: string,
+  tagIds: string[],
+  useCaseIds: string[],
+): Promise<void> {
+  const dropped = useCaseIds.filter((id) => !tagIds.includes(id));
+  if (dropped.length) {
+    const { error } = await client
+      .from("tool_tags")
+      .delete()
+      .eq("tool_id", toolId)
+      .in("tag_id", dropped);
+    if (error) {
+      throw new Error(`setToolUseCases(${toolId}): ${error.message}`);
+    }
+  }
+  if (tagIds.length) {
+    const { error } = await client
+      .from("tool_tags")
+      .upsert(
+        tagIds.map((tag_id) => ({ tool_id: toolId, tag_id })),
+        { onConflict: "tool_id,tag_id", ignoreDuplicates: true },
+      );
+    if (error) {
+      throw new Error(`setToolUseCases(${toolId}): ${error.message}`);
+    }
+  }
+}

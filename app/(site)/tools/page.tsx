@@ -18,6 +18,7 @@ import { CategoryIcon } from "@/components/features/tools/CategoryIcon";
 import { ToolIcon } from "@/components/features/tools/ToolIcon";
 import { DirectoryFilters } from "@/components/features/tools/DirectoryFilters";
 import { PricingBadge } from "@/components/features/tools/PricingBadge";
+import { LiveSearchInput } from "@/components/features/tools/LiveSearchInput";
 import { SlashToFocus } from "@/components/features/tools/SlashToFocus";
 import { SubmitToolCard } from "@/components/features/tools/SubmitToolCard";
 import { buttonVariants } from "@/components/ui/button";
@@ -293,9 +294,9 @@ export default async function ToolsPage({ searchParams }: Props) {
           </div>
 
           {/*
-            Scoped to this table, unlike the header's site-wide search. A GET
-            form so it needs no JavaScript, and the hidden inputs carry the
-            active filters through rather than silently clearing them.
+            Scoped to this table, unlike the header's site-wide search. It
+            filters as you type; the GET form is the no-JavaScript fallback,
+            and its hidden inputs carry the active filters through.
           */}
           <form
             method="get"
@@ -311,11 +312,9 @@ export default async function ToolsPage({ searchParams }: Props) {
                 aria-hidden
                 className="text-muted-foreground size-4.5 shrink-0"
               />
-              <input
+              <LiveSearchInput
                 id="filter-tools"
-                type="search"
-                name="q"
-                defaultValue={q}
+                defaultValue={q ?? ""}
                 placeholder="Search tools, tags or workflows…"
                 className="placeholder:text-muted-foreground w-full bg-transparent text-sm outline-none"
               />

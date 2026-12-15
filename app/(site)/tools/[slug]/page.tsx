@@ -1,3 +1,4 @@
+import { AdSlot } from "@/components/features/ads/AdSlot";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -74,7 +75,12 @@ const RELATED_LIMIT = 4;
 const READING_LIMIT = 4;
 
 /** Key info rows drawn from columns; editorial key facts cannot repeat them. */
-const FIXED_FACT_LABELS = new Set(["Pricing", "Platform", "Category", "Best for"]);
+const FIXED_FACT_LABELS = new Set([
+  "Pricing",
+  "Platform",
+  "Category",
+  "Best for",
+]);
 
 /**
  * Rows only skill pages draw from columns (VIB-146). Kept apart so a plugin's
@@ -385,9 +391,15 @@ export default async function ToolPage({ params, searchParams }: Props) {
             {tool.category === "skills" ? (
               <>
                 {skillCategory ? (
-                  <Fact label="Skill category" value={skillCategoryLabel(skillCategory)} />
+                  <Fact
+                    label="Skill category"
+                    value={skillCategoryLabel(skillCategory)}
+                  />
                 ) : null}
-                <Fact label="Works in" value={worksInSummary(tool.skill_agents_excluded)} />
+                <Fact
+                  label="Works in"
+                  value={worksInSummary(tool.skill_agents_excluded)}
+                />
               </>
             ) : null}
             {bestFor ? <Fact label="Best for" value={bestFor} /> : null}
@@ -397,12 +409,17 @@ export default async function ToolPage({ params, searchParams }: Props) {
               .filter(
                 (fact) =>
                   !FIXED_FACT_LABELS.has(fact.label) &&
-                  !(tool.category === "skills" && SKILL_FACT_LABELS.has(fact.label)),
+                  !(
+                    tool.category === "skills" &&
+                    SKILL_FACT_LABELS.has(fact.label)
+                  ),
               )
               .map((fact) => (
                 <Fact key={fact.label} label={fact.label} value={fact.value} />
               ))}
           </dl>
+
+          <AdSlot id="tool-detail-body" className="mt-8" />
 
           {comparisons.length ? (
             <>
@@ -473,64 +490,65 @@ export default async function ToolPage({ params, searchParams }: Props) {
         </div>
 
         {/* Action rail — affiliate CTA + bookmark. */}
-        <aside
-          aria-label="Actions"
-          className="bg-muted/40 h-fit rounded-xl border p-4"
-        >
-          {outbound ? (
-            <>
-              <a
-                // Through /go, never straight out — §06: the click has to be
-                // logged before the visitor leaves, and a plain href cannot be.
-                href={`/go/${tool.slug}`}
-                target="_blank"
-                rel={outboundRel(tool.is_affiliate)}
-                className={buttonVariants({
-                  variant: "outbound",
-                  size: "lg",
-                  className: "w-full",
-                })}
-              >
-                Visit {tool.name} ↗
-              </a>
+        <div className="h-fit space-y-6">
+          <aside
+            aria-label="Actions"
+            className="bg-muted/40 rounded-xl border p-4"
+          >
+            {outbound ? (
+              <>
+                <a
+                  // Through /go, never straight out — §06: the click has to be
+                  // logged before the visitor leaves, and a plain href cannot be.
+                  href={`/go/${tool.slug}`}
+                  target="_blank"
+                  rel={outboundRel(tool.is_affiliate)}
+                  className={buttonVariants({
+                    variant: "outbound",
+                    size: "lg",
+                    className: "w-full",
+                  })}
+                >
+                  Visit {tool.name} ↗
+                </a>
+                <p className="text-muted-foreground mt-1.5 text-center text-xs">
+                  Tracked link · /go/{tool.slug}
+                </p>
+              </>
+            ) : null}
+
+            <div className="mt-3">
+              <BookmarkButton
+                targetType="tool"
+                targetId={tool.id}
+                bookmarked={bookmarked}
+                returnTo={pageHref}
+              />
+            </div>
+            {auth.user ? null : (
               <p className="text-muted-foreground mt-1.5 text-center text-xs">
-                Tracked link · /go/{tool.slug}
+                Sign in to save this for later.
               </p>
-            </>
-          ) : null}
+            )}
 
-          <div className="mt-3">
-            <BookmarkButton
-              targetType="tool"
-              targetId={tool.id}
-              bookmarked={bookmarked}
-              returnTo={pageHref}
-            />
-          </div>
-          {auth.user ? null : (
-            <p className="text-muted-foreground mt-1.5 text-center text-xs">
-              Sign in to save this for later.
-            </p>
-          )}
-
-          <dl className="mt-4 border-t pt-3">
-            {/*
+            <dl className="mt-4 border-t pt-3">
+              {/*
               Derived from pricing_tier, not from the free-tier/open-source
               tags. The tags are partial curation: 13 of 26 tools would have
               claimed "Free tier: No" incorrectly. See lib/tool-facts.ts.
             */}
-            <Fact
-              label="Free tier"
-              value={hasFreeTier(tool.pricing_tier) ? "Yes" : "No"}
-            />
-            <Fact
-              label="Open source"
-              value={isOpenSource(tool.pricing_tier, tagSlugs) ? "Yes" : "No"}
-            />
-            <Fact label="In collections" value={String(collectionCount)} />
-          </dl>
+              <Fact
+                label="Free tier"
+                value={hasFreeTier(tool.pricing_tier) ? "Yes" : "No"}
+              />
+              <Fact
+                label="Open source"
+                value={isOpenSource(tool.pricing_tier, tagSlugs) ? "Yes" : "No"}
+              />
+              <Fact label="In collections" value={String(collectionCount)} />
+            </dl>
 
-          {/*
+            {/*
             The disclosure sits next to the link it describes, not only on
             /terms (VIB-57). FTC guidance is that a material connection should be
             disclosed clearly and close to the link, where someone decides whether
@@ -541,21 +559,24 @@ export default async function ToolPage({ params, searchParams }: Props) {
             inaccurate, and it would train readers to ignore the line on the links
             where it counts.
           */}
-          {tool.is_affiliate && outbound ? (
-            <p className="text-muted-foreground mt-4 border-t pt-3 text-xs">
-              We may earn a commission if you sign up through this link, at no
-              extra cost to you. It never affects whether or how a tool is
-              listed —{" "}
-              <Link
-                className="underline underline-offset-4"
-                href="/terms#affiliate-disclosure"
-              >
-                how this works
-              </Link>
-              .
-            </p>
-          ) : null}
-        </aside>
+            {tool.is_affiliate && outbound ? (
+              <p className="text-muted-foreground mt-4 border-t pt-3 text-xs">
+                We may earn a commission if you sign up through this link, at no
+                extra cost to you. It never affects whether or how a tool is
+                listed —{" "}
+                <Link
+                  className="underline underline-offset-4"
+                  href="/terms#affiliate-disclosure"
+                >
+                  how this works
+                </Link>
+                .
+              </p>
+            ) : null}
+          </aside>
+          {/* Away from the Visit button, so an ad is never clicked by mistake. */}
+          <AdSlot id="tool-detail-sidebar" className="hidden lg:block" />
+        </div>
       </div>
     </main>
   );

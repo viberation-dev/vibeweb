@@ -1,0 +1,7 @@
+# A production deploy costs 15 Netlify credits (Free plan: 300 a month), so a
+# merge to main does not go live by itself. Production builds only when the
+# build hook is called, which .github/workflows/release.yml does every Monday
+# (or when it is run by hand). Netlify sets INCOMING_HOOK_TITLE only for
+# hook-triggered builds; exit 0 skips the build. Deploy previews are unaffected.
+[context.production]
+  ignore = "test -z \"$INCOMING_HOOK_TITLE\""

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, Inter } from "next/font/google";
 
+import { AdSense } from "@/lib/integrations/adsense";
 import { JsonLd } from "@/components/features/seo/JsonLd";
 import { designTokensCss } from "@/lib/design-tokens";
 import { UmamiAnalytics } from "@/lib/integrations/umami";
@@ -131,6 +132,14 @@ export default async function RootLayout({
         {children}
         {/* Cookieless page counts, so no consent banner (VIB-171). */}
         <UmamiAnalytics />
+        {/*
+          Display ads. Sets cookies, so unlike Umami it needs consent: the
+          component renders nothing outside production or on token-bearing
+          and account routes (lib/ad-free-paths.ts), and EU/UK/US-state
+          consent comes from Google's own message (AdSense, Privacy &
+          messaging), which runs before ad cookies are set. See /privacy.
+        */}
+        <AdSense enabled={process.env.DEPLOY_ENV === "production"} />
       </body>
     </html>
   );

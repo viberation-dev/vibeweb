@@ -1,7 +1,14 @@
 "use client";
 
 import {
+  IconAdjustments,
+  IconArrowsLeftRight,
+  IconBook2,
   IconBookmark,
+  IconDashboard,
+  IconMessageCircle,
+  IconQuote,
+  IconStack2,
   IconBooks,
   IconBrain,
   IconChevronDown,
@@ -60,6 +67,13 @@ const ICONS: Record<string, Icon> = {
   "/walkthroughs": IconStairsUp,
   "/collections": IconFolders,
   "/skills": IconSparkles,
+  "/admin": IconDashboard,
+  "/admin/content": IconBook2,
+  "/admin/tools": IconStack2,
+  "/admin/testimonials": IconQuote,
+  "/admin/comments": IconMessageCircle,
+  "/admin/comparisons": IconArrowsLeftRight,
+  "/admin/settings": IconAdjustments,
 };
 
 const MODE_LABELS: Record<SidebarMode, string> = {

@@ -3,17 +3,9 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+import { ADMIN_NAV, isActiveNavItem } from "@/lib/nav";
 import { cn } from "@/lib/utils";
 
-const ADMIN_TABS = [
-  { href: "/admin", label: "Dashboard" },
-  { href: "/admin/content", label: "Learn content" },
-  { href: "/admin/tools", label: "Tools" },
-  { href: "/admin/testimonials", label: "Testimonials" },
-  { href: "/admin/comments", label: "Comments" },
-  { href: "/admin/comparisons", label: "Comparisons" },
-  { href: "/admin/settings", label: "Site settings" },
-] as const;
 
 /**
  * The staff area's tab strip: one way to move between editors from any admin
@@ -30,9 +22,8 @@ export function AdminNav({ roleLabel }: { roleLabel: string }) {
           {roleLabel}
         </span>
         <nav aria-label="Staff" className="flex flex-1 gap-1 overflow-x-auto [scrollbar-width:none]">
-          {ADMIN_TABS.map(({ href, label }) => {
-            const active =
-              href === "/admin" ? pathname === "/admin" : pathname === href || pathname.startsWith(`${href}/`);
+          {ADMIN_NAV.map(({ href, label }) => {
+            const active = isActiveNavItem(pathname, new URLSearchParams(), href);
             return (
               <Link
                 key={href}

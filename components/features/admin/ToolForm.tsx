@@ -7,6 +7,7 @@ import type { ToolFormState } from "@/app/(site)/admin/tools/actions";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import type { Tag } from "@/lib/queries/tags";
 import type { Tool } from "@/lib/queries/tools";
 import { dateLabel } from "@/lib/whats-new";
 import { SKILL_AGENTS, SKILL_CATEGORIES } from "@/lib/skill-taxonomy";
@@ -20,13 +21,17 @@ type Props = {
   /** Null when creating. Its presence is what makes this an edit form. */
   tool: Tool | null;
   action: (state: ToolFormState, formData: FormData) => Promise<ToolFormState>;
+  /** Every use case, alphabetical. */
+  useCases: Tag[];
+  /** Ids of the use cases this tool already has. */
+  selectedUseCases: string[];
 };
 
 /** Native selects, same as ProfileForm: keyboard and screen-reader behaviour for free. */
 const selectClass =
   "border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full rounded-md border px-3 py-1 text-sm outline-none focus-visible:ring-3";
 
-export function ToolForm({ tool, action }: Props) {
+export function ToolForm({ tool, action, useCases, selectedUseCases }: Props) {
   const [state, formAction, pending] = useActionState(action, {});
 
   return (
@@ -129,6 +134,27 @@ export function ToolForm({ tool, action }: Props) {
         <p className="text-muted-foreground text-sm">
           Where it runs. Tick nothing if you are not sure — an empty row is
           better than a wrong one.
+        </p>
+      </fieldset>
+
+      <fieldset className="space-y-2">
+        <legend className="text-sm font-medium">Use cases</legend>
+        <div className="grid gap-x-6 gap-y-2 sm:grid-cols-2">
+          {useCases.map((useCase) => (
+            <label key={useCase.id} className="flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                name="use_case"
+                value={useCase.id}
+                defaultChecked={selectedUseCases.includes(useCase.id)}
+                className="border-input size-4 rounded border"
+              />
+              {useCase.name}
+            </label>
+          ))}
+        </div>
+        <p className="text-muted-foreground text-sm">
+          What it is for. Drives the Use case filter on /tools and /skills.
         </p>
       </fieldset>
 

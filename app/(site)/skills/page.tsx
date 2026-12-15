@@ -52,7 +52,7 @@ const HUB_LIMIT = 100;
  * Staff edit all of it in /admin like anything else.
  */
 type Props = {
-  searchParams: Promise<{ category?: string; agent?: string; creator?: string }>;
+  searchParams: Promise<{ category?: string; agent?: string; creator?: string; use?: string }>;
 };
 
 export default async function SkillsPage({ searchParams }: Props) {
@@ -72,6 +72,13 @@ export default async function SkillsPage({ searchParams }: Props) {
       getSiteSettings(supabase),
     ]);
 
+  // Every skill's tags in one round trip (VIB-146): the cards show them and
+  // the Use case filter reads them.
+  const allTags = await getToolTagsByIds(
+    supabase,
+    ranked.map((skill) => skill.tool.id),
+  );
+
   // Filter fields (VIB-132). The creator is the GitHub owner, the same
   // repository the stars come from.
   const allSkills = ranked.map((skill) => ({
@@ -79,16 +86,24 @@ export default async function SkillsPage({ searchParams }: Props) {
     category: skill.tool.skill_category,
     agentsExcluded: skill.tool.skill_agents_excluded,
     creator: skillRepo(parseSkillSource(skill.tool.skills_sh_source), skill.tool.outbound_url)?.owner ?? null,
+    useCases: (allTags.get(skill.tool.id) ?? [])
+      .filter((tag) => tag.kind === "use_case")
+      .map((tag) => tag.slug),
   }));
+
+  // Only use cases at least one skill has, so no chip leads to an empty list.
+  const useCases = [
+    ...new Map(
+      [...allTags.values()]
+        .flat()
+        .filter((tag) => tag.kind === "use_case")
+        .map((tag) => [tag.slug, tag]),
+    ).values(),
+  ].sort((a, b) => a.name.localeCompare(b.name));
 
   // Filtered in memory: every skill is already loaded for its live facts, and
   // the list is small. Move this into listTools if the category grows past a page.
   const skills = allSkills.filter((skill) => matchesSkillFilters(skill, filters));
-  // One round trip for every card's tags (VIB-146).
-  const skillTags = await getToolTagsByIds(
-    supabase,
-    skills.map((skill) => skill.tool.id),
-  );
   const counts = categoryCounts(allSkills, filters);
   const creators = [
     ...new Map(
@@ -144,7 +159,7 @@ export default async function SkillsPage({ searchParams }: Props) {
         </p>
 
         <div className="mt-6">
-          <SkillFilters filters={filters} counts={counts} creators={creators} />
+          <SkillFilters filters={filters} counts={counts} creators={creators} useCases={useCases} />
         </div>
 
         {skills.length ? (
@@ -162,7 +177,8 @@ export default async function SkillsPage({ searchParams }: Props) {
                   badges={cardBadges(
                     "skills",
                     null,
-                    skillTags.get(tool.id) ?? [],
+                    // Use cases are the filter above, not card pills.
+                    (allTags.get(tool.id) ?? []).filter((tag) => tag.kind !== "use_case"),
                     skillCardExtras(tool, { withCategory: false }),
                   )}
                   action={

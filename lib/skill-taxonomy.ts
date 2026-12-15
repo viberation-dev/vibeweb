@@ -252,13 +252,23 @@ export type SkillFilters = {
   agent?: SkillAgentId;
   /** A GitHub owner, as it appears in the repo URL. */
   creator?: string;
+  /** A use case tag slug, e.g. `marketing-growth`. */
+  use?: string;
 };
 
+const SLUG = /^[a-z0-9-]{1,60}$/;
 const OWNER = /^[A-Za-z0-9][A-Za-z0-9-]{0,38}$/;
 
 /** Untrusted URL params narrowed to real values. Unknown ones are dropped, not 404'd. */
-export function toSkillFilters(params: { category?: string; agent?: string; creator?: string }): SkillFilters {
+export function toSkillFilters(params: {
+  category?: string;
+  agent?: string;
+  creator?: string;
+  use?: string;
+}): SkillFilters {
   return {
+    // Only present when set, so existing deep-equal checks stay unchanged.
+    ...(params.use && SLUG.test(params.use) ? { use: params.use } : {}),
     category: toSkillCategory(params.category),
     agent: toSkillAgent(params.agent),
     creator: params.creator && OWNER.test(params.creator) ? params.creator : undefined,
@@ -270,6 +280,7 @@ export function skillsHref(filters: SkillFilters): string {
   if (filters.category) query.set("category", filters.category);
   if (filters.agent) query.set("agent", filters.agent);
   if (filters.creator) query.set("creator", filters.creator);
+  if (filters.use) query.set("use", filters.use);
   const search = query.toString();
   return search ? `/skills?${search}` : "/skills";
 }
@@ -278,6 +289,8 @@ type FilterableSkill = {
   category: SkillCategory | null;
   agentsExcluded: readonly string[];
   creator: string | null;
+  /** Use case slugs the skill carries. */
+  useCases?: readonly string[];
 };
 
 /** Whether a skill passes every active filter. Creators compare case-insensitively, as GitHub does. */
@@ -285,6 +298,7 @@ export function matchesSkillFilters(skill: FilterableSkill, filters: SkillFilter
   if (filters.category && skill.category !== filters.category) return false;
   if (filters.agent && skill.agentsExcluded.includes(filters.agent)) return false;
   if (filters.creator && skill.creator?.toLowerCase() !== filters.creator.toLowerCase()) return false;
+  if (filters.use && !skill.useCases?.includes(filters.use)) return false;
   return true;
 }
 

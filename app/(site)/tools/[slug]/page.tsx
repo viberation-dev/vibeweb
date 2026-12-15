@@ -311,6 +311,14 @@ export default async function ToolPage({ params, searchParams }: Props) {
                   <Badge variant="outline">#{tag.slug}</Badge>
                 </Link>
               ))}
+            {/* Use cases link to the directory filtered by them, not to /tags. */}
+            {tags
+              .filter((tag) => tag.kind === "use_case")
+              .map((tag) => (
+                <Link key={tag.id} href={toolsHref({ use: tag.slug })}>
+                  <Badge variant="secondary">{tag.name}</Badge>
+                </Link>
+              ))}
           </div>
         </div>
       </div>

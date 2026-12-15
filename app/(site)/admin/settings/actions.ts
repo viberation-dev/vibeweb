@@ -11,7 +11,6 @@ import {
   type DesignState,
 } from "@/lib/design-tokens";
 import { adSlotsFromForm } from "@/lib/ad-slots";
-import { isSuperAdmin } from "@/lib/app-role";
 import { createClient } from "@/lib/integrations/supabase/server";
 import type { Profile } from "@/lib/queries/profiles";
 import {
@@ -22,7 +21,7 @@ import {
   updateSiteSettings,
   type SiteSettings,
 } from "@/lib/queries/settings";
-import { requireStaff } from "@/lib/staff";
+import { requireSuperAdmin } from "@/lib/staff";
 import { siteSettingsSchema } from "@/lib/validation/settings";
 
 export type SettingsFormState = { error?: string; saved?: boolean };
@@ -73,7 +72,7 @@ export async function saveSettingsAction(
   _previous: SettingsFormState,
   formData: FormData,
 ): Promise<SettingsFormState> {
-  const staff = await requireStaff("/admin/settings");
+  const staff = await requireSuperAdmin("/admin/settings");
 
   const parsed = siteSettingsSchema.safeParse({
     tool_badge_mode: formData.get("tool_badge_mode"),
@@ -115,7 +114,7 @@ export async function saveSettingsAction(
  * changed since it was written.
  */
 export async function restoreDesignAction(formData: FormData): Promise<void> {
-  const staff = await requireStaff("/admin/settings");
+  const staff = await requireSuperAdmin("/admin/settings");
   const id = z.coerce.number().int().positive().parse(formData.get("id"));
 
   const client = await createClient();
@@ -142,8 +141,8 @@ export async function restoreDesignAction(formData: FormData): Promise<void> {
 }
 
 /**
- * Switch hand-placed ad units on or off. Super admins only: other staff can
- * see the settings page but get an error here. The `site_settings_write`
+ * Switch hand-placed ad units on or off. Super admins only, like the rest of
+ * this page (requireSuperAdmin). The `site_settings_write`
  * policy still allows any staff, so this check is the app's, not the
  * database's.
  */
@@ -151,10 +150,7 @@ export async function saveAdSlotsAction(
   _previous: SettingsFormState,
   formData: FormData,
 ): Promise<SettingsFormState> {
-  const staff = await requireStaff("/admin/settings");
-  if (!isSuperAdmin(staff.app_role)) {
-    return { error: "Only a super admin can change ad slots." };
-  }
+  await requireSuperAdmin("/admin/settings");
 
   const client = await createClient();
   await updateSiteSettings(client, { ad_slots: adSlotsFromForm(formData) });

@@ -1,6 +1,6 @@
 import { notFound, redirect } from "next/navigation";
 
-import { isStaff } from "@/lib/app-role";
+import { isStaff, isSuperAdmin } from "@/lib/app-role";
 import { createClient } from "@/lib/integrations/supabase/server";
 import { getCurrentProfile, type Profile } from "@/lib/queries/profiles";
 
@@ -30,6 +30,19 @@ export async function requireStaff(returnTo: string): Promise<Profile> {
     redirect(`/login?redirectTo=${encodeURIComponent(returnTo)}`);
   }
   if (!isStaff(profile.app_role)) {
+    notFound();
+  }
+  return profile;
+}
+
+/**
+ * requireStaff(), narrowed to super admins. A plain admin gets the same
+ * notFound() a member gets. App-side only: RLS still lets any staff write
+ * the tables behind it.
+ */
+export async function requireSuperAdmin(returnTo: string): Promise<Profile> {
+  const profile = await requireStaff(returnTo);
+  if (!isSuperAdmin(profile.app_role)) {
     notFound();
   }
   return profile;

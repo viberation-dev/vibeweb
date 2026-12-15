@@ -12,6 +12,7 @@ import Link from "next/link";
 import { IconTile } from "@/components/ui/icon-tile";
 import { Panel } from "@/components/ui/panel";
 import { SectionHead } from "@/components/ui/section-head";
+import { isSuperAdmin } from "@/lib/app-role";
 import { requireStaff } from "@/lib/staff";
 
 export const metadata: Metadata = { title: "Staff" };
@@ -81,7 +82,10 @@ export default async function AdminPage() {
       />
 
       <ul className="grid gap-5 sm:grid-cols-3">
-        {EDITORS.map(({ href, icon: Icon, title, blurb }) => (
+        {EDITORS.filter(
+          ({ href }) =>
+            href !== "/admin/settings" || isSuperAdmin(profile.app_role),
+        ).map(({ href, icon: Icon, title, blurb }) => (
           <li key={href}>
             <Link href={href} className="block h-full">
               <Panel className="motion-lift hover:bg-primary/10 h-full transition-colors">

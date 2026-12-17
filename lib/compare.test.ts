@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { compareRows } from "./compare.ts";
+import { compareMatrix, compareRows } from "./compare.ts";
 
 const cursor = {
   category: "ides" as const,
@@ -57,4 +57,12 @@ test("a row neither side states is left out", () => {
   const bare = { ...devin, key_facts: [] };
   const labels = compareRows(bare, bare).map((r) => r.label);
   assert.deepEqual(labels, ["Category"]);
+});
+
+test("compareMatrix takes more than two tools", () => {
+  const rows = compareMatrix([cursor, devin, cursor]);
+  const paid = rows.find((r) => r.label === "Paid plans from");
+  assert.deepEqual(paid?.values, ["$20 a month", "$20 a month (Pro)", "$20 a month"]);
+  const agent = rows.find((r) => r.label === "Agent");
+  assert.deepEqual(agent?.values, ["Not stated", "Devin Local", "Not stated"]);
 });

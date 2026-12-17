@@ -290,6 +290,23 @@ export async function getToolsByIds(
   return data;
 }
 
+/** Tools by slug, in no particular order; unknown slugs are simply absent. */
+export async function getToolsBySlugs(
+  client: Client,
+  slugs: string[],
+): Promise<Tool[]> {
+  if (slugs.length === 0) {
+    return [];
+  }
+
+  const { data, error } = await client.from("tools").select("*").in("slug", slugs);
+
+  if (error) {
+    throw new Error(`getToolsBySlugs: ${error.message}`);
+  }
+  return data;
+}
+
 /**
  * Every tool, most recently edited first — the staff editor's list.
  *

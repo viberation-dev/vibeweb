@@ -19,6 +19,10 @@ import { ToolIcon } from "@/components/features/tools/ToolIcon";
 import { DirectoryFilters } from "@/components/features/tools/DirectoryFilters";
 import { PricingBadge } from "@/components/features/tools/PricingBadge";
 import { LiveSearchInput } from "@/components/features/tools/LiveSearchInput";
+import {
+  CompareProvider,
+  CompareToggle,
+} from "@/components/features/tools/Compare";
 import { SlashToFocus } from "@/components/features/tools/SlashToFocus";
 import { SubmitToolCard } from "@/components/features/tools/SubmitToolCard";
 import { buttonVariants } from "@/components/ui/button";
@@ -238,14 +242,19 @@ export default async function ToolsPage({ searchParams }: Props) {
           .filter((badge) => badge !== tool.pricing_tier)
           .slice(0, 2)
       }
+      // The compare toggle's pressed state draws the primary border.
+      className="has-[[data-compare][aria-pressed=true]]:border-primary"
       corner={
-        <BookmarkButton
-          targetType="tool"
-          targetId={tool.id}
-          returnTo={returnTo}
-          iconOnly
-          itemName={tool.name}
-        />
+        <div className="flex items-center">
+          <CompareToggle slug={tool.slug} name={tool.name} />
+          <BookmarkButton
+            targetType="tool"
+            targetId={tool.id}
+            returnTo={returnTo}
+            iconOnly
+            itemName={tool.name}
+          />
+        </div>
       }
       action={
         <>
@@ -278,6 +287,7 @@ export default async function ToolsPage({ searchParams }: Props) {
 
   return (
     <BookmarksProvider targetType="tool">
+      <CompareProvider>
       <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 p-6 md:py-8">
         <section className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div className="flex max-w-xl flex-col gap-1">
@@ -481,6 +491,7 @@ export default async function ToolsPage({ searchParams }: Props) {
           </div>
         )}
       </main>
+      </CompareProvider>
     </BookmarksProvider>
   );
 }

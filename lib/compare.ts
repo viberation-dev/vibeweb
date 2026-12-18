@@ -70,3 +70,30 @@ export function compareRows(a: ToolFacts, b: ToolFacts): CompareRow[] {
     b: right,
   }));
 }
+
+export type MatrixGroup = { id: string; title: string; rows: MatrixRow[] };
+
+const OVERVIEW_LABELS = ["Category", "Platform", "Best for"];
+const PRICING_LABELS = ["Pricing", "Free tier", "Open source"];
+/** An editorial fact about money: "Free plan", "Paid plans from", "Trial". */
+const PRICE_WORDS = /pric|plan|free|cost|credit|trial|seat|\$/i;
+
+/**
+ * The comparison workbench's row groups (2026-12 redesign): what the tool
+ * is, what it costs, then every other editorial fact. A group with no rows
+ * is dropped.
+ */
+export function groupRows(rows: MatrixRow[]): MatrixGroup[] {
+  const take = (test: (label: string) => boolean) =>
+    rows.filter((r) => test(r.label));
+  const overview = take((l) => OVERVIEW_LABELS.includes(l));
+  const pricing = take(
+    (l) => PRICING_LABELS.includes(l) || (!OVERVIEW_LABELS.includes(l) && PRICE_WORDS.test(l)),
+  );
+  const details = rows.filter((r) => !overview.includes(r) && !pricing.includes(r));
+  return [
+    { id: "overview", title: "Overview", rows: overview },
+    { id: "pricing", title: "Pricing & licensing", rows: pricing },
+    { id: "details", title: "Details", rows: details },
+  ].filter((g) => g.rows.length > 0);
+}

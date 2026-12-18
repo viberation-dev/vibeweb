@@ -1,4 +1,5 @@
 import {
+  IconArrowsLeftRight,
   IconArrowsSort,
   IconChevronDown,
   IconHash,
@@ -257,6 +258,11 @@ export function DirectoryFilters({
               ))}
             </ul>
           </details>
+
+          <Link href="/compare" className={control}>
+            <IconArrowsLeftRight aria-hidden className="size-3.5" />
+            Compare matrix
+          </Link>
         </div>
       </div>
     </section>

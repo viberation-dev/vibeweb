@@ -290,6 +290,18 @@ export async function getToolsByIds(
   return data;
 }
 
+/** Every tool's slug and name, A to Z: the comparison's add and swap menus. */
+export async function listToolOptions(
+  client: Client,
+): Promise<Pick<Tool, "slug" | "name">[]> {
+  const { data, error } = await client.from("tools").select("slug, name").order("name");
+
+  if (error) {
+    throw new Error(`listToolOptions: ${error.message}`);
+  }
+  return data;
+}
+
 /** Tools by slug, in no particular order; unknown slugs are simply absent. */
 export async function getToolsBySlugs(
   client: Client,

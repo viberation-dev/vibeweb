@@ -1,6 +1,7 @@
 "use client";
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { IconX } from "@tabler/icons-react";
 import { useEffect, useRef, useState, useTransition } from "react";
 
 /**
@@ -37,7 +38,7 @@ export function LiveSearchInput({
 
   useEffect(() => () => clearTimeout(timer.current), []);
 
-  function onChange(next: string) {
+  function onChange(next: string, delay = 300) {
     setValue(next);
     clearTimeout(timer.current);
     timer.current = setTimeout(() => {
@@ -49,21 +50,36 @@ export function LiveSearchInput({
       startTransition(() => {
         router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
       });
-    }, 300);
+    }, delay);
   }
 
   return (
-    <input
-      ref={inputRef}
-      id={id}
-      type="search"
-      name="q"
-      value={value}
-      onChange={(e) => onChange(e.target.value)}
-      placeholder={placeholder}
-      aria-busy={pending || undefined}
-      autoComplete="off"
-      className={className}
-    />
+    <>
+      <input
+        ref={inputRef}
+        id={id}
+        type="search"
+        name="q"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder={placeholder}
+        aria-busy={pending || undefined}
+        autoComplete="off"
+        className={className}
+      />
+      {value ? (
+        <button
+          type="button"
+          onClick={() => {
+            onChange("", 0);
+            inputRef.current?.focus();
+          }}
+          aria-label="Clear search"
+          className="text-muted-foreground hover:text-foreground shrink-0 rounded-full"
+        >
+          <IconX aria-hidden className="size-4" />
+        </button>
+      ) : null}
+    </>
   );
 }

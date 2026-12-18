@@ -326,7 +326,7 @@ export default async function ToolsPage({ searchParams }: Props) {
                 id="filter-tools"
                 defaultValue={q ?? ""}
                 placeholder="Search tools, tags or workflows…"
-                className="placeholder:text-muted-foreground w-full bg-transparent text-sm outline-none"
+                className="placeholder:text-muted-foreground w-full bg-transparent text-sm outline-none [&::-webkit-search-cancel-button]:hidden"
               />
               <kbd className="bg-secondary border-border text-muted-foreground rounded-md border px-2 py-0.5 text-[0.6875rem] font-medium max-sm:hidden">
                 /

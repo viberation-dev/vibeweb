@@ -58,7 +58,7 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
     date: "2026-12-17",
     kind: "added",
     title: "Compare up to four tools",
-    body: "Tap the compare button on any tool card in the directory, then Compare now to see your picks side by side.",
+    body: "Tap the compare button on any tool card in the directory, then Compare now to see your picks side by side. Pin a top pick, hide the rows you do not need, show only the differences, and copy or share the table. Tool pages are reorganised into tabs, with the key facts up top.",
   },
   {
     date: "2026-12-15",

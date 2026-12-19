@@ -826,6 +826,7 @@ export type Database = {
           id: string
           is_affiliate: boolean
           key_facts: Json
+          model_best_for: Json
           name: string
           openrouter_family: string | null
           openrouter_id: string | null
@@ -856,6 +857,7 @@ export type Database = {
           id?: string
           is_affiliate?: boolean
           key_facts?: Json
+          model_best_for?: Json
           name: string
           openrouter_family?: string | null
           openrouter_id?: string | null
@@ -886,6 +888,7 @@ export type Database = {
           id?: string
           is_affiliate?: boolean
           key_facts?: Json
+          model_best_for?: Json
           name?: string
           openrouter_family?: string | null
           openrouter_id?: string | null

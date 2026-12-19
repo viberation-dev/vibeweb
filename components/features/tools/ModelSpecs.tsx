@@ -139,7 +139,7 @@ export function ModelSpecs({
           {modelDisplayName(model.name)}
         </h2>
         <p className="text-muted-foreground text-sm">
-          Best for {bestFor.toLowerCase()}
+          Best for {bestFor.charAt(0).toLowerCase() + bestFor.slice(1)}
         </p>
       </div>
 

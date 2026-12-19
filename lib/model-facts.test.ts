@@ -8,7 +8,9 @@ import {
   costTier,
   familyLine,
   familyMembers,
+  formatModelBestFor,
   modelTier,
+  parseModelBestFor,
   recommendModels,
   formatReleased,
   formatTokens,
@@ -179,4 +181,26 @@ test("recommendModels picks a model per task", () => {
     scripts: "haiku",
     vision: "sonnet-5",
   });
+});
+
+test("parseModelBestFor reads one model per line", () => {
+  assert.deepEqual(
+    parseModelBestFor(
+      "Anthropic/claude-sonnet-5 = Daily coding\n\n  anthropic/claude-haiku-5.5=Cheap scripts  ",
+    ),
+    {
+      value: {
+        "anthropic/claude-sonnet-5": "Daily coding",
+        "anthropic/claude-haiku-5.5": "Cheap scripts",
+      },
+    },
+  );
+  assert.ok("error" in parseModelBestFor("claude sonnet = x"));
+  assert.ok("error" in parseModelBestFor("anthropic/claude-sonnet-5 ="));
+  assert.ok("error" in parseModelBestFor(`anthropic/x = ${"a".repeat(81)}`));
+  assert.equal(
+    formatModelBestFor({ "anthropic/claude-sonnet-5": "Daily coding", bad: 3 }),
+    "anthropic/claude-sonnet-5 = Daily coding",
+  );
+  assert.equal(formatModelBestFor([]), "");
 });

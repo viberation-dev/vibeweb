@@ -48,6 +48,7 @@ import {
   modelDisplayName,
   modelTier,
   recommendModels,
+  storedModelBestFor,
   modelHref,
   pickMember,
 } from "@/lib/model-facts";
@@ -372,13 +373,18 @@ export default async function ToolPage({ params, searchParams }: Props) {
       ].filter(Boolean)
     : [];
 
+  // Staff's line for a model (2026-12), else its tier's.
+  const editorialBestFor = storedModelBestFor(tool.model_best_for);
+  const bestForModel = (m: { id: string; price: { input: number | null } }) =>
+    editorialBestFor[m.id] ?? TIER_BEST_FOR[modelTier(m.price.input)];
+
   const browserModels: BrowserModel[] = members.map((m, i) => {
     const tier = modelTier(m.price.input);
     return {
       id: m.id,
       name: modelDisplayName(m.name),
       tier,
-      best: TIER_BEST_FOR[tier],
+      best: bestForModel(m),
       context: m.contextLength ? `${formatTokens(m.contextLength)} ctx` : null,
       price:
         m.price.input !== null && m.price.output !== null
@@ -579,7 +585,7 @@ export default async function ToolPage({ params, searchParams }: Props) {
             hasFreeVariant={liveModels.has(`${selected.id}:free`)}
             tier={modelTier(selected.price.input)}
             recommended={selected.id === recommendations[useCase]}
-            bestFor={TIER_BEST_FOR[modelTier(selected.price.input)]}
+            bestFor={bestForModel(selected)}
             actions={
               <div className="border-border flex flex-col gap-2 border-t pt-5">
                 {/*

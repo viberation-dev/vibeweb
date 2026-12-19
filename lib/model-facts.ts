@@ -315,3 +315,53 @@ export function recommendModels<T extends Recommendable>(
     vision: vision?.id ?? featuredId,
   };
 }
+
+/** Longest "best for" line a model card has room for. */
+export const BEST_FOR_MAX = 80;
+
+/**
+ * The admin form's "Model best-for lines" box → the `model_best_for` column.
+ * One line per model, `vendor/model = Best for text`; blank lines are skipped.
+ * Returns the first problem as a message, for the form to show.
+ */
+export function parseModelBestFor(
+  text: string,
+): { value: Record<string, string> } | { error: string } {
+  const value: Record<string, string> = {};
+  for (const raw of text.split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line) continue;
+    const at = line.indexOf("=");
+    const id = at === -1 ? "" : line.slice(0, at).trim().toLowerCase();
+    const best = at === -1 ? "" : line.slice(at + 1).trim();
+    if (!OPENROUTER_ID.test(id) || !best) {
+      return {
+        error: `Write each line as vendor/model = Best for text. Check: "${line}".`,
+      };
+    }
+    if (best.length > BEST_FOR_MAX) {
+      return {
+        error: `Keep each line under ${BEST_FOR_MAX} characters. Check: "${id}".`,
+      };
+    }
+    value[id] = best;
+  }
+  return { value };
+}
+
+/** The stored column as a map. Anything not a string map reads as empty. */
+export function storedModelBestFor(value: unknown): Record<string, string> {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return {};
+  return Object.fromEntries(
+    Object.entries(value).filter(
+      (entry): entry is [string, string] => typeof entry[1] === "string",
+    ),
+  );
+}
+
+/** The column back into the admin box. */
+export function formatModelBestFor(value: unknown): string {
+  return Object.entries(storedModelBestFor(value))
+    .map(([id, best]) => `${id} = ${best}`)
+    .join("\n");
+}

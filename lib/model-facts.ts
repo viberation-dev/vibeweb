@@ -19,8 +19,11 @@ export const OPENROUTER_ID = /^~?[a-z0-9][a-z0-9._-]*\/[a-z0-9][a-z0-9._:-]*$/;
  * compare per million. Negative ("-1") means variable pricing, which is not a
  * price, so it reads as unknown rather than as a discount.
  */
-export function perMillion(perToken: string | number | null | undefined): number | null {
-  if (perToken === null || perToken === undefined || perToken === "") return null;
+export function perMillion(
+  perToken: string | number | null | undefined,
+): number | null {
+  if (perToken === null || perToken === undefined || perToken === "")
+    return null;
   const value = Number(perToken);
   return Number.isFinite(value) && value >= 0 ? value * 1_000_000 : null;
 }
@@ -37,8 +40,14 @@ export function formatUsd(perMillionUsd: number): string {
   return perMillionUsd === 0 ? "Free" : USD.format(perMillionUsd);
 }
 
-const TOKENS_M = new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 });
-const TOKENS_K = new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 0 });
+const TOKENS_M = new Intl.NumberFormat("en-US", {
+  notation: "compact",
+  maximumFractionDigits: 1,
+});
+const TOKENS_K = new Intl.NumberFormat("en-US", {
+  notation: "compact",
+  maximumFractionDigits: 0,
+});
 
 /** 1,050,000 → "1.1M", 262,144 → "262K". */
 export function formatTokens(tokens: number): string {
@@ -54,7 +63,8 @@ export function formatTokens(tokens: number): string {
  */
 export function contextInPages(tokens: number): string {
   const pages = (tokens * 0.75) / 500;
-  const rounded = pages >= 100 ? Math.round(pages / 50) * 50 : Math.max(1, Math.round(pages));
+  const rounded =
+    pages >= 100 ? Math.round(pages / 50) * 50 : Math.max(1, Math.round(pages));
   return `about ${rounded.toLocaleString("en-US")} ${rounded === 1 ? "page" : "pages"}`;
 }
 
@@ -84,7 +94,10 @@ export function capabilities(parameters: readonly string[]) {
       label: "Structured output",
       supported: has.has("structured_outputs") || has.has("response_format"),
     },
-    { label: "Thinking mode", supported: has.has("reasoning") || has.has("include_reasoning") },
+    {
+      label: "Thinking mode",
+      supported: has.has("reasoning") || has.has("include_reasoning"),
+    },
   ];
 }
 
@@ -103,13 +116,20 @@ export function modalityLabels(modalities: readonly string[]): string[] {
     const i = MODALITY_ORDER.indexOf(m);
     return i === -1 ? MODALITY_ORDER.length : i;
   };
-  return [...modalities].sort((a, b) => rank(a) - rank(b)).map((m) => MODALITY_LABELS[m] ?? m);
+  return [...modalities]
+    .sort((a, b) => rank(a) - rank(b))
+    .map((m) => MODALITY_LABELS[m] ?? m);
 }
 
 /** Percent of `values` strictly below `value` — "better than N% of models". */
-export function percentileBelow(values: readonly number[], value: number): number {
+export function percentileBelow(
+  values: readonly number[],
+  value: number,
+): number {
   if (values.length === 0) return 0;
-  return Math.round((100 * values.filter((v) => v < value).length) / values.length);
+  return Math.round(
+    (100 * values.filter((v) => v < value).length) / values.length,
+  );
 }
 
 /**
@@ -153,7 +173,12 @@ export function familyMembers<T extends { id: string; created: number | null }>(
   family: string,
 ): T[] {
   return [...models]
-    .filter((m) => m.id.startsWith(family) && !m.id.includes(":") && OPENROUTER_ID.test(m.id))
+    .filter(
+      (m) =>
+        m.id.startsWith(family) &&
+        !m.id.includes(":") &&
+        OPENROUTER_ID.test(m.id),
+    )
     .sort((a, b) => (b.created ?? 0) - (a.created ?? 0));
 }
 
@@ -176,7 +201,11 @@ export function pickMember<T extends { id: string }>(
  * always name the model: a saved model should keep opening that model even
  * after it becomes, or stops being, the default (VIB-113).
  */
-export function modelHref(basePath: string, modelId: string, defaultId?: string): string {
+export function modelHref(
+  basePath: string,
+  modelId: string,
+  defaultId?: string,
+): string {
   return modelId === defaultId ? basePath : `${basePath}?model=${modelId}`;
 }
 
@@ -197,4 +226,92 @@ export function familyLine(inputPrices: readonly (number | null)[]): string {
   return cheapest === 0
     ? `${models} · free options`
     : `${models} · from ${formatUsd(cheapest)} per 1M`;
+}
+
+/** A family page's tier filter (2026-12 tool page redesign). */
+export const MODEL_TIERS = [
+  "Fast",
+  "Mid-range",
+  "Frontier",
+  "Economy",
+] as const;
+export type ModelTier = (typeof MODEL_TIERS)[number];
+
+/**
+ * Where a model sits in its family, from the input price per 1M tokens.
+ *
+ * ponytail: fixed thresholds against December 2026 prices (Haiku $0.40 →
+ * Economy, Fable $1.50 → Fast, Sonnet $2 → Mid-range, Mythos $5+ →
+ * Frontier). Revisit when a family's prices move a band.
+ */
+export function modelTier(inputPerMillion: number | null): ModelTier {
+  if (inputPerMillion === null || inputPerMillion <= 0.5) return "Economy";
+  if (inputPerMillion <= 1.5) return "Fast";
+  if (inputPerMillion < 5) return "Mid-range";
+  return "Frontier";
+}
+
+/** The one-line "best for" a model card shows, by tier. */
+export const TIER_BEST_FOR: Record<ModelTier, string> = {
+  Economy: "High-volume scripts and classification",
+  Fast: "Low-latency UI and autocomplete",
+  "Mid-range": "Daily coding and agent loops",
+  Frontier: "Deep refactoring and long-horizon work",
+};
+
+/** The tasks "What are you building right now?" offers. */
+export const MODEL_USE_CASES = [
+  { id: "fullstack", label: "Full-stack app", hint: "Daily coding and UI" },
+  { id: "refactor", label: "Deep refactor", hint: "The biggest context" },
+  { id: "scripts", label: "Fast scripts", hint: "Lowest token cost" },
+  { id: "vision", label: "Vision and docs", hint: "PDFs and screenshots" },
+] as const;
+export type ModelUseCase = (typeof MODEL_USE_CASES)[number]["id"];
+
+type Recommendable = {
+  id: string;
+  contextLength: number | null;
+  inputs: string[];
+  price: { input: number | null };
+};
+
+/**
+ * The model each task recommends, from live specs rather than a hand-kept
+ * list, so a family's new release is considered the day it lands.
+ *
+ * - Full-stack: the featured model, the one staff picked for the page.
+ * - Deep refactor: the biggest context window, the priciest on a tie.
+ * - Fast scripts: the cheapest input price.
+ * - Vision and docs: reads images and files, the cheapest mid-range one
+ *   first, else any that reads images.
+ *
+ * `models` is the current lineup, newest first; ties go to the newer model.
+ */
+export function recommendModels<T extends Recommendable>(
+  models: readonly T[],
+  featuredId: string,
+): Record<ModelUseCase, string> {
+  const price = (m: T) => m.price.input ?? Infinity;
+  const byContext = [...models].sort(
+    (a, b) =>
+      (b.contextLength ?? 0) - (a.contextLength ?? 0) ||
+      (b.price.input ?? 0) - (a.price.input ?? 0),
+  );
+  const byPrice = [...models].sort((a, b) => price(a) - price(b));
+  const reads = (m: T, kind: string) => m.inputs.includes(kind);
+  const vision =
+    byPrice.find(
+      (m) =>
+        reads(m, "image") &&
+        reads(m, "file") &&
+        modelTier(m.price.input) === "Mid-range",
+    ) ??
+    byPrice.find((m) => reads(m, "image") && reads(m, "file")) ??
+    byPrice.find((m) => reads(m, "image"));
+  return {
+    fullstack: featuredId,
+    refactor: byContext[0]?.id ?? featuredId,
+    scripts: byPrice[0]?.id ?? featuredId,
+    vision: vision?.id ?? featuredId,
+  };
 }

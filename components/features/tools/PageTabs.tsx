@@ -45,11 +45,11 @@ export function PageTabs({ tabs, label }: { tabs: PageTab[]; label: string }) {
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-8">
       <div
         role="tablist"
         aria-label={label}
-        className="border-border flex gap-1 overflow-x-auto border-b [scrollbar-width:none]"
+        className="border-border flex gap-2 overflow-x-auto border-b pb-4 [scrollbar-width:none]"
       >
         {tabs.map((tab, i) => {
           const on = tab.id === active;
@@ -65,10 +65,10 @@ export function PageTabs({ tabs, label }: { tabs: PageTab[]; label: string }) {
               onClick={() => choose(tab.id)}
               onKeyDown={(e) => onKeyDown(e, i)}
               className={cn(
-                "-mb-px inline-flex shrink-0 items-center gap-2 border-b-2 px-4 py-3 text-sm font-medium whitespace-nowrap transition-colors",
+                "inline-flex shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium whitespace-nowrap transition-colors",
                 on
-                  ? "border-primary text-primary"
-                  : "text-muted-foreground hover:text-foreground border-transparent",
+                  ? "bg-primary border-primary text-primary-foreground"
+                  : "bg-card border-border text-muted-foreground hover:text-foreground hover:border-primary",
               )}
             >
               <span aria-hidden className="[&_svg]:size-4.5">

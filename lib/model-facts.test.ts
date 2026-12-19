@@ -8,6 +8,8 @@ import {
   costTier,
   familyLine,
   familyMembers,
+  modelTier,
+  recommendModels,
   formatReleased,
   formatTokens,
   formatUsd,
@@ -54,14 +56,21 @@ test("cost tiers", () => {
 });
 
 test("capabilities come from supported parameters", () => {
-  const [tools, structured, thinking] = capabilities(["tools", "response_format"]);
+  const [tools, structured, thinking] = capabilities([
+    "tools",
+    "response_format",
+  ]);
   assert.equal(tools.supported, true);
   assert.equal(structured.supported, true);
   assert.equal(thinking.supported, false);
 });
 
 test("modalities list text first and keep unknown ones", () => {
-  assert.deepEqual(modalityLabels(["file", "image", "text"]), ["Text", "Images", "Files"]);
+  assert.deepEqual(modalityLabels(["file", "image", "text"]), [
+    "Text",
+    "Images",
+    "Files",
+  ]);
   assert.deepEqual(modalityLabels(["text", "hologram"]), ["Text", "hologram"]);
 });
 
@@ -90,7 +99,11 @@ test("family members are the family's models, newest first, without variants", (
   ];
   assert.deepEqual(
     familyMembers(models, "anthropic/claude").map((m) => m.id),
-    ["anthropic/claude-sonnet-5", "anthropic/claude-opus-5", "anthropic/claude-3-haiku"],
+    [
+      "anthropic/claude-sonnet-5",
+      "anthropic/claude-opus-5",
+      "anthropic/claude-3-haiku",
+    ],
   );
 });
 
@@ -98,7 +111,10 @@ test("a family page shows the requested model, else the featured one, else the n
   const members = [{ id: "a/x-new" }, { id: "a/x-featured" }];
   assert.equal(pickMember(members, "a/x-new", "a/x-featured")?.id, "a/x-new");
   // A stale or hand-typed ?model= falls back rather than 404ing.
-  assert.equal(pickMember(members, "b/elsewhere", "a/x-featured")?.id, "a/x-featured");
+  assert.equal(
+    pickMember(members, "b/elsewhere", "a/x-featured")?.id,
+    "a/x-featured",
+  );
   assert.equal(pickMember(members, undefined, null)?.id, "a/x-new");
   assert.equal(pickMember([], undefined, null), undefined);
 });
@@ -133,4 +149,34 @@ test("family prefixes are vendor/name, without variants or aliases", () => {
   assert.equal(OPENROUTER_FAMILY.test("~anthropic/claude"), false);
   assert.equal(OPENROUTER_FAMILY.test("anthropic/claude:free"), false);
   assert.equal(OPENROUTER_FAMILY.test("../admin"), false);
+});
+
+test("modelTier bands by input price", () => {
+  assert.equal(modelTier(0.4), "Economy");
+  assert.equal(modelTier(1.5), "Fast");
+  assert.equal(modelTier(2), "Mid-range");
+  assert.equal(modelTier(5), "Frontier");
+  assert.equal(modelTier(null), "Economy");
+});
+
+test("recommendModels picks a model per task", () => {
+  const m = (id: string, ctx: number, input: number, inputs = ["text"]) => ({
+    id,
+    contextLength: ctx,
+    inputs,
+    price: { input },
+  });
+  const models = [
+    m("fable", 500_000, 1.5, ["text", "image", "file"]),
+    m("mythos", 2_000_000, 6, ["text", "image", "file"]),
+    m("haiku", 400_000, 0.4, ["text", "image"]),
+    m("sonnet-55", 1_000_000, 2.5, ["text", "image", "file"]),
+    m("sonnet-5", 1_000_000, 2, ["text", "image", "file"]),
+  ];
+  assert.deepEqual(recommendModels(models, "sonnet-5"), {
+    fullstack: "sonnet-5",
+    refactor: "mythos",
+    scripts: "haiku",
+    vision: "sonnet-5",
+  });
 });

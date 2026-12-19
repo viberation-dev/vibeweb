@@ -1,3 +1,4 @@
+import { IconArrowUpRight } from "@tabler/icons-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -169,7 +170,7 @@ export default async function SkillsPage({ searchParams }: Props) {
                 <ResourceCard
                   href={`/tools/${tool.slug}`}
                   title={tool.name}
-                  icon={<ToolIcon tool={tool} className="size-4" />}
+                  icon={<ToolIcon tool={tool} className="size-5" />}
                   eyebrow={tool.skill_category ? skillCategoryLabel(tool.skill_category) : undefined}
                   description={tool.tagline}
                   meta={line || undefined}
@@ -181,21 +182,27 @@ export default async function SkillsPage({ searchParams }: Props) {
                     (allTags.get(tool.id) ?? []).filter((tag) => tag.kind !== "use_case"),
                     skillCardExtras(tool, { withCategory: false }),
                   )}
+                  corner={
+                    <BookmarkButton
+                      targetType="tool"
+                      targetId={tool.id}
+                      bookmarked={bookmarkedIds.has(tool.id)}
+                      returnTo="/skills"
+                      iconOnly
+                      itemName={tool.name}
+                    />
+                  }
                   action={
-                    <>
-                      <BookmarkButton
-                        targetType="tool"
-                        targetId={tool.id}
-                        bookmarked={bookmarkedIds.has(tool.id)}
-                        returnTo="/skills"
-                      />
-                      <Link
-                        href={`/tools/${tool.slug}`}
-                        className={buttonVariants({ variant: "outline", size: "sm" })}
-                      >
-                        Details
-                      </Link>
-                    </>
+                    <Link
+                      href={`/tools/${tool.slug}`}
+                      className={buttonVariants({
+                        variant: "outline",
+                        size: "sm",
+                        className: "rounded-full px-3",
+                      })}
+                    >
+                      Details
+                    </Link>
                   }
                 />
               </li>
@@ -225,25 +232,32 @@ export default async function SkillsPage({ searchParams }: Props) {
                 <li key={tool.id}>
                   <ResourceCard
                     {...toolView(tool, settings)}
-                    icon={<ToolIcon tool={tool} className="size-4" />}
+                    icon={<ToolIcon tool={tool} className="size-5" />}
+                    corner={
+                      <BookmarkButton
+                        targetType="tool"
+                        targetId={tool.id}
+                        bookmarked={bookmarkedIds.has(tool.id)}
+                        returnTo="/skills"
+                        iconOnly
+                        itemName={tool.name}
+                      />
+                    }
                     action={
-                      <>
-                        <BookmarkButton
-                          targetType="tool"
-                          targetId={tool.id}
-                          bookmarked={bookmarkedIds.has(tool.id)}
-                          returnTo="/skills"
-                        />
-                        {/* Through /go, as everywhere: the click is logged before the visitor leaves. */}
-                        <a
-                          href={`/go/${tool.slug}`}
-                          rel="sponsored noopener"
-                          target="_blank"
-                          className={buttonVariants({ variant: "outbound", size: "sm" })}
-                        >
-                          Visit ↗
-                        </a>
-                      </>
+                      /* Through /go, as everywhere: the click is logged before the visitor leaves. */
+                      <a
+                        href={`/go/${tool.slug}`}
+                        rel="sponsored noopener"
+                        target="_blank"
+                        className={buttonVariants({
+                          variant: "outbound-soft",
+                          size: "sm",
+                          className: "rounded-full px-3",
+                        })}
+                      >
+                        Visit
+                        <IconArrowUpRight aria-hidden />
+                      </a>
                     }
                   />
                 </li>

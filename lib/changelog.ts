@@ -55,6 +55,18 @@ export const CHANGELOG_KIND_LABELS: Record<ChangelogKind, string> = {
  */
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    date: "2026-12-17",
+    kind: "added",
+    title: "Compare up to four tools",
+    body: "Tap the compare button on any tool card in the directory, then Compare now to see your picks side by side. Pin a top pick, hide the rows you do not need, show only the differences, and copy or share the table. Tool pages are reorganised into tabs, with the key facts up top.",
+  },
+  {
+    date: "2026-12-15",
+    kind: "improved",
+    title: "A cleaner tools directory",
+    body: "Pick a category from the strip at the top, filter by price and tags from one toolbar, and see each tool's price right under its name. Press / to jump to the search box.",
+  },
+  {
     date: "2026-12-15",
     kind: "added",
     title: "Browse tools by use case",

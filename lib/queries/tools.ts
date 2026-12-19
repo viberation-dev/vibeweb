@@ -290,6 +290,41 @@ export async function getToolsByIds(
   return data;
 }
 
+/** Every tool's slug and name, A to Z: the comparison's add and swap menus. */
+export async function listToolOptions(
+  client: Client,
+): Promise<Pick<Tool, "slug" | "name">[]> {
+  const { data, error } = await client
+    .from("tools")
+    .select("slug, name")
+    .order("name");
+
+  if (error) {
+    throw new Error(`listToolOptions: ${error.message}`);
+  }
+  return data;
+}
+
+/** Tools by slug, in no particular order; unknown slugs are simply absent. */
+export async function getToolsBySlugs(
+  client: Client,
+  slugs: string[],
+): Promise<Tool[]> {
+  if (slugs.length === 0) {
+    return [];
+  }
+
+  const { data, error } = await client
+    .from("tools")
+    .select("*")
+    .in("slug", slugs);
+
+  if (error) {
+    throw new Error(`getToolsBySlugs: ${error.message}`);
+  }
+  return data;
+}
+
 /**
  * Every tool, most recently edited first — the staff editor's list.
  *
@@ -391,11 +426,12 @@ export type ToolWrite = Pick<
   | "badge"
   | "openrouter_family"
   | "openrouter_id"
+  | "model_best_for"
   | "skills_sh_source"
   | "skill_category"
   | "skill_agents_excluded"
->
-  & Partial<Pick<TablesInsert<"tools">, "revised_at" | "revision_note">>;
+> &
+  Partial<Pick<TablesInsert<"tools">, "revised_at" | "revision_note">>;
 
 export async function createTool(
   client: Client,
@@ -440,7 +476,10 @@ export async function updateTool(
  * `surfaced_at` is a generated column so this can be an `.order()` — see the
  * migration's comment on why the expression could not live here.
  */
-export async function listToolsSurfaced(client: Client, limit: number): Promise<Tool[]> {
+export async function listToolsSurfaced(
+  client: Client,
+  limit: number,
+): Promise<Tool[]> {
   const { data, error } = await client
     .from("tools")
     .select("*")
@@ -450,19 +489,25 @@ export async function listToolsSurfaced(client: Client, limit: number): Promise<
     .order("slug", { ascending: true })
     .limit(limit);
 
-  if (error) throw new Error(`listToolsSurfaced: ${error.message}`, { cause: error });
+  if (error)
+    throw new Error(`listToolsSurfaced: ${error.message}`, { cause: error });
   return data ?? [];
 }
 
 /** listTools for the public directory, cached; see publicCached. */
 export const listToolsCached = publicCached("listTools", listTools);
 
-const toolTagEntries = publicCached("toolTagsByIds", async (client, toolIds: string[]) => [
-  ...(await getToolTagsByIds(client, toolIds)),
-]);
+const toolTagEntries = publicCached(
+  "toolTagsByIds",
+  async (client, toolIds: string[]) => [
+    ...(await getToolTagsByIds(client, toolIds)),
+  ],
+);
 
 /** getToolTagsByIds for the public directory, cached; see publicCached. */
-export async function getToolTagsByIdsCached(toolIds: string[]): Promise<Map<string, Tag[]>> {
+export async function getToolTagsByIdsCached(
+  toolIds: string[],
+): Promise<Map<string, Tag[]>> {
   return new Map(await toolTagEntries(toolIds));
 }
 
@@ -492,12 +537,10 @@ export async function setToolUseCases(
     }
   }
   if (tagIds.length) {
-    const { error } = await client
-      .from("tool_tags")
-      .upsert(
-        tagIds.map((tag_id) => ({ tool_id: toolId, tag_id })),
-        { onConflict: "tool_id,tag_id", ignoreDuplicates: true },
-      );
+    const { error } = await client.from("tool_tags").upsert(
+      tagIds.map((tag_id) => ({ tool_id: toolId, tag_id })),
+      { onConflict: "tool_id,tag_id", ignoreDuplicates: true },
+    );
     if (error) {
       throw new Error(`setToolUseCases(${toolId}): ${error.message}`);
     }

@@ -162,21 +162,23 @@ export default async function BookmarksPage({ searchParams }: Props) {
                       eyebrow={view.eyebrow}
                       description={view.description}
                       badges={view.badges}
+                      corner={
+                        <BookmarkButton
+                          targetType={target.targetType}
+                          targetId={bookmark.target_id}
+                          modelId={bookmark.model_id}
+                          bookmarked
+                          returnTo="/account/bookmarks"
+                          iconOnly
+                          itemName={view.title}
+                        />
+                      }
                       action={
-                        <>
-                          <FolderForm
-                            bookmarkId={bookmark.id}
-                            folderName={bookmark.folder_name}
-                            folders={folders}
-                          />
-                          <BookmarkButton
-                            targetType={target.targetType}
-                            targetId={bookmark.target_id}
-                            modelId={bookmark.model_id}
-                            bookmarked
-                            returnTo="/account/bookmarks"
-                          />
-                        </>
+                        <FolderForm
+                          bookmarkId={bookmark.id}
+                          folderName={bookmark.folder_name}
+                          folders={folders}
+                        />
                       }
                     />
                   </li>

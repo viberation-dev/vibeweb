@@ -22,6 +22,11 @@ const buttonVariantsBase = cva(
            colour (lime) is a fill, always paired with its own on-colour. */
         outbound:
           "bg-highlight text-highlight-foreground font-semibold hover:bg-[var(--highlight-hover)]",
+        /* The same off-site link, quiet until hovered: for a grid of cards,
+           where a lime button on every one would shout (2026-12 redesign).
+           Pass `rounded-full` in className: the size sets the radius. */
+        "outbound-soft":
+          "border-border bg-secondary text-foreground hover:border-highlight hover:bg-highlight hover:text-highlight-foreground",
         /* v3 pill CTA (VIB-98/VIB-99). Pair with the `pill` / `pill-sm` size
            and put a <ButtonIcon> first in the children for the inset badge. */
         pill: "bg-primary text-primary-foreground hover:bg-[var(--primary-hover)]",

@@ -16,7 +16,13 @@ import { emailSchema } from "./auth.ts";
  * constant rather than a Postgres enum — it only has to agree with itself.
  * The form's select and the email's subject line both read it from here.
  */
-export const FEEDBACK_KINDS = ["improvement", "feature", "broken", "other"] as const;
+export const FEEDBACK_KINDS = [
+  "improvement",
+  "feature",
+  "broken",
+  "tool",
+  "other",
+] as const;
 export type FeedbackKind = (typeof FEEDBACK_KINDS)[number];
 
 const MESSAGE_MIN = 10;

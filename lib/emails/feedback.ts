@@ -33,6 +33,7 @@ export const KIND_LABELS: Record<FeedbackKind, string> = {
   improvement: "Improvement",
   feature: "Feature idea",
   broken: "Something's broken",
+  tool: "Tool suggestion",
   other: "Feedback",
 };
 

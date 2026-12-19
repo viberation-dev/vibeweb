@@ -1,44 +1,149 @@
+"use client";
+
+import {
+  IconArrowLeft,
+  IconArrowRight,
+  IconExternalLink,
+  IconX,
+} from "@tabler/icons-react";
+import { useRef, useState } from "react";
+
 import { CopyButton } from "@/components/features/walkthroughs/CopyButton";
+import { Button } from "@/components/ui/button";
 import type { Prompt } from "@/lib/queries/prompts";
 
 /**
- * Copyable starter prompts on a tool page (VIB-111). Same block as a walkthrough's
- * prompt step, so a prompt looks and copies the same wherever it appears.
- * Renders nothing when the tool has none.
+ * Starter prompts on a tool page (VIB-111; 2026-12 redesign layout): a card
+ * grid, each with copy and "View full prompt", which opens the prompt in a
+ * native <dialog> with copy and previous / next. The full text is in the
+ * dialog's markup from the start, so it is still on the page without
+ * JavaScript. Renders nothing when the tool has none.
  */
 export function StarterPrompts({ prompts }: { prompts: readonly Prompt[] }) {
-  if (prompts.length === 0) {
-    return null;
-  }
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [index, setIndex] = useState(0);
+
+  if (prompts.length === 0) return null;
+
+  const open = (i: number) => {
+    setIndex(i);
+    dialog.current?.showModal();
+  };
+  const step = (by: number) =>
+    setIndex((i) => (i + by + prompts.length) % prompts.length);
+  const current = prompts[index];
 
   return (
-    <section>
-      <h2 className="font-heading mt-8 text-lg font-medium">Starter prompts</h2>
-      <p className="text-muted-foreground mt-1 text-sm">
+    <section className="flex flex-col gap-4">
+      <p className="text-muted-foreground text-sm">
         Copy one, fill in the brackets, and paste it into your tool.
       </p>
-      <ul className="mt-3 space-y-3">
-        {prompts.map((prompt) => (
-          <li key={prompt.id} className="rounded-lg border">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-2">
-              <p className="text-sm font-medium">
-                {prompt.title}
+      <ul className="grid grid-cols-1 items-stretch gap-4 md:grid-cols-2">
+        {prompts.map((prompt, i) => (
+          <li
+            key={prompt.id}
+            className="bg-card border-border flex h-full flex-col justify-between gap-3 rounded-2xl border p-5"
+          >
+            <div className="flex flex-col gap-2">
+              <div className="flex items-center justify-between gap-2">
                 {prompt.use_case_category ? (
-                  <span className="text-muted-foreground font-normal">
-                    {" "}
-                    · {prompt.use_case_category}
+                  <span className="bg-primary/10 text-primary rounded-sm px-2 py-0.5 text-xs font-medium capitalize">
+                    {prompt.use_case_category}
                   </span>
-                ) : null}
+                ) : (
+                  <span />
+                )}
+                <CopyButton text={prompt.prompt_text} label="Copy" />
+              </div>
+              <h3 className="font-heading font-semibold">{prompt.title}</h3>
+              <p className="text-muted-foreground line-clamp-2 text-sm">
+                {prompt.prompt_text}
               </p>
-              <CopyButton text={prompt.prompt_text} label="Copy prompt" />
             </div>
-            {/* pre-wrap keeps the prompt's own line breaks and indentation. */}
-            <p className="px-4 py-3 font-mono text-sm break-words whitespace-pre-wrap">
-              {prompt.prompt_text}
-            </p>
+            <div className="border-border flex justify-end border-t pt-3">
+              <button
+                type="button"
+                onClick={() => open(i)}
+                className="bg-secondary border-border text-primary hover:border-primary inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors"
+              >
+                <IconExternalLink aria-hidden className="size-4" />
+                View full prompt
+              </button>
+            </div>
           </li>
         ))}
       </ul>
+
+      <dialog
+        ref={dialog}
+        aria-labelledby="prompt-inspector-title"
+        onClick={(event) => {
+          // Clicking the backdrop closes; clicking the panel does not.
+          if (event.target === dialog.current) dialog.current.close();
+        }}
+        className="bg-card text-foreground border-border m-auto w-[min(48rem,calc(100%-2rem))] max-w-none rounded-2xl border p-0 backdrop:bg-black/50"
+      >
+        <div className="flex max-h-[85vh] flex-col">
+          <div className="border-border flex items-start justify-between gap-3 border-b p-5">
+            <div className="min-w-0">
+              <h3
+                id="prompt-inspector-title"
+                className="font-heading text-lg font-semibold"
+              >
+                {current.title}
+              </h3>
+              {current.use_case_category ? (
+                <span className="text-muted-foreground text-sm capitalize">
+                  {current.use_case_category}
+                </span>
+              ) : null}
+            </div>
+            <div className="flex shrink-0 items-center gap-2">
+              <CopyButton text={current.prompt_text} label="Copy prompt" />
+              <button
+                type="button"
+                aria-label="Close prompt"
+                onClick={() => dialog.current?.close()}
+                className="hover:bg-secondary flex size-9 items-center justify-center rounded-full"
+              >
+                <IconX aria-hidden className="size-5" />
+              </button>
+            </div>
+          </div>
+          {/* pre-wrap keeps the prompt's own line breaks and indentation. */}
+          <p className="flex-1 overflow-y-auto p-5 font-mono text-sm break-words whitespace-pre-wrap">
+            {current.prompt_text}
+          </p>
+          <div className="border-border flex items-center justify-between gap-3 border-t p-4">
+            <span className="text-muted-foreground text-sm tabular-nums">
+              {index + 1} of {prompts.length}
+            </span>
+            <div className="flex gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="rounded-full"
+                onClick={() => step(-1)}
+                disabled={prompts.length < 2}
+              >
+                <IconArrowLeft aria-hidden />
+                Previous
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                className="rounded-full"
+                onClick={() => step(1)}
+                disabled={prompts.length < 2}
+              >
+                Next
+                <IconArrowRight aria-hidden />
+              </Button>
+            </div>
+          </div>
+        </div>
+      </dialog>
     </section>
   );
 }

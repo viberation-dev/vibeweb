@@ -7,6 +7,7 @@ import { after } from "next/server";
 import { BookmarkButton } from "@/components/features/bookmarks/BookmarkButton";
 import { ToolIcon } from "@/components/features/tools/ToolIcon";
 import { Fact } from "@/components/features/tools/Fact";
+import { DifficultyBadge } from "@/components/features/resource/DifficultyBadge";
 import { ResourceCard } from "@/components/features/resource/ResourceCard";
 import {
   ModelBrowser,
@@ -19,19 +20,19 @@ import { StarterPrompts } from "@/components/features/tools/StarterPrompts";
 import { ToolLinks } from "@/components/features/tools/ToolLinks";
 import {
   IconAdjustmentsHorizontal,
+  IconArrowRight,
   IconArrowUpRight,
   IconArrowsLeftRight,
   IconBook2,
   IconCircleCheck,
   IconLayoutDashboard,
   IconPlugConnected,
+  IconRoute,
   IconTerminal2,
 } from "@tabler/icons-react";
 
 import { PageTabs, type PageTab } from "@/components/features/tools/PageTabs";
-import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
-import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   getOpenRouterEndpoints,
   getOpenRouterModels,
@@ -73,7 +74,6 @@ import {
   getToolTags,
   incrementToolViews,
   listTools,
-  type Tool,
 } from "@/lib/queries/tools";
 import { toolCategoryLabel } from "@/lib/tool-categories";
 import { platformSummary } from "@/lib/tool-platforms";
@@ -629,72 +629,128 @@ export default async function ToolPage({ params, searchParams }: Props) {
     </div>
   );
 
+  // A guide row (2026-12 redesign): title, a line under it, an arrow.
+  const guideRow = (
+    href: string,
+    title: string,
+    sub: React.ReactNode,
+    icon: React.ReactNode,
+  ) => (
+    <Link
+      href={href}
+      className="bg-card border-border hover:border-primary group flex items-center gap-3 rounded-xl border p-4 transition-colors"
+    >
+      <span className="bg-primary/10 text-primary flex size-9 shrink-0 items-center justify-center rounded-lg [&_svg]:size-5">
+        {icon}
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block font-medium">{title}</span>
+        <span className="text-muted-foreground flex flex-wrap items-center gap-1.5 text-xs">
+          {sub}
+        </span>
+      </span>
+      <IconArrowRight
+        aria-hidden
+        className="text-muted-foreground group-hover:text-primary size-4 shrink-0"
+      />
+    </Link>
+  );
+
   const guidesPanel = (
     <div className="flex flex-col gap-10">
-      {comparisons.length || guides.length ? (
-        <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
-          {guides.length ? (
+      {comparisons.length || guides.length || related.length ? (
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
+          {comparisons.length || guides.length ? (
+            <div className="flex flex-col gap-6">
+              {guides.length ? (
+                <div className="flex flex-col gap-3">
+                  <h2 className="font-heading text-lg font-semibold">
+                    Guided walkthroughs
+                  </h2>
+                  <ul className="flex flex-col gap-2">
+                    {guides.map((walkthrough) => (
+                      <li key={walkthrough.slug}>
+                        {guideRow(
+                          walkthroughHref(walkthrough.slug),
+                          walkthrough.title,
+                          <>
+                            {walkthrough.role_level ? (
+                              <DifficultyBadge level={walkthrough.role_level} />
+                            ) : null}
+                            Hands-on walkthrough
+                          </>,
+                          <IconRoute />,
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
+              {comparisons.length ? (
+                <div className="flex flex-col gap-3">
+                  <h2 className="font-heading text-lg font-semibold">
+                    Head-to-head comparisons
+                  </h2>
+                  <ul className="flex flex-col gap-2">
+                    {comparisons.map((c) => (
+                      <li key={c.id}>
+                        {guideRow(
+                          `/compare/${c.slug}`,
+                          `${c.tool_a.name} vs ${c.tool_b.name}`,
+                          "Editor's comparison",
+                          <IconArrowsLeftRight />,
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
+            </div>
+          ) : null}
+          {related.length ? (
             <div className="flex flex-col gap-3">
-              <h2 className="font-heading text-xl font-semibold">
-                Guided walkthroughs
+              <h2 className="font-heading text-lg font-semibold">
+                {tool.category === "models"
+                  ? "Similar model families"
+                  : `Similar in ${toolCategoryLabel(tool.category)}`}
               </h2>
-              <ul className="flex flex-col gap-3">
-                {guides.map((walkthrough) => (
-                  <li key={walkthrough.slug}>
-                    <ResourceCard
-                      href={walkthroughHref(walkthrough.slug)}
-                      title={walkthrough.title}
-                      eyebrow="Walkthrough"
-                      difficulty={walkthrough.role_level ?? undefined}
-                    />
+              <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                {related.map((other) => (
+                  <li key={other.id}>
+                    <Link
+                      href={`/tools/${other.slug}`}
+                      className="bg-card border-border hover:border-primary flex h-full items-start gap-3 rounded-xl border p-4 transition-colors"
+                    >
+                      <span className="bg-secondary text-primary flex size-9 shrink-0 items-center justify-center rounded-lg has-[img]:bg-white">
+                        <ToolIcon tool={other} className="size-5" />
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block font-medium">{other.name}</span>
+                        {other.tagline ? (
+                          <span className="text-muted-foreground line-clamp-2 text-xs">
+                            {other.tagline}
+                          </span>
+                        ) : null}
+                      </span>
+                    </Link>
                   </li>
                 ))}
               </ul>
             </div>
           ) : null}
-          {comparisons.length ? (
-            <div className="flex flex-col gap-3">
-              <h2 className="font-heading text-xl font-semibold">Compare</h2>
-              <ul className="flex flex-col gap-3">
-                {comparisons.map((c) => (
-                  <li key={c.id}>
-                    <ResourceCard
-                      href={`/compare/${c.slug}`}
-                      title={`${c.tool_a.name} vs ${c.tool_b.name}`}
-                      eyebrow="Comparison"
-                    />
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ) : null}
-        </div>
-      ) : null}
-      {related.length ? (
-        <div className="flex flex-col gap-3">
-          <h2 className="font-heading text-xl font-semibold">
-            Similar in {toolCategoryLabel(tool.category)}
-          </h2>
-          <ul className="grid grid-cols-2 gap-3 md:grid-cols-4">
-            {related.map((other) => (
-              <li key={other.id}>
-                <RelatedCard tool={other} />
-              </li>
-            ))}
-          </ul>
         </div>
       ) : null}
       {reading.length ? (
         <div className="flex flex-col gap-3">
           <div className="flex items-baseline justify-between gap-2">
-            <h2 className="font-heading text-xl font-semibold">
+            <h2 className="font-heading text-lg font-semibold">
               Related reading
             </h2>
             <span className="text-muted-foreground text-xs">
               {reading.length} {reading.length === 1 ? "article" : "articles"}
             </span>
           </div>
-          <ul className="grid gap-3 md:grid-cols-2">
+          <ul className="grid gap-4 md:grid-cols-2">
             {reading.map((item) => (
               <li key={item.id}>
                 <ResourceCard {...contentView(item)} />
@@ -720,7 +776,11 @@ export default async function ToolPage({ params, searchParams }: Props) {
             label: "Apps & integrations",
             icon: <IconPlugConnected />,
             panel: (
-              <ToolLinks outgoing={links.outgoing} incoming={links.incoming} />
+              <ToolLinks
+                name={tool.name}
+                outgoing={links.outgoing}
+                incoming={links.incoming}
+              />
             ),
           },
         ]
@@ -957,28 +1017,5 @@ export default async function ToolPage({ params, searchParams }: Props) {
         <PageTabs label={`${tool.name} sections`} tabs={tabs} />
       </div>
     </main>
-  );
-}
-
-function RelatedCard({ tool }: { tool: Tool }) {
-  return (
-    <Card className="hover:bg-muted/40 relative h-full transition-colors">
-      <CardHeader>
-        <CardTitle className="text-base">
-          <Link
-            href={`/tools/${tool.slug}`}
-            className="outline-none after:absolute after:inset-0"
-          >
-            {tool.name}
-          </Link>
-        </CardTitle>
-        {tool.tagline ? (
-          <p className="text-muted-foreground mt-1 text-sm">{tool.tagline}</p>
-        ) : null}
-        <Badge variant="secondary" className="mt-2 w-fit">
-          {toolCategoryLabel(tool.category)}
-        </Badge>
-      </CardHeader>
-    </Card>
   );
 }

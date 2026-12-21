@@ -1,9 +1,28 @@
 import type { NextRequest } from "next/server";
 
-import { updateSession } from "@/lib/integrations/supabase/middleware";
+import {
+  hasAuthCookie,
+  updateSession,
+} from "@/lib/integrations/supabase/middleware";
 
 export async function middleware(request: NextRequest) {
-  return updateSession(request);
+  return updateSession(request, cachedRoute(request));
+}
+
+/**
+ * `/` with an auth cookie is served by /home, the member homepage, with the
+ * URL and `?feed=` kept. Without one it stays /, which renders the same for
+ * everyone and so is cached. Reading the session on / itself would run a
+ * server function on every hit, which is what used up the hosting allowance.
+ * (/tools is cached the same way, by rewrites in next.config.)
+ */
+function cachedRoute(request: NextRequest): URL | undefined {
+  if (request.nextUrl.pathname !== "/" || !hasAuthCookie(request)) {
+    return undefined;
+  }
+  const url = request.nextUrl.clone();
+  url.pathname = "/home";
+  return url;
 }
 
 export const config = {

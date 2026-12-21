@@ -55,6 +55,12 @@ export const CHANGELOG_KIND_LABELS: Record<ChangelogKind, string> = {
  */
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    date: "2026-12-22",
+    kind: "improved",
+    title: "A clearer walkthrough page",
+    body: "Walkthroughs now show every step as a card you can jump to, keep each step's checklist beside the instructions, and put each prompt and its follow-up in one place.",
+  },
+  {
     date: "2026-12-21",
     kind: "improved",
     title: "Saved tools, quick view and several tags at once",

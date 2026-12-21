@@ -58,7 +58,11 @@ export function hasFreeTier(pricingTier: string | null): boolean {
 
 /** The pricing filters the directory offers, and what each matches. */
 export const PRICING_FILTERS = [
-  { value: "free", label: "Free tier", tiers: FREE_TIERS },
+  // The 2026-12 directory redesign splits the free side in two, so each
+  // tier sits under exactly one option. Every option here still agrees with
+  // the "Free tier" fact: free and freemium are free, paid is not.
+  { value: "free", label: "Free & OSS", tiers: ["Free", "Open source"] },
+  { value: "freemium", label: "Freemium", tiers: ["Freemium"] },
   { value: "paid", label: "Paid", tiers: ["Paid"] },
 ] as const;
 

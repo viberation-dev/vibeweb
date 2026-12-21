@@ -5,14 +5,16 @@ import { fromToolsListingPath, toolsListingRewrites } from "./tools-url.ts";
 
 test("one rewrite per filter set, and none of them serves a search", () => {
   const rules = toolsListingRewrites();
-  assert.equal(rules.length, 32);
+  assert.equal(rules.length, 64);
   assert.ok(rules.every((r) => r.missing.some((m) => m.key === "q")));
   assert.equal(rules[0].destination, "/tools/directory");
   assert.equal(rules[0].has.length, 0);
   // A slash would split the value across path segments, so it is not cached.
   const value = new RegExp(`^${rules[1].has[0].value}$`);
   assert.ok(value.test("ides") && !value.test("a/b"));
-  assert.equal(rules[31].destination, "/tools/directory/category/:category/tag/:tag/sort/:sort/pricing/:pricing/page/:page");
+  // Every filter must be listed, or /tools?use=x matches the unfiltered rule.
+  assert.ok(rules[0].missing.some((m) => m.key === "use"));
+  assert.equal(rules[63].destination, "/tools/directory/category/:category/tag/:tag/use/:use/sort/:sort/pricing/:pricing/page/:page");
 });
 
 test("the listing path reads back into the filters, unknown keys dropped", () => {

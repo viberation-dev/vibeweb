@@ -1,5 +1,6 @@
 import { after, type NextRequest, NextResponse } from "next/server";
 
+import { landingPath } from "@/lib/app-role";
 import { exchangeCodeForSession } from "@/lib/integrations/supabase/auth";
 import { createClient } from "@/lib/integrations/supabase/server";
 import { getCurrentProfile } from "@/lib/queries/profiles";
@@ -51,5 +52,5 @@ export async function GET(request: NextRequest) {
   const isNew =
     profile && !profile.onboarding_completed && Date.now() - Date.parse(profile.created_at) < 10 * 60_000;
 
-  return NextResponse.redirect(`${origin}${isNew ? "/onboarding" : next}`);
+  return NextResponse.redirect(`${origin}${isNew ? "/onboarding" : landingPath(profile?.app_role, next)}`);
 }

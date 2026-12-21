@@ -561,6 +561,7 @@ export type Database = {
       }
       site_settings: {
         Row: {
+          ad_slots: Json
           badge_new_days: number
           badge_popular_views: number
           design_token_defaults: Json
@@ -570,6 +571,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          ad_slots?: Json
           badge_new_days?: number
           badge_popular_views?: number
           design_token_defaults?: Json
@@ -579,6 +581,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          ad_slots?: Json
           badge_new_days?: number
           badge_popular_views?: number
           design_token_defaults?: Json
@@ -823,6 +826,7 @@ export type Database = {
           id: string
           is_affiliate: boolean
           key_facts: Json
+          model_best_for: Json
           name: string
           openrouter_family: string | null
           openrouter_id: string | null
@@ -853,6 +857,7 @@ export type Database = {
           id?: string
           is_affiliate?: boolean
           key_facts?: Json
+          model_best_for?: Json
           name: string
           openrouter_family?: string | null
           openrouter_id?: string | null
@@ -883,6 +888,7 @@ export type Database = {
           id?: string
           is_affiliate?: boolean
           key_facts?: Json
+          model_best_for?: Json
           name?: string
           openrouter_family?: string | null
           openrouter_id?: string | null
@@ -1140,7 +1146,7 @@ export type Database = {
         | "security"
         | "marketing_content"
         | "documents_office"
-      tag_kind: "facet" | "audience" | "pricing"
+      tag_kind: "facet" | "audience" | "pricing" | "use_case"
       target_kind: "tool" | "content" | "prompt" | "collection" | "wizard"
       tool_badge: "new" | "popular"
       tool_category:
@@ -1329,7 +1335,7 @@ export const Constants = {
         "marketing_content",
         "documents_office",
       ],
-      tag_kind: ["facet", "audience", "pricing"],
+      tag_kind: ["facet", "audience", "pricing", "use_case"],
       target_kind: ["tool", "content", "prompt", "collection", "wizard"],
       tool_badge: ["new", "popular"],
       tool_category: [

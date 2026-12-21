@@ -81,7 +81,10 @@ test("members never see roadmap items; super admins see the full sidebar", () =>
   const member = sidebarGroupsFor(false);
   assert.ok(member.every((group) => group.items.length && group.items.every((item) => !item.disabled)));
   assert.ok(!member.some((group) => group.label === "Later"));
-  assert.equal(sidebarGroupsFor(true), SIDEBAR_GROUPS);
+  const admin = sidebarGroupsFor(true);
+  assert.deepEqual(admin.slice(0, -1), [...SIDEBAR_GROUPS]);
+  assert.equal(admin.at(-1)!.label, "Admin");
+  assert.ok(!member.some((group) => group.label === "Admin"));
 });
 test("the Directory is grouped like the All tools modal", () => {
   const directory = SIDEBAR_GROUPS.find((group) => group.label === "Directory · 17")!;
@@ -98,4 +101,10 @@ test("an unknown sidebar mode cookie falls back to expand-on-hover", () => {
 test("the sidebar's first group links to What's new", () => {
   const first = SIDEBAR_GROUPS[0].items.map((item) => item.href);
   assert.deepEqual(first, ["/", "/new", "/account/bookmarks"]);
+});
+
+test("the admin dashboard does not light up on every editor", () => {
+  assert.ok(active("/admin", "", "/admin"));
+  assert.equal(active("/admin/tools", "", "/admin"), false);
+  assert.ok(active("/admin/tools/123", "", "/admin/tools"));
 });

@@ -142,11 +142,13 @@ export default async function LearnPage({ searchParams }: Props) {
                     badges={view.badges}
                     difficulty={view.difficulty}
                     meta={view.meta}
-                    action={
+                    corner={
                       <BookmarkButton
                         targetType={view.targetType}
                         targetId={view.id}
                         returnTo={returnTo}
+                        iconOnly
+                        itemName={view.title}
                       />
                     }
                   />

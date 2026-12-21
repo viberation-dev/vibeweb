@@ -55,6 +55,37 @@ export const CHANGELOG_KIND_LABELS: Record<ChangelogKind, string> = {
  */
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    date: "2026-12-17",
+    kind: "added",
+    title: "Compare up to four tools",
+    body: "Tap the compare button on any tool card in the directory, then Compare now to see your picks side by side. Pin a top pick, hide the rows you do not need, show only the differences, and copy or share the table. Tool pages are reorganised into tabs, with the key facts up top.",
+  },
+  {
+    date: "2026-12-15",
+    kind: "improved",
+    title: "A cleaner tools directory",
+    body: "Pick a category from the strip at the top, filter by price and tags from one toolbar, and see each tool's price right under its name. Press / to jump to the search box.",
+  },
+  {
+    date: "2026-12-15",
+    kind: "added",
+    title: "Browse tools by use case",
+    body: "The tools directory has a new Use case filter. Pick Marketing & Growth, Design & UX, Agent Workflows or one of 11 others to see only the skills, MCP servers and tools made for that job.",
+    feature: true,
+  },
+  {
+    date: "2026-12-15",
+    kind: "improved",
+    title: "Search finds what is inside a guide",
+    body: "Search used to read only a guide's title and its one-paragraph summary, so a section about context windows or read-only mode was invisible unless the title happened to say so. It now reads the whole guide: every heading, paragraph, prompt and command.",
+  },
+  {
+    date: "2026-12-13",
+    kind: "improved",
+    title: "Ads, and an updated privacy policy",
+    body: "The site now shows ads from Google AdSense, which keeps it free. The blog and tool pages carry a few clearly labelled ad spaces. The privacy policy explains the cookies Google uses and how to turn off personalised ads.",
+  },
+  {
     date: "2026-10-14",
     kind: "added",
     title: "A Complete depth for the agency walkthrough",

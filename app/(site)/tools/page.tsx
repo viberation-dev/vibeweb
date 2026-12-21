@@ -21,3 +21,4 @@ export async function generateMetadata({
 export default async function ToolsPage({ searchParams }: Props) {
   return <ToolsDirectory params={await searchParams} />;
 }
+

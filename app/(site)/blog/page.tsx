@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { AdSlot } from "@/components/features/ads/AdSlot";
 import { DirectoryPager } from "@/components/features/resource/DirectoryPager";
 import { toPageNumber } from "@/lib/pagination";
 import { listContentCached } from "@/lib/queries/content";
@@ -86,6 +87,7 @@ export default async function BlogPage({ searchParams }: Props) {
               </li>
             ))}
           </ul>
+          <AdSlot id="blog-index-list" className="mt-10" />
           <DirectoryPager
             page={current}
             pageCount={pageCount}

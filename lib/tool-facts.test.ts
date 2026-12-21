@@ -53,7 +53,7 @@ test("a Set of slugs works as well as an array", () => {
 test("the free-tier filter and the free-tier fact agree", () => {
   // A filter that disagreed with the fact on the page it links to would be
   // worse than either alone, so both read FREE_TIERS.
-  for (const tier of tiersFor("free")) {
+  for (const tier of [...tiersFor("free"), ...tiersFor("freemium")]) {
     assert.ok(hasFreeTier(tier), `${tier} should count as free`);
   }
   for (const tier of tiersFor("paid")) {
@@ -73,6 +73,7 @@ test("every pricing_tier in the seed is covered by exactly one filter", () => {
 
 test("an unrecognised ?pricing= is dropped rather than guessed", () => {
   assert.equal(toPricingFilter("free"), "free");
+  assert.equal(toPricingFilter("freemium"), "freemium");
   assert.equal(toPricingFilter("paid"), "paid");
   assert.equal(toPricingFilter(undefined), undefined);
   assert.equal(toPricingFilter("cheap"), undefined);

@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { SkillCategoryIcon } from "@/components/features/skills/SkillCategoryIcon";
 import { buttonVariants } from "@/components/ui/button";
+import type { Tag } from "@/lib/queries/tags";
 import {
   SKILL_AGENTS,
   SKILL_CATEGORIES,
@@ -18,6 +19,8 @@ type Props = {
   counts: Map<SkillCategory, number>;
   /** GitHub owners with at least one listed skill, alphabetical. */
   creators: string[];
+  /** Use cases at least one listed skill has, alphabetical. */
+  useCases: Tag[];
 };
 
 /**
@@ -25,8 +28,8 @@ type Props = {
  * select. Links and a GET form, never client state, so every filtered view
  * has a URL and the page stays server-rendered, like the tools directory.
  */
-export function SkillFilters({ filters, counts, creators }: Props) {
-  const active = Boolean(filters.category || filters.agent || filters.creator);
+export function SkillFilters({ filters, counts, creators, useCases }: Props) {
+  const active = Boolean(filters.category || filters.agent || filters.creator || filters.use);
   const categories = SKILL_CATEGORIES.filter(
     (category) => counts.has(category.value) || category.value === filters.category,
   );
@@ -56,6 +59,34 @@ export function SkillFilters({ filters, counts, creators }: Props) {
                     </span>
                     <span className="min-w-0 flex-1 truncate font-bold tracking-tight">{category.label}</span>
                     <span className="text-muted-foreground text-sm">{counts.get(category.value) ?? 0}</span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+      ) : null}
+
+      {useCases.length ? (
+        <nav aria-label="Use case">
+          <p className="text-muted-foreground mb-2 text-xs font-bold tracking-widest uppercase">Use case</p>
+          <ul className="flex flex-wrap gap-2">
+            {useCases.map((useCase) => {
+              const selected = filters.use === useCase.slug;
+              return (
+                <li key={useCase.id}>
+                  <Link
+                    href={skillsHref({ ...filters, use: selected ? undefined : useCase.slug })}
+                    aria-current={selected ? "page" : undefined}
+                    scroll={false}
+                    className={cn(
+                      "inline-flex rounded-full border px-3 py-1 text-sm transition-colors",
+                      selected
+                        ? "border-primary bg-primary/10 text-foreground font-medium"
+                        : "text-muted-foreground hover:bg-muted/40 hover:text-foreground",
+                    )}
+                  >
+                    {useCase.name}
                   </Link>
                 </li>
               );
@@ -114,6 +145,7 @@ export function SkillFilters({ filters, counts, creators }: Props) {
             </label>
             {filters.category ? <input type="hidden" name="category" value={filters.category} /> : null}
             {filters.agent ? <input type="hidden" name="agent" value={filters.agent} /> : null}
+            {filters.use ? <input type="hidden" name="use" value={filters.use} /> : null}
             <button type="submit" className={buttonVariants({ variant: "outline", size: "sm" })}>
               Apply
             </button>

@@ -9,6 +9,7 @@
 export function toolsHref(params: {
   category?: string;
   tag?: string;
+  use?: string;
   sort?: string;
   q?: string;
   pricing?: string;
@@ -18,6 +19,7 @@ export function toolsHref(params: {
 
   if (params.category) search.set("category", params.category);
   if (params.tag) search.set("tag", params.tag);
+  if (params.use) search.set("use", params.use);
   if (params.sort) search.set("sort", params.sort);
   if (params.q) search.set("q", params.q);
   if (params.pricing) search.set("pricing", params.pricing);
@@ -32,7 +34,7 @@ export function toolsHref(params: {
  * they take in its path. `q` is not among them: every search is different,
  * so caching it would only fill the cache.
  */
-export const CACHED_FILTERS = ["category", "tag", "sort", "pricing", "page"] as const;
+export const CACHED_FILTERS = ["category", "tag", "use", "sort", "pricing", "page"] as const;
 
 /**
  * next.config rewrites that serve /tools?… from /tools/directory/…, one

@@ -5,6 +5,7 @@ import {
   IconBookmark,
   IconChevronDown,
   IconSearch,
+  IconShieldCheck,
 } from "@tabler/icons-react";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
@@ -13,6 +14,7 @@ import { SignOutButton } from "@/components/features/auth/SignOutButton";
 import { Logo } from "@/components/features/nav/Logo";
 import { Avatar } from "@/components/features/profile/Avatar";
 import { ThemeToggle } from "@/components/features/nav/ThemeToggle";
+import { Badge } from "@/components/ui/badge";
 import { TextSize } from "@/components/ui/text-size";
 import { TOOL_CATEGORIES } from "@/lib/tool-categories";
 import { toolsHref } from "@/lib/tools-url";
@@ -38,10 +40,13 @@ const ACCOUNT_MENU = [
 export function SiteHeader({
   name,
   avatarSrc,
+  staffLabel = null,
 }: {
   /** What the avatar's initials come from. */
   name: string;
   avatarSrc: string | null;
+  /** Set for staff: shows a role badge linking to the staff dashboard. */
+  staffLabel?: string | null;
 }) {
   const input = useRef<HTMLInputElement>(null);
 
@@ -127,6 +132,17 @@ export function SiteHeader({
       */}
       <TextSize className="hidden shrink-0 sm:inline-flex" />
 
+      {staffLabel && (
+        <Badge
+          variant="highlight"
+          render={<Link href="/admin" title="Staff dashboard" />}
+          className="shrink-0"
+        >
+          <IconShieldCheck aria-hidden data-icon="inline-start" />
+          {staffLabel}
+        </Badge>
+      )}
+
       <Link
         href="/account/bookmarks"
         aria-label="Saved"
@@ -156,6 +172,14 @@ export function SiteHeader({
           <Avatar name={name} src={avatarSrc} className="size-7 text-[10px]" />
         </summary>
         <div className="bg-background absolute right-0 z-20 mt-2 w-48 rounded-md border p-1 shadow-md">
+          {staffLabel && (
+            <div className="mb-1 border-b pb-1">
+              <p className="text-muted-foreground px-2 pt-1 text-xs">Signed in as {staffLabel}</p>
+              <Link href="/admin" className="hover:bg-accent block rounded px-2 py-1.5 text-sm font-medium">
+                Staff dashboard
+              </Link>
+            </div>
+          )}
           <ul>
             {ACCOUNT_MENU.map((item) => (
               <li key={item.href}>

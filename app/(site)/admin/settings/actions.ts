@@ -10,6 +10,7 @@ import {
   parseDesignTokens,
   type DesignState,
 } from "@/lib/design-tokens";
+import { adSlotsFromForm } from "@/lib/ad-slots";
 import { createClient } from "@/lib/integrations/supabase/server";
 import type { Profile } from "@/lib/queries/profiles";
 import {
@@ -20,6 +21,7 @@ import {
   updateSiteSettings,
   type SiteSettings,
 } from "@/lib/queries/settings";
+import { isSuperAdmin } from "@/lib/app-role";
 import { requireStaff } from "@/lib/staff";
 import { siteSettingsSchema } from "@/lib/validation/settings";
 
@@ -72,6 +74,7 @@ export async function saveSettingsAction(
   formData: FormData,
 ): Promise<SettingsFormState> {
   const staff = await requireStaff("/admin/settings");
+  if (!isSuperAdmin(staff.app_role)) return { error: "Only a super admin can change site settings." };
 
   const parsed = siteSettingsSchema.safeParse({
     tool_badge_mode: formData.get("tool_badge_mode"),
@@ -114,6 +117,7 @@ export async function saveSettingsAction(
  */
 export async function restoreDesignAction(formData: FormData): Promise<void> {
   const staff = await requireStaff("/admin/settings");
+  if (!isSuperAdmin(staff.app_role)) throw new Error("Only a super admin can change site settings.");
   const id = z.coerce.number().int().positive().parse(formData.get("id"));
 
   const client = await createClient();
@@ -137,4 +141,25 @@ export async function restoreDesignAction(formData: FormData): Promise<void> {
     design_token_defaults: after.defaults,
   });
   await recordDesignChange(client, staff, before, after, "Restored. ");
+}
+
+/**
+ * Switch hand-placed ad units on or off. Super admins only, like the rest of
+ * this page. A plain admin with a stale tab gets a form error, not a 404. The `site_settings_write`
+ * policy still allows any staff, so this check is the app's, not the
+ * database's.
+ */
+export async function saveAdSlotsAction(
+  _previous: SettingsFormState,
+  formData: FormData,
+): Promise<SettingsFormState> {
+  const staff = await requireStaff("/admin/settings");
+  if (!isSuperAdmin(staff.app_role)) return { error: "Only a super admin can change site settings." };
+
+  const client = await createClient();
+  await updateSiteSettings(client, { ad_slots: adSlotsFromForm(formData) });
+
+  revalidatePath("/blog", "layout");
+  revalidatePath("/tools", "layout");
+  return { saved: true };
 }

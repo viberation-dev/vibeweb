@@ -3,7 +3,6 @@ import type { ReactNode } from "react";
 
 import { DifficultyBadge } from "@/components/features/resource/DifficultyBadge";
 import { Badge } from "@/components/ui/badge";
-import { TagPill } from "@/components/ui/tag-pill";
 import type { RoleLevel } from "@/lib/role-level";
 import { cn } from "@/lib/utils";
 
@@ -42,9 +41,17 @@ export type ResourceCardProps = {
    * colour in every theme (readme "Colour").
    */
   difficulty?: RoleLevel;
-  /** Quiet text beside the badges — a count, a date. */
+  /** Quiet text under the title — a count, a date, a star count. */
   meta?: string;
-  /** Controls in a footer — a bookmark toggle, a folder picker. */
+  /**
+   * A fact under the title, before the flag and meta: the directory's
+   * pricing badge. A node rather than a string so the caller decides its
+   * colour; this card does not know what a pricing tier is.
+   */
+  subtitle?: ReactNode;
+  /** The top-right control: an icon-only bookmark toggle. */
+  corner?: ReactNode;
+  /** Controls on the footer's right — Visit, Details, a folder picker. */
   action?: ReactNode;
   /**
    * Extra classes on the card itself. The motion utilities live here rather
@@ -62,11 +69,9 @@ export type ResourceCardProps = {
  * across the site and there is one place to change how a listed item looks
  * (§34).
  *
- * Drawn on the v3 soft surface since VIB-126. It was a bordered shadcn Card,
- * which was the last outlined box left once the account screens moved onto
- * panels — a bordered card sitting inside a soft panel reads as two systems
- * arguing. Hover lightens toward the accent rather than the muted grey, the
- * same move the category tiles make.
+ * Outlined white card since the 2026-12 listing redesign, which reverses
+ * VIB-126's soft surface: icon tile, title and its facts in the header, the
+ * bookmark in the top-right corner, tags and actions in a ruled footer.
  */
 export function ResourceCard({
   href,
@@ -79,85 +84,111 @@ export function ResourceCard({
   flag,
   difficulty,
   meta,
+  subtitle,
+  corner,
   action,
   className,
 }: ResourceCardProps) {
+  const facts = subtitle || flag || difficulty || meta;
+
   return (
-    <div
+    <article
       className={cn(
-        "bg-secondary focus-within:ring-ring hover:bg-primary/10 relative flex h-full flex-col rounded-[1.125rem] p-6 transition-colors focus-within:ring-2",
+        // The 2026-12 listing redesign: a white card on the paper background,
+        // outlined, and the outline darkens on hover rather than the fill
+        // changing. The motion utilities still come in through className.
+        "bg-card border-border hover:border-muted-foreground/40 focus-within:ring-ring relative flex h-full flex-col gap-4 rounded-2xl border p-6 transition-colors focus-within:ring-2",
         className,
       )}
     >
-      {eyebrow && !inlineEyebrow ? (
-        <span className="text-muted-foreground text-xs font-bold tracking-widest uppercase">
-          {eyebrow}
-        </span>
-      ) : null}
-
-      <h3
-        className={cn(
-          "font-heading flex items-center gap-2.5 text-lg font-bold tracking-tight",
-          // Two lines at most: "Tailwind CSS IntelliSense" must not push the
-          // description down a row while its neighbours stay put.
-          "[&>a]:line-clamp-2",
-          eyebrow && !inlineEyebrow && "mt-2.5",
-        )}
-      >
-        {icon ? (
-          <span className="bg-primary text-primary-foreground flex size-8 shrink-0 items-center justify-center rounded-lg has-[img]:bg-white">
-            {icon}
-          </span>
-        ) : null}
-        {/*
-          The link covers the card via ::after so the whole card is clickable,
-          while the accessible name and keyboard focus stay on real link text.
-        */}
-        <Link href={href} className="outline-none after:absolute after:inset-0">
-          {title}
-        </Link>
-        {eyebrow && inlineEyebrow ? (
-          /*
-            shrink-0 so the label survives a long title rather than being
-            squeezed to nothing — it is the part that disambiguates.
-            self-baseline sits it on the title's first line, so a title that
-            wraps to two lines does not leave it floating in the middle.
-          */
-          <span className="text-muted-foreground shrink-0 self-baseline text-xs font-bold tracking-widest uppercase">
+      <div className="flex flex-col gap-3">
+        {eyebrow && !inlineEyebrow ? (
+          <span className="text-muted-foreground text-xs font-bold tracking-widest uppercase">
             {eyebrow}
           </span>
         ) : null}
-      </h3>
 
-      {description ? (
-        <p className="text-muted-foreground mt-2.5 line-clamp-2 min-h-[2lh] text-sm leading-relaxed">
-          {description}
-        </p>
-      ) : null}
-
-      {badges?.length || flag || difficulty || meta ? (
-        <div className="mt-4 flex min-h-7 flex-wrap items-center gap-2">
-          {flag ? <Badge variant="highlight">{flag}</Badge> : null}
-          {difficulty ? <DifficultyBadge level={difficulty} /> : null}
-          {badges?.map((badge) => (
-            <TagPill key={badge}>{badge}</TagPill>
-          ))}
-          {meta ? (
-            <span className="text-muted-foreground text-xs">{meta}</span>
+        <header className="flex items-start justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-3">
+            {icon ? (
+              <span className="bg-secondary border-border text-primary flex size-10 shrink-0 items-center justify-center rounded-xl border has-[img]:bg-white [&_svg]:size-5">
+                {icon}
+              </span>
+            ) : null}
+            <div className="flex min-w-0 flex-col gap-1">
+              <h3 className="font-heading flex items-baseline gap-2 text-base leading-snug font-semibold tracking-tight">
+                {/*
+                  The link covers the card via ::after so the whole card is
+                  clickable, while the accessible name and keyboard focus stay
+                  on real link text. Two lines at most, so a long name does not
+                  push the description down a row while its neighbours stay put.
+                */}
+                <Link
+                  href={href}
+                  className="hover:text-primary line-clamp-2 outline-none after:absolute after:inset-0"
+                >
+                  {title}
+                </Link>
+                {eyebrow && inlineEyebrow ? (
+                  /*
+                    shrink-0 so the label survives a long title rather than
+                    being squeezed to nothing — it is the part that
+                    disambiguates "Grok" the app from "Grok" the models.
+                  */
+                  <span className="text-muted-foreground shrink-0 text-xs font-bold tracking-widest uppercase">
+                    {eyebrow}
+                  </span>
+                ) : null}
+              </h3>
+              {facts ? (
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {subtitle}
+                  {flag ? <Badge variant="highlight">{flag}</Badge> : null}
+                  {difficulty ? <DifficultyBadge level={difficulty} /> : null}
+                  {meta ? (
+                    <span className="text-muted-foreground text-xs tabular-nums">
+                      {meta}
+                    </span>
+                  ) : null}
+                </div>
+              ) : null}
+            </div>
+          </div>
+          {/* z-10 lifts it above the link's covering ::after. */}
+          {corner ? (
+            <div className="relative z-10 -mt-1 -mr-1">{corner}</div>
           ) : null}
-        </div>
-      ) : null}
+        </header>
 
-      {action ? (
+        {description ? (
+          <p className="text-muted-foreground line-clamp-2 min-h-[2lh] text-sm leading-relaxed text-pretty">
+            {description}
+          </p>
+        ) : null}
+      </div>
+
+      {badges?.length || action ? (
         /*
           z-10 lifts the footer above the link's covering ::after — without it
           the card-wide click target would swallow every control in here.
           mt-auto keeps it on the bottom edge however tall the card grows.
         */
-        <div className="relative z-10 mt-auto flex flex-wrap items-center justify-between gap-2 pt-6">
-          {action}
-        </div>
+        <footer className="border-border relative z-10 mt-auto flex items-center justify-between gap-2 border-t pt-3">
+          <div className="flex min-w-0 flex-wrap items-center gap-1">
+            {badges?.map((badge) => (
+              <span
+                key={badge}
+                className="bg-secondary text-muted-foreground rounded-md px-2 py-0.5 text-xs font-medium first-letter:uppercase"
+              >
+                {badge}
+              </span>
+            ))}
+          </div>
+          {action ? (
+            <div className="flex shrink-0 items-center gap-2">{action}</div>
+          ) : null}
+        </footer>
       ) : null}
-    </div>
+    </article>
   );
 }

@@ -4,7 +4,7 @@ import { Suspense, useEffect, useState } from "react";
 
 import { AppSidebar } from "@/components/features/nav/AppSidebar";
 import { SiteHeader } from "@/components/features/nav/SiteHeader";
-import { isSuperAdmin } from "@/lib/app-role";
+import { isSuperAdmin, staffLabel } from "@/lib/app-role";
 import { createClient } from "@/lib/integrations/supabase/client";
 import {
   SIDEBAR_CLOSED_COOKIE,
@@ -19,7 +19,9 @@ import { getProfile } from "@/lib/queries/profiles";
 type Member = {
   name: string;
   avatarSrc: string | null;
-  isStaff: boolean;
+  isSuperAdmin: boolean;
+  /** "Super Admin" / "Admin" for staff, null for members. */
+  staffLabel: string | null;
   sidebarMode: SidebarMode;
   sidebarClosed: string[];
 };
@@ -80,7 +82,8 @@ export function SiteChrome({
       setMember({
         name: answers?.display_name ?? profile?.username ?? email ?? "?",
         avatarSrc: avatarUrl(supabase, profile?.avatar_path ?? null),
-        isStaff: profile ? isSuperAdmin(profile.app_role) : false,
+        isSuperAdmin: profile ? isSuperAdmin(profile.app_role) : false,
+        staffLabel: staffLabel(profile?.app_role),
         sidebarMode: toSidebarMode(readCookie(SIDEBAR_MODE_COOKIE)),
         sidebarClosed:
           readCookie(SIDEBAR_CLOSED_COOKIE)?.split(",").filter(Boolean) ?? [],
@@ -105,7 +108,11 @@ export function SiteChrome({
   return (
     <>
       {member ? (
-        <SiteHeader name={member.name} avatarSrc={member.avatarSrc} />
+        <SiteHeader
+          name={member.name}
+          avatarSrc={member.avatarSrc}
+          staffLabel={member.staffLabel}
+        />
       ) : (
         <div data-visitor-chrome className="contents">
           {visitorHeader}
@@ -130,7 +137,7 @@ export function SiteChrome({
             }
           >
             <AppSidebar
-              showRoadmap={member.isStaff}
+              showRoadmap={member.isSuperAdmin}
               initialMode={member.sidebarMode}
               initialClosed={member.sidebarClosed}
               newHrefs={newWalkthrough ? ["/walkthroughs"] : []}

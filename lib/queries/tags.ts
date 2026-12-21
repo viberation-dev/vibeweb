@@ -141,5 +141,10 @@ export async function listPopularTags(
   );
 }
 
+/** The use cases (Marketing & Growth, Design & UX…), alphabetical, cached. */
+export const listUseCasesCached = publicCached("listUseCases", (client: Client) =>
+  listTags(client, "use_case"),
+);
+
 /** listCategoryTags for the public directory, cached; see publicCached. */
 export const listCategoryTagsCached = publicCached("listCategoryTags", listCategoryTags);

@@ -1,3 +1,5 @@
+import { AdSlot } from "@/components/features/ads/AdSlot";
+import { splitAfterParagraph } from "@/lib/ad-slots";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { after } from "next/server";
@@ -141,10 +143,10 @@ export default async function BlogPostPage({ params }: Props) {
          * dependency, and nothing an author types becomes HTML. Both swap
          * together when authored content needs headings and links.
          */
-        <div className="reading mt-10 whitespace-pre-wrap">
-          {item.body}
-        </div>
+        <ArticleBody body={item.body} />
       ) : null}
+
+      <AdSlot id="blog-post-end" className="mt-10" />
 
       <ArticleFooter
         url={`${siteUrl}/blog/${item.slug}`}
@@ -185,5 +187,25 @@ export default async function BlogPostPage({ params }: Props) {
         title={item.title}
       />
     </ArticleShell>
+  );
+}
+
+/**
+ * The post as preformatted text, split after the 3rd paragraph for the
+ * in-article ad. Both halves keep the same class, so the split is invisible
+ * when the slot is off or the post is shorter than that.
+ */
+function ArticleBody({ body }: { body: string }) {
+  const [head, tail] = splitAfterParagraph(body, 3);
+  return (
+    <>
+      <div className="reading mt-10 whitespace-pre-wrap">{head}</div>
+      {tail ? (
+        <>
+          <AdSlot id="blog-post-in-article" className="my-8" />
+          <div className="reading whitespace-pre-wrap">{tail}</div>
+        </>
+      ) : null}
+    </>
   );
 }

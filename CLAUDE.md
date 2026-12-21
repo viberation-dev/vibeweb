@@ -23,6 +23,18 @@ This reverses the 2026-08-27 flat-route decision. Ali confirmed the tabbed IA on
 
 Middleware gates the whole subtree with a single `/account` prefix, and every page under it still re-checks the session itself. A layout is not a gate.
 
+## Staff roles
+
+`app_role` is member | admin | super_admin (`lib/app-role.ts`). Both staff roles pass `is_staff()`, so both can open `/admin` and edit content, tools, testimonials, comments and comparisons.
+
+Super admin only, decided 2026-12-15 (PRs #258-#262):
+- **Site settings** (`/admin/settings`, ad slots included): `requireSuperAdmin()` in the app, and `is_super_admin()` in the `site_settings_write` and `design_token_history_insert` RLS policies.
+- **The `/admin` landing** after sign-in (`landingPath()`), when no `redirectTo` was given.
+- **The admin nav**: the tab bar on admin pages and the sidebar's Admin group.
+- Changing anyone's `app_role` (`set_app_role` RPC) and seeing the roadmap items in the sidebar, as before.
+
+Both staff roles get the header role badge ("Super Admin" / "Admin") and the Staff dashboard link in the avatar menu. A new super-admin-only feature needs the RLS check as well as the app check: the app gate alone is not a boundary.
+
 ## components/ui — styling yes, domain no
 
 The old rule said "shadcn primitives, **unmodified**". PR #37 modified four of them anyway — button heights, hover as a colour swap rather than an opacity change, a new `outbound` variant, card radius, input height — because those requirements are not expressible as CSS tokens alone. The rule and the code disagreed, which is worse than either.
@@ -51,7 +63,8 @@ Lucide was the shadcn default and shipped here first; it was removed on 2026-09-
 
 The site runs on **Netlify** (free plan), moved from Vercel on 2026-11-27 after Vercel suspended the project for going over the Hobby CPU limit. `www.viberation.dev` is the primary domain and `viberation.dev` redirects to it. DNS stays at Porkbun.
 
-- Netlify detects Next.js on its own; there is no `netlify.toml`.
+- Netlify detects Next.js on its own. **Merging to `main` does not go live.** A production deploy costs 15 credits (Free plan: 300 a month), so `netlify.toml` skips every production build the build hook did not start, and `.github/workflows/release.yml` calls the hook every **Monday 06:00 UTC** (11:00 Ali's time) when something that ships changed since the `production` tag and CI passed on `main`. Changes under `docs/`, `supabase/`, `.github/` and root `*.md` files never trigger a release. To release now, run the Release workflow by hand (`gh workflow run release.yml`): that costs 15 credits, so only when Ali asks. Deploy previews are unaffected. The hook URL is the `NETLIFY_BUILD_HOOK` repository secret; Netlify's own "Trigger deploy" button is skipped by the ignore rule.
+- Migrations are applied to the live database by hand, but the code that needs them ships on Monday. A migration that would break the code currently live waits for the release; one the live code tolerates can go in at merge.
 - The two daily crons are Netlify scheduled functions in `netlify/functions/` (09:00 and 09:30 UTC). They call the `/api/cron/*` routes with the `CRON_SECRET` bearer header. `CRON_SECRET` in Netlify must match the `welcome_cron` row in `private.app_secrets`; if you rotate one, upsert the other (see the welcome_emails migration), or both crons return 500.
 - `DEPLOY_ENV` is `production` on the live site and `preview` everywhere else. It decides indexing (`app/robots.ts`) and newsletter behaviour, so keep it set per deploy context.
 - `hosting-backup/` holds the old Vercel and Cloudflare configs. Nothing in it runs. Its README says how to switch back.
@@ -64,6 +77,7 @@ The site runs on **Netlify** (free plan), moved from Vercel on 2026-11-27 after 
 - Every PR gets a Netlify deploy preview automatically at `deploy-preview-<PR number>--viberation.netlify.app` — always open a PR, even for a small change, since that preview link is how Ali reviews your work. Previews are private to the Netlify team, so you need to be signed in to Netlify to open one. Supabase allows them as login redirect URLs, so signing in on a preview works.
 - Lint + typecheck + build run in CI on every PR.
 - **Squash is the only merge method.** Merge commits and rebase merges are switched off on the repository (2026-09-25), so a branch lands as one commit whose message is the PR title — which is why the Linear ID belongs in that title. Head branches delete themselves on merge, and auto-merge is available: arm it and the PR lands by itself once CI is green. Arm it only when Ali asks.
+- **Before any merge, tell Ali what it will do.** In a few lines: whether it ships and when (the next Monday release, or never, for docs-only), what it costs in Netlify credits and the balance left if you can see it (Usage & billing), any migration to apply and when, and anything else it sets off (crons, emails, auto-merge). Do this even when he asked for the merge, and for every PR in a batch. If the merge spends credits now or changes the live database, wait for his go-ahead after telling him. On 2026-12-14 two AdSense merges spent 30 of the last 46 credits before a reset, with no warning.
 
 ## Working across sessions
 

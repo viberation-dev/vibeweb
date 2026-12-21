@@ -116,11 +116,26 @@ export const SIDEBAR_GROUPS: ReadonlyArray<{ label?: string; items: readonly Nav
 ];
 
 /**
+ * The staff editors. One list for the admin tab bar and the sidebar's Admin
+ * group, so the two never disagree.
+ */
+export const ADMIN_NAV: readonly NavItem[] = [
+  { href: "/admin", label: "Dashboard" },
+  { href: "/admin/content", label: "Learn content" },
+  { href: "/admin/tools", label: "Tools" },
+  { href: "/admin/testimonials", label: "Testimonials" },
+  { href: "/admin/comments", label: "Comments" },
+  { href: "/admin/comparisons", label: "Comparisons" },
+  { href: "/admin/settings", label: "Site settings" },
+];
+
+/**
  * The sidebar a given viewer sees. Roadmap items (the disabled ones) are for
  * super admins only (VIB-151); a group left empty by that is dropped.
  */
 export function sidebarGroupsFor(showRoadmap: boolean): typeof SIDEBAR_GROUPS {
-  if (showRoadmap) return SIDEBAR_GROUPS;
+  // The same flag gates the Admin group: both are for super admins only.
+  if (showRoadmap) return [...SIDEBAR_GROUPS, { label: "Admin", items: ADMIN_NAV }];
   return SIDEBAR_GROUPS.map((group) => ({
     ...group,
     items: group.items.filter((item) => !item.disabled),
@@ -168,6 +183,8 @@ export function isActiveNavItem(
 
   if (path === "#") return false;
   if (path === "/") return pathname === "/";
+  // The dashboard is a prefix of every editor, so it too matches exactly.
+  if (path === "/admin") return pathname === "/admin";
   if (pathname !== path && !pathname.startsWith(`${path}/`)) return false;
   if (exclusive.some((key) => search.has(key))) return false;
   if (!query) return true;

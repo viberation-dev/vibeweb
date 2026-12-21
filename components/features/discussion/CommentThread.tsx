@@ -71,7 +71,7 @@ export function CommentThread({
               <div className="grid gap-2.5">
                 <Link
                   href={signIn}
-                  className="border-border bg-muted/50 text-muted-foreground hover:border-primary block min-h-20 rounded-lg border p-3.5 text-sm"
+                  className="border-border bg-muted/50 dark:bg-muted text-muted-foreground hover:border-primary block min-h-20 rounded-lg border p-3.5 text-sm"
                 >
                   Ask a question or share what worked on this step...
                 </Link>

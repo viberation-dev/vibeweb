@@ -164,7 +164,7 @@ export function PromptBlock({ label, prompt, prompts, placeholders, followUp, em
         pre-line would collapse, and a prompt that loses its shape is a
         different prompt.
       */}
-      <p className="bg-muted/50 rounded-lg border p-4 font-mono text-sm leading-relaxed whitespace-pre-wrap">
+      <p className="bg-muted/50 dark:bg-muted rounded-lg border p-4 font-mono text-sm leading-relaxed whitespace-pre-wrap">
         {segments.map((segment, i) =>
           segment.hint ? (
             <button

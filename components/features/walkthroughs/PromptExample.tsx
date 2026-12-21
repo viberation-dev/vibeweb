@@ -91,7 +91,7 @@ export function PromptExample({ title, segments, focus, onClose }: Props) {
             Pick another option below to see the example change.
           </p>
 
-          <p className="bg-muted/40 rounded-lg border px-4 py-3 font-mono text-sm whitespace-pre-wrap">
+          <p className="bg-muted/40 dark:bg-muted rounded-lg border px-4 py-3 font-mono text-sm whitespace-pre-wrap">
             {segments.map((segment, i) =>
               segment.hint ? (
                 <mark key={i} className="bg-highlight text-highlight-foreground rounded px-0.5">

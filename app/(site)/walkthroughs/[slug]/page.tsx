@@ -186,7 +186,7 @@ export default async function WalkthroughRunnerPage({
       />
 
       {/* Header band: title, reader setup and the step rail */}
-      <section className="bg-muted/40 border-b">
+      <section className="bg-muted/40 dark:bg-card/60 border-b">
         <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-6 md:px-6">
           <div className="flex items-center justify-between gap-3">
             <Link
@@ -367,7 +367,7 @@ export default async function WalkthroughRunnerPage({
                     <li key={view.id} className={i === all.length - 1 && all.length % 2 ? "col-span-2" : undefined}>
                       <Link
                         href={view.href}
-                        className="bg-muted/40 hover:border-primary flex h-full flex-col gap-1 rounded-lg border p-3 transition-colors"
+                        className="bg-muted/40 dark:bg-muted hover:border-primary flex h-full flex-col gap-1 rounded-lg border p-3 transition-colors"
                       >
                         <span className="flex items-center justify-between gap-2">
                           <span className="text-muted-foreground truncate text-xs">{view.eyebrow}</span>

@@ -165,7 +165,7 @@ export function StepBody({ step, blocks, index, count, walkthroughSlug, checklis
               content: (
                 <>
                   {section.note ? (
-                    <details className="group bg-muted/50 mx-4 mt-4 rounded-lg border p-3 sm:mx-6">
+                    <details className="group bg-muted/50 dark:bg-muted mx-4 mt-4 rounded-lg border p-3 sm:mx-6">
                       <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-sm font-medium [&::-webkit-details-marker]:hidden">
                         <span className="flex items-center gap-1.5">
                           <IconFolder aria-hidden className="text-primary size-4" />
@@ -249,7 +249,7 @@ function SideItem({ block, kicker }: { block: WalkthroughBlock; kicker?: string 
   const note = noteTitle(block);
   if (note) {
     return (
-      <details className="group bg-muted/50 h-full rounded-lg border p-4 sm:col-span-1 open:sm:col-span-2">
+      <details className="group bg-muted/50 dark:bg-muted h-full rounded-lg border p-4 sm:col-span-1 open:sm:col-span-2">
         <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-sm font-medium [&::-webkit-details-marker]:hidden">
           <span className="flex items-center gap-1.5">
             <IconFolder aria-hidden className="text-primary size-4" />

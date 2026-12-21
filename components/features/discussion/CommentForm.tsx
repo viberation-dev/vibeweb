@@ -65,7 +65,7 @@ export function CommentForm({
         className={
           note === undefined
             ? "border-border bg-card focus-visible:ring-ring w-full rounded-xl border p-3.5 text-base focus-visible:ring-3 focus-visible:outline-none"
-            : "border-border bg-muted/50 focus-visible:ring-ring w-full rounded-lg border p-3.5 text-sm focus-visible:ring-3 focus-visible:outline-none"
+            : "border-border bg-muted/50 dark:bg-muted focus-visible:ring-ring w-full rounded-lg border p-3.5 text-sm focus-visible:ring-3 focus-visible:outline-none"
         }
       />
 

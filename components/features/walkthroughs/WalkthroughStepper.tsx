@@ -4,6 +4,7 @@ import {
   IconBrandGithub,
   IconBulb,
   IconCheck,
+  IconChevronDown,
   IconChevronLeft,
   IconChevronRight,
   IconClipboardText,
@@ -219,10 +220,11 @@ export function WalkthroughStepper({ slug, steps, currentIndex, progress }: Prop
                           : "hover:border-primary flex-row items-center md:items-stretch",
                       )}
                     >
-                      <div className="flex min-w-0 items-center justify-between gap-2 md:w-full">
+                      <div className={cn("flex items-center justify-between gap-2 md:w-full", current ? "w-full" : "shrink-0")}>
                         <span
                           className={cn(
-                            "flex size-8 shrink-0 items-center justify-center rounded-lg text-xs font-semibold tabular-nums",
+                            "flex size-8 shrink-0 items-center justify-center text-xs font-semibold tabular-nums",
+                            "rounded-full md:rounded-lg",
                             current
                               ? "bg-primary text-primary-foreground"
                               : complete
@@ -251,9 +253,20 @@ export function WalkthroughStepper({ slug, steps, currentIndex, progress }: Prop
                           </span>
                         ) : null}
                       </div>
-                      <div className={cn("flex min-w-0 flex-col gap-0.5 md:w-full", !current && "flex-1")}>
-                        <span className="text-muted-foreground text-[11px] font-medium tracking-wider uppercase">
+                      <div
+                        className={cn(
+                          "flex min-w-0 md:w-full md:flex-col md:items-stretch md:gap-0.5",
+                          current ? "flex-col gap-0.5" : "flex-1 flex-row items-center gap-1.5",
+                        )}
+                      >
+                        <span className="text-muted-foreground shrink-0 text-[11px] font-medium tracking-wider uppercase">
                           Step {index + 1}
+                          {/* Mobile rows read "Step 2 · Blueprint" on one line. */}
+                          {current ? null : (
+                            <span aria-hidden className="ml-1.5 md:hidden">
+                              ·
+                            </span>
+                          )}
                         </span>
                         <span className="font-heading truncate font-semibold">{step.title}</span>
                         {step.intro ? (
@@ -267,6 +280,21 @@ export function WalkthroughStepper({ slug, steps, currentIndex, progress }: Prop
                           </span>
                         ) : null}
                       </div>
+                      {current ? null : (
+                        <span className="flex shrink-0 items-center gap-2 md:hidden">
+                          {step.total > 0 ? (
+                            <span
+                              className={cn(
+                                "rounded-full px-2 py-0.5 text-xs font-medium tabular-nums",
+                                complete ? "bg-success/15 text-success" : "bg-muted text-muted-foreground",
+                              )}
+                            >
+                              {step.done}/{step.total}
+                            </span>
+                          ) : null}
+                          <IconChevronDown aria-hidden className="text-muted-foreground size-4" />
+                        </span>
+                      )}
                     </Link>
                   </li>
                 );

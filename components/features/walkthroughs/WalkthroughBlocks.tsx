@@ -64,12 +64,12 @@ export function WalkthroughBlockView({
                 <button
                   type="submit"
                   aria-pressed={done}
-                  className="flex w-full cursor-pointer items-start gap-3 rounded-lg border bg-muted/40 dark:bg-muted p-3 text-left transition-colors hover:border-primary"
+                  className="flex w-full cursor-pointer items-start gap-2 rounded-lg border bg-muted/40 dark:bg-muted p-3 text-left transition-colors hover:border-primary"
                 >
                   <span
                     aria-hidden
                     className={cn(
-                      "mt-0.5 flex size-5 shrink-0 items-center justify-center rounded border text-xs",
+                      "flex size-4 shrink-0 items-center justify-center rounded-sm border text-[10px]",
                       done &&
                         "border-transparent bg-primary text-primary-foreground",
                     )}
@@ -79,14 +79,14 @@ export function WalkthroughBlockView({
                   <span>
                     <span
                       className={cn(
-                        "block",
+                        "block text-xs leading-4 font-medium",
                         done && "text-muted-foreground line-through",
                       )}
                     >
                       {task.label}
                     </span>
                     {task.help ? (
-                      <span className="text-muted-foreground mt-1 block text-sm">
+                      <span className="text-muted-foreground mt-0.5 block text-[13px] leading-[18px]">
                         {task.help}
                       </span>
                     ) : null}
@@ -94,15 +94,15 @@ export function WalkthroughBlockView({
                 </button>
               </form>
             ) : (
-              <div className="bg-muted/40 dark:bg-muted flex items-start gap-3 rounded-lg border p-3">
+              <div className="bg-muted/40 dark:bg-muted flex items-start gap-2 rounded-lg border p-3">
                 <span
                   aria-hidden
-                  className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded border text-xs"
+                  className="flex size-4 shrink-0 items-center justify-center rounded-sm border text-[10px]"
                 />
                 <span>
-                  <span className="block">{task.label}</span>
+                  <span className="block text-xs leading-4 font-medium">{task.label}</span>
                   {task.help ? (
-                    <span className="text-muted-foreground mt-1 block text-sm">
+                    <span className="text-muted-foreground mt-0.5 block text-[13px] leading-[18px]">
                       {task.help}
                     </span>
                   ) : null}

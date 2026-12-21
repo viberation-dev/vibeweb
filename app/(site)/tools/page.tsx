@@ -25,6 +25,7 @@ import {
 } from "@/components/features/tools/Compare";
 import { SlashToFocus } from "@/components/features/tools/SlashToFocus";
 import { SubmitToolCard } from "@/components/features/tools/SubmitToolCard";
+import { BuilderQuotes } from "@/components/features/tools/BuilderQuotes";
 import { buttonVariants } from "@/components/ui/button";
 import { getOpenRouterModels } from "@/lib/integrations/openrouter";
 import { createAnonClient } from "@/lib/integrations/supabase/anon";
@@ -33,6 +34,7 @@ import { familyLine, familyMembers } from "@/lib/model-facts";
 import { toPageNumber } from "@/lib/pagination";
 import { cardBadges } from "@/lib/card-badges";
 import { getSiteSettingsCached } from "@/lib/queries/settings";
+import { listPublishedTestimonialsCached } from "@/lib/queries/testimonials";
 import { toolBadgeLabel } from "@/lib/tool-badges";
 import { listCategoryTagsCached, listUseCasesCached } from "@/lib/queries/tags";
 import {
@@ -133,7 +135,7 @@ export default async function ToolsPage({ searchParams }: Props) {
    */
   const showPicks = !!category && !tag && !use && !q && !pricing && page === 1;
 
-  const [result, tags, useCases, picks] = await Promise.all([
+  const [result, tags, useCases, picks, quotes] = await Promise.all([
     listing(
       browsing
         ? // ponytail: fetches every tool to fill the rows and count each
@@ -152,6 +154,8 @@ export default async function ToolsPage({ searchParams }: Props) {
           pageSize: ROW_SIZE,
         }).then((r) => r.tools)
       : [],
+    // Quotes are a footer; a failed read should not take the directory down.
+    listPublishedTestimonialsCached().catch(() => []),
   ]);
 
   const { total, pageCount } = result;
@@ -288,209 +292,218 @@ export default async function ToolsPage({ searchParams }: Props) {
   return (
     <BookmarksProvider targetType="tool">
       <CompareProvider>
-      <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 p-6 md:py-8">
-        <section className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-          <div className="flex max-w-xl flex-col gap-1">
-            <h1 className="font-heading text-[1.875rem] leading-tight font-bold tracking-tight text-balance md:text-[2.5rem]">
-              {category
-                ? toolCategoryLabel(category)
-                : "Find the right AI tool"}
-            </h1>
-            <p className="text-muted-foreground text-base text-pretty">
-              {category
-                ? CATEGORY_BLURBS[category]
-                : "Curated tools for AI builders, filtered by what you are building, what it costs and how it works."}
-            </p>
-          </div>
+        <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 p-6 md:py-8">
+          <section className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+            <div className="flex max-w-xl flex-col gap-1">
+              <h1 className="font-heading text-[1.875rem] leading-tight font-bold tracking-tight text-balance md:text-[2.5rem]">
+                {category
+                  ? toolCategoryLabel(category)
+                  : "Find the right AI tool"}
+              </h1>
+              <p className="text-muted-foreground text-base text-pretty">
+                {category
+                  ? CATEGORY_BLURBS[category]
+                  : "Curated tools for AI builders, filtered by what you are building, what it costs and how it works."}
+              </p>
+            </div>
 
-          {/*
+            {/*
             Scoped to this table, unlike the header's site-wide search. It
             filters as you type; the GET form is the no-JavaScript fallback,
             and its hidden inputs carry the active filters through.
           */}
-          <form
-            method="get"
-            action="/tools"
-            role="search"
-            className="w-full shrink-0 md:w-96"
-          >
-            <label htmlFor="filter-tools" className="sr-only">
-              Search tools
-            </label>
-            <div className="bg-card border-border focus-within:border-primary focus-within:ring-primary/15 flex items-center gap-2 rounded-full border px-3 py-2 transition-colors focus-within:ring-2">
-              <IconSearch
-                aria-hidden
-                className="text-muted-foreground size-4.5 shrink-0"
-              />
-              <LiveSearchInput
-                id="filter-tools"
-                defaultValue={q ?? ""}
-                placeholder="Search tools, tags or workflows…"
-                className="placeholder:text-muted-foreground w-full bg-transparent text-sm outline-none [&::-webkit-search-cancel-button]:hidden"
-              />
-              <kbd className="bg-secondary border-border text-muted-foreground rounded-md border px-2 py-0.5 text-[0.6875rem] font-medium max-sm:hidden">
-                /
-              </kbd>
-            </div>
-            {category ? (
-              <input type="hidden" name="category" value={category} />
-            ) : null}
-            {tag ? <input type="hidden" name="tag" value={tag} /> : null}
-            {use ? <input type="hidden" name="use" value={use} /> : null}
-            {sort ? <input type="hidden" name="sort" value={sort} /> : null}
-            {pricing ? (
-              <input type="hidden" name="pricing" value={pricing} />
-            ) : null}
-          </form>
-          <SlashToFocus targetId="filter-tools" />
-        </section>
-
-        <DirectoryFilters
-          category={category}
-          tag={tag}
-          use={use}
-          useCases={useCases}
-          sort={sort}
-          q={q}
-          pricing={pricing}
-          tags={tags}
-          total={total}
-        />
-
-        {/* First page only: a reader paging through already has the answer. */}
-        {category && page === 1 ? (
-          <CategoryGuide
-            key={category}
-            guide={CATEGORY_GUIDES[category]}
-            category={category}
-          />
-        ) : null}
-
-        {category && picks.length ? (
-          <section aria-labelledby="editor-picks">
-            <h2
-              id="editor-picks"
-              className="font-heading flex items-center gap-2 text-lg font-semibold"
+            <form
+              method="get"
+              action="/tools"
+              role="search"
+              className="w-full shrink-0 md:w-96"
             >
-              <IconStar aria-hidden className="text-primary size-5" />
-              Editor&apos;s picks
-            </h2>
-            <p className="text-muted-foreground mt-1 text-sm">
-              Where we would start in {toolCategoryLabel(category)}.
-            </p>
-            <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {picks.map((tool) => (
-                <li key={tool.id}>{card(tool)}</li>
-              ))}
-            </ul>
-          </section>
-        ) : null}
-
-        {browsing ? (
-          <div className="mt-2 space-y-12">
-            {rows.map((group) => (
-              <section
-                key={group.label}
-                aria-labelledby={`group-${group.label}`}
-              >
-                <h2
-                  id={`group-${group.label}`}
-                  className="text-muted-foreground text-xs font-bold tracking-widest uppercase"
-                >
-                  {group.label}
-                </h2>
-                <div className="mt-4 space-y-8">
-                  {group.categories.map((row) => (
-                    <Fragment key={row.value}>
-                      <div>
-                        <div className="flex items-end justify-between gap-4">
-                          <div>
-                            <h3 className="font-heading flex items-center gap-2 text-lg font-semibold">
-                              <CategoryIcon
-                                category={row.value}
-                                className="text-primary size-5"
-                              />
-                              {toolCategoryLabel(row.value)}
-                            </h3>
-                            <p className="text-muted-foreground mt-1 text-sm">
-                              {CATEGORY_BLURBS[row.value]}
-                            </p>
-                          </div>
-                          <Link
-                            href={toolsHref({ category: row.value, sort })}
-                            className="text-primary shrink-0 text-sm font-semibold hover:underline"
-                          >
-                            See all {row.count}
-                            <span className="sr-only">
-                              {" "}
-                              {toolCategoryLabel(row.value)}
-                            </span>{" "}
-                            →
-                          </Link>
-                        </div>
-                        <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                          {row.tools.map((tool) => (
-                            <li key={tool.id}>{card(tool)}</li>
-                          ))}
-                        </ul>
-                      </div>
-                      {/* After every 2nd category row, counted across groups. */}
-                      {++rowsShown % 2 === 0 ? (
-                        <AdSlot id="tools-index-rows" />
-                      ) : null}
-                    </Fragment>
-                  ))}
-                </div>
-              </section>
-            ))}
-            <SubmitToolCard categories={categoryLabels} />
-          </div>
-        ) : tools.length ? (
-          <>
-            <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {tools.map((tool) => (
-                <li key={tool.id}>{card(tool)}</li>
-              ))}
-              {page === pageCount ? (
-                <li className={submitSpan(tools.length)}>
-                  <SubmitToolCard categories={categoryLabels} />
-                </li>
+              <label htmlFor="filter-tools" className="sr-only">
+                Search tools
+              </label>
+              <div className="bg-card border-border focus-within:border-primary focus-within:ring-primary/15 flex items-center gap-2 rounded-full border px-3 py-2 transition-colors focus-within:ring-2">
+                <IconSearch
+                  aria-hidden
+                  className="text-muted-foreground size-4.5 shrink-0"
+                />
+                <LiveSearchInput
+                  id="filter-tools"
+                  defaultValue={q ?? ""}
+                  placeholder="Search tools, tags or workflows…"
+                  className="placeholder:text-muted-foreground w-full bg-transparent text-sm outline-none [&::-webkit-search-cancel-button]:hidden"
+                />
+                <kbd className="bg-secondary border-border text-muted-foreground rounded-md border px-2 py-0.5 text-[0.6875rem] font-medium max-sm:hidden">
+                  /
+                </kbd>
+              </div>
+              {category ? (
+                <input type="hidden" name="category" value={category} />
               ) : null}
-            </ul>
-            <DirectoryPager
-              page={page}
-              pageCount={pageCount}
-              total={total}
-              itemLabel="tools"
-              href={(next) =>
-                toolsHref({ category, tag, use, sort, q, pricing, page: next })
-              }
+              {tag ? <input type="hidden" name="tag" value={tag} /> : null}
+              {use ? <input type="hidden" name="use" value={use} /> : null}
+              {sort ? <input type="hidden" name="sort" value={sort} /> : null}
+              {pricing ? (
+                <input type="hidden" name="pricing" value={pricing} />
+              ) : null}
+            </form>
+            <SlashToFocus targetId="filter-tools" />
+          </section>
+
+          <DirectoryFilters
+            category={category}
+            tag={tag}
+            use={use}
+            useCases={useCases}
+            sort={sort}
+            q={q}
+            pricing={pricing}
+            tags={tags}
+            total={total}
+          />
+
+          {/* First page only: a reader paging through already has the answer. */}
+          {category && page === 1 ? (
+            <CategoryGuide
+              key={category}
+              guide={CATEGORY_GUIDES[category]}
+              category={category}
             />
-          </>
-        ) : (
-          <div className="bg-card border-border flex flex-col items-center gap-3 rounded-2xl border p-8 text-center">
-            <span className="bg-secondary text-muted-foreground flex size-12 items-center justify-center rounded-full">
-              <IconSearchOff aria-hidden className="size-6" />
-            </span>
-            <h2 className="font-heading text-xl font-semibold">
-              No matching tools found
-            </h2>
-            <p className="text-muted-foreground max-w-md text-sm">
-              {page > 1
-                ? "That page is past the end of the results. Try going back to the first page."
-                : q
-                  ? `Nothing matches “${q}”. Try a different word, or clear the filter.`
-                  : "Nothing matches that filter yet. Try clearing a filter or picking another category."}
-            </p>
-            <Link
-              href="/tools"
-              className={buttonVariants({ className: "rounded-full px-5" })}
-            >
-              Reset all filters
-            </Link>
-          </div>
-        )}
-      </main>
+          ) : null}
+
+          {category && picks.length ? (
+            <section aria-labelledby="editor-picks">
+              <h2
+                id="editor-picks"
+                className="font-heading flex items-center gap-2 text-lg font-semibold"
+              >
+                <IconStar aria-hidden className="text-primary size-5" />
+                Editor&apos;s picks
+              </h2>
+              <p className="text-muted-foreground mt-1 text-sm">
+                Where we would start in {toolCategoryLabel(category)}.
+              </p>
+              <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {picks.map((tool) => (
+                  <li key={tool.id}>{card(tool)}</li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+
+          {browsing ? (
+            <div className="mt-2 space-y-12">
+              {rows.map((group) => (
+                <section
+                  key={group.label}
+                  aria-labelledby={`group-${group.label}`}
+                >
+                  <h2
+                    id={`group-${group.label}`}
+                    className="text-muted-foreground text-xs font-bold tracking-widest uppercase"
+                  >
+                    {group.label}
+                  </h2>
+                  <div className="mt-4 space-y-8">
+                    {group.categories.map((row) => (
+                      <Fragment key={row.value}>
+                        <div>
+                          <div className="flex items-end justify-between gap-4">
+                            <div>
+                              <h3 className="font-heading flex items-center gap-2 text-lg font-semibold">
+                                <CategoryIcon
+                                  category={row.value}
+                                  className="text-primary size-5"
+                                />
+                                {toolCategoryLabel(row.value)}
+                              </h3>
+                              <p className="text-muted-foreground mt-1 text-sm">
+                                {CATEGORY_BLURBS[row.value]}
+                              </p>
+                            </div>
+                            <Link
+                              href={toolsHref({ category: row.value, sort })}
+                              className="text-primary shrink-0 text-sm font-semibold hover:underline"
+                            >
+                              See all {row.count}
+                              <span className="sr-only">
+                                {" "}
+                                {toolCategoryLabel(row.value)}
+                              </span>{" "}
+                              →
+                            </Link>
+                          </div>
+                          <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                            {row.tools.map((tool) => (
+                              <li key={tool.id}>{card(tool)}</li>
+                            ))}
+                          </ul>
+                        </div>
+                        {/* After every 2nd category row, counted across groups. */}
+                        {++rowsShown % 2 === 0 ? (
+                          <AdSlot id="tools-index-rows" />
+                        ) : null}
+                      </Fragment>
+                    ))}
+                  </div>
+                </section>
+              ))}
+              <SubmitToolCard categories={categoryLabels} />
+            </div>
+          ) : tools.length ? (
+            <>
+              <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                {tools.map((tool) => (
+                  <li key={tool.id}>{card(tool)}</li>
+                ))}
+                {page === pageCount ? (
+                  <li className={submitSpan(tools.length)}>
+                    <SubmitToolCard categories={categoryLabels} />
+                  </li>
+                ) : null}
+              </ul>
+              <DirectoryPager
+                page={page}
+                pageCount={pageCount}
+                total={total}
+                itemLabel="tools"
+                href={(next) =>
+                  toolsHref({
+                    category,
+                    tag,
+                    use,
+                    sort,
+                    q,
+                    pricing,
+                    page: next,
+                  })
+                }
+              />
+            </>
+          ) : (
+            <div className="bg-card border-border flex flex-col items-center gap-3 rounded-2xl border p-8 text-center">
+              <span className="bg-secondary text-muted-foreground flex size-12 items-center justify-center rounded-full">
+                <IconSearchOff aria-hidden className="size-6" />
+              </span>
+              <h2 className="font-heading text-xl font-semibold">
+                No matching tools found
+              </h2>
+              <p className="text-muted-foreground max-w-md text-sm">
+                {page > 1
+                  ? "That page is past the end of the results. Try going back to the first page."
+                  : q
+                    ? `Nothing matches “${q}”. Try a different word, or clear the filter.`
+                    : "Nothing matches that filter yet. Try clearing a filter or picking another category."}
+              </p>
+              <Link
+                href="/tools"
+                className={buttonVariants({ className: "rounded-full px-5" })}
+              >
+                Reset all filters
+              </Link>
+            </div>
+          )}
+          <BuilderQuotes quotes={quotes} />
+        </main>
       </CompareProvider>
     </BookmarksProvider>
   );

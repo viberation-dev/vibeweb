@@ -244,8 +244,8 @@ export default async function WalkthroughRunnerPage({
         </div>
       </section>
 
-      <div className="mx-auto grid max-w-7xl grid-cols-1 items-start gap-6 px-4 py-6 md:px-6 lg:grid-cols-[minmax(0,1fr)_360px]">
-        <div className="flex min-w-0 flex-col gap-4">
+      <div className="mx-auto grid max-w-7xl grid-cols-1 items-start gap-6 px-4 py-6 md:px-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:grid-rows-[auto_1fr]">
+        <div className="flex min-w-0 flex-col gap-4 lg:col-start-1 lg:row-start-1">
           <WalkthroughSetupProvider setup={setup}>
             <StepBody
               step={step}
@@ -332,14 +332,9 @@ export default async function WalkthroughRunnerPage({
             )}
           </div>
 
-          {/*
-            One thread for the whole build, on every step: the person with a
-            question is the one stuck on step three.
-          */}
-          <CommentThread target={target} returnTo={returnTo} comments={comments} signedIn={Boolean(auth.user)} card />
         </div>
 
-        <aside className="flex flex-col gap-4 lg:sticky lg:top-24">
+        <aside className="flex flex-col gap-4 lg:sticky lg:top-24 lg:col-start-2 lg:row-span-2 lg:row-start-1">
           {checklists.length ? (
             <section className="bg-card flex flex-col gap-4 rounded-xl border p-6">
               <div className="flex items-center justify-between gap-2">
@@ -397,6 +392,16 @@ export default async function WalkthroughRunnerPage({
             </section>
           ) : null}
         </aside>
+
+        {/*
+          One thread for the whole build, on every step: the person with a
+          question is the one stuck on step three. After the sidebar in the
+          source so phones get checklist and tools first; on desktop the grid
+          puts it back under the step.
+        */}
+        <div className="min-w-0 lg:col-start-1 lg:row-start-2">
+          <CommentThread target={target} returnTo={returnTo} comments={comments} signedIn={Boolean(auth.user)} card />
+        </div>
       </div>
     </main>
   );

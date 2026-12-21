@@ -1,5 +1,5 @@
 import { AdSlot } from "@/components/features/ads/AdSlot";
-import { Fragment } from "react";
+import { Fragment, Suspense } from "react";
 import {
   IconArrowUpRight,
   IconSearch,
@@ -54,6 +54,9 @@ import { getSkillCardLines } from "@/lib/skill-live";
 import { skillCardExtras } from "@/lib/skill-taxonomy";
 import { toToolSort } from "@/lib/tool-sorts";
 import { toolsHref } from "@/lib/tools-url";
+
+const SEARCH_INPUT_CLASS =
+  "placeholder:text-muted-foreground w-full bg-transparent text-sm outline-none [&::-webkit-search-cancel-button]:hidden";
 
 /** Tools per category row: one line of the three-column grid. */
 const ROW_SIZE = 3;
@@ -323,12 +326,31 @@ export async function ToolsDirectory({ params }: { params: ToolsParams }) {
                 aria-hidden
                 className="text-muted-foreground size-4.5 shrink-0"
               />
-              <LiveSearchInput
-                id="filter-tools"
-                defaultValue={q ?? ""}
-                placeholder="Search tools, tags or workflows…"
-                className="placeholder:text-muted-foreground w-full bg-transparent text-sm outline-none [&::-webkit-search-cancel-button]:hidden"
-              />
+              {/*
+                LiveSearchInput reads useSearchParams, which needs a Suspense
+                boundary on the cached /tools/directory route or the render
+                fails with a 500. The fallback is the plain GET-form input.
+              */}
+              <Suspense
+                fallback={
+                  <input
+                    id="filter-tools"
+                    type="search"
+                    name="q"
+                    defaultValue={q ?? ""}
+                    placeholder="Search tools, tags or workflows…"
+                    autoComplete="off"
+                    className={SEARCH_INPUT_CLASS}
+                  />
+                }
+              >
+                <LiveSearchInput
+                  id="filter-tools"
+                  defaultValue={q ?? ""}
+                  placeholder="Search tools, tags or workflows…"
+                  className={SEARCH_INPUT_CLASS}
+                />
+              </Suspense>
               <kbd className="bg-secondary border-border text-muted-foreground rounded-md border px-2 py-0.5 text-[0.6875rem] font-medium max-sm:hidden">
                 /
               </kbd>

@@ -74,6 +74,12 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
     feature: true,
   },
   {
+    date: "2026-12-15",
+    kind: "improved",
+    title: "Search finds what is inside a guide",
+    body: "Search used to read only a guide's title and its one-paragraph summary, so a section about context windows or read-only mode was invisible unless the title happened to say so. It now reads the whole guide: every heading, paragraph, prompt and command.",
+  },
+  {
     date: "2026-12-13",
     kind: "improved",
     title: "Ads, and an updated privacy policy",

@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import type { Database, Tables, TablesInsert } from "@/types/supabase";
+import { publicCached } from "@/lib/queries/public-cache";
 
 export type Testimonial = Tables<"testimonials">;
 
@@ -94,7 +95,9 @@ export async function createTestimonial(
     .single();
 
   if (error) {
-    throw new Error(`createTestimonial(${values.author_name}): ${error.message}`);
+    throw new Error(
+      `createTestimonial(${values.author_name}): ${error.message}`,
+    );
   }
   return data;
 }
@@ -130,3 +133,9 @@ export async function deleteTestimonial(
     throw new Error(`deleteTestimonial(${id}): ${error.message}`);
   }
 }
+
+/** listPublishedTestimonials for public pages, cached; see publicCached. */
+export const listPublishedTestimonialsCached = publicCached(
+  "listPublishedTestimonials",
+  listPublishedTestimonials,
+);

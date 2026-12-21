@@ -6,7 +6,12 @@ import { createClient } from "@/lib/integrations/supabase/client";
 import { listBookmarks } from "@/lib/queries/bookmarks";
 import type { Enums } from "@/types/supabase";
 
-type Saved = { has: (id: string) => boolean; toggle: (id: string) => void };
+type Saved = {
+  has: (id: string) => boolean;
+  toggle: (id: string) => void;
+  /** How many items of this type the reader has saved. */
+  count: number;
+};
 
 const SavedContext = createContext<Saved | null>(null);
 
@@ -32,7 +37,9 @@ export function BookmarksProvider({
     void supabase.auth.getSession().then(async ({ data }) => {
       const user = data.session?.user;
       if (!user) return;
-      const rows = await listBookmarks(supabase, user.id, targetType).catch(() => []);
+      const rows = await listBookmarks(supabase, user.id, targetType).catch(
+        () => [],
+      );
       if (live) setIds(new Set(rows.map((row) => row.target_id)));
     });
     return () => {
@@ -42,6 +49,7 @@ export function BookmarksProvider({
 
   const value: Saved = {
     has: (id) => ids.has(id),
+    count: ids.size,
     toggle: (id) =>
       setIds((current) => {
         const next = new Set(current);

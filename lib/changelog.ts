@@ -55,6 +55,12 @@ export const CHANGELOG_KIND_LABELS: Record<ChangelogKind, string> = {
  */
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    date: "2026-12-21",
+    kind: "improved",
+    title: "Saved tools, quick view and several tags at once",
+    body: "The Saved button beside the directory search shows only the tools you have bookmarked. Click a tool card for a quick look at its details, tags and pricing without leaving the list, and pick several tags to see tools that have all of them.",
+  },
+  {
     date: "2026-12-17",
     kind: "added",
     title: "Compare up to four tools",

@@ -57,6 +57,7 @@ export async function saveTestimonialAction(
 
   // The homepage is the only place these render.
   revalidatePath("/");
+  revalidatePath("/tools", "layout");
   revalidatePath("/admin/testimonials");
 
   // redirect() throws, so it sits outside any try above it.
@@ -77,6 +78,7 @@ export async function deleteTestimonialAction(id: string): Promise<void> {
   await deleteTestimonial(supabase, id);
 
   revalidatePath("/");
+  revalidatePath("/tools", "layout");
   revalidatePath("/admin/testimonials");
   redirect("/admin/testimonials");
 }

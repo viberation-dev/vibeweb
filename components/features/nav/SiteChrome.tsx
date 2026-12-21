@@ -72,6 +72,7 @@ export function SiteChrome({
       if (!userId) {
         if (live) setMember(null);
         document.documentElement.removeAttribute("data-member");
+        document.documentElement.removeAttribute("data-staff");
         return;
       }
       const [profile, answers] = await Promise.all([
@@ -89,6 +90,11 @@ export function SiteChrome({
           readCookie(SIDEBAR_CLOSED_COOKIE)?.split(",").filter(Boolean) ?? [],
       });
       document.documentElement.setAttribute("data-member", "");
+      // Lets public pages show staff-only links without reading the session.
+      document.documentElement.toggleAttribute(
+        "data-staff",
+        !!staffLabel(profile?.app_role),
+      );
     }
 
     // Fires INITIAL_SESSION straight away, then on every sign-in and sign-out.

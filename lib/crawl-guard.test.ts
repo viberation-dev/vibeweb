@@ -9,8 +9,18 @@ const at = (path: string) => {
 };
 
 test("a filter combination is trimmed to its most important filter", () => {
-  assert.equal(at("/tools?category=desktop_apps&pricing=free&tag=windows&use=security"), "/tools?category=desktop_apps");
+  assert.equal(
+    at("/tools?category=desktop_apps&pricing=free&tag=windows&use=security"),
+    "/tools?category=desktop_apps",
+  );
   assert.equal(at("/tools?pricing=free&use=media&page=3"), "/tools?use=media");
+});
+
+test("several tags count as a combination; saved is dropped", () => {
+  assert.equal(at("/tools?tag=design%2Cfrontend"), "/tools?tag=design");
+  assert.equal(at("/tools?tag=frontend"), null);
+  assert.equal(at("/tools?saved=1"), "/tools");
+  assert.equal(at("/tools?saved=1&category=ides"), "/tools?category=ides");
 });
 
 test("one filter, a search or a sort is left alone", () => {

@@ -22,9 +22,19 @@ export function crawlTrimmed(url: URL): URL | null {
 
   if (path === "/tools") {
     const present = TOOLS_FILTERS.filter((key) => url.searchParams.get(key));
-    if (present.length < 2) return null;
+    // `?tag=a,b` is a combination too: each extra tag is another filter.
+    const tags = (url.searchParams.get("tag") ?? "").split(",").filter(Boolean);
+    const filters = present.length + Math.max(tags.length - 1, 0);
+    // `?saved=1` renders per request, and a cookieless client has none saved.
+    if (filters < 2 && !url.searchParams.has("saved")) return null;
     const trimmed = new URL("/tools", url);
-    trimmed.searchParams.set(present[0], url.searchParams.get(present[0])!);
+    const first = present[0];
+    if (first) {
+      trimmed.searchParams.set(
+        first,
+        first === "tag" ? tags[0] : url.searchParams.get(first)!,
+      );
+    }
     return trimmed;
   }
 

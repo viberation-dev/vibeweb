@@ -11,6 +11,7 @@ import Link from "next/link";
 
 import { BookmarkButton } from "@/components/features/bookmarks/BookmarkButton";
 import { BookmarksProvider } from "@/components/features/bookmarks/BookmarksProvider";
+import { SavedFilterLink } from "@/components/features/bookmarks/SavedFilterLink";
 import { DirectoryPager } from "@/components/features/resource/DirectoryPager";
 import { ResourceCard } from "@/components/features/resource/ResourceCard";
 import { CategoryGuide } from "@/components/features/tools/CategoryGuide";
@@ -25,14 +26,22 @@ import {
 } from "@/components/features/tools/Compare";
 import { SlashToFocus } from "@/components/features/tools/SlashToFocus";
 import { SubmitToolCard } from "@/components/features/tools/SubmitToolCard";
+import { BuilderQuotes } from "@/components/features/tools/BuilderQuotes";
+import {
+  ToolQuickView,
+  type QuickViewTool,
+} from "@/components/features/tools/ToolQuickView";
 import { buttonVariants } from "@/components/ui/button";
 import { getOpenRouterModels } from "@/lib/integrations/openrouter";
 import { createAnonClient } from "@/lib/integrations/supabase/anon";
+import { createClient } from "@/lib/integrations/supabase/server";
+import { listBookmarks } from "@/lib/queries/bookmarks";
 import { CATEGORY_GUIDES } from "@/lib/category-guides";
 import { familyLine, familyMembers } from "@/lib/model-facts";
 import { toPageNumber } from "@/lib/pagination";
 import { cardBadges } from "@/lib/card-badges";
 import { getSiteSettingsCached } from "@/lib/queries/settings";
+import { listPublishedTestimonialsCached } from "@/lib/queries/testimonials";
 import { toolBadgeLabel } from "@/lib/tool-badges";
 import { listCategoryTagsCached, listUseCasesCached } from "@/lib/queries/tags";
 import {
@@ -53,7 +62,7 @@ import {
 import { getSkillCardLines } from "@/lib/skill-live";
 import { skillCardExtras } from "@/lib/skill-taxonomy";
 import { toToolSort } from "@/lib/tool-sorts";
-import { toolsHref } from "@/lib/tools-url";
+import { parseTags, toolsHref } from "@/lib/tools-url";
 
 const SEARCH_INPUT_CLASS =
   "placeholder:text-muted-foreground w-full bg-transparent text-sm outline-none [&::-webkit-search-cancel-button]:hidden";
@@ -70,6 +79,8 @@ export type ToolsParams = {
   q?: string;
   pricing?: string;
   page?: string;
+  /** `1`: only the reader's saved tools. Never cached (see toolsListingRewrites). */
+  saved?: string;
 };
 
 export function toolsMetadata(params: ToolsParams): Metadata {
@@ -102,7 +113,8 @@ export async function ToolsDirectory({ params }: { params: ToolsParams }) {
   // Unknown category values are dropped rather than 404'd: a stale or
   // hand-edited URL should still show the directory, not an error.
   const category = toToolCategory(params.category);
-  const tag = params.tag?.trim() || undefined;
+  // One or more tag slugs; normalised so a set of tags is one cached page.
+  const tag = parseTags(params.tag).join(",") || undefined;
   const use = params.use?.trim() || undefined;
   const sort = toToolSort(params.sort);
   // Shares the site-wide trim-and-cap so a pasted essay cannot become
@@ -110,6 +122,14 @@ export async function ToolsDirectory({ params }: { params: ToolsParams }) {
   const q = normaliseQuery(params.q) || undefined;
   const pricing = toPricingFilter(params.pricing);
   const page = toPageNumber(params.page);
+  const saved = params.saved === "1";
+
+  /*
+   * ?saved=1 renders per request on /tools, never from the shared cache, so
+   * the session can be read here. Signed out, nothing is saved: the empty
+   * state asks the reader to sign in.
+   */
+  const savedIds = saved ? await readSavedToolIds() : undefined;
 
   /*
    * Everything here is public and the same for every reader, so it is cached
@@ -117,10 +137,11 @@ export async function ToolsDirectory({ params }: { params: ToolsParams }) {
    * different, so caching it would only fill the cache. Saved state, the
    * guide's hide control and the login check live in the browser.
    */
-  const listing = q
-    ? (filters: Parameters<typeof listTools>[1]) =>
-        listTools(createAnonClient(), filters)
-    : listToolsCached;
+  const listing =
+    q || saved
+      ? (filters: Parameters<typeof listTools>[1]) =>
+          listTools(createAnonClient(), filters)
+      : listToolsCached;
 
   /*
    * Unfiltered, the directory is one row per category rather than one long
@@ -128,23 +149,24 @@ export async function ToolsDirectory({ params }: { params: ToolsParams }) {
    * each row's "See all" is the filtered grid. Any filter drops back to the
    * grid and pager.
    */
-  const browsing = !category && !tag && !use && !q && !pricing;
+  const browsing = !category && !tag && !use && !q && !pricing && !saved;
 
   /*
    * Editor's picks (VIB-182): one curated row at the top of a category's
    * first page. Only unfiltered, since a filter is a reader asking for
    * something narrower than our recommendation.
    */
-  const showPicks = !!category && !tag && !use && !q && !pricing && page === 1;
+  const showPicks =
+    !!category && !tag && !use && !q && !pricing && !saved && page === 1;
 
-  const [result, tags, useCases, picks] = await Promise.all([
+  const [result, tags, useCases, picks, quotes] = await Promise.all([
     listing(
       browsing
         ? // ponytail: fetches every tool to fill the rows and count each
           // category in one round trip. Fine at a few hundred rows; switch
           // to a per-category query or a counts view past a few thousand.
           { sort, pageSize: 1000 }
-        : { category, tag, use, sort, q, pricing, page },
+        : { category, tag, use, sort, q, pricing, page, ids: savedIds?.ids },
     ),
     listCategoryTagsCached(category),
     listUseCasesCached(),
@@ -156,6 +178,8 @@ export async function ToolsDirectory({ params }: { params: ToolsParams }) {
           pageSize: ROW_SIZE,
         }).then((r) => r.tools)
       : [],
+    // Quotes are a footer; a failed read should not take the directory down.
+    listPublishedTestimonialsCached().catch(() => []),
   ]);
 
   const { total, pageCount } = result;
@@ -212,7 +236,16 @@ export async function ToolsDirectory({ params }: { params: ToolsParams }) {
       : undefined;
 
   // Come back to this exact filtered page after a signed-out visitor logs in.
-  const returnTo = toolsHref({ category, tag, use, sort, q, pricing, page });
+  const returnTo = toolsHref({
+    category,
+    tag,
+    use,
+    sort,
+    q,
+    pricing,
+    page,
+    saved,
+  });
 
   const card = (tool: Tool) => (
     <ResourceCard
@@ -286,234 +319,310 @@ export async function ToolsDirectory({ params }: { params: ToolsParams }) {
     />
   );
 
+  /** What the grid says when nothing matches; the saved view has its own two cases. */
+  const narrowed = !!(q || category || tag || use || pricing) || page > 1;
+  const empty =
+    saved && !savedIds?.signedIn
+      ? {
+          title: "Sign in to see your saved tools",
+          body: "Bookmark any tool and it shows up here, on every device you sign in on.",
+          cta: {
+            href: `/login?redirectTo=${encodeURIComponent(returnTo)}`,
+            label: "Sign in",
+          },
+        }
+      : saved && !narrowed
+        ? {
+            title: "No saved tools yet",
+            body: "Press the bookmark on any tool card to keep it here.",
+            cta: { href: "/tools", label: "Browse all tools" },
+          }
+        : {
+            title: "No matching tools found",
+            body:
+              page > 1
+                ? "That page is past the end of the results. Try going back to the first page."
+                : q
+                  ? `Nothing matches “${q}”. Try a different word, or clear the filter.`
+                  : "Nothing matches that filter yet. Try clearing a filter or picking another category.",
+            cta: { href: "/tools", label: "Reset all filters" },
+          };
+
+  // The quick-view drawer's copy of each card on screen (picks repeat).
+  const quickView: QuickViewTool[] = [
+    ...new Map(onScreen.map((tool) => [tool.id, tool])).values(),
+  ].map((tool) => ({
+    id: tool.id,
+    slug: tool.slug,
+    name: tool.name,
+    icon: <ToolIcon tool={tool} className="size-6" />,
+    pricing: tool.pricing_tier ? (
+      <PricingBadge tier={tool.pricing_tier} />
+    ) : null,
+    description: tool.description ?? tool.tagline,
+    tags: [
+      toolCategoryLabel(tool.category),
+      ...(toolTags.get(tool.id) ?? []).map((t) => t.name),
+    ],
+    traction: familyFor(tool.openrouter_family) ?? skillLines.get(tool.id),
+  }));
+
   let rowsShown = 0;
   const categoryLabels = TOOL_CATEGORIES.map((c) => c.label);
 
   return (
     <BookmarksProvider targetType="tool">
       <CompareProvider>
-      <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 p-6 md:py-8">
-        <section className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-          <div className="flex max-w-xl flex-col gap-1">
-            <h1 className="font-heading text-[1.875rem] leading-tight font-bold tracking-tight text-balance md:text-[2.5rem]">
-              {category
-                ? toolCategoryLabel(category)
-                : "Find the right AI tool"}
-            </h1>
-            <p className="text-muted-foreground text-base text-pretty">
-              {category
-                ? CATEGORY_BLURBS[category]
-                : "Curated tools for AI builders, filtered by what you are building, what it costs and how it works."}
-            </p>
-          </div>
+        <ToolQuickView tools={quickView} returnTo={returnTo}>
+          <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 p-6 md:py-8">
+            <section className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+              <div className="flex max-w-xl flex-col gap-1">
+                <h1 className="font-heading text-[1.875rem] leading-tight font-bold tracking-tight text-balance md:text-[2.5rem]">
+                  {category
+                    ? toolCategoryLabel(category)
+                    : "Find the right AI tool"}
+                </h1>
+                <p className="text-muted-foreground text-base text-pretty">
+                  {category
+                    ? CATEGORY_BLURBS[category]
+                    : "Curated tools for AI builders, filtered by what you are building, what it costs and how it works."}
+                </p>
+              </div>
 
-          {/*
+              {/*
             Scoped to this table, unlike the header's site-wide search. It
             filters as you type; the GET form is the no-JavaScript fallback,
             and its hidden inputs carry the active filters through.
           */}
-          <form
-            method="get"
-            action="/tools"
-            role="search"
-            className="w-full shrink-0 md:w-96"
-          >
-            <label htmlFor="filter-tools" className="sr-only">
-              Search tools
-            </label>
-            <div className="bg-card border-border focus-within:border-primary focus-within:ring-primary/15 flex items-center gap-2 rounded-full border px-3 py-2 transition-colors focus-within:ring-2">
-              <IconSearch
-                aria-hidden
-                className="text-muted-foreground size-4.5 shrink-0"
-              />
-              {/*
+              <div className="flex w-full items-center gap-2 md:w-auto">
+                <form
+                  method="get"
+                  action="/tools"
+                  role="search"
+                  className="min-w-0 flex-1 md:w-96 md:flex-none"
+                >
+                  <label htmlFor="filter-tools" className="sr-only">
+                    Search tools
+                  </label>
+                  <div className="bg-card border-border focus-within:border-primary focus-within:ring-primary/15 flex items-center gap-2 rounded-full border px-3 py-2 transition-colors focus-within:ring-2">
+                    <IconSearch
+                      aria-hidden
+                      className="text-muted-foreground size-4.5 shrink-0"
+                    />
+                    {/*
                 LiveSearchInput reads useSearchParams, which needs a Suspense
                 boundary on the cached /tools/directory route or the render
                 fails with a 500. The fallback is the plain GET-form input.
               */}
-              <Suspense
-                fallback={
-                  <input
-                    id="filter-tools"
-                    type="search"
-                    name="q"
-                    defaultValue={q ?? ""}
-                    placeholder="Search tools, tags or workflows…"
-                    autoComplete="off"
-                    className={SEARCH_INPUT_CLASS}
-                  />
-                }
-              >
-                <LiveSearchInput
-                  id="filter-tools"
-                  defaultValue={q ?? ""}
-                  placeholder="Search tools, tags or workflows…"
-                  className={SEARCH_INPUT_CLASS}
+                    <Suspense
+                      fallback={
+                        <input
+                          id="filter-tools"
+                          type="search"
+                          name="q"
+                          defaultValue={q ?? ""}
+                          placeholder="Search tools, tags or workflows…"
+                          autoComplete="off"
+                          className={SEARCH_INPUT_CLASS}
+                        />
+                      }
+                    >
+                      <LiveSearchInput
+                        id="filter-tools"
+                        defaultValue={q ?? ""}
+                        placeholder="Search tools, tags or workflows…"
+                        className={SEARCH_INPUT_CLASS}
+                      />
+                    </Suspense>
+                    <kbd className="bg-secondary border-border text-muted-foreground rounded-md border px-2 py-0.5 text-[0.6875rem] font-medium max-sm:hidden">
+                      /
+                    </kbd>
+                  </div>
+                  {category ? (
+                    <input type="hidden" name="category" value={category} />
+                  ) : null}
+                  {tag ? <input type="hidden" name="tag" value={tag} /> : null}
+                  {use ? <input type="hidden" name="use" value={use} /> : null}
+                  {sort ? (
+                    <input type="hidden" name="sort" value={sort} />
+                  ) : null}
+                  {pricing ? (
+                    <input type="hidden" name="pricing" value={pricing} />
+                  ) : null}
+                  {saved ? (
+                    <input type="hidden" name="saved" value="1" />
+                  ) : null}
+                </form>
+                <SavedFilterLink
+                  on={saved}
+                  href={toolsHref({
+                    category,
+                    tag,
+                    use,
+                    sort,
+                    q,
+                    pricing,
+                    saved: !saved,
+                  })}
                 />
-              </Suspense>
-              <kbd className="bg-secondary border-border text-muted-foreground rounded-md border px-2 py-0.5 text-[0.6875rem] font-medium max-sm:hidden">
-                /
-              </kbd>
-            </div>
-            {category ? (
-              <input type="hidden" name="category" value={category} />
-            ) : null}
-            {tag ? <input type="hidden" name="tag" value={tag} /> : null}
-            {use ? <input type="hidden" name="use" value={use} /> : null}
-            {sort ? <input type="hidden" name="sort" value={sort} /> : null}
-            {pricing ? (
-              <input type="hidden" name="pricing" value={pricing} />
-            ) : null}
-          </form>
-          <SlashToFocus targetId="filter-tools" />
-        </section>
+              </div>
+              <SlashToFocus targetId="filter-tools" />
+            </section>
 
-        <DirectoryFilters
-          category={category}
-          tag={tag}
-          use={use}
-          useCases={useCases}
-          sort={sort}
-          q={q}
-          pricing={pricing}
-          tags={tags}
-          total={total}
-        />
-
-        {/* First page only: a reader paging through already has the answer. */}
-        {category && page === 1 ? (
-          <CategoryGuide
-            key={category}
-            guide={CATEGORY_GUIDES[category]}
-            category={category}
-          />
-        ) : null}
-
-        {category && picks.length ? (
-          <section aria-labelledby="editor-picks">
-            <h2
-              id="editor-picks"
-              className="font-heading flex items-center gap-2 text-lg font-semibold"
-            >
-              <IconStar aria-hidden className="text-primary size-5" />
-              Editor&apos;s picks
-            </h2>
-            <p className="text-muted-foreground mt-1 text-sm">
-              Where we would start in {toolCategoryLabel(category)}.
-            </p>
-            <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {picks.map((tool) => (
-                <li key={tool.id}>{card(tool)}</li>
-              ))}
-            </ul>
-          </section>
-        ) : null}
-
-        {browsing ? (
-          <div className="mt-2 space-y-12">
-            {rows.map((group) => (
-              <section
-                key={group.label}
-                aria-labelledby={`group-${group.label}`}
-              >
-                <h2
-                  id={`group-${group.label}`}
-                  className="text-muted-foreground text-xs font-bold tracking-widest uppercase"
-                >
-                  {group.label}
-                </h2>
-                <div className="mt-4 space-y-8">
-                  {group.categories.map((row) => (
-                    <Fragment key={row.value}>
-                      <div>
-                        <div className="flex items-end justify-between gap-4">
-                          <div>
-                            <h3 className="font-heading flex items-center gap-2 text-lg font-semibold">
-                              <CategoryIcon
-                                category={row.value}
-                                className="text-primary size-5"
-                              />
-                              {toolCategoryLabel(row.value)}
-                            </h3>
-                            <p className="text-muted-foreground mt-1 text-sm">
-                              {CATEGORY_BLURBS[row.value]}
-                            </p>
-                          </div>
-                          <Link
-                            href={toolsHref({ category: row.value, sort })}
-                            className="text-primary shrink-0 text-sm font-semibold hover:underline"
-                          >
-                            See all {row.count}
-                            <span className="sr-only">
-                              {" "}
-                              {toolCategoryLabel(row.value)}
-                            </span>{" "}
-                            →
-                          </Link>
-                        </div>
-                        <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                          {row.tools.map((tool) => (
-                            <li key={tool.id}>{card(tool)}</li>
-                          ))}
-                        </ul>
-                      </div>
-                      {/* After every 2nd category row, counted across groups. */}
-                      {++rowsShown % 2 === 0 ? (
-                        <AdSlot id="tools-index-rows" />
-                      ) : null}
-                    </Fragment>
-                  ))}
-                </div>
-              </section>
-            ))}
-            <SubmitToolCard categories={categoryLabels} />
-          </div>
-        ) : tools.length ? (
-          <>
-            <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {tools.map((tool) => (
-                <li key={tool.id}>{card(tool)}</li>
-              ))}
-              {page === pageCount ? (
-                <li className={submitSpan(tools.length)}>
-                  <SubmitToolCard categories={categoryLabels} />
-                </li>
-              ) : null}
-            </ul>
-            <DirectoryPager
-              page={page}
-              pageCount={pageCount}
+            <DirectoryFilters
+              category={category}
+              tag={tag}
+              use={use}
+              useCases={useCases}
+              sort={sort}
+              q={q}
+              pricing={pricing}
+              saved={saved}
+              tags={tags}
               total={total}
-              itemLabel="tools"
-              href={(next) =>
-                toolsHref({ category, tag, use, sort, q, pricing, page: next })
-              }
             />
-          </>
-        ) : (
-          <div className="bg-card border-border flex flex-col items-center gap-3 rounded-2xl border p-8 text-center">
-            <span className="bg-secondary text-muted-foreground flex size-12 items-center justify-center rounded-full">
-              <IconSearchOff aria-hidden className="size-6" />
-            </span>
-            <h2 className="font-heading text-xl font-semibold">
-              No matching tools found
-            </h2>
-            <p className="text-muted-foreground max-w-md text-sm">
-              {page > 1
-                ? "That page is past the end of the results. Try going back to the first page."
-                : q
-                  ? `Nothing matches “${q}”. Try a different word, or clear the filter.`
-                  : "Nothing matches that filter yet. Try clearing a filter or picking another category."}
-            </p>
-            <Link
-              href="/tools"
-              className={buttonVariants({ className: "rounded-full px-5" })}
-            >
-              Reset all filters
-            </Link>
-          </div>
-        )}
-      </main>
+
+            {/* First page only: a reader paging through already has the answer. */}
+            {category && page === 1 ? (
+              <CategoryGuide
+                key={category}
+                guide={CATEGORY_GUIDES[category]}
+                category={category}
+              />
+            ) : null}
+
+            {category && picks.length ? (
+              <section aria-labelledby="editor-picks">
+                <h2
+                  id="editor-picks"
+                  className="font-heading flex items-center gap-2 text-lg font-semibold"
+                >
+                  <IconStar aria-hidden className="text-primary size-5" />
+                  Editor&apos;s picks
+                </h2>
+                <p className="text-muted-foreground mt-1 text-sm">
+                  Where we would start in {toolCategoryLabel(category)}.
+                </p>
+                <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  {picks.map((tool) => (
+                    <li key={tool.id}>{card(tool)}</li>
+                  ))}
+                </ul>
+              </section>
+            ) : null}
+
+            {browsing ? (
+              <div className="mt-2 space-y-12">
+                {rows.map((group) => (
+                  <section
+                    key={group.label}
+                    aria-labelledby={`group-${group.label}`}
+                  >
+                    <h2
+                      id={`group-${group.label}`}
+                      className="text-muted-foreground text-xs font-bold tracking-widest uppercase"
+                    >
+                      {group.label}
+                    </h2>
+                    <div className="mt-4 space-y-8">
+                      {group.categories.map((row) => (
+                        <Fragment key={row.value}>
+                          <div>
+                            <div className="flex items-end justify-between gap-4">
+                              <div>
+                                <h3 className="font-heading flex items-center gap-2 text-lg font-semibold">
+                                  <CategoryIcon
+                                    category={row.value}
+                                    className="text-primary size-5"
+                                  />
+                                  {toolCategoryLabel(row.value)}
+                                </h3>
+                                <p className="text-muted-foreground mt-1 text-sm">
+                                  {CATEGORY_BLURBS[row.value]}
+                                </p>
+                              </div>
+                              <Link
+                                href={toolsHref({ category: row.value, sort })}
+                                className="text-primary shrink-0 text-sm font-semibold hover:underline"
+                              >
+                                See all {row.count}
+                                <span className="sr-only">
+                                  {" "}
+                                  {toolCategoryLabel(row.value)}
+                                </span>{" "}
+                                →
+                              </Link>
+                            </div>
+                            <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                              {row.tools.map((tool) => (
+                                <li key={tool.id}>{card(tool)}</li>
+                              ))}
+                            </ul>
+                          </div>
+                          {/* After every 2nd category row, counted across groups. */}
+                          {++rowsShown % 2 === 0 ? (
+                            <AdSlot id="tools-index-rows" />
+                          ) : null}
+                        </Fragment>
+                      ))}
+                    </div>
+                  </section>
+                ))}
+                <SubmitToolCard categories={categoryLabels} />
+              </div>
+            ) : tools.length ? (
+              <>
+                <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                  {tools.map((tool) => (
+                    <li key={tool.id}>{card(tool)}</li>
+                  ))}
+                  {page === pageCount ? (
+                    <li className={submitSpan(tools.length)}>
+                      <SubmitToolCard categories={categoryLabels} />
+                    </li>
+                  ) : null}
+                </ul>
+                <DirectoryPager
+                  page={page}
+                  pageCount={pageCount}
+                  total={total}
+                  itemLabel="tools"
+                  href={(next) =>
+                    toolsHref({
+                      category,
+                      tag,
+                      use,
+                      sort,
+                      q,
+                      pricing,
+                      saved,
+                      page: next,
+                    })
+                  }
+                />
+              </>
+            ) : (
+              <div className="bg-card border-border flex flex-col items-center gap-3 rounded-2xl border p-8 text-center">
+                <span className="bg-secondary text-muted-foreground flex size-12 items-center justify-center rounded-full">
+                  <IconSearchOff aria-hidden className="size-6" />
+                </span>
+                <h2 className="font-heading text-xl font-semibold">
+                  {empty.title}
+                </h2>
+                <p className="text-muted-foreground max-w-md text-sm">
+                  {empty.body}
+                </p>
+                <Link
+                  href={empty.cta.href}
+                  className={buttonVariants({ className: "rounded-full px-5" })}
+                >
+                  {empty.cta.label}
+                </Link>
+              </div>
+            )}
+            <BuilderQuotes quotes={quotes} />
+          </main>
+        </ToolQuickView>
       </CompareProvider>
     </BookmarksProvider>
   );
@@ -528,4 +637,22 @@ function submitSpan(count: number): string {
   const sm = count % 2 === 1 ? "sm:col-span-1" : "sm:col-span-2";
   const lg = ["lg:col-span-3", "lg:col-span-2", "lg:col-span-1"][count % 3];
   return `${sm} ${lg}`;
+}
+
+/**
+ * The signed-in reader's saved tool ids, for ?saved=1. Signed out, or when
+ * the read fails, the list is empty rather than an error: the page then says
+ * there is nothing saved yet. RLS limits bookmarks to their owner either way.
+ */
+async function readSavedToolIds(): Promise<{
+  signedIn: boolean;
+  ids: string[];
+}> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { signedIn: false, ids: [] };
+  const rows = await listBookmarks(supabase, user.id, "tool").catch(() => []);
+  return { signedIn: true, ids: rows.map((row) => row.target_id) };
 }

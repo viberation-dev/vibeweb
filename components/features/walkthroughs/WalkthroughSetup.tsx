@@ -1,5 +1,4 @@
 import { setSetupAction } from "@/app/(site)/walkthroughs/[slug]/actions";
-import { Button } from "@/components/ui/button";
 import {
   DEPTH_HINTS,
   DEPTH_LABELS,
@@ -43,112 +42,72 @@ export function WalkthroughSetup({ slug, stepKey, setup, options }: Props) {
     .filter(Boolean)
     .join(" · ");
 
+  const groups = [
+    askOwner && {
+      name: "owner" as const,
+      options: options.owners.map((v) => ({ value: v, label: OWNER_LABELS[v], hint: OWNER_HINTS[v] })),
+    },
+    askTeam && {
+      name: "team" as const,
+      options: options.teams.map((v) => ({ value: v, label: TEAM_LABELS[v], hint: TEAM_HINTS[v] })),
+    },
+    askDepth && {
+      name: "depth" as const,
+      options: options.depths.map((v) => ({ value: v, label: DEPTH_LABELS[v], hint: DEPTH_HINTS[v] })),
+    },
+  ].filter((g) => g !== false);
+
   return (
-    <details className="group rounded-lg border">
-      <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm [&::-webkit-details-marker]:hidden">
-        <span>
-          <span className="font-medium">How are you doing this?</span>{" "}
-          <span className="text-muted-foreground">{current}</span>
+    <details className="group bg-card rounded-xl border lg:absolute lg:inset-x-0 lg:bottom-0 lg:z-20 lg:open:shadow-lg">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden">
+        <span className="flex min-w-0 flex-col">
+          <span className="text-muted-foreground text-xs">How are you doing this?</span>
+          <span className="truncate text-sm font-semibold">{current}</span>
         </span>
-        <span className="text-primary underline underline-offset-4 group-open:hidden">Change</span>
+        <span className="text-primary bg-muted hover:border-primary shrink-0 rounded-full border px-3 py-1 text-xs font-medium ">
+          <span className="group-open:hidden">Change</span>
+          <span className="hidden group-open:inline">Done</span>
+        </span>
       </summary>
 
-      <form action={setSetupAction} className="flex flex-col gap-5 border-t px-4 py-4">
-        <input type="hidden" name="walkthrough_slug" value={slug} />
-        <input type="hidden" name="step_key" value={stepKey} />
-
-        {askOwner ? (
-          <Choice
-            legend="Whose site is it?"
-            name="owner"
-            selected={setup.owner}
-            options={options.owners.map((owner) => ({
-              value: owner,
-              label: OWNER_LABELS[owner],
-              hint: OWNER_HINTS[owner],
-            }))}
-          />
-        ) : (
-          <input type="hidden" name="owner" value={setup.owner} />
+      {/*
+        One pill per answer. Each pill is its own small form carrying the full
+        setup with that one value swapped in, so a click saves it without
+        JavaScript and the page that comes back is already the right one.
+      */}
+      <div className="flex flex-wrap gap-1.5 border-t px-4 py-3">
+        {groups.map((group) =>
+          group.options.map((option) => {
+            const on = setup[group.name] === option.value;
+            return (
+              <form key={`${group.name}-${option.value}`} action={setSetupAction}>
+                <input type="hidden" name="walkthrough_slug" value={slug} />
+                <input type="hidden" name="step_key" value={stepKey} />
+                {(["owner", "team", "depth"] as const).map((name) => (
+                  <input
+                    key={name}
+                    type="hidden"
+                    name={name}
+                    value={name === group.name ? option.value : setup[name]}
+                  />
+                ))}
+                <button
+                  type="submit"
+                  aria-pressed={on}
+                  title={option.hint}
+                  className={
+                    on
+                      ? "bg-primary text-primary-foreground rounded-full px-3 py-1 text-xs font-medium"
+                      : "bg-muted text-muted-foreground hover:text-foreground rounded-full px-3 py-1 text-xs font-medium"
+                  }
+                >
+                  {option.label}
+                </button>
+              </form>
+            );
+          }),
         )}
-
-        {askTeam ? (
-          <Choice
-            legend="Who is doing the work?"
-            name="team"
-            selected={setup.team}
-            options={options.teams.map((team) => ({
-              value: team,
-              label: TEAM_LABELS[team],
-              hint: TEAM_HINTS[team],
-            }))}
-          />
-        ) : (
-          <input type="hidden" name="team" value={setup.team} />
-        )}
-
-        {askDepth ? (
-          <Choice
-            legend="How thorough?"
-            name="depth"
-            selected={setup.depth}
-            options={options.depths.map((depth) => ({
-              value: depth,
-              label: DEPTH_LABELS[depth],
-              hint: DEPTH_HINTS[depth],
-            }))}
-          />
-        ) : (
-          <input type="hidden" name="depth" value={setup.depth} />
-        )}
-
-        <div className="flex flex-wrap items-center gap-3">
-          <Button type="submit" size="sm">
-            Use these settings
-          </Button>
-          <p className="text-muted-foreground text-sm">
-            You can change this at any step. Your ticked tasks are kept.
-          </p>
-        </div>
-      </form>
-    </details>
-  );
-}
-
-function Choice({
-  legend,
-  name,
-  selected,
-  options,
-}: {
-  legend: string;
-  name: string;
-  selected: string;
-  options: { value: string; label: string; hint: string }[];
-}) {
-  return (
-    <fieldset>
-      <legend className="text-sm font-medium">{legend}</legend>
-      <div className="mt-2 grid gap-2 sm:grid-cols-2">
-        {options.map((option) => (
-          <label
-            key={option.value}
-            className="has-checked:border-primary has-checked:bg-muted/50 flex cursor-pointer items-start gap-3 rounded-lg border p-3 text-sm"
-          >
-            <input
-              type="radio"
-              name={name}
-              value={option.value}
-              defaultChecked={option.value === selected}
-              className="accent-primary mt-1"
-            />
-            <span>
-              <span className="block font-medium">{option.label}</span>
-              <span className="text-muted-foreground block">{option.hint}</span>
-            </span>
-          </label>
-        ))}
       </div>
-    </fieldset>
+    </details>
   );
 }

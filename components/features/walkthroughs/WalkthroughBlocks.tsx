@@ -2,14 +2,12 @@ import Link from "next/link";
 
 import { toggleTaskAction } from "@/app/(site)/walkthroughs/[slug]/actions";
 import { BlockView } from "@/components/features/resource/BlockView";
-import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type {
   ChecklistState,
   NestedWalkthroughBlock,
   WalkthroughBlock,
 } from "@/lib/validation/walkthrough";
-import { walkthroughHref } from "@/lib/walkthroughs";
 
 type Props = {
   /** Top-level, or a block inside a tab, which renders through here too. */
@@ -127,54 +125,5 @@ export function WalkthroughBlockView({
         </li>
       )}
     </ul>
-  );
-}
-
-/** Prev / next control for the runner. Links, so each step is a real URL. */
-export function WalkthroughNav({
-  slug,
-  stepIndex,
-  stepCount,
-  children,
-}: {
-  slug: string;
-  stepIndex: number;
-  stepCount: number;
-  /** Centre slot — the save control, per mockup screen 5's footer. */
-  children?: React.ReactNode;
-}) {
-  const prev = stepIndex > 0 ? stepIndex - 1 : null;
-  const next = stepIndex < stepCount - 1 ? stepIndex + 1 : null;
-
-  return (
-    <nav
-      aria-label="Walkthrough steps"
-      className="mt-10 flex items-center justify-between gap-4 border-t pt-6"
-    >
-      {prev === null ? (
-        <span />
-      ) : (
-        <Link
-          href={walkthroughHref(slug, prev)}
-          rel="prev"
-          className={buttonVariants({ variant: "outline" })}
-        >
-          ← Previous
-        </Link>
-      )}
-      {children ?? <span />}
-
-      {next === null ? (
-        <span />
-      ) : (
-        <Link
-          href={walkthroughHref(slug, next)}
-          rel="next"
-          className={buttonVariants()}
-        >
-          Next step →
-        </Link>
-      )}
-    </nav>
   );
 }

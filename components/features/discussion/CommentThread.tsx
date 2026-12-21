@@ -31,17 +31,28 @@ export function CommentThread({
   returnTo,
   comments,
   signedIn,
+  card = false,
 }: {
   target: CommentTarget;
   returnTo: string;
   comments: CommentNode[];
   signedIn: boolean;
+  /** Inside a bordered card (the walkthrough runner): no rule or top gap. */
+  card?: boolean;
 }) {
   const total = countCommentNodes(comments);
 
   return (
-    <section id="comments" className="article-measure mt-14 scroll-mt-24">
-      <h2 className="font-heading border-border border-t pt-8 text-2xl font-bold">
+    <section
+      id="comments"
+      className={cn("scroll-mt-24", card ? "bg-card rounded-xl border p-6" : "article-measure mt-14")}
+    >
+      <h2
+        className={cn(
+          "font-heading font-bold",
+          card ? "text-lg" : "border-border border-t pt-8 text-2xl",
+        )}
+      >
         {total === 0 ? "Comments" : `Comments (${total})`}
       </h2>
 

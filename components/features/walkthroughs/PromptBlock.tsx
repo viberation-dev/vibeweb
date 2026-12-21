@@ -30,6 +30,8 @@ type Props = {
   prompts?: { title: string; prompt: string; description?: string }[];
   placeholders?: PlaceholderHint[];
   followUp?: boolean;
+  /** Inside a PromptWorkbench card: no card of its own. */
+  embedded?: boolean;
 };
 
 /*
@@ -84,7 +86,7 @@ function rememberTool(name: string) {
  * A follow-up prompt gets no launch links. It answers something the AI just
  * said, and a link would open a new chat that has never seen it.
  */
-export function PromptBlock({ label, prompt, prompts, placeholders, followUp }: Props) {
+export function PromptBlock({ label, prompt, prompts, placeholders, followUp, embedded }: Props) {
   const options: NonNullable<Props["prompts"]> = prompts ?? [{ title: "", prompt }];
   const [selected, setSelected] = useState(0);
   const current = options[selected];
@@ -103,40 +105,58 @@ export function PromptBlock({ label, prompt, prompts, placeholders, followUp }: 
   const [example, setExample] = useState<number | null>(null);
 
   return (
-    <div className="rounded-lg border">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-2">
-        <p className="text-sm font-medium">{label}</p>
+    <div className={embedded ? undefined : "bg-card overflow-hidden rounded-xl border"}>
+      {/* Header: version tabs (or the label) on the left, example and copy on the right */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3 sm:px-6">
+        {options.length > 1 ? (
+          <div
+            role="group"
+            aria-label="Prompt versions"
+            className="bg-muted inline-flex flex-wrap items-center gap-1 rounded-full border p-0.5"
+          >
+            {options.map((option, i) => (
+              <button
+                key={option.title}
+                type="button"
+                aria-pressed={i === selected}
+                onClick={() => setSelected(i)}
+                className={cn(
+                  "cursor-pointer rounded-full px-3 py-1 text-xs font-medium transition-colors",
+                  i === selected
+                    ? "bg-primary text-primary-foreground"
+                    : "text-muted-foreground hover:text-foreground",
+                )}
+              >
+                {i + 1}. {option.title}
+              </button>
+            ))}
+          </div>
+        ) : (
+          <p className="text-sm font-medium">{label}</p>
+        )}
         <div className="flex flex-wrap items-center gap-2">
           {hasBlanks ? (
-            <Button type="button" size="sm" variant="ghost" onClick={() => setExample(-1)}>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              className="rounded-full"
+              onClick={() => setExample(-1)}
+            >
               <IconEye aria-hidden />
               See an example
             </Button>
           ) : null}
-          <CopyButton text={text} label="Copy prompt" />
+          <CopyButton text={text} label="Copy prompt" variant="default" className="rounded-full" />
         </div>
       </div>
 
-      {options.length > 1 ? (
-        <div role="group" aria-label="Prompt versions" className="flex flex-wrap gap-2 border-b px-4 py-2">
-          {options.map((option, i) => (
-            <button
-              key={option.title}
-              type="button"
-              aria-pressed={i === selected}
-              onClick={() => setSelected(i)}
-              className={cn(
-                "cursor-pointer rounded-full border px-3 py-1 text-sm transition-colors hover:bg-muted",
-                i === selected && "border-transparent bg-primary text-primary-foreground hover:bg-primary",
-              )}
-            >
-              {option.title}
-            </button>
-          ))}
-        </div>
-      ) : null}
-      {current.description ? (
-        <p className="text-muted-foreground border-b px-4 py-2 text-sm">{current.description}</p>
+      <div className="flex flex-col gap-3 px-4 py-4 sm:px-6">
+      {options.length > 1 || current.description ? (
+        <p className="text-muted-foreground text-sm">
+          {options.length > 1 ? <span className="text-foreground font-medium">{label}. </span> : null}
+          {current.description}
+        </p>
       ) : null}
 
       {/*
@@ -144,7 +164,7 @@ export function PromptBlock({ label, prompt, prompts, placeholders, followUp }: 
         pre-line would collapse, and a prompt that loses its shape is a
         different prompt.
       */}
-      <p className="px-4 py-3 font-mono text-sm whitespace-pre-wrap">
+      <p className="bg-muted/50 rounded-lg border p-4 font-mono text-sm leading-relaxed whitespace-pre-wrap">
         {segments.map((segment, i) =>
           segment.hint ? (
             <button
@@ -184,25 +204,28 @@ export function PromptBlock({ label, prompt, prompts, placeholders, followUp }: 
       ) : null}
 
       {followUp ? (
-        <p className="text-muted-foreground border-t px-4 py-3 text-sm">
+        <p className="text-muted-foreground text-sm">
           Copy this and paste it into the chat you already have open, under the AI&rsquo;s
           last reply. Do not start a new chat for it: a new chat has not seen your answers.
         </p>
       ) : (
-      <div className="flex flex-col gap-2 border-t px-4 py-3 text-sm">
-        <p className="text-muted-foreground">
-          Open it in your AI tool. Clicking copies the prompt, and ChatGPT and Grok open with it
+      <div className="flex flex-col gap-2 text-sm">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-muted-foreground">Launch directly in your AI tool:</p>
+          <LauncherList
+            launchers={AI_CHATS}
+            prompt={text}
+            onCopy={setCopiedTo}
+            lastTool={lastTool}
+          />
+        </div>
+        <p className="text-muted-foreground text-xs">
+          Clicking copies the prompt, and ChatGPT and Grok open with it
           already filled in.{" "}
           {lastTool
             ? `${lastTool} is first because it is the one you used last.`
             : "Use the same tool for every step, and it will be offered first from then on."}
         </p>
-        <LauncherList
-          launchers={AI_CHATS}
-          prompt={text}
-          onCopy={setCopiedTo}
-          lastTool={lastTool}
-        />
         {copiedTo ? (
           <p aria-live="polite" className="text-muted-foreground">
             Prompt copied. If {copiedTo} opens empty, paste it in with Ctrl+V (Cmd+V on a Mac).
@@ -268,6 +291,7 @@ export function PromptBlock({ label, prompt, prompts, placeholders, followUp }: 
         </details>
       </div>
       )}
+      </div>
     </div>
   );
 }
@@ -312,6 +336,7 @@ function LauncherList({
             className={buttonVariants({
               variant: tool.name === lastTool ? "default" : "outline",
               size: "sm",
+              className: "rounded-full",
             })}
           >
             {tool.name}

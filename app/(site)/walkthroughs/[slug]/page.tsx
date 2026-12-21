@@ -6,17 +6,15 @@ import { notFound } from "next/navigation";
 import { saveStepAction } from "@/app/(site)/walkthroughs/[slug]/actions";
 import { AppreciateButton } from "@/components/features/discussion/AppreciateButton";
 import { CommentThread } from "@/components/features/discussion/CommentThread";
-import { ResourceCard } from "@/components/features/resource/ResourceCard";
 import { ShareChips } from "@/components/features/resource/ShareChips";
-import {
-  WalkthroughBlockView,
-  WalkthroughNav,
-} from "@/components/features/walkthroughs/WalkthroughBlocks";
+import { IconArrowLeft, IconArrowRight, IconBookmark } from "@tabler/icons-react";
+
+import { WalkthroughBlockView } from "@/components/features/walkthroughs/WalkthroughBlocks";
+import { StepBody } from "@/components/features/walkthroughs/StepBody";
 import { WalkthroughSetupProvider } from "@/components/features/walkthroughs/SetupContext";
 import { WalkthroughSetup } from "@/components/features/walkthroughs/WalkthroughSetup";
 import { WalkthroughStepper } from "@/components/features/walkthroughs/WalkthroughStepper";
 import { Badge } from "@/components/ui/badge";
-import { TextSize } from "@/components/ui/text-size";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { JsonLd } from "@/components/features/seo/JsonLd";
 import { breadcrumbLd } from "@/lib/structured-data";
@@ -37,7 +35,13 @@ import {
   setupCookieName,
   setupOptions,
 } from "@/lib/walkthrough-setup";
-import { resolveStepIndex, summariseProgress } from "@/lib/walkthroughs";
+import {
+  resolveStepIndex,
+  stepTaskIds,
+  summariseProgress,
+  walkthroughHref,
+} from "@/lib/walkthroughs";
+import type { WalkthroughBlock } from "@/lib/validation/walkthrough";
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -126,9 +130,35 @@ export default async function WalkthroughRunnerPage({
   const summary = summariseProgress(steps, checklistState);
 
   const isLastStep = stepIndex === steps.length - 1;
+  const returnTo = `/walkthroughs/${walkthrough.slug}?step=${stepIndex + 1}`;
+
+  const stepperSteps = steps.map((s, i) => {
+    const ids = stepTaskIds(steps, i);
+    return {
+      key: s.key,
+      title: s.title,
+      intro: s.intro,
+      done: ids.filter((id) => checklistState[id]).length,
+      total: ids.length,
+    };
+  });
+  const current = stepperSteps[stepIndex];
+
+  // Checklists render in the sidebar; StepBody lays out the rest.
+  const checklists = step.blocks.filter((b) => b.kind === "checklist");
+  const renderBlock = (block: WalkthroughBlock, key: string) => (
+    <WalkthroughBlockView
+      key={key}
+      block={block}
+      walkthroughSlug={walkthrough.slug}
+      stepIndex={stepIndex}
+      checklistState={checklistState}
+      canSave={Boolean(auth.user)}
+    />
+  );
 
   return (
-    <main className="mx-auto w-full max-w-3xl p-6">
+    <main className="w-full">
       <JsonLd
         data={[
           {
@@ -149,203 +179,207 @@ export default async function WalkthroughRunnerPage({
           ]),
         ]}
       />
-      <Link
-        href="/walkthroughs"
-        className="text-sm text-muted-foreground hover:underline"
-      >
-        ← All walkthroughs
-      </Link>
 
-      {/*
-        The mockup's eyebrow. "Project build" is the walkthrough kind spelled for
-        a reader — Setup and Path are Phase 1.5 and unbuilt, so nothing here
-        branches on kind yet.
-      */}
-      <p className="text-muted-foreground mt-4 text-xs font-medium tracking-wide uppercase">
-        Walkthrough · Project build
-      </p>
+      {/* Header band: title, reader setup and the step rail */}
+      <section className="bg-muted/40 border-b">
+        <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-6 md:px-6">
+          <div>
+            <Link
+              href="/walkthroughs"
+              className="text-muted-foreground hover:text-primary inline-flex items-center gap-1 text-xs font-medium"
+            >
+              <IconArrowLeft aria-hidden className="size-4" />
+              All walkthroughs
+            </Link>
+          </div>
 
-      <div className="mt-2 flex flex-wrap items-center gap-2">
-        {walkthrough.role_level ? (
-          <Badge variant="outline">{walkthrough.role_level}</Badge>
-        ) : null}
-        {walkthrough.status === "draft" ? (
-          <Badge variant="secondary">Draft</Badge>
-        ) : null}
-      </div>
+          <div className="grid grid-cols-1 items-end gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
+            <div className="flex flex-col gap-2">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <Badge variant="secondary">Walkthrough · Project build</Badge>
+                {walkthrough.role_level ? (
+                  <Badge variant="outline">{walkthrough.role_level}</Badge>
+                ) : null}
+                <Badge variant="outline" className="tabular-nums">
+                  {steps.length} steps · Linear
+                </Badge>
+                {walkthrough.status === "draft" ? <Badge variant="secondary">Draft</Badge> : null}
+              </div>
+              <h1 className="font-heading text-3xl font-bold tracking-tight text-balance md:text-4xl">
+                {walkthrough.title}
+              </h1>
+              {walkthrough.description ? (
+                <p className="text-muted-foreground max-w-2xl text-lg text-pretty">
+                  {walkthrough.description}
+                </p>
+              ) : null}
+            </div>
+            {/*
+              Fixed-height slot on desktop: the closed card sits level with the
+              description, and opening it grows upwards from there, as in the reference,
+              instead of pushing the card up.
+            */}
+            <div className="lg:relative lg:h-[62px]">
+              <WalkthroughSetup
+                slug={walkthrough.slug}
+                stepKey={step.key}
+                setup={setup}
+                options={options}
+              />
+            </div>
+          </div>
 
-      <div className="mt-3 flex flex-wrap items-start justify-between gap-4">
-        <h1 className="font-heading text-3xl font-semibold">
-          {walkthrough.title}
-        </h1>
-        {/*
-          The runner is long-form reading too, so it gets the same size
-          control — one preference, set anywhere, applies everywhere
-          (VIB-198).
-        */}
-        <TextSize className="shrink-0" />
-      </div>
-
-      <div className="mt-6">
-        <WalkthroughSetup
-          slug={walkthrough.slug}
-          stepKey={step.key}
-          setup={setup}
-          options={options}
-        />
-      </div>
-
-      <div className="mt-6">
-        <WalkthroughStepper
-          slug={walkthrough.slug}
-          steps={steps}
-          currentIndex={stepIndex}
-          progress={summary}
-        />
-      </div>
-
-      <section className="mt-10">
-        <h2 className="font-heading text-2xl font-medium">{step.title}</h2>
-        {step.intro ? (
-          <p className="mt-2 text-muted-foreground">{step.intro}</p>
-        ) : null}
-
-        <div className="reading-type mt-6 flex max-w-[68ch] flex-col gap-5">
-          <WalkthroughSetupProvider setup={setup}>
-          {step.blocks.map((block, index) => (
-            <WalkthroughBlockView
-              // Blocks have no ids of their own — they are positional within
-              // an authored step, and the array never reorders at runtime.
-              key={`${step.key}-${index}`}
-              block={block}
-              walkthroughSlug={walkthrough.slug}
-              stepIndex={stepIndex}
-              checklistState={checklistState}
-              canSave={Boolean(auth.user)}
-            />
-          ))}
-          </WalkthroughSetupProvider>
+          <WalkthroughStepper
+            slug={walkthrough.slug}
+            steps={stepperSteps}
+            currentIndex={stepIndex}
+            progress={summary}
+          />
         </div>
       </section>
 
-      {isLastStep ? (
-        <section className="mt-10 rounded-xl border bg-muted/40 p-5">
-          <h2 className="font-heading text-lg font-medium">
-            {summary.complete
-              ? "That is the whole build. Well done."
-              : "Nearly there"}
-          </h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {summary.complete
-              ? "You have a project that exists on the internet. Keep going with a collection, or browse the directory for what to add next."
-              : `${summary.total - summary.done} task${summary.total - summary.done === 1 ? "" : "s"} still unticked — go back through the steps and finish them off.`}
-          </p>
-          <div className="mt-4 flex flex-wrap gap-3">
-            <Link href="/collections" className={buttonVariants()}>
-              Browse collections
-            </Link>
-            <Link
-              href="/tools"
-              className={buttonVariants({ variant: "outline" })}
-            >
-              Explore the directory
-            </Link>
+      <div className="mx-auto grid max-w-7xl grid-cols-1 items-start gap-6 px-4 py-6 md:px-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+        <div className="flex min-w-0 flex-col gap-4">
+          <WalkthroughSetupProvider setup={setup}>
+            <StepBody
+              step={step}
+              blocks={step.blocks}
+              index={stepIndex}
+              count={steps.length}
+              walkthroughSlug={walkthrough.slug}
+              checklistState={checklistState}
+              canSave={Boolean(auth.user)}
+            />
+          </WalkthroughSetupProvider>
+
+          {isLastStep ? (
+            <section className="bg-card rounded-xl border p-6">
+              <h2 className="font-heading text-lg font-semibold">
+                {summary.complete ? "That is the whole build. Well done." : "Nearly there"}
+              </h2>
+              <p className="text-muted-foreground mt-1 text-sm">
+                {summary.complete
+                  ? "You have a project that exists on the internet. Keep going with a collection, or browse the directory for what to add next."
+                  : `${summary.total - summary.done} task${summary.total - summary.done === 1 ? "" : "s"} still unticked. Go back through the steps and finish them off.`}
+              </p>
+              {/*
+                Share sits on the last step only: a link shared from step 3
+                sends the next person into the middle of a build.
+              */}
+              <div className="mt-4 flex flex-wrap items-center gap-2.5">
+                <span className="font-heading mr-1 font-bold">Share this build</span>
+                <ShareChips url={`${siteUrl}/walkthroughs/${walkthrough.slug}`} title={walkthrough.title} />
+              </div>
+            </section>
+          ) : null}
+
+          {/* Action bar */}
+          <div className="bg-card flex flex-wrap items-center justify-between gap-3 rounded-xl border p-4">
+            <div className="flex flex-wrap items-center gap-2">
+              <AppreciateButton
+                target={target}
+                count={appreciation.count}
+                mine={appreciation.mine}
+                returnTo={returnTo}
+              />
+              {auth.user ? (
+                /*
+                  Explicit save rather than writing on every page view: paging
+                  through to look should not overwrite the step you reached.
+                */
+                <form action={saveStepAction}>
+                  <input type="hidden" name="walkthrough_slug" value={walkthrough.slug} />
+                  <input type="hidden" name="step_index" value={stepIndex} />
+                  <Button type="submit" variant="outline" size="sm" className="rounded-full">
+                    <IconBookmark aria-hidden />
+                    Save my place here
+                  </Button>
+                </form>
+              ) : (
+                <Link
+                  href={`/login?redirectTo=${encodeURIComponent(returnTo)}`}
+                  className="text-muted-foreground hover:text-primary text-xs"
+                >
+                  Sign in to save your place
+                </Link>
+              )}
+            </div>
+            {isLastStep ? (
+              <div className="flex flex-wrap gap-2">
+                <Link href="/tools" className={buttonVariants({ variant: "outline" })}>
+                  Explore the directory
+                </Link>
+                <Link href="/collections" className={buttonVariants()}>
+                  Browse collections
+                  <IconArrowRight aria-hidden />
+                </Link>
+              </div>
+            ) : (
+              <Link
+                href={walkthroughHref(walkthrough.slug, stepIndex + 1)}
+                rel="next"
+                className={buttonVariants()}
+              >
+                Next step: {steps[stepIndex + 1].title}
+                <IconArrowRight aria-hidden />
+              </Link>
+            )}
           </div>
-        </section>
-      ) : null}
 
-      {/*
-        Share sits on the last step only. A walkthrough is read one step at a
-        time, and a link shared from step 3 of 9 sends the next person into
-        the middle of a build they have not started.
-      */}
-      {isLastStep ? (
-        <div className="bg-secondary mt-8 flex max-w-[68ch] flex-wrap items-center gap-2.5 rounded-[1.125rem] p-5">
-          <span className="font-heading mr-1 font-bold">Share this build</span>
-          <ShareChips
-            url={`${siteUrl}/walkthroughs/${walkthrough.slug}`}
-            title={walkthrough.title}
-          />
+          {/*
+            One thread for the whole build, on every step: the person with a
+            question is the one stuck on step three.
+          */}
+          <CommentThread target={target} returnTo={returnTo} comments={comments} signedIn={Boolean(auth.user)} card />
         </div>
-      ) : null}
 
-      <WalkthroughNav
-        slug={walkthrough.slug}
-        stepIndex={stepIndex}
-        stepCount={steps.length}
-      >
-        {auth.user ? (
-          /*
-            Explicit save rather than writing on every page view: paging
-            through a walkthrough to look at it should not overwrite the step you
-            had actually reached.
-
-            The mockup labels this slot "Autosaved". It is not — saying so
-            would promise a write that does not happen, and someone who
-            trusted it would lose their place. The button says what it does.
-          */
-          <form action={saveStepAction}>
-            <input type="hidden" name="walkthrough_slug" value={walkthrough.slug} />
-            <input type="hidden" name="step_index" value={stepIndex} />
-            <Button type="submit" variant="ghost" size="sm">
-              Save my place here
-            </Button>
-          </form>
-        ) : (
-          <p className="text-muted-foreground text-xs">
-            Sign in to save your place.
-          </p>
-        )}
-      </WalkthroughNav>
-
-      {/*
-        One thread for the whole build, shown on every step rather than only
-        at the end: the person with a question is the person stuck on step
-        three, and making them finish first to ask it is how the question
-        goes unasked.
-      */}
-      <div className="mt-12 max-w-[68ch]">
-        <div className="flex flex-wrap items-center gap-3">
-          <AppreciateButton
-            target={target}
-            count={appreciation.count}
-            mine={appreciation.mine}
-            returnTo={`/walkthroughs/${walkthrough.slug}?step=${stepIndex + 1}`}
-          />
-        </div>
-      </div>
-
-      <CommentThread
-        target={target}
-        returnTo={`/walkthroughs/${walkthrough.slug}?step=${stepIndex + 1}`}
-        comments={comments}
-        signedIn={Boolean(auth.user)}
-      />
-
-      {tools.length ? (
-        <section className="mt-12 border-t pt-8">
-          <h2 className="font-heading text-xl font-medium">
-            Tools used in this build
-          </h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Everything this walkthrough reaches for, with the directory entry for
-            each.
-          </p>
-          <ul className="mt-4 grid gap-4 sm:grid-cols-2">
-            {tools.map((tool) => toolView(tool)).map((view) => (
-              <li key={view.id}>
-                <ResourceCard
-                  href={view.href}
-                  title={view.title}
-                  eyebrow={view.eyebrow}
-                  description={view.description}
-                  badges={view.badges}
+        <aside className="flex flex-col gap-4 lg:sticky lg:top-24">
+          {checklists.length ? (
+            <section className="bg-card flex flex-col gap-4 rounded-xl border p-6">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="font-heading text-lg font-semibold">Step {stepIndex + 1} checklist</h2>
+                <span className="bg-secondary text-secondary-foreground rounded-full px-2 py-0.5 text-xs font-medium tabular-nums">
+                  {current.done} of {current.total}
+                </span>
+              </div>
+              <div className="bg-muted h-2 w-full overflow-hidden rounded-full">
+                <div
+                  className="bg-primary h-full transition-all"
+                  style={{ width: `${current.total ? Math.round((current.done / current.total) * 100) : 0}%` }}
                 />
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
+              </div>
+              {checklists.map((block, i) => renderBlock(block, `${step.key}-check-${i}`))}
+            </section>
+          ) : null}
+
+          {tools.length ? (
+            <section className="bg-card flex flex-col gap-4 rounded-xl border p-6">
+              <div>
+                <h2 className="font-heading text-lg font-semibold">Tools used in this build</h2>
+                <p className="text-muted-foreground text-sm">Linked to each directory entry.</p>
+              </div>
+              <ul className="grid grid-cols-2 gap-2">
+                {tools.map((tool) => toolView(tool)).map((view, i, all) => (
+                  <li key={view.id} className={i === all.length - 1 && all.length % 2 ? "col-span-2" : undefined}>
+                    <Link
+                      href={view.href}
+                      className="bg-muted/40 hover:border-primary flex h-full flex-col gap-1 rounded-lg border p-3 transition-colors"
+                    >
+                      <span className="text-muted-foreground text-xs">{view.eyebrow}</span>
+                      <span className="font-heading truncate font-semibold">{view.title}</span>
+                      {view.badges?.map((badge) => (
+                        <Badge key={badge} variant="outline" className="w-fit capitalize">
+                          {badge}
+                        </Badge>
+                      ))}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+        </aside>
+      </div>
     </main>
   );
 }

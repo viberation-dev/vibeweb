@@ -1,0 +1,35 @@
+"use client";
+
+import { IconBookmark, IconBookmarkFilled } from "@tabler/icons-react";
+import Link from "next/link";
+
+import { useSaved } from "@/components/features/bookmarks/BookmarksProvider";
+import { cn } from "@/lib/utils";
+
+/**
+ * "Saved 3": narrows a listing to the reader's saved items and back
+ * (2026-12 directory redesign). A link rather than a button, so the filter
+ * lives in the URL like every other one. The count comes from the
+ * BookmarksProvider the listing already loads, so it is 0 when signed out.
+ */
+export function SavedFilterLink({ href, on }: { href: string; on: boolean }) {
+  const count = useSaved()?.count ?? 0;
+  const Icon = on ? IconBookmarkFilled : IconBookmark;
+
+  return (
+    <Link
+      href={href}
+      aria-label={on ? "Show all tools" : `Show saved tools (${count})`}
+      className={cn(
+        "inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium transition-colors",
+        on
+          ? "border-primary bg-primary/10 text-primary"
+          : "border-border bg-card text-muted-foreground hover:text-foreground",
+      )}
+    >
+      <Icon aria-hidden className="size-4" />
+      <span className="max-sm:hidden">Saved</span>
+      <span className="text-primary tabular-nums">{count}</span>
+    </Link>
+  );
+}

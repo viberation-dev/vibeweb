@@ -40,6 +40,8 @@ export type ToolFilters = {
   editorPick?: boolean;
   /** `free` or `paid` — see lib/tool-facts.ts for what each matches. */
   pricing?: PricingFilter;
+  /** Only these tool ids: the reader's saved tools (`?saved=1`). */
+  ids?: string[];
   /** 1-based. Values past the end return an empty page, not an error. */
   page?: number;
   pageSize?: number;
@@ -88,6 +90,9 @@ export async function listTools(
     query = query.eq("category", filters.category);
   }
 
+  if (filters.ids) {
+    query = query.in("id", filters.ids);
+  }
   if (filters.editorPick) {
     query = query.eq("editor_pick", true);
   }

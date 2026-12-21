@@ -11,6 +11,7 @@ import Link from "next/link";
 
 import { BookmarkButton } from "@/components/features/bookmarks/BookmarkButton";
 import { BookmarksProvider } from "@/components/features/bookmarks/BookmarksProvider";
+import { SavedFilterLink } from "@/components/features/bookmarks/SavedFilterLink";
 import { DirectoryPager } from "@/components/features/resource/DirectoryPager";
 import { ResourceCard } from "@/components/features/resource/ResourceCard";
 import { CategoryGuide } from "@/components/features/tools/CategoryGuide";
@@ -29,6 +30,8 @@ import { BuilderQuotes } from "@/components/features/tools/BuilderQuotes";
 import { buttonVariants } from "@/components/ui/button";
 import { getOpenRouterModels } from "@/lib/integrations/openrouter";
 import { createAnonClient } from "@/lib/integrations/supabase/anon";
+import { createClient } from "@/lib/integrations/supabase/server";
+import { listBookmarks } from "@/lib/queries/bookmarks";
 import { CATEGORY_GUIDES } from "@/lib/category-guides";
 import { familyLine, familyMembers } from "@/lib/model-facts";
 import { toPageNumber } from "@/lib/pagination";
@@ -69,6 +72,8 @@ export type ToolsParams = {
   q?: string;
   pricing?: string;
   page?: string;
+  /** `1`: only the reader's saved tools. Never cached (see toolsListingRewrites). */
+  saved?: string;
 };
 
 export function toolsMetadata(params: ToolsParams): Metadata {
@@ -109,6 +114,14 @@ export async function ToolsDirectory({ params }: { params: ToolsParams }) {
   const q = normaliseQuery(params.q) || undefined;
   const pricing = toPricingFilter(params.pricing);
   const page = toPageNumber(params.page);
+  const saved = params.saved === "1";
+
+  /*
+   * ?saved=1 renders per request on /tools, never from the shared cache, so
+   * the session can be read here. Signed out, nothing is saved: the empty
+   * state asks the reader to sign in.
+   */
+  const savedIds = saved ? await readSavedToolIds() : undefined;
 
   /*
    * Everything here is public and the same for every reader, so it is cached
@@ -116,10 +129,11 @@ export async function ToolsDirectory({ params }: { params: ToolsParams }) {
    * different, so caching it would only fill the cache. Saved state, the
    * guide's hide control and the login check live in the browser.
    */
-  const listing = q
-    ? (filters: Parameters<typeof listTools>[1]) =>
-        listTools(createAnonClient(), filters)
-    : listToolsCached;
+  const listing =
+    q || saved
+      ? (filters: Parameters<typeof listTools>[1]) =>
+          listTools(createAnonClient(), filters)
+      : listToolsCached;
 
   /*
    * Unfiltered, the directory is one row per category rather than one long
@@ -127,14 +141,15 @@ export async function ToolsDirectory({ params }: { params: ToolsParams }) {
    * each row's "See all" is the filtered grid. Any filter drops back to the
    * grid and pager.
    */
-  const browsing = !category && !tag && !use && !q && !pricing;
+  const browsing = !category && !tag && !use && !q && !pricing && !saved;
 
   /*
    * Editor's picks (VIB-182): one curated row at the top of a category's
    * first page. Only unfiltered, since a filter is a reader asking for
    * something narrower than our recommendation.
    */
-  const showPicks = !!category && !tag && !use && !q && !pricing && page === 1;
+  const showPicks =
+    !!category && !tag && !use && !q && !pricing && !saved && page === 1;
 
   const [result, tags, useCases, picks, quotes] = await Promise.all([
     listing(
@@ -143,7 +158,7 @@ export async function ToolsDirectory({ params }: { params: ToolsParams }) {
           // category in one round trip. Fine at a few hundred rows; switch
           // to a per-category query or a counts view past a few thousand.
           { sort, pageSize: 1000 }
-        : { category, tag, use, sort, q, pricing, page },
+        : { category, tag, use, sort, q, pricing, page, ids: savedIds?.ids },
     ),
     listCategoryTagsCached(category),
     listUseCasesCached(),
@@ -213,7 +228,16 @@ export async function ToolsDirectory({ params }: { params: ToolsParams }) {
       : undefined;
 
   // Come back to this exact filtered page after a signed-out visitor logs in.
-  const returnTo = toolsHref({ category, tag, use, sort, q, pricing, page });
+  const returnTo = toolsHref({
+    category,
+    tag,
+    use,
+    sort,
+    q,
+    pricing,
+    page,
+    saved,
+  });
 
   const card = (tool: Tool) => (
     <ResourceCard
@@ -287,6 +311,35 @@ export async function ToolsDirectory({ params }: { params: ToolsParams }) {
     />
   );
 
+  /** What the grid says when nothing matches; the saved view has its own two cases. */
+  const narrowed = !!(q || category || tag || use || pricing) || page > 1;
+  const empty =
+    saved && !savedIds?.signedIn
+      ? {
+          title: "Sign in to see your saved tools",
+          body: "Bookmark any tool and it shows up here, on every device you sign in on.",
+          cta: {
+            href: `/login?redirectTo=${encodeURIComponent(returnTo)}`,
+            label: "Sign in",
+          },
+        }
+      : saved && !narrowed
+        ? {
+            title: "No saved tools yet",
+            body: "Press the bookmark on any tool card to keep it here.",
+            cta: { href: "/tools", label: "Browse all tools" },
+          }
+        : {
+            title: "No matching tools found",
+            body:
+              page > 1
+                ? "That page is past the end of the results. Try going back to the first page."
+                : q
+                  ? `Nothing matches “${q}”. Try a different word, or clear the filter.`
+                  : "Nothing matches that filter yet. Try clearing a filter or picking another category.",
+            cta: { href: "/tools", label: "Reset all filters" },
+          };
+
   let rowsShown = 0;
   const categoryLabels = TOOL_CATEGORIES.map((c) => c.label);
 
@@ -313,40 +366,55 @@ export async function ToolsDirectory({ params }: { params: ToolsParams }) {
             filters as you type; the GET form is the no-JavaScript fallback,
             and its hidden inputs carry the active filters through.
           */}
-            <form
-              method="get"
-              action="/tools"
-              role="search"
-              className="w-full shrink-0 md:w-96"
-            >
-              <label htmlFor="filter-tools" className="sr-only">
-                Search tools
-              </label>
-              <div className="bg-card border-border focus-within:border-primary focus-within:ring-primary/15 flex items-center gap-2 rounded-full border px-3 py-2 transition-colors focus-within:ring-2">
-                <IconSearch
-                  aria-hidden
-                  className="text-muted-foreground size-4.5 shrink-0"
-                />
-                <LiveSearchInput
-                  id="filter-tools"
-                  defaultValue={q ?? ""}
-                  placeholder="Search tools, tags or workflows…"
-                  className="placeholder:text-muted-foreground w-full bg-transparent text-sm outline-none [&::-webkit-search-cancel-button]:hidden"
-                />
-                <kbd className="bg-secondary border-border text-muted-foreground rounded-md border px-2 py-0.5 text-[0.6875rem] font-medium max-sm:hidden">
-                  /
-                </kbd>
-              </div>
-              {category ? (
-                <input type="hidden" name="category" value={category} />
-              ) : null}
-              {tag ? <input type="hidden" name="tag" value={tag} /> : null}
-              {use ? <input type="hidden" name="use" value={use} /> : null}
-              {sort ? <input type="hidden" name="sort" value={sort} /> : null}
-              {pricing ? (
-                <input type="hidden" name="pricing" value={pricing} />
-              ) : null}
-            </form>
+            <div className="flex w-full items-center gap-2 md:w-auto">
+              <form
+                method="get"
+                action="/tools"
+                role="search"
+                className="min-w-0 flex-1 md:w-96 md:flex-none"
+              >
+                <label htmlFor="filter-tools" className="sr-only">
+                  Search tools
+                </label>
+                <div className="bg-card border-border focus-within:border-primary focus-within:ring-primary/15 flex items-center gap-2 rounded-full border px-3 py-2 transition-colors focus-within:ring-2">
+                  <IconSearch
+                    aria-hidden
+                    className="text-muted-foreground size-4.5 shrink-0"
+                  />
+                  <LiveSearchInput
+                    id="filter-tools"
+                    defaultValue={q ?? ""}
+                    placeholder="Search tools, tags or workflows…"
+                    className="placeholder:text-muted-foreground w-full bg-transparent text-sm outline-none [&::-webkit-search-cancel-button]:hidden"
+                  />
+                  <kbd className="bg-secondary border-border text-muted-foreground rounded-md border px-2 py-0.5 text-[0.6875rem] font-medium max-sm:hidden">
+                    /
+                  </kbd>
+                </div>
+                {category ? (
+                  <input type="hidden" name="category" value={category} />
+                ) : null}
+                {tag ? <input type="hidden" name="tag" value={tag} /> : null}
+                {use ? <input type="hidden" name="use" value={use} /> : null}
+                {sort ? <input type="hidden" name="sort" value={sort} /> : null}
+                {pricing ? (
+                  <input type="hidden" name="pricing" value={pricing} />
+                ) : null}
+                {saved ? <input type="hidden" name="saved" value="1" /> : null}
+              </form>
+              <SavedFilterLink
+                on={saved}
+                href={toolsHref({
+                  category,
+                  tag,
+                  use,
+                  sort,
+                  q,
+                  pricing,
+                  saved: !saved,
+                })}
+              />
+            </div>
             <SlashToFocus targetId="filter-tools" />
           </section>
 
@@ -358,6 +426,7 @@ export async function ToolsDirectory({ params }: { params: ToolsParams }) {
             sort={sort}
             q={q}
             pricing={pricing}
+            saved={saved}
             tags={tags}
             total={total}
           />
@@ -475,6 +544,7 @@ export async function ToolsDirectory({ params }: { params: ToolsParams }) {
                     sort,
                     q,
                     pricing,
+                    saved,
                     page: next,
                   })
                 }
@@ -486,20 +556,16 @@ export async function ToolsDirectory({ params }: { params: ToolsParams }) {
                 <IconSearchOff aria-hidden className="size-6" />
               </span>
               <h2 className="font-heading text-xl font-semibold">
-                No matching tools found
+                {empty.title}
               </h2>
               <p className="text-muted-foreground max-w-md text-sm">
-                {page > 1
-                  ? "That page is past the end of the results. Try going back to the first page."
-                  : q
-                    ? `Nothing matches “${q}”. Try a different word, or clear the filter.`
-                    : "Nothing matches that filter yet. Try clearing a filter or picking another category."}
+                {empty.body}
               </p>
               <Link
-                href="/tools"
+                href={empty.cta.href}
                 className={buttonVariants({ className: "rounded-full px-5" })}
               >
-                Reset all filters
+                {empty.cta.label}
               </Link>
             </div>
           )}
@@ -519,4 +585,22 @@ function submitSpan(count: number): string {
   const sm = count % 2 === 1 ? "sm:col-span-1" : "sm:col-span-2";
   const lg = ["lg:col-span-3", "lg:col-span-2", "lg:col-span-1"][count % 3];
   return `${sm} ${lg}`;
+}
+
+/**
+ * The signed-in reader's saved tool ids, for ?saved=1. Signed out, or when
+ * the read fails, the list is empty rather than an error: the page then says
+ * there is nothing saved yet. RLS limits bookmarks to their owner either way.
+ */
+async function readSavedToolIds(): Promise<{
+  signedIn: boolean;
+  ids: string[];
+}> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { signedIn: false, ids: [] };
+  const rows = await listBookmarks(supabase, user.id, "tool").catch(() => []);
+  return { signedIn: true, ids: rows.map((row) => row.target_id) };
 }

@@ -7,6 +7,8 @@ test("one rewrite per filter set, and none of them serves a search", () => {
   const rules = toolsListingRewrites();
   assert.equal(rules.length, 64);
   assert.ok(rules.every((r) => r.missing.some((m) => m.key === "q")));
+  // Saved tools are per reader, so ?saved=1 must never hit the shared cache.
+  assert.ok(rules.every((r) => r.missing.some((m) => m.key === "saved")));
   assert.equal(rules[0].destination, "/tools/directory");
   assert.equal(rules[0].has.length, 0);
   // A slash would split the value across path segments, so it is not cached.
@@ -14,14 +16,20 @@ test("one rewrite per filter set, and none of them serves a search", () => {
   assert.ok(value.test("ides") && !value.test("a/b"));
   // Every filter must be listed, or /tools?use=x matches the unfiltered rule.
   assert.ok(rules[0].missing.some((m) => m.key === "use"));
-  assert.equal(rules[63].destination, "/tools/directory/category/:category/tag/:tag/use/:use/sort/:sort/pricing/:pricing/page/:page");
+  assert.equal(
+    rules[63].destination,
+    "/tools/directory/category/:category/tag/:tag/use/:use/sort/:sort/pricing/:pricing/page/:page",
+  );
 });
 
 test("the listing path reads back into the filters, unknown keys dropped", () => {
-  assert.deepEqual(fromToolsListingPath(["category", "ides", "junk", "x", "page", "2"]), {
-    category: "ides",
-    page: "2",
-  });
+  assert.deepEqual(
+    fromToolsListingPath(["category", "ides", "junk", "x", "page", "2"]),
+    {
+      category: "ides",
+      page: "2",
+    },
+  );
   assert.deepEqual(fromToolsListingPath(), {});
   assert.deepEqual(fromToolsListingPath(["tag"]), {});
 });

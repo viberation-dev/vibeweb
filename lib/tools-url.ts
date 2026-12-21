@@ -14,6 +14,8 @@ export function toolsHref(params: {
   q?: string;
   pricing?: string;
   page?: number;
+  /** Only the reader's saved tools (`?saved=1`). */
+  saved?: boolean;
 }): string {
   const search = new URLSearchParams();
 
@@ -24,6 +26,7 @@ export function toolsHref(params: {
   if (params.q) search.set("q", params.q);
   if (params.pricing) search.set("pricing", params.pricing);
   if (params.page && params.page > 1) search.set("page", String(params.page));
+  if (params.saved) search.set("saved", "1");
 
   const query = search.toString();
   return query ? `/tools?${query}` : "/tools";
@@ -31,10 +34,18 @@ export function toolsHref(params: {
 
 /**
  * The directory filters the cached listing can serve, in the fixed order
- * they take in its path. `q` is not among them: every search is different,
- * so caching it would only fill the cache.
+ * they take in its path. `q` and `saved` are not among them: every search is
+ * different, so caching it would only fill the cache, and saved tools are
+ * one reader's own.
  */
-export const CACHED_FILTERS = ["category", "tag", "use", "sort", "pricing", "page"] as const;
+export const CACHED_FILTERS = [
+  "category",
+  "tag",
+  "use",
+  "sort",
+  "pricing",
+  "page",
+] as const;
 
 /**
  * next.config rewrites that serve /tools?… from /tools/directory/…, one
@@ -59,18 +70,27 @@ export function toolsListingRewrites() {
         // matches no rule and renders per request on /tools instead.
         value: `(?<${key}>[^/]+)`,
       })),
-      missing: [...unused, "q"].map((key) => ({ type: "query" as const, key })),
-      destination: ["/tools/directory", ...used.map((key) => `${key}/:${key}`)].join("/"),
+      missing: [...unused, "q", "saved"].map((key) => ({
+        type: "query" as const,
+        key,
+      })),
+      destination: [
+        "/tools/directory",
+        ...used.map((key) => `${key}/:${key}`),
+      ].join("/"),
     };
   });
 }
 
 /** The route's half: `["category", "ides", "page", "2"]` back into filters. */
-export function fromToolsListingPath(segments: string[] = []): Record<string, string> {
+export function fromToolsListingPath(
+  segments: string[] = [],
+): Record<string, string> {
   const filters: Record<string, string> = {};
   for (let i = 0; i + 1 < segments.length; i += 2) {
     const [key, value] = [segments[i], segments[i + 1]];
-    if ((CACHED_FILTERS as readonly string[]).includes(key)) filters[key] = value;
+    if ((CACHED_FILTERS as readonly string[]).includes(key))
+      filters[key] = value;
   }
   return filters;
 }

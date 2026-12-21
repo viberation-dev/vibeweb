@@ -32,6 +32,8 @@ type Props = {
   sort?: ToolSort;
   q?: string;
   pricing?: PricingFilter;
+  /** `?saved=1`: only the reader's saved tools. */
+  saved?: boolean;
   tags: Tag[];
   /** Use-case tags (`kind = use_case`), the strip's second row. */
   useCases: Tag[];
@@ -71,12 +73,13 @@ export function DirectoryFilters({
   sort,
   q,
   pricing,
+  saved,
   tags,
   useCases,
   total,
 }: Props) {
   const activeSort = sort ?? DEFAULT_TOOL_SORT;
-  const current = { category, tag, use, sort, q, pricing };
+  const current = { category, tag, use, sort, q, pricing, saved };
   const href = (change: Partial<typeof current>) =>
     toolsHref({ ...current, ...change });
 
@@ -101,6 +104,11 @@ export function DirectoryFilters({
   const useName = useCases.find((u) => u.slug === use)?.name ?? use;
   const pricingLabel = PRICING_FILTERS.find((p) => p.value === pricing)?.label;
   const active = [
+    saved && {
+      key: "saved",
+      label: "Saved only",
+      href: href({ saved: undefined }),
+    },
     q && { key: "q", label: `“${q}”`, href: href({ q: undefined }) },
     use && { key: "use", label: useName, href: href({ use: undefined }) },
     tag && { key: "tag", label: `#${tag}`, href: href({ tag: undefined }) },

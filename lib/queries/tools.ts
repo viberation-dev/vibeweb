@@ -1,6 +1,7 @@
 import { unstable_cache } from "next/cache";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { parseTags } from "@/lib/tools-url";
 
 import { publicCached } from "@/lib/queries/public-cache";
 
@@ -29,7 +30,10 @@ export type ToolFilters = {
    * ones, which is the same rule content's roleLevel filter follows.
    */
   bestFor?: RoleLevel;
-  /** Tag *slug*, not id — it is what appears in the URL. */
+  /**
+   * Tag *slugs*, not ids, comma-separated as in the URL (`react,testing`).
+   * A tool must carry every one of them.
+   */
   tag?: string;
   /** Use-case tag slug (`?use=`), e.g. `marketing-growth`. */
   use?: string;
@@ -40,6 +44,8 @@ export type ToolFilters = {
   editorPick?: boolean;
   /** `free` or `paid` — see lib/tool-facts.ts for what each matches. */
   pricing?: PricingFilter;
+  /** Only these tool ids: the reader's saved tools (`?saved=1`). */
+  ids?: string[];
   /** 1-based. Values past the end return an empty page, not an error. */
   page?: number;
   pageSize?: number;
@@ -88,6 +94,9 @@ export async function listTools(
     query = query.eq("category", filters.category);
   }
 
+  if (filters.ids) {
+    query = query.in("id", filters.ids);
+  }
   if (filters.editorPick) {
     query = query.eq("editor_pick", true);
   }
@@ -123,7 +132,11 @@ export async function listTools(
     // ponytail: tag filter costs a second round trip rather than a PostgREST
     // embedded !inner join, which the generated types infer badly. Fold it
     // into one query if the directory ever gets big enough to care.
-    query = query.in("id", await toolIdsWithTag(client, filters.tag));
+    // One .in() per tag: PostgREST ANDs repeated filters on a column.
+    const idLists = await Promise.all(
+      parseTags(filters.tag).map((slug) => toolIdsWithTag(client, slug)),
+    );
+    for (const ids of idLists) query = query.in("id", ids);
   }
 
   if (filters.use) {

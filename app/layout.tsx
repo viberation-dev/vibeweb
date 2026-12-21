@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, Inter } from "next/font/google";
 
+import { JS_COOKIE } from "@/lib/crawl-guard";
 import { AdSense } from "@/lib/integrations/adsense";
 import { JsonLd } from "@/components/features/seo/JsonLd";
 import { designTokensCss } from "@/lib/design-tokens";
@@ -104,7 +105,10 @@ export default async function RootLayout({
         */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `if(/(?:^|; )sb-[^=]+-auth-token/.test(document.cookie))document.documentElement.setAttribute("data-member","")`,
+            // The second statement marks a browser that runs JavaScript, so
+            // middleware lets it open /tools filter combinations (see
+            // lib/crawl-guard).
+            __html: `if(/(?:^|; )sb-[^=]+-auth-token/.test(document.cookie))document.documentElement.setAttribute("data-member","");document.cookie="${JS_COOKIE}=1;path=/;max-age=31536000;samesite=lax"`,
           }}
         />
         {/*

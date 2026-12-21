@@ -55,6 +55,12 @@ export const CHANGELOG_KIND_LABELS: Record<ChangelogKind, string> = {
  */
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    date: "2026-12-21",
+    kind: "improved",
+    title: "Saved tools, quick view and several tags at once",
+    body: "The Saved button beside the directory search shows only the tools you have bookmarked. Click a tool card for a quick look at its details, tags and pricing without leaving the list, and pick several tags to see tools that have all of them.",
+  },
+  {
     date: "2026-12-17",
     kind: "added",
     title: "Compare up to four tools",
@@ -72,6 +78,12 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
     title: "Browse tools by use case",
     body: "The tools directory has a new Use case filter. Pick Marketing & Growth, Design & UX, Agent Workflows or one of 11 others to see only the skills, MCP servers and tools made for that job.",
     feature: true,
+  },
+  {
+    date: "2026-12-15",
+    kind: "improved",
+    title: "Search finds what is inside a guide",
+    body: "Search used to read only a guide's title and its one-paragraph summary, so a section about context windows or read-only mode was invisible unless the title happened to say so. It now reads the whole guide: every heading, paragraph, prompt and command.",
   },
   {
     date: "2026-12-13",

@@ -39,21 +39,37 @@ function isProtected(pathname: string): boolean {
  *     is what actually revalidates the token against Supabase; anything
  *     awaited in between risks racing the cookie write.
  */
-export async function updateSession(request: NextRequest): Promise<NextResponse> {
+/** Whether the request carries a Supabase auth cookie, live or expired. */
+export function hasAuthCookie(request: NextRequest): boolean {
+  return request.cookies
+    .getAll()
+    .some(({ name }) => name.startsWith("sb-") && name.includes("-auth-token"));
+}
+
+/**
+ * `rewriteTo`, when given, serves that URL in place of the requested one,
+ * with the refreshed cookies still attached.
+ */
+export async function updateSession(
+  request: NextRequest,
+  rewriteTo?: URL,
+): Promise<NextResponse> {
+  const forward = () =>
+    rewriteTo
+      ? NextResponse.rewrite(rewriteTo, { request })
+      : NextResponse.next({ request });
+
   /*
    * No auth cookie means no session to refresh, so a visitor costs nothing
    * here. That was a Supabase round trip on every public page view.
    */
-  const hasSession = request.cookies
-    .getAll()
-    .some(({ name }) => name.startsWith("sb-") && name.includes("-auth-token"));
-  if (!hasSession) {
+  if (!hasAuthCookie(request)) {
     return isProtected(request.nextUrl.pathname)
       ? redirectToLogin(request)
-      : NextResponse.next({ request });
+      : forward();
   }
 
-  let supabaseResponse = NextResponse.next({ request });
+  let supabaseResponse = forward();
 
   const supabase = createServerClient(supabaseUrl(), supabasePublishableKey(), {
     cookies: {
@@ -64,7 +80,7 @@ export async function updateSession(request: NextRequest): Promise<NextResponse>
         for (const { name, value } of cookiesToSet) {
           request.cookies.set(name, value);
         }
-        supabaseResponse = NextResponse.next({ request });
+        supabaseResponse = forward();
         for (const { name, value, options } of cookiesToSet) {
           supabaseResponse.cookies.set(name, value, options);
         }

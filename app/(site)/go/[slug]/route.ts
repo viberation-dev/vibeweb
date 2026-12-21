@@ -3,7 +3,7 @@ import { after } from "next/server";
 
 import { createClient } from "@/lib/integrations/supabase/server";
 import { recordClick } from "@/lib/queries/clicks";
-import { safeOutboundUrl } from "@/lib/outbound";
+import { isCountableClick, safeOutboundUrl } from "@/lib/outbound";
 import { getToolBySlug } from "@/lib/queries/tools";
 
 type Context = { params: Promise<{ slug: string }> };
@@ -19,7 +19,7 @@ type Context = { params: Promise<{ slug: string }> };
  * A route handler, not a page: there is nothing to render, and a page would
  * ship a document to the visitor just to bounce them out of it.
  */
-export async function GET(_request: Request, { params }: Context) {
+export async function GET(request: Request, { params }: Context) {
   const { slug } = await params;
   const supabase = await createClient();
 
@@ -37,7 +37,9 @@ export async function GET(_request: Request, { params }: Context) {
   }
 
   // after() so the log never sits between the visitor and the destination.
-  after(() => recordClick(supabase, tool.id));
+  if (isCountableClick(request.headers)) {
+    after(() => recordClick(supabase, tool.id));
+  }
 
   const response = NextResponse.redirect(destination, 302);
 

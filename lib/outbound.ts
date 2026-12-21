@@ -45,3 +45,29 @@ export function safeOutboundUrl(raw: string | null | undefined): string | null {
 export function outboundRel(isAffiliate: boolean): string {
   return isAffiliate ? "noopener noreferrer sponsored" : "noopener noreferrer";
 }
+
+/*
+ * Crawlers, link checkers, preview unfurlers and HTTP libraries. robots.txt
+ * disallows /go, but only polite bots read it. A blank user agent is never a
+ * person's browser.
+ */
+const BOT_UA =
+  /bot|crawl|spider|slurp|preview|fetch|monitor|scan|check|headless|lighthouse|python|curl|wget|httpclient|okhttp|go-http|axios|node-fetch|java\//i;
+
+/**
+ * Whether a /go request should be logged as a click.
+ *
+ * Skips bots and browser prefetches, so tool_clicks counts people. Before
+ * this, logged clicks ran around five times Umami's visitor count.
+ *
+ * ponytail: user-agent matching only. A bot that sends a browser user agent
+ * still gets counted. Partner dashboards remain the number that pays.
+ */
+export function isCountableClick(headers: Headers): boolean {
+  const ua = headers.get("user-agent") ?? "";
+  if (!ua || BOT_UA.test(ua)) {
+    return false;
+  }
+  const purpose = headers.get("sec-purpose") ?? headers.get("purpose") ?? "";
+  return !purpose.includes("prefetch") && !headers.has("next-router-prefetch");
+}

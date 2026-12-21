@@ -1,11 +1,17 @@
-import type { NextRequest } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
 
 import {
   hasAuthCookie,
   updateSession,
 } from "@/lib/integrations/supabase/middleware";
+import { crawlTrimmed, JS_COOKIE } from "@/lib/crawl-guard";
 
 export async function middleware(request: NextRequest) {
+  // See lib/crawl-guard: filter combinations only for real browsers.
+  if (!request.cookies.has(JS_COOKIE) && !hasAuthCookie(request)) {
+    const trimmed = crawlTrimmed(request.nextUrl);
+    if (trimmed) return NextResponse.redirect(trimmed, 307);
+  }
   return updateSession(request, cachedRoute(request));
 }
 

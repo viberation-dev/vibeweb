@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { outboundRel, safeOutboundUrl } from "./outbound.ts";
+import { isCountableClick, outboundRel, safeOutboundUrl } from "./outbound.ts";
 
 test("passes ordinary http(s) destinations through", () => {
   assert.equal(safeOutboundUrl("https://cursor.com"), "https://cursor.com/");
@@ -36,4 +36,17 @@ test("every outbound link keeps its security rel regardless", () => {
     assert.ok(rel.includes("noopener"));
     assert.ok(rel.includes("noreferrer"));
   }
+});
+
+test("counts real browsers, skips bots and prefetches", () => {
+  const chrome =
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36";
+  const h = (init: Record<string, string>) => new Headers(init);
+
+  assert.equal(isCountableClick(h({ "user-agent": chrome })), true);
+  assert.equal(isCountableClick(h({})), false);
+  assert.equal(isCountableClick(h({ "user-agent": "Mozilla/5.0 (compatible; Googlebot/2.1)" })), false);
+  assert.equal(isCountableClick(h({ "user-agent": "python-requests/2.32" })), false);
+  assert.equal(isCountableClick(h({ "user-agent": "Slackbot-LinkExpanding 1.0" })), false);
+  assert.equal(isCountableClick(h({ "user-agent": chrome, "sec-purpose": "prefetch" })), false);
 });

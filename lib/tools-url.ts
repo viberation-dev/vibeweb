@@ -28,3 +28,49 @@ export function toolsHref(params: {
   const query = search.toString();
   return query ? `/tools?${query}` : "/tools";
 }
+
+/**
+ * The directory filters the cached listing can serve, in the fixed order
+ * they take in its path. `q` is not among them: every search is different,
+ * so caching it would only fill the cache.
+ */
+export const CACHED_FILTERS = ["category", "tag", "use", "sort", "pricing", "page"] as const;
+
+/**
+ * next.config rewrites that serve /tools?… from /tools/directory/…, one
+ * cached page per filter set, with the /tools URL kept in the browser.
+ *
+ * One rule per subset of the filters: a rule matches only when exactly its
+ * filters are present and `q` is not, so a search stays on /tools. These are
+ * config rewrites rather than middleware ones on purpose: Next re-matches the
+ * route for a config rewrite and serves the cached page, but treats a
+ * middleware rewrite to a dynamic route as uncacheable.
+ */
+export function toolsListingRewrites() {
+  return Array.from({ length: 2 ** CACHED_FILTERS.length }, (_, mask) => {
+    const used = CACHED_FILTERS.filter((_, i) => mask & (1 << i));
+    const unused = CACHED_FILTERS.filter((name) => !used.includes(name));
+    return {
+      source: "/tools",
+      has: used.map((key) => ({
+        type: "query" as const,
+        key,
+        // A value with a slash would split into two path segments, so it
+        // matches no rule and renders per request on /tools instead.
+        value: `(?<${key}>[^/]+)`,
+      })),
+      missing: [...unused, "q"].map((key) => ({ type: "query" as const, key })),
+      destination: ["/tools/directory", ...used.map((key) => `${key}/:${key}`)].join("/"),
+    };
+  });
+}
+
+/** The route's half: `["category", "ides", "page", "2"]` back into filters. */
+export function fromToolsListingPath(segments: string[] = []): Record<string, string> {
+  const filters: Record<string, string> = {};
+  for (let i = 0; i + 1 < segments.length; i += 2) {
+    const [key, value] = [segments[i], segments[i + 1]];
+    if ((CACHED_FILTERS as readonly string[]).includes(key)) filters[key] = value;
+  }
+  return filters;
+}

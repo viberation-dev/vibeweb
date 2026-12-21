@@ -9,7 +9,7 @@ import { initialsFrom } from "@/lib/testimonials";
  * directory (2026-12 redesign). Same rows and order as the homepage's proof
  * section; staff pick which three lead with sort_order.
  *
- * "Manage quotes" is staff-only. The page is public and cached, so the link
+ * "Manage quotes" is staff-only. The directory is public and cached, so the link
  * renders for everyone and CSS shows it once SiteChrome marks <html> with
  * data-staff. The admin route is gated on its own either way.
  */

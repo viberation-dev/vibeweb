@@ -64,7 +64,7 @@ export function WalkthroughBlockView({
                 <button
                   type="submit"
                   aria-pressed={done}
-                  className="flex w-full cursor-pointer items-start gap-3 rounded-lg border p-3 text-left transition-colors hover:bg-muted/50"
+                  className="flex w-full cursor-pointer items-start gap-3 rounded-lg border bg-muted/40 p-3 text-left transition-colors hover:border-primary"
                 >
                   <span
                     aria-hidden
@@ -94,7 +94,7 @@ export function WalkthroughBlockView({
                 </button>
               </form>
             ) : (
-              <div className="flex items-start gap-3 rounded-lg border p-3">
+              <div className="bg-muted/40 flex items-start gap-3 rounded-lg border p-3">
                 <span
                   aria-hidden
                   className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded border text-xs"

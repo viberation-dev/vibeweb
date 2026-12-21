@@ -10,6 +10,7 @@ import { ShareChips } from "@/components/features/resource/ShareChips";
 import { IconArrowLeft, IconArrowRight, IconBookmark } from "@tabler/icons-react";
 
 import { WalkthroughBlockView } from "@/components/features/walkthroughs/WalkthroughBlocks";
+import { CATEGORY_ICONS } from "@/components/features/tools/CategoryIcon";
 import { StepBody } from "@/components/features/walkthroughs/StepBody";
 import { WalkthroughSetupProvider } from "@/components/features/walkthroughs/SetupContext";
 import { WalkthroughSetup } from "@/components/features/walkthroughs/WalkthroughSetup";
@@ -27,6 +28,7 @@ import {
   getWalkthroughTools,
 } from "@/lib/queries/walkthroughs";
 import { toolView } from "@/lib/resource-view";
+import { cn } from "@/lib/utils";
 import { siteUrl } from "@/lib/site-url";
 import {
   applySetup,
@@ -359,22 +361,34 @@ export default async function WalkthroughRunnerPage({
                 <p className="text-muted-foreground text-sm">Linked to each directory entry.</p>
               </div>
               <ul className="grid grid-cols-2 gap-2">
-                {tools.map((tool) => toolView(tool)).map((view, i, all) => (
-                  <li key={view.id} className={i === all.length - 1 && all.length % 2 ? "col-span-2" : undefined}>
-                    <Link
-                      href={view.href}
-                      className="bg-muted/40 hover:border-primary flex h-full flex-col gap-1 rounded-lg border p-3 transition-colors"
-                    >
-                      <span className="text-muted-foreground text-xs">{view.eyebrow}</span>
-                      <span className="font-heading truncate font-semibold">{view.title}</span>
-                      {view.badges?.map((badge) => (
-                        <Badge key={badge} variant="outline" className="w-fit capitalize">
-                          {badge}
-                        </Badge>
-                      ))}
-                    </Link>
-                  </li>
-                ))}
+                {tools.map((tool, i, all) => {
+                  const view = toolView(tool);
+                  const ToolIcon = CATEGORY_ICONS[tool.category];
+                  return (
+                    <li key={view.id} className={i === all.length - 1 && all.length % 2 ? "col-span-2" : undefined}>
+                      <Link
+                        href={view.href}
+                        className="bg-muted/40 hover:border-primary flex h-full flex-col gap-1 rounded-lg border p-3 transition-colors"
+                      >
+                        <span className="flex items-center justify-between gap-2">
+                          <span className="text-muted-foreground truncate text-xs">{view.eyebrow}</span>
+                          <span className="bg-card text-primary flex size-7 shrink-0 items-center justify-center rounded-md border">
+                            <ToolIcon aria-hidden className="size-4" />
+                          </span>
+                        </span>
+                        <span className="font-heading truncate font-semibold">{view.title}</span>
+                        {view.badges?.map((badge) => (
+                          <span
+                            key={badge}
+                            className={cn("w-fit rounded-full px-2 py-0.5 text-xs font-medium capitalize", pricingTone(badge))}
+                          >
+                            {badge}
+                          </span>
+                        ))}
+                      </Link>
+                    </li>
+                  );
+                })}
               </ul>
             </section>
           ) : null}
@@ -382,4 +396,14 @@ export default async function WalkthroughRunnerPage({
       </div>
     </main>
   );
+}
+
+/** Each pricing tier gets its own colour, so the sidebar reads at a glance. */
+function pricingTone(tier: string): string {
+  const t = tier.toLowerCase();
+  if (t.includes("open")) return "bg-primary/10 text-primary";
+  if (t.includes("freemium")) return "bg-success/15 text-success";
+  if (t.includes("free")) return "bg-teal-500/15 text-teal-700 dark:text-teal-300";
+  if (t.includes("paid")) return "bg-amber-500/15 text-amber-700 dark:text-amber-300";
+  return "bg-muted text-muted-foreground";
 }

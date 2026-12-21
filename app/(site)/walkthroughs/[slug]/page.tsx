@@ -16,7 +16,7 @@ import { WalkthroughSetupProvider } from "@/components/features/walkthroughs/Set
 import { WalkthroughSetup } from "@/components/features/walkthroughs/WalkthroughSetup";
 import { WalkthroughStepper } from "@/components/features/walkthroughs/WalkthroughStepper";
 import { Badge } from "@/components/ui/badge";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { JsonLd } from "@/components/features/seo/JsonLd";
 import { breadcrumbLd } from "@/lib/structured-data";
 import { createClient } from "@/lib/integrations/supabase/server";
@@ -148,6 +148,8 @@ export default async function WalkthroughRunnerPage({
 
   // Checklists render in the sidebar; StepBody lays out the rest.
   const checklists = step.blocks.filter((b) => b.kind === "checklist");
+  const savePill =
+    "bg-muted hover:border-primary inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors";
   const renderBlock = (block: WalkthroughBlock, key: string) => (
     <WalkthroughBlockView
       key={key}
@@ -283,6 +285,7 @@ export default async function WalkthroughRunnerPage({
                 count={appreciation.count}
                 mine={appreciation.mine}
                 returnTo={returnTo}
+                variant="pill"
               />
               {auth.user ? (
                 /*
@@ -292,17 +295,16 @@ export default async function WalkthroughRunnerPage({
                 <form action={saveStepAction}>
                   <input type="hidden" name="walkthrough_slug" value={walkthrough.slug} />
                   <input type="hidden" name="step_index" value={stepIndex} />
-                  <Button type="submit" variant="outline" size="sm" className="rounded-full">
-                    <IconBookmark aria-hidden />
+                  <button type="submit" className={savePill}>
+                    <IconBookmark aria-hidden className="size-4" />
                     Save my place here
-                  </Button>
+                  </button>
                 </form>
               ) : (
-                <Link
-                  href={`/login?redirectTo=${encodeURIComponent(returnTo)}`}
-                  className="text-muted-foreground hover:text-primary text-xs"
-                >
-                  Sign in to save your place
+                // Signed out, the same pill leads to sign-in and back here.
+                <Link href={`/login?redirectTo=${encodeURIComponent(returnTo)}`} className={savePill}>
+                  <IconBookmark aria-hidden className="size-4" />
+                  Save my place here
                 </Link>
               )}
             </div>
@@ -320,7 +322,7 @@ export default async function WalkthroughRunnerPage({
               <Link
                 href={walkthroughHref(walkthrough.slug, stepIndex + 1)}
                 rel="next"
-                className={buttonVariants()}
+                className={buttonVariants({ size: "lg", className: "rounded-full" })}
               >
                 Next step: {steps[stepIndex + 1].title}
                 <IconArrowRight aria-hidden />

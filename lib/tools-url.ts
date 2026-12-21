@@ -1,4 +1,29 @@
 /**
+ * `?tag=` holds one or more tag slugs, comma-separated: `?tag=react,testing`
+ * shows tools with every one of them. Sorted and de-duplicated, so the same
+ * set is always the same URL and the same cached page.
+ */
+export function parseTags(value?: string): string[] {
+  const slugs = (value ?? "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+  return [...new Set(slugs)].sort();
+}
+
+/** `?tag=` with `slug` added, or removed when it is already there. */
+export function toggleTag(
+  value: string | undefined,
+  slug: string,
+): string | undefined {
+  const tags = parseTags(value);
+  const next = tags.includes(slug)
+    ? tags.filter((t) => t !== slug)
+    : [...tags, slug];
+  return parseTags(next.join(",")).join(",") || undefined;
+}
+
+/**
  * Builds `/tools?...` URLs.
  *
  * Shared by the filter chips and the pager so there is one place that knows
@@ -90,7 +115,16 @@ export function fromToolsListingPath(
   for (let i = 0; i + 1 < segments.length; i += 2) {
     const [key, value] = [segments[i], segments[i + 1]];
     if ((CACHED_FILTERS as readonly string[]).includes(key))
-      filters[key] = value;
+      // Path segments arrive still encoded: `design%2Cfrontend` for two tags.
+      filters[key] = safeDecode(value);
   }
   return filters;
+}
+
+function safeDecode(value: string): string {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
+  }
 }

@@ -1,7 +1,21 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { fromToolsListingPath, toolsListingRewrites } from "./tools-url.ts";
+import {
+  fromToolsListingPath,
+  parseTags,
+  toggleTag,
+  toolsListingRewrites,
+} from "./tools-url.ts";
+
+test("several tags share one ?tag=, sorted so a set is one URL", () => {
+  assert.deepEqual(parseTags(" testing,react,,react "), ["react", "testing"]);
+  assert.deepEqual(parseTags(undefined), []);
+  assert.equal(toggleTag(undefined, "react"), "react");
+  assert.equal(toggleTag("testing", "react"), "react,testing");
+  assert.equal(toggleTag("react,testing", "react"), "testing");
+  assert.equal(toggleTag("react", "react"), undefined);
+});
 
 test("one rewrite per filter set, and none of them serves a search", () => {
   const rules = toolsListingRewrites();
@@ -30,6 +44,12 @@ test("the listing path reads back into the filters, unknown keys dropped", () =>
       page: "2",
     },
   );
+  assert.deepEqual(fromToolsListingPath(["tag", "design%2Cfrontend"]), {
+    tag: "design,frontend",
+  });
+  assert.deepEqual(fromToolsListingPath(["tag", "%E0%A4%A"]), {
+    tag: "%E0%A4%A",
+  });
   assert.deepEqual(fromToolsListingPath(), {});
   assert.deepEqual(fromToolsListingPath(["tag"]), {});
 });

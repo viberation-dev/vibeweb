@@ -62,7 +62,7 @@ import {
 import { getSkillCardLines } from "@/lib/skill-live";
 import { skillCardExtras } from "@/lib/skill-taxonomy";
 import { toToolSort } from "@/lib/tool-sorts";
-import { toolsHref } from "@/lib/tools-url";
+import { parseTags, toolsHref } from "@/lib/tools-url";
 
 /** Tools per category row: one line of the three-column grid. */
 const ROW_SIZE = 3;
@@ -110,7 +110,8 @@ export async function ToolsDirectory({ params }: { params: ToolsParams }) {
   // Unknown category values are dropped rather than 404'd: a stale or
   // hand-edited URL should still show the directory, not an error.
   const category = toToolCategory(params.category);
-  const tag = params.tag?.trim() || undefined;
+  // One or more tag slugs; normalised so a set of tags is one cached page.
+  const tag = parseTags(params.tag).join(",") || undefined;
   const use = params.use?.trim() || undefined;
   const sort = toToolSort(params.sort);
   // Shares the site-wide trim-and-cap so a pasted essay cannot become

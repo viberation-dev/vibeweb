@@ -22,7 +22,7 @@ import {
   toolSortOrder,
   type ToolSort,
 } from "@/lib/tool-sorts";
-import { toolsHref } from "@/lib/tools-url";
+import { parseTags, toggleTag, toolsHref } from "@/lib/tools-url";
 import { cn } from "@/lib/utils";
 
 type Props = {
@@ -80,6 +80,7 @@ export function DirectoryFilters({
 }: Props) {
   const activeSort = sort ?? DEFAULT_TOOL_SORT;
   const current = { category, tag, use, sort, q, pricing, saved };
+  const tagList = parseTags(tag);
   const href = (change: Partial<typeof current>) =>
     toolsHref({ ...current, ...change });
 
@@ -111,7 +112,11 @@ export function DirectoryFilters({
     },
     q && { key: "q", label: `“${q}”`, href: href({ q: undefined }) },
     use && { key: "use", label: useName, href: href({ use: undefined }) },
-    tag && { key: "tag", label: `#${tag}`, href: href({ tag: undefined }) },
+    ...tagList.map((slug) => ({
+      key: `tag-${slug}`,
+      label: `#${slug}`,
+      href: href({ tag: toggleTag(tag, slug) }),
+    })),
     pricingLabel && {
       key: "pricing",
       label: pricingLabel,
@@ -120,11 +125,17 @@ export function DirectoryFilters({
   ].filter((f): f is { key: string; label: string; href: string } => !!f);
 
   const chipLink = (t: Tag, axis: "tag" | "use", label: string) => {
-    const on = current[axis] === t.slug;
+    // Tags stack (any number at once); a use case is one at a time.
+    const on =
+      axis === "tag" ? tagList.includes(t.slug) : current.use === t.slug;
     return (
       <Link
         key={t.id}
-        href={href({ [axis]: on ? undefined : t.slug })}
+        href={
+          axis === "tag"
+            ? href({ tag: toggleTag(tag, t.slug) })
+            : href({ use: on ? undefined : t.slug })
+        }
         aria-current={on ? "page" : undefined}
         className={cn(chip, on ? chipActive : chipIdle)}
       >
@@ -221,15 +232,18 @@ export function DirectoryFilters({
               <summary className={control}>
                 <IconHash aria-hidden className="size-3.5" />
                 Tags
-                {tag ? (
+                {tagList.length ? (
                   <span className="bg-primary text-primary-foreground rounded-full px-1.5 text-[0.6875rem] tabular-nums">
-                    1
+                    {tagList.length}
                   </span>
                 ) : null}
               </summary>
               <div className="bg-card border-border absolute right-0 z-20 mt-2 w-80 max-w-[calc(100vw-3rem)] rounded-2xl border p-4 shadow-md">
                 <p className="font-heading text-sm font-semibold">
                   Filter by tag
+                </p>
+                <p className="text-muted-foreground mt-0.5 text-xs">
+                  Pick several to see tools that have all of them.
                 </p>
                 <div className="mt-2 flex max-h-64 flex-wrap gap-1 overflow-y-auto">
                   {tags.map((t) => chipLink(t, "tag", `#${t.slug}`))}

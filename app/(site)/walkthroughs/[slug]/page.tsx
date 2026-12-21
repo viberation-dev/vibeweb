@@ -11,6 +11,7 @@ import { IconArrowLeft, IconArrowRight, IconBookmark } from "@tabler/icons-react
 
 import { WalkthroughBlockView } from "@/components/features/walkthroughs/WalkthroughBlocks";
 import { CATEGORY_ICONS } from "@/components/features/tools/CategoryIcon";
+import { TextSize } from "@/components/ui/text-size";
 import { StepBody } from "@/components/features/walkthroughs/StepBody";
 import { WalkthroughSetupProvider } from "@/components/features/walkthroughs/SetupContext";
 import { WalkthroughSetup } from "@/components/features/walkthroughs/WalkthroughSetup";
@@ -149,7 +150,7 @@ export default async function WalkthroughRunnerPage({
   // Checklists render in the sidebar; StepBody lays out the rest.
   const checklists = step.blocks.filter((b) => b.kind === "checklist");
   const savePill =
-    "bg-muted hover:border-primary inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors";
+    "bg-muted hover:border-primary inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors";
   const renderBlock = (block: WalkthroughBlock, key: string) => (
     <WalkthroughBlockView
       key={key}
@@ -162,7 +163,7 @@ export default async function WalkthroughRunnerPage({
   );
 
   return (
-    <main className="w-full">
+    <main className="w-full" data-own-text-size>
       <JsonLd
         data={[
           {
@@ -187,7 +188,7 @@ export default async function WalkthroughRunnerPage({
       {/* Header band: title, reader setup and the step rail */}
       <section className="bg-muted/40 border-b">
         <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-6 md:px-6">
-          <div>
+          <div className="flex items-center justify-between gap-3">
             <Link
               href="/walkthroughs"
               className="text-muted-foreground hover:text-primary inline-flex items-center gap-1 text-xs font-medium"
@@ -195,6 +196,7 @@ export default async function WalkthroughRunnerPage({
               <IconArrowLeft aria-hidden className="size-4" />
               All walkthroughs
             </Link>
+            <TextSize labelled className="shrink-0" />
           </div>
 
           <div className="grid grid-cols-1 items-end gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
@@ -209,11 +211,11 @@ export default async function WalkthroughRunnerPage({
                 </Badge>
                 {walkthrough.status === "draft" ? <Badge variant="secondary">Draft</Badge> : null}
               </div>
-              <h1 className="font-heading text-3xl font-bold tracking-tight text-balance md:text-4xl">
+              <h1 className="font-heading text-[30px] leading-9 font-bold tracking-tight text-balance md:text-[40px] md:leading-[46px]">
                 {walkthrough.title}
               </h1>
               {walkthrough.description ? (
-                <p className="text-muted-foreground max-w-2xl text-lg text-pretty">
+                <p className="text-muted-foreground max-w-2xl text-base text-pretty">
                   {walkthrough.description}
                 </p>
               ) : null}
@@ -279,7 +281,7 @@ export default async function WalkthroughRunnerPage({
 
           {/* Action bar */}
           <div className="bg-card flex flex-wrap items-center justify-between gap-3 rounded-xl border p-4">
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex items-center gap-2">
               <AppreciateButton
                 target={target}
                 count={appreciation.count}

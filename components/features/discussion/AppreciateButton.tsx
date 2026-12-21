@@ -47,7 +47,7 @@ export function AppreciateButton({
           compact
             ? "text-muted-foreground hover:bg-secondary hover:text-foreground px-4 py-2 text-[0.9375rem]"
             : pill
-              ? "bg-muted hover:border-primary gap-1.5 border px-3 py-1.5 text-xs font-medium"
+              ? "bg-muted hover:border-primary gap-1.5 border px-3 py-1.5 text-xs font-medium whitespace-nowrap"
               : "font-heading border-foreground border-2 px-5 py-2.5 text-base",
           mine &&
             (compact

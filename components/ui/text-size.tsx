@@ -33,7 +33,14 @@ function isSize(value: string | null): value is SizeKey {
   return value === "s" || value === "m" || value === "l";
 }
 
-export function TextSize({ className }: { className?: string }) {
+export function TextSize({
+  className,
+  labelled = false,
+}: {
+  className?: string;
+  /** Compact "A- A A+" form, all one size. */
+  labelled?: boolean;
+}) {
   const [size, setSize] = useState<SizeKey>("m");
 
   useEffect(() => {
@@ -68,7 +75,9 @@ export function TextSize({ className }: { className?: string }) {
       role="group"
       aria-label="Text size"
       className={cn(
-        "border-border bg-card inline-flex items-center gap-0.5 rounded-full border p-1",
+        labelled
+          ? "border-border bg-card inline-flex items-center gap-0.5 rounded-full border p-0.5"
+          : "border-border bg-card inline-flex items-center gap-0.5 rounded-full border p-1",
         className,
       )}
     >
@@ -80,13 +89,13 @@ export function TextSize({ className }: { className?: string }) {
           onClick={() => choose(option.key)}
           className={cn(
             "font-heading focus-visible:ring-ring rounded-full px-2.5 py-0.5 leading-snug focus-visible:ring-2 focus-visible:outline-none",
-            option.type,
+            labelled ? "px-2 text-[11px]" : option.type,
             size === option.key
               ? "bg-primary text-primary-foreground font-semibold"
               : "text-muted-foreground hover:text-foreground",
           )}
         >
-          <span aria-hidden>A</span>
+          <span aria-hidden>{labelled ? { s: "A-", m: "A", l: "A+" }[option.key] : "A"}</span>
           <span className="sr-only">{option.label}</span>
         </button>
       ))}

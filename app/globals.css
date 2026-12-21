@@ -415,6 +415,21 @@ html[data-reading="l"] {
   --article-measure: 78rem;
 }
 
+/*
+ * The walkthrough runner carries its own text-size control and uses the
+ * reference design's three sizes: 14, 16 and 18px, all at 1.625 leading.
+ */
+[data-own-text-size] {
+  --reading-size: 1rem;
+  --reading-leading: 1.625;
+}
+html[data-reading="s"] [data-own-text-size] {
+  --reading-size: 0.875rem;
+}
+html[data-reading="l"] [data-own-text-size] {
+  --reading-size: 1.125rem;
+}
+
 @layer components {
   /*
    * Type only. The walkthrough runner already spaces its blocks with a flex

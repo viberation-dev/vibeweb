@@ -64,7 +64,7 @@ export function CommentThread({
                 target={target}
                 returnTo={returnTo}
                 placeholder="Ask a question or share what worked on this step..."
-                note={<span className="text-muted-foreground text-sm">{empty}</span>}
+                note={<span className="text-muted-foreground text-[13px]">{empty}</span>}
               />
             ) : (
               /* Signed out: the same box, leading to sign-in rather than posting. */
@@ -76,7 +76,7 @@ export function CommentThread({
                   Ask a question or share what worked on this step...
                 </Link>
                 <div className="flex items-center justify-between gap-3">
-                  <span className="text-muted-foreground text-sm">
+                  <span className="text-muted-foreground text-[13px]">
                     {total === 0 ? empty : "Sign in to join the discussion."}
                   </span>
                   <Link href={signIn} className={cn(buttonVariants({ size: "sm" }), "shrink-0 rounded-full")}>

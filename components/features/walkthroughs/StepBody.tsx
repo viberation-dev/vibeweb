@@ -193,7 +193,7 @@ export function StepBody({ step, blocks, index, count, walkthroughSlug, checklis
           <c.icon aria-hidden className="mt-0.5 size-5 shrink-0" />
           <div className="flex flex-col gap-1">
             <p className="text-xs font-semibold tracking-wide uppercase">{c.label}</p>
-            <p className="text-foreground leading-relaxed whitespace-pre-line">{section.block.body}</p>
+            <p className="text-foreground text-sm leading-[21px] text-pretty whitespace-pre-line">{section.block.body}</p>
           </div>
         </aside>
       );
@@ -234,7 +234,7 @@ export function StepBody({ step, blocks, index, count, walkthroughSlug, checklis
           </div>
         ) : null}
         {side.length ? (
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {side.map((block, b) => (
               <SideItem key={b} block={block} kicker={kickers.get(block)} />
             ))}

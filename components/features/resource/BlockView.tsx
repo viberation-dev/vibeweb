@@ -125,11 +125,11 @@ export function BlockView({
       return (
         <ul className="flex flex-wrap gap-2">
           {block.links.map((link) => (
-            <li key={link.href}>
+            <li key={link.href} className="max-w-full">
               {link.href.startsWith("/") ? (
                 <Link
                   href={link.href}
-                  className={buttonVariants({ variant: "outline", size: "sm" })}
+                  className={buttonVariants({ variant: "outline", size: "sm", className: "h-auto max-w-full py-1.5 whitespace-normal" })}
                 >
                   {link.label}
                 </Link>

@@ -112,7 +112,7 @@ export function PromptBlock({ label, prompt, prompts, placeholders, followUp, em
           <div
             role="group"
             aria-label="Prompt versions"
-            className="bg-muted inline-flex flex-wrap items-center gap-1 rounded-full border p-0.5"
+            className="bg-muted flex w-fit max-w-full min-w-0 items-center gap-1 overflow-x-auto rounded-full border p-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           >
             {options.map((option, i) => (
               <button
@@ -121,7 +121,7 @@ export function PromptBlock({ label, prompt, prompts, placeholders, followUp, em
                 aria-pressed={i === selected}
                 onClick={() => setSelected(i)}
                 className={cn(
-                  "cursor-pointer rounded-full px-3 py-1 text-xs font-medium transition-colors",
+                  "shrink-0 cursor-pointer rounded-full px-3 py-1 text-xs font-medium whitespace-nowrap transition-colors",
                   i === selected
                     ? "bg-primary text-primary-foreground"
                     : "text-muted-foreground hover:text-foreground",

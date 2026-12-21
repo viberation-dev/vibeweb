@@ -249,7 +249,7 @@ function SideItem({ block, kicker }: { block: WalkthroughBlock; kicker?: string 
   const note = noteTitle(block);
   if (note) {
     return (
-      <details className="group bg-muted/50 self-start rounded-lg border p-3 sm:col-span-1 open:sm:col-span-2">
+      <details className="group bg-muted/50 h-full rounded-lg border p-4 sm:col-span-1 open:sm:col-span-2">
         <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-sm font-medium [&::-webkit-details-marker]:hidden">
           <span className="flex items-center gap-1.5">
             <IconFolder aria-hidden className="text-primary size-4" />
@@ -263,7 +263,7 @@ function SideItem({ block, kicker }: { block: WalkthroughBlock; kicker?: string 
   }
   if (block.kind !== "links") return null;
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex h-full flex-col gap-2">
       {block.links.map((link) => {
         const internal = link.href.startsWith("/");
         const body = (
@@ -283,7 +283,7 @@ function SideItem({ block, kicker }: { block: WalkthroughBlock; kicker?: string 
           </>
         );
         const cls =
-          "border-primary/30 bg-primary/5 hover:border-primary flex items-center justify-between gap-3 rounded-lg border p-3 transition-colors";
+          "border-primary/30 bg-primary/5 hover:border-primary flex flex-1 items-center justify-between gap-3 rounded-lg border p-4 transition-colors";
         return internal ? (
           <Link key={link.href} href={link.href} className={cls}>
             {body}

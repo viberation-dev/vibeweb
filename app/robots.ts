@@ -29,6 +29,10 @@ export default function robots(): MetadataRoute.Robots {
       // An SEO crawler with no visitors behind it: every page it fetches is a
       // server render that costs Netlify compute credits.
       { userAgent: "SemrushBot", disallow: "/" },
+      // Meta's AI training crawler: thousands of requests a day with no
+      // visitors behind them, billed as bandwidth and web requests. Link
+      // previews use facebookexternalhit, which this leaves alone.
+      { userAgent: "meta-externalagent", disallow: "/" },
     ],
     sitemap: `${siteUrl}/sitemap.xml`,
   };

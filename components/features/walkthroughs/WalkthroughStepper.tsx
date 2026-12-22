@@ -276,7 +276,7 @@ export function WalkthroughStepper({ slug, steps, currentIndex, progress }: Prop
                         {step.intro ? (
                           <span
                             className={cn(
-                              "text-muted-foreground line-clamp-2 text-[13px] leading-snug",
+                              "text-muted-foreground text-[13px] leading-snug",
                               !current && "hidden md:block",
                             )}
                           >

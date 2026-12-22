@@ -26,6 +26,8 @@ type Props = {
 
 type PromptData = Extract<WalkthroughBlock, { kind: "prompt" }>;
 
+type Kicker = { title: string; body: string };
+
 type Section =
   | { kind: "card"; blocks: WalkthroughBlock[] }
   | { kind: "prompt"; block: PromptData; note?: { title: string; body: string }; followUp?: PromptData }
@@ -37,8 +39,12 @@ type Section =
  * that title so the step reads as intro, then prompt.
  */
 function noteTitle(block: WalkthroughBlock): { title: string; body: string } | null {
-  if (block.kind !== "text") return null;
-  const [first, ...rest] = block.body.split("\n\n");
+  return block.kind === "text" ? splitTitle(block.body) : null;
+}
+
+/** Splits off a first paragraph that reads as a heading, if there is one. */
+function splitTitle(text: string): { title: string; body: string } | null {
+  const [first, ...rest] = text.split("\n\n");
   if (!rest.length || first.length > 48 || /[.!?]$/.test(first)) return null;
   return { title: first.replace(/:$/, ""), body: rest.join("\n\n") };
 }
@@ -79,14 +85,16 @@ export function StepBody({ step, blocks, index, count, walkthroughSlug, checklis
   /*
    * A callout that leads straight into a links block ("Never put a site live
    * before? Do Ship your first web project first." + the link) becomes one
-   * guide card: its opening question is the card's kicker.
+   * guide card: its opening sentence is the card's kicker and the rest sits
+   * under the first link, so none of the authored words are lost.
    */
-  const kickers = new Map<WalkthroughBlock, string>();
+  const kickers = new Map<WalkthroughBlock, Kicker>();
   const shown = blocks.filter((b) => b.kind !== "checklist");
   shown.forEach((block, i) => {
     const next = shown[i + 1];
     if (block.kind === "callout" && next?.kind === "links") {
-      kickers.set(next, block.body.match(/^[^.?!]*[.?!]/)?.[0] ?? block.body);
+      const title = block.body.match(/^[^.?!]*[.?!]/)?.[0] ?? block.body;
+      kickers.set(next, { title, body: block.body.slice(title.length).trim() });
     }
   });
 
@@ -188,12 +196,14 @@ export function StepBody({ step, blocks, index, count, walkthroughSlug, checklis
     }
     if (section.kind === "callout") {
       const c = CALLOUT[section.block.tone];
+      // "After the AI answers" and the like head the card in place of "Tip".
+      const titled = splitTitle(section.block.body);
       return (
         <aside key={key} className={cn("flex gap-3 rounded-xl border p-4 sm:px-6", c.tone)}>
           <c.icon aria-hidden className="mt-0.5 size-5 shrink-0" />
-          <div className="flex flex-col gap-1">
-            <p className="text-xs font-semibold tracking-wide uppercase">{c.label}</p>
-            <p className="text-foreground text-sm leading-[21px] text-pretty whitespace-pre-line">{section.block.body}</p>
+          <div className="flex min-w-0 flex-col gap-1 break-words">
+            <p className="text-xs font-semibold tracking-wide uppercase">{titled?.title ?? c.label}</p>
+            <p className="text-foreground text-sm leading-[21px] text-pretty whitespace-pre-line">{titled?.body ?? section.block.body}</p>
           </div>
         </aside>
       );
@@ -204,7 +214,7 @@ export function StepBody({ step, blocks, index, count, walkthroughSlug, checklis
     const side = section.blocks.filter((b) => noteTitle(b) || b.kind === "links");
 
     return (
-      <article key={key} className="bg-card flex flex-col gap-4 rounded-xl border p-6">
+      <article key={key} className="bg-card flex flex-col gap-4 rounded-xl border p-6 break-words">
         {s === 0 ? (
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
@@ -224,10 +234,18 @@ export function StepBody({ step, blocks, index, count, walkthroughSlug, checklis
         {s === 0 && step.intro ? <p className="reading-type max-w-[68ch] leading-relaxed">{step.intro}</p> : null}
 
         {prose.length ? (
-          <div className="reading-type flex max-w-[68ch] flex-col gap-4">
+          <div className="reading-type flex flex-col gap-4">
             {prose.map((block, r) => (
               // Supporting prose reads quieter than the step's lead, as in the reference.
-              <div key={r} className={cn((s > 0 || r > 0 || step.intro) && "text-muted-foreground")}>
+              // Only prose is held to a reading measure; code and tabs use the card.
+              <div
+                key={r}
+                className={cn(
+                  "min-w-0",
+                  block.kind === "text" && "max-w-[68ch]",
+                  (s > 0 || r > 0 || step.intro) && "text-muted-foreground",
+                )}
+              >
                 {render(block, `${key}-${r}`)}
               </div>
             ))}
@@ -245,7 +263,7 @@ export function StepBody({ step, blocks, index, count, walkthroughSlug, checklis
   });
 }
 
-function SideItem({ block, kicker }: { block: WalkthroughBlock; kicker?: string }) {
+function SideItem({ block, kicker }: { block: WalkthroughBlock; kicker?: Kicker }) {
   const note = noteTitle(block);
   if (note) {
     return (
@@ -263,27 +281,36 @@ function SideItem({ block, kicker }: { block: WalkthroughBlock; kicker?: string 
   }
   if (block.kind !== "links") return null;
   return (
-    <div className="flex h-full flex-col gap-2">
-      {block.links.map((link) => {
+    // `contents`: each link is its own cell in the row of notes and guides.
+    <div className="contents">
+      {block.links.map((link, i) => {
         const internal = link.href.startsWith("/");
+        const lead = i === 0 ? kicker : undefined;
+        const [kind, action] = link.href.startsWith("/walkthroughs/")
+          ? ["Walkthrough", "Guide"]
+          : link.href.startsWith("/tools")
+            ? ["Directory", "View"]
+            : internal
+              ? ["Related guide", "Guide"]
+              : ["Website", "Open"];
         const body = (
           <>
             <span className="flex min-w-0 flex-col">
               <span className="text-primary text-xs font-medium">
-                {kicker ?? (internal ? "Related walkthrough" : "Read more")}
+                {lead?.title ?? kind}
               </span>
-              <span className="truncate text-sm">
-                {kicker ? "Start with " : ""}
-                {link.label}
-              </span>
+              <span className="text-sm">{link.label}</span>
+              {lead?.body ? (
+                <span className="text-muted-foreground mt-1 text-[13px] leading-[18px]">{lead.body}</span>
+              ) : null}
             </span>
             <span className="bg-card text-primary shrink-0 rounded-full border px-3 py-1 text-xs font-medium">
-              Guide
+              {action}
             </span>
           </>
         );
         const cls =
-          "border-primary/30 bg-primary/5 hover:border-primary flex flex-1 items-center justify-between gap-3 rounded-lg border p-4 transition-colors";
+          "border-primary/30 bg-primary/5 hover:border-primary flex h-full items-center justify-between gap-3 rounded-lg border p-4 transition-colors";
         return internal ? (
           <Link key={link.href} href={link.href} className={cls}>
             {body}

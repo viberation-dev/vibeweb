@@ -13,10 +13,12 @@ import {
   IconFileText,
   IconForms,
   IconLayoutGrid,
+  IconListCheck,
   IconPalette,
   IconPlug,
   IconPointer,
   IconRocket,
+  IconSearch,
   IconSettings,
   IconSitemap,
   IconStack2,
@@ -52,6 +54,8 @@ type Props = {
  * authors need to choose.
  */
 const STEP_ICONS: [RegExp, Icon][] = [
+  [/research/i, IconSearch],
+  [/review/i, IconListCheck],
   [/idea|plan/i, IconBulb],
   [/brief/i, IconClipboardText],
   [/blueprint|sitemap/i, IconSitemap],

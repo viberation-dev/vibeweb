@@ -49,22 +49,6 @@ function splitTitle(text: string): { title: string; body: string } | null {
   return { title: first.replace(/:$/, ""), body: rest.join("\n\n") };
 }
 
-/*
- * The file a step produces, read from its checklist ("Saved the brief as
- * brief.md"). ponytail: label scan; add an `output` field to the step schema
- * if a step ever names a file its checklist does not.
- */
-function outputFile(blocks: WalkthroughBlock[]): string | null {
-  for (const block of blocks) {
-    if (block.kind !== "checklist") continue;
-    for (const task of block.tasks) {
-      const match = task.label.match(/\b[\w-]+\.(?:md|html|json|txt|css|js)\b/);
-      if (match) return match[0];
-    }
-  }
-  return null;
-}
-
 const CALLOUT = {
   info: { label: "Note", icon: IconInfoCircle, tone: "border-primary/30 bg-primary/5 text-primary" },
   tip: { label: "Tip", icon: IconBulb, tone: "border-success/30 bg-success/10 text-success" },
@@ -137,7 +121,6 @@ export function StepBody({ step, blocks, index, count, walkthroughSlug, checklis
   // The first card carries the step header, so one must exist and lead.
   if (sections[0]?.kind !== "card") sections.unshift({ kind: "card", blocks: [] });
 
-  const file = outputFile(step.blocks);
   const render = (block: WalkthroughBlock, key: string) => (
     <WalkthroughBlockView
       key={key}
@@ -223,10 +206,10 @@ export function StepBody({ step, blocks, index, count, walkthroughSlug, checklis
               </span>
               <h2 className="font-heading text-2xl font-semibold">{step.title}</h2>
             </div>
-            {file ? (
+            {step.output ? (
               <span className="bg-muted inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-xs">
                 <IconFileText aria-hidden className="text-primary size-3.5" />
-                {file}
+                {step.output}
               </span>
             ) : null}
           </div>

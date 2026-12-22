@@ -446,15 +446,16 @@ page is just plainer or absent, so check each row before publishing.
 | Part of the page | What the walkthrough needs |
 |---|---|
 | Text under the title | `wizards.description`, one sentence |
-| Step icon | A step title with a word `STEP_ICONS` knows |
-| File label beside the step title | The file named in one of the step's checklist tasks |
+| Step icon | `icon` on the step, one of `STEP_ICONS` in `lib/validation/walkthrough.ts`; without it, a plain grid |
+| File label beside the step title | `output` on the step: the file the reader leaves with. Leave it off when the step makes no file, or several with no main one |
 | Fold-out box | A text block whose first paragraph is a heading: 48 characters or fewer, no full stop |
-| Guide card | A callout with a links block straight after it |
+| Guide card | A callout with a links block straight after it. Its first sentence becomes the card's heading, so make that sentence short |
 | "After the AI answers" tab | A prompt with `followUp`, after the main prompt, with at most the "After the AI answers" text block between them |
 | Sidebar checklist | A checklist block; it always moves to the sidebar, so do not write "tick these off below" |
 
 **Why:** Ali, 2026-12-22, asked for the redesigned page to be the template for
 every walkthrough. The layout only carries over if the content is shaped for it.
 
-**Enforced by:** reading the page at desktop and phone width, in light and dark,
+**Enforced by:** `walkthroughStepSchema` for `icon` and `output` (a name it does
+not know fails the page), and for the rest, reading the page at desktop and phone width, in light and dark,
 before publishing.

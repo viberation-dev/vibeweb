@@ -141,6 +141,7 @@ export default async function WalkthroughRunnerPage({
       key: s.key,
       title: s.title,
       intro: s.intro,
+      icon: s.icon,
       done: ids.filter((id) => checklistState[id]).length,
       total: ids.length,
     };

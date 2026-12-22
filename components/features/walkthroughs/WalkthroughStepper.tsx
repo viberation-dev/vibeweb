@@ -30,12 +30,14 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { cn } from "@/lib/utils";
+import type { StepIcon } from "@/lib/validation/walkthrough";
 import { walkthroughHref, type WalkthroughProgressSummary } from "@/lib/walkthroughs";
 
 export type StepperStep = {
   key: string;
   title: string;
   intro?: string;
+  icon?: StepIcon;
   /** Ticked / total for this step's checklist. */
   done: number;
   total: number;
@@ -48,33 +50,26 @@ type Props = {
   progress: WalkthroughProgressSummary;
 };
 
-/*
- * Steps carry no icon field, so the card picks one from the title's first
- * matching word. ponytail: keyword map; add an `icon` to the step schema if
- * authors need to choose.
- */
-const STEP_ICONS: [RegExp, Icon][] = [
-  [/research/i, IconSearch],
-  [/review/i, IconListCheck],
-  [/idea|plan/i, IconBulb],
-  [/brief/i, IconClipboardText],
-  [/blueprint|sitemap/i, IconSitemap],
-  [/copy|content/i, IconFileText],
-  [/design/i, IconPalette],
-  [/behaviou?r/i, IconPointer],
-  [/form/i, IconForms],
-  [/setup|project/i, IconSettings],
-  [/stack/i, IconStack2],
-  [/github/i, IconBrandGithub],
-  [/table/i, IconTable],
-  [/database/i, IconDatabase],
-  [/connect/i, IconPlug],
-  [/build|code/i, IconCode],
-  [/deploy|launch|go live/i, IconRocket],
-  [/live|domain/i, IconWorld],
-];
-const stepIcon = (title: string): Icon =>
-  STEP_ICONS.find(([re]) => re.test(title))?.[1] ?? IconLayoutGrid;
+const STEP_ICON: Record<StepIcon, Icon> = {
+  search: IconSearch,
+  idea: IconBulb,
+  brief: IconClipboardText,
+  sitemap: IconSitemap,
+  document: IconFileText,
+  palette: IconPalette,
+  pointer: IconPointer,
+  form: IconForms,
+  settings: IconSettings,
+  stack: IconStack2,
+  github: IconBrandGithub,
+  table: IconTable,
+  database: IconDatabase,
+  plug: IconPlug,
+  code: IconCode,
+  review: IconListCheck,
+  globe: IconWorld,
+  rocket: IconRocket,
+};
 
 /** Up to this many steps share the width; past it the row scrolls sideways. */
 const FIT = 5;
@@ -237,7 +232,7 @@ export function WalkthroughStepper({ slug, steps, currentIndex, progress }: Prop
                           )}
                         >
                           {(() => {
-                            const StepIcon = complete && !current ? IconCheck : stepIcon(step.title);
+                            const StepIcon = complete && !current ? IconCheck : step.icon ? STEP_ICON[step.icon] : IconLayoutGrid;
                             return <StepIcon aria-hidden className="size-[18px]" />;
                           })()}
                         </span>

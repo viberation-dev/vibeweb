@@ -27,10 +27,11 @@ export function AppreciateButton({
   count: number;
   mine: boolean;
   returnTo: string;
-  /** "compact" is the dock's icon-and-number form. */
-  variant?: "full" | "compact";
+  /** "compact" is the dock's icon-and-number form; "pill" the walkthrough action bar's. */
+  variant?: "full" | "compact" | "pill";
 }) {
   const compact = variant === "compact";
+  const pill = variant === "pill";
 
   return (
     <form action={toggleAppreciationAction}>
@@ -45,7 +46,9 @@ export function AppreciateButton({
           "focus-visible:ring-ring inline-flex items-center gap-2.5 rounded-full font-semibold transition-colors focus-visible:ring-3 focus-visible:outline-none",
           compact
             ? "text-muted-foreground hover:bg-secondary hover:text-foreground px-4 py-2 text-[0.9375rem]"
-            : "font-heading border-foreground border-2 px-5 py-2.5 text-base",
+            : pill
+              ? "bg-muted hover:border-primary gap-1.5 border px-3 py-1.5 text-xs font-medium whitespace-nowrap"
+              : "font-heading border-foreground border-2 px-5 py-2.5 text-base",
           mine &&
             (compact
               ? "bg-highlight text-highlight-foreground"
@@ -54,12 +57,16 @@ export function AppreciateButton({
       >
         <IconHeart
           aria-hidden
-          className={cn("size-[1.1875rem]", mine && "fill-current")}
+          className={cn(pill ? "size-4" : "size-[1.1875rem]", mine && "fill-current")}
         />
         {compact ? null : (
           <span>{mine ? "Thanks!" : "Appreciate this"}</span>
         )}
-        <span className={compact ? undefined : "before:mr-1 before:content-['·']"}>
+        <span
+          className={
+            compact ? undefined : pill ? "text-primary tabular-nums" : "before:mr-1 before:content-['·']"
+          }
+        >
           {count}
         </span>
         <span className="sr-only">

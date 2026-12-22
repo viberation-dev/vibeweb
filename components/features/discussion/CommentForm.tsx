@@ -25,6 +25,7 @@ export function CommentForm({
   parentId,
   placeholder = "Ask a question or share what worked...",
   autoFocus,
+  note,
 }: {
   target: CommentTarget;
   returnTo: string;
@@ -32,6 +33,8 @@ export function CommentForm({
   parentId?: string;
   placeholder?: string;
   autoFocus?: boolean;
+  /** Card layout: muted box, with this note left of the button. */
+  note?: React.ReactNode;
 }) {
   const [length, setLength] = useState(0);
   const form = useRef<HTMLFormElement>(null);
@@ -59,11 +62,15 @@ export function CommentForm({
         autoFocus={autoFocus}
         placeholder={placeholder}
         onChange={(event) => setLength(event.target.value.length)}
-        className="border-border bg-card focus-visible:ring-ring w-full rounded-xl border p-3.5 text-base focus-visible:ring-3 focus-visible:outline-none"
+        className={
+          note === undefined
+            ? "border-border bg-card focus-visible:ring-ring w-full rounded-xl border p-3.5 text-base focus-visible:ring-3 focus-visible:outline-none"
+            : "border-border bg-muted/50 dark:bg-muted focus-visible:ring-ring w-full rounded-lg border p-3.5 text-sm focus-visible:ring-3 focus-visible:outline-none"
+        }
       />
 
-      <div className="flex items-center gap-3">
-        <Button type="submit" size="sm">
+      <div className={note === undefined ? "flex items-center gap-3" : "flex flex-row-reverse items-center justify-between gap-3"}>
+        <Button type="submit" size="sm" className={note === undefined ? undefined : "shrink-0 rounded-full"}>
           <IconSend aria-hidden />
           {parentId ? "Reply" : "Post comment"}
         </Button>
@@ -75,7 +82,9 @@ export function CommentForm({
           <span className="text-muted-foreground text-sm">
             {MAX - length} characters left
           </span>
-        ) : null}
+        ) : (
+          note
+        )}
       </div>
     </form>
   );

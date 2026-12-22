@@ -1016,6 +1016,7 @@ export type Database = {
       wizards: {
         Row: {
           created_at: string
+          description: string | null
           id: string
           kind: Database["public"]["Enums"]["wizard_kind"]
           reusable: boolean
@@ -1028,6 +1029,7 @@ export type Database = {
         }
         Insert: {
           created_at?: string
+          description?: string | null
           id?: string
           kind?: Database["public"]["Enums"]["wizard_kind"]
           reusable?: boolean
@@ -1040,6 +1042,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          description?: string | null
           id?: string
           kind?: Database["public"]["Enums"]["wizard_kind"]
           reusable?: boolean

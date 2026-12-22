@@ -2,14 +2,12 @@ import Link from "next/link";
 
 import { toggleTaskAction } from "@/app/(site)/walkthroughs/[slug]/actions";
 import { BlockView } from "@/components/features/resource/BlockView";
-import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type {
   ChecklistState,
   NestedWalkthroughBlock,
   WalkthroughBlock,
 } from "@/lib/validation/walkthrough";
-import { walkthroughHref } from "@/lib/walkthroughs";
 
 type Props = {
   /** Top-level, or a block inside a tab, which renders through here too. */
@@ -66,12 +64,12 @@ export function WalkthroughBlockView({
                 <button
                   type="submit"
                   aria-pressed={done}
-                  className="flex w-full cursor-pointer items-start gap-3 rounded-lg border p-3 text-left transition-colors hover:bg-muted/50"
+                  className="flex w-full cursor-pointer items-start gap-2 rounded-lg border bg-muted/40 dark:bg-muted p-3 text-left transition-colors hover:border-primary"
                 >
                   <span
                     aria-hidden
                     className={cn(
-                      "mt-0.5 flex size-5 shrink-0 items-center justify-center rounded border text-xs",
+                      "flex size-4 shrink-0 items-center justify-center rounded-sm border text-[10px]",
                       done &&
                         "border-transparent bg-primary text-primary-foreground",
                     )}
@@ -81,14 +79,14 @@ export function WalkthroughBlockView({
                   <span>
                     <span
                       className={cn(
-                        "block",
+                        "block text-xs leading-4 font-medium",
                         done && "text-muted-foreground line-through",
                       )}
                     >
                       {task.label}
                     </span>
                     {task.help ? (
-                      <span className="text-muted-foreground mt-1 block text-sm">
+                      <span className="text-muted-foreground mt-0.5 block text-[13px] leading-[18px]">
                         {task.help}
                       </span>
                     ) : null}
@@ -96,15 +94,15 @@ export function WalkthroughBlockView({
                 </button>
               </form>
             ) : (
-              <div className="flex items-start gap-3 rounded-lg border p-3">
+              <div className="bg-muted/40 dark:bg-muted flex items-start gap-2 rounded-lg border p-3">
                 <span
                   aria-hidden
-                  className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded border text-xs"
+                  className="flex size-4 shrink-0 items-center justify-center rounded-sm border text-[10px]"
                 />
                 <span>
-                  <span className="block">{task.label}</span>
+                  <span className="block text-xs leading-4 font-medium">{task.label}</span>
                   {task.help ? (
-                    <span className="text-muted-foreground mt-1 block text-sm">
+                    <span className="text-muted-foreground mt-0.5 block text-[13px] leading-[18px]">
                       {task.help}
                     </span>
                   ) : null}
@@ -127,54 +125,5 @@ export function WalkthroughBlockView({
         </li>
       )}
     </ul>
-  );
-}
-
-/** Prev / next control for the runner. Links, so each step is a real URL. */
-export function WalkthroughNav({
-  slug,
-  stepIndex,
-  stepCount,
-  children,
-}: {
-  slug: string;
-  stepIndex: number;
-  stepCount: number;
-  /** Centre slot — the save control, per mockup screen 5's footer. */
-  children?: React.ReactNode;
-}) {
-  const prev = stepIndex > 0 ? stepIndex - 1 : null;
-  const next = stepIndex < stepCount - 1 ? stepIndex + 1 : null;
-
-  return (
-    <nav
-      aria-label="Walkthrough steps"
-      className="mt-10 flex items-center justify-between gap-4 border-t pt-6"
-    >
-      {prev === null ? (
-        <span />
-      ) : (
-        <Link
-          href={walkthroughHref(slug, prev)}
-          rel="prev"
-          className={buttonVariants({ variant: "outline" })}
-        >
-          ← Previous
-        </Link>
-      )}
-      {children ?? <span />}
-
-      {next === null ? (
-        <span />
-      ) : (
-        <Link
-          href={walkthroughHref(slug, next)}
-          rel="next"
-          className={buttonVariants()}
-        >
-          Next step →
-        </Link>
-      )}
-    </nav>
   );
 }

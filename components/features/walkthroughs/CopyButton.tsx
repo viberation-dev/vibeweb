@@ -13,7 +13,17 @@ import { Button } from "@/components/ui/button";
  * the button simply does not appear, and the prompt text is still selectable
  * because it is rendered as plain text beside it, not locked in a widget.
  */
-export function CopyButton({ text, label = "Copy" }: { text: string; label?: string }) {
+export function CopyButton({
+  text,
+  label = "Copy",
+  variant = "outline",
+  className,
+}: {
+  text: string;
+  label?: string;
+  variant?: "outline" | "default";
+  className?: string;
+}) {
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -26,7 +36,8 @@ export function CopyButton({ text, label = "Copy" }: { text: string; label?: str
     <Button
       type="button"
       size="sm"
-      variant="outline"
+      variant={variant}
+      className={className}
       onClick={async () => {
         try {
           await navigator.clipboard.writeText(text);

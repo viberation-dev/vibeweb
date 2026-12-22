@@ -142,7 +142,7 @@ function VisitorHeader() {
             Hidden on the narrowest widths, where the burger and the CTA have
             already taken the row.
           */}
-          <TextSize className="hidden shrink-0 lg:inline-flex" />
+          <TextSize className="hidden shrink-0 lg:inline-flex [body:has([data-own-text-size])_&]:hidden" />
           {/*
             No theme switch here. Its three labelled buttons pushed the header
             past the viewport at every width below 1280px. ThemeRail owns it

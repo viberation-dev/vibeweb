@@ -130,7 +130,7 @@ export function SiteHeader({
         of the piece you happen to be on, and burying it inside the article
         meant it was only reachable once you were already squinting.
       */}
-      <TextSize className="hidden shrink-0 sm:inline-flex" />
+      <TextSize className="hidden shrink-0 sm:inline-flex [body:has([data-own-text-size])_&]:hidden" />
 
       {staffLabel && (
         <Badge

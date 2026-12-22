@@ -1,4 +1,4 @@
-import { IconHeart, IconTrash } from "@tabler/icons-react";
+import { IconHeart, IconSend, IconTrash } from "@tabler/icons-react";
 import Link from "next/link";
 
 import {
@@ -6,6 +6,7 @@ import {
   toggleCommentAppreciationAction,
 } from "@/app/(site)/discussion-actions";
 import { CommentForm } from "@/components/features/discussion/CommentForm";
+import { buttonVariants } from "@/components/ui/button";
 import { ReplyBox } from "@/components/features/discussion/ReplyBox";
 import { countCommentNodes, type CommentNode } from "@/lib/comment-tree";
 import type { CommentTarget } from "@/lib/queries/comments";
@@ -31,17 +32,70 @@ export function CommentThread({
   returnTo,
   comments,
   signedIn,
+  card = false,
 }: {
   target: CommentTarget;
   returnTo: string;
   comments: CommentNode[];
   signedIn: boolean;
+  /** Inside a bordered card (the walkthrough runner): no rule or top gap. */
+  card?: boolean;
 }) {
   const total = countCommentNodes(comments);
+  const empty = "Nothing here yet. If something worked or did not, say so.";
+  const signIn = `/login?redirectTo=${encodeURIComponent(returnTo)}`;
 
   return (
-    <section id="comments" className="article-measure mt-14 scroll-mt-24">
-      <h2 className="font-heading border-border border-t pt-8 text-2xl font-bold">
+    <section
+      id="comments"
+      className={cn("scroll-mt-24", card ? "bg-card rounded-xl border p-6" : "article-measure mt-14")}
+    >
+      {card ? (
+        <>
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="font-heading text-lg font-bold">Comments</h2>
+            <span className="text-muted-foreground text-xs tabular-nums">
+              {total} {total === 1 ? "comment" : "comments"}
+            </span>
+          </div>
+          <div className="mt-4">
+            {signedIn ? (
+              <CommentForm
+                target={target}
+                returnTo={returnTo}
+                placeholder="Ask a question or share what worked on this step..."
+                note={<span className="text-muted-foreground text-[13px]">{empty}</span>}
+              />
+            ) : (
+              /* Signed out: the same box, leading to sign-in rather than posting. */
+              <div className="grid gap-2.5">
+                <Link
+                  href={signIn}
+                  className="border-border bg-muted/50 dark:bg-muted text-muted-foreground hover:border-primary block min-h-20 rounded-lg border p-3.5 text-sm"
+                >
+                  Ask a question or share what worked on this step...
+                </Link>
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-muted-foreground text-[13px]">
+                    {total === 0 ? empty : "Sign in to join the discussion."}
+                  </span>
+                  <Link href={signIn} className={cn(buttonVariants({ size: "sm" }), "shrink-0 rounded-full")}>
+                    <IconSend aria-hidden />
+                    Sign in to comment
+                  </Link>
+                </div>
+              </div>
+            )}
+          </div>
+        </>
+      ) : (
+      <>
+      <h2
+        className={cn(
+          "font-heading font-bold",
+          card ? "text-lg" : "border-border border-t pt-8 text-2xl",
+        )}
+      >
         {total === 0 ? "Comments" : `Comments (${total})`}
       </h2>
 
@@ -61,8 +115,11 @@ export function CommentThread({
         </p>
       )}
 
+      </>
+      )}
+
       {comments.length === 0 ? (
-        <p className="text-muted-foreground mt-8">
+        card ? null : <p className="text-muted-foreground mt-8">
           Nothing here yet. If something in this piece worked, or did not, say so.
         </p>
       ) : (

@@ -1,24 +1,19 @@
-import { IconClock, IconEye, IconMessageCircle } from "@tabler/icons-react";
 import type { ReactNode } from "react";
 
 import { SITE_BYLINE, type Person } from "@/lib/byline";
 import { formatCount, pluralise } from "@/lib/plural";
-import { preferredSourceUrl } from "@/lib/share";
-import { siteUrl } from "@/lib/site-url";
+import { cn } from "@/lib/utils";
 
 /**
- * The hero every long-form page opens with (VIB-198, re-laid out in VIB-200).
+ * The header every long-form page opens with: where you are, what it is, who
+ * wrote it, and the two things to do with it before reading.
  *
- * One component for /learn, /blog and /docs: they are three views over the
- * same `content` table, and three hand-built headers would be three places
- * to forget the updated date.
- *
- * Left-aligned, not centred. A centred headline over a left-aligned body
- * gives the page two different left edges, and the eye has to find the
- * second one at the moment it starts reading. Prototype A had this right.
+ * One component for /learn and /blog: they are views over the same `content`
+ * table, and two hand-built headers would be two places to forget the
+ * updated date.
  */
 export type ArticleHeaderProps = {
-  /** Small pill above the title — the pillar, or the content type. */
+  /** Lime label above the title — the pillar, or the content type. */
   kicker: string;
   title: string;
   /** One-line standfirst. The card preview, where a piece has no lede. */
@@ -37,8 +32,11 @@ export type ArticleHeaderProps = {
   viewCount?: number | null;
   /** Links to the thread when there is one. Absent where comments are off. */
   commentCount?: number | null;
-  /** Rendered after the stats — difficulty, audience, tags. */
+  breadcrumb?: ReactNode;
+  /** Beside the kicker: type, level, audience. */
   badges?: ReactNode;
+  /** Save and copy link, opposite the byline. */
+  actions?: ReactNode;
 };
 
 const dateFormat = new Intl.DateTimeFormat("en-GB", {
@@ -47,15 +45,6 @@ const dateFormat = new Intl.DateTimeFormat("en-GB", {
   year: "numeric",
   timeZone: "UTC",
 });
-
-/** The site's bare domain, which is what Google's preferences page expects. */
-function siteDomain(): string {
-  try {
-    return new URL(siteUrl).hostname;
-  } catch {
-    return "viberation.dev";
-  }
-}
 
 /**
  * Whether the row has genuinely been revised since it was written.
@@ -81,144 +70,110 @@ export function ArticleHeader({
   readingTime,
   viewCount,
   commentCount,
+  breadcrumb,
   badges,
+  actions,
 }: ArticleHeaderProps) {
   const revised = isRevised(publishedAt, updatedAt);
 
   return (
-    <header className="pt-8">
-      <span className="bg-highlight text-highlight-foreground inline-flex items-center rounded-full px-3.5 py-1.5 text-xs font-bold tracking-widest uppercase">
-        {kicker}
-      </span>
+    <header className="flex flex-col gap-3 md:gap-4">
+      {breadcrumb}
 
-      {/*
-        The headline is capped at 20 characters' worth of line even though
-        the column is now much wider (VIB-200 item 8). A 1200px headline is
-        one the eye has to track across rather than take in.
-      */}
-      <h1 className="font-heading mt-5 max-w-[22ch] text-4xl leading-[1.08] font-extrabold tracking-[-0.035em] lg:text-5xl">
-        {title}
-      </h1>
-
-      {lede ? (
-        <p className="text-muted-foreground mt-5 max-w-[62ch] text-lg leading-relaxed lg:text-xl">
-          {lede}
-        </p>
-      ) : null}
-
-      <div className="mt-7 flex items-center gap-3">
-        <span
-          aria-hidden
-          className="bg-primary text-primary-foreground font-heading flex size-11 shrink-0 items-center justify-center rounded-full text-sm font-bold"
-        >
-          {author.initials}
+      <div className="flex flex-wrap items-center gap-1">
+        <span className="bg-highlight text-highlight-foreground inline-flex items-center rounded-sm px-2 py-0.5 text-[11px] leading-4 font-medium tracking-wide uppercase">
+          {kicker}
         </span>
-        <span>
-          <span className="block text-base leading-tight font-semibold">
-            {author.name}
-            {/*
-              "with", not a second byline: a contributor shaped, drafted or
-              edited the piece rather than writing it end to end, and the
-              word has to say which of the two it is.
-            */}
-            {contributor ? (
-              <>
-                <span className="text-muted-foreground font-normal"> with </span>
-                {contributor.name}
-              </>
-            ) : null}
-          </span>
-          <span className="text-muted-foreground block text-sm">
-            <time dateTime={publishedAt}>
-              Published {dateFormat.format(new Date(publishedAt))}
-            </time>
-            {revised ? (
-              <>
-                {" · "}
-                <time dateTime={updatedAt!}>
-                  Updated {dateFormat.format(new Date(updatedAt!))}
-                </time>
-              </>
-            ) : null}
-          </span>
-        </span>
+        {badges}
       </div>
 
-      {/*
-        Stats left, Google's button pushed to the far edge of the column
-        (VIB-200 items 3 and 6). One row rather than two: they are both
-        "facts and actions about this piece", and the button has nothing to
-        sit beside on a line of its own.
-      */}
-      <div className="text-muted-foreground mt-5 flex flex-wrap items-center gap-x-5 gap-y-3 text-[0.9375rem]">
-        <span className="inline-flex items-center gap-1.5">
-          <IconClock aria-hidden className="size-[1.0625rem]" />
-          {readingTime}
-        </span>
-        {/*
-          Only once a piece has actually been read. "0 views" on a guide
-          published this morning is a fact nobody needed and reads as
-          neglect — the counter earns its place after it has something to say.
-        */}
-        {viewCount && viewCount > 0 ? (
-          <span className="inline-flex items-center gap-1.5">
-            <IconEye aria-hidden className="size-[1.0625rem]" />
-            <span className="text-foreground font-semibold">
-              {formatCount(viewCount)}
-            </span>{" "}
-            {pluralise(viewCount, "view")}
-          </span>
-        ) : null}
-        {commentCount !== null && commentCount !== undefined ? (
-          <a
-            href="#comments"
-            className="hover:text-foreground inline-flex items-center gap-1.5"
-          >
-            <IconMessageCircle aria-hidden className="size-[1.0625rem]" />
-            <span className="text-foreground font-semibold">{formatCount(commentCount)}</span>{" "}
-            {pluralise(commentCount, "comment")}
-          </a>
+      <div className="flex flex-col gap-2 md:gap-3">
+        <h1 className="font-heading text-[32px] leading-[38px] font-bold tracking-tight text-balance md:text-[40px] md:leading-[46px]">
+          {title}
+        </h1>
+        {lede ? (
+          <p className="text-muted-foreground max-w-prose text-sm leading-[21px] text-pretty md:text-base md:leading-6">
+            {lede}
+          </p>
         ) : null}
       </div>
 
-      {/*
-        The pills and Google's button share a row, bottoms aligned
-        (VIB-202). The button was on the stats line above, which left it
-        floating over a row of small grey text with nothing to line up
-        against; against the pills it has an edge to sit on.
-
-        `items-end` rather than `items-center`: the two are different
-        heights, and it is the bottoms that read as a line.
-
-        The pills also need room on three sides, not just above (VIB-201):
-        at 20px tall with 8px of padding they read as a caption glued to the
-        line above rather than as something you can click. `size="lg"` on
-        the badges does the inside; the gaps here do the outside.
-      */}
-      <div className="mt-7 flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
-        <div className="flex flex-wrap items-center gap-2.5">{badges}</div>
-        {/*
-          Google's own preferences page. It opts the reader into seeing more
-          of this site in Top Stories; it is a link to Google, not a claim
-          that we are already a preferred source.
-        */}
-        <a
-          href={preferredSourceUrl(siteDomain())}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="border-border bg-card hover:border-primary inline-flex items-center gap-2 rounded-full border py-1.5 pr-4 pl-2 text-sm font-medium transition-colors"
-        >
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-3">
+        <div className="flex min-w-0 items-center gap-2 md:gap-3">
           <span
             aria-hidden
-            className="border-border font-heading flex size-6 items-center justify-center rounded-full border bg-white text-sm font-bold text-[#4285F4]"
+            className="bg-primary text-primary-foreground font-heading flex size-9 shrink-0 items-center justify-center rounded-full text-xs font-semibold md:size-10 md:text-sm"
           >
-            G
+            {author.initials}
           </span>
-          Add as preferred source on Google
-        </a>
+          <div className="min-w-0">
+            <p className="text-xs leading-4 font-semibold md:text-sm md:leading-5">
+              {author.name}
+              {/*
+                "with", not a second byline: a contributor shaped, drafted or
+                edited the piece rather than writing it end to end.
+              */}
+              {contributor ? (
+                <span className="text-muted-foreground text-[13px] font-normal"> with {contributor.name}</span>
+              ) : null}
+            </p>
+            <p className="text-muted-foreground flex flex-wrap items-center gap-x-1 font-mono text-[11px] leading-4 tabular-nums md:gap-x-2">
+              <time dateTime={publishedAt}>
+                <span className="max-md:sr-only">Published </span>
+                {dateFormat.format(new Date(publishedAt))}
+              </time>
+              {revised ? (
+                <Fact>
+                  <time dateTime={updatedAt!}>Updated {dateFormat.format(new Date(updatedAt!))}</time>
+                </Fact>
+              ) : null}
+              <Fact>{readingTime}</Fact>
+              {/* Only once it has been read: "0 views" on a new guide reads as neglect. */}
+              {viewCount && viewCount > 0 ? (
+                <Fact>
+                  {formatCount(viewCount)} {pluralise(viewCount, "view")}
+                </Fact>
+              ) : null}
+              {commentCount !== null && commentCount !== undefined ? (
+                <Fact>
+                  <a href="#comments" className="hover:text-foreground">
+                    {formatCount(commentCount)} {pluralise(commentCount, "comment")}
+                  </a>
+                </Fact>
+              ) : null}
+            </p>
+          </div>
+        </div>
+        {actions ? (
+          // On a phone the two share the row equally, as wide as the text.
+          <div className="flex items-center gap-1 max-md:w-full max-md:*:flex-1">{actions}</div>
+        ) : null}
       </div>
-
-      <hr className="border-border mt-10" />
     </header>
+  );
+}
+
+function Fact({ children }: { children: ReactNode }) {
+  return (
+    <>
+      <span aria-hidden>·</span>
+      <span>{children}</span>
+    </>
+  );
+}
+
+/** Type, level and audience, beside the lime label. */
+export function ArticleBadge({ tinted = false, children }: { tinted?: boolean; children: ReactNode }) {
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center rounded-full border px-3 py-0.5 text-[11px] leading-4 font-medium",
+        tinted
+          ? "bg-primary/10 text-primary border-transparent"
+          : "bg-muted/50 dark:bg-muted text-muted-foreground",
+      )}
+    >
+      {children}
+    </span>
   );
 }

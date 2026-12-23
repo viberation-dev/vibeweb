@@ -1,6 +1,12 @@
-import { IconExternalLink } from "@tabler/icons-react";
+import { IconAlertTriangle, IconBulb, IconExternalLink, IconInfoCircle } from "@tabler/icons-react";
 import Link from "next/link";
 
+import { AuditBlock } from "@/components/features/resource/AuditBlock";
+import { CardsBlock, ListBlock } from "@/components/features/resource/CardsBlock";
+import { CodeChoicesBlock } from "@/components/features/resource/CodeChoicesBlock";
+import { FigureBlock } from "@/components/features/resource/FigureBlock";
+import { InlineCode } from "@/components/features/resource/InlineCode";
+import { VideoBlock } from "@/components/features/resource/VideoBlock";
 import { CopyButton } from "@/components/features/walkthroughs/CopyButton";
 import { PromptBlock } from "@/components/features/walkthroughs/PromptBlock";
 import { TabsBlock } from "@/components/features/walkthroughs/TabsBlock";
@@ -15,16 +21,15 @@ import type {
   TabsBlock as TabsBlockData,
 } from "@/lib/validation/blocks";
 
-const CALLOUT_TONES = {
-  info: "border-l-primary bg-muted/40",
-  tip: "border-l-primary bg-muted/40",
-  warning: "border-l-destructive bg-destructive/5",
-} as const;
-
-const CALLOUT_LABELS = {
-  info: "Note",
-  tip: "Tip",
-  warning: "Careful",
+const CALLOUTS = {
+  info: { label: "Note", icon: IconInfoCircle, box: "border-primary/30 bg-primary/5", tone: "text-primary" },
+  tip: { label: "Tip", icon: IconBulb, box: "bg-muted/50 dark:bg-muted", tone: "text-primary" },
+  warning: {
+    label: "Careful",
+    icon: IconAlertTriangle,
+    box: "border-destructive/30 bg-destructive/5 dark:bg-destructive/10",
+    tone: "text-destructive",
+  },
 } as const;
 
 /**
@@ -55,7 +60,11 @@ export function BlockView({
 }) {
   switch (block.kind) {
     case "text":
-      return <p className="whitespace-pre-line">{block.body}</p>;
+      return (
+        <p className="whitespace-pre-line">
+          <InlineCode text={block.body} />
+        </p>
+      );
 
     case "heading": {
       const Tag = block.level === 3 ? "h3" : "h2";
@@ -63,29 +72,46 @@ export function BlockView({
         <Tag
           id={headingId}
           className={cn(
-            "font-heading tracking-tight",
-            block.level === 3 ? "text-xl font-semibold" : "text-2xl font-bold lg:text-3xl",
+            "font-heading scroll-mt-24 font-semibold tracking-tight",
+            block.level === 3 ? "text-base leading-[22px]" : "text-[22px] leading-7",
           )}
         >
           {block.eyebrow ? (
-            <span className="text-primary mb-2.5 block font-sans text-xs font-bold tracking-widest uppercase">
+            <span className="text-primary mb-1 block font-mono text-[11px] leading-4 font-normal tracking-normal">
               {block.eyebrow}
             </span>
           ) : null}
-          {block.title}
+          <InlineCode text={block.title} plain />
+          {block.description ? (
+            <span className="text-muted-foreground reading-type mt-1 block font-sans font-normal tracking-normal">
+              <InlineCode text={block.description} />
+            </span>
+          ) : null}
         </Tag>
       );
     }
 
-    case "callout":
+    case "callout": {
+      const { label, icon: Icon, box, tone } = CALLOUTS[block.tone];
+      // The first paragraph is the point; the rest is detail, a step quieter.
+      const [point, ...detail] = block.body.split(/\n{2,}/);
       return (
-        <aside className={cn("rounded-r-lg border-l-4 p-4", CALLOUT_TONES[block.tone])}>
-          <p className="text-xs font-medium tracking-wide uppercase">
-            {CALLOUT_LABELS[block.tone]}
+        <aside className={cn("flex flex-col gap-1 rounded-xl border p-4", box)}>
+          <p className={cn("flex items-center gap-1 text-[11px] leading-4 font-medium tracking-wide uppercase", tone)}>
+            <Icon aria-hidden className="size-4" />
+            {label}
           </p>
-          <p className="mt-1 leading-relaxed whitespace-pre-line">{block.body}</p>
+          <p className="reading-type text-pretty whitespace-pre-line">
+            <InlineCode text={point} />
+          </p>
+          {detail.map((paragraph, i) => (
+            <p key={i} className="article-small text-muted-foreground text-pretty whitespace-pre-line">
+              <InlineCode text={paragraph} />
+            </p>
+          ))}
         </aside>
       );
+    }
 
     case "prompt":
       return (
@@ -100,26 +126,44 @@ export function BlockView({
 
     case "code":
       return (
-        <div className="rounded-lg border">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-2">
-            <p className="font-mono text-xs text-muted-foreground">{block.language}</p>
-            <CopyButton text={block.code} />
+        <div className="bg-card overflow-hidden rounded-xl border">
+          <div className="bg-muted/50 dark:bg-muted flex items-center justify-between gap-2 border-b px-3 py-2">
+            <p className="text-muted-foreground min-w-0 font-mono text-[11px] leading-4">
+              {block.title ? `${block.language} · ${block.title}` : block.language}
+            </p>
+            <CopyButton text={block.code} className="h-6 rounded-full px-3 text-[11px]" />
           </div>
-          <pre className="overflow-x-auto px-4 py-3 font-mono text-sm">
+          <pre className="article-code overflow-x-auto p-3">
             <code>{block.code}</code>
           </pre>
           {block.expected ? (
-            <div className="border-t px-4 py-3">
-              <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-                What you should see
-              </p>
-              <pre className="mt-1 overflow-x-auto font-mono text-sm whitespace-pre-wrap">
+            <div className="bg-muted/30 border-t px-3 py-2">
+              <p className="text-muted-foreground font-mono text-[11px] leading-4 uppercase">What you should see</p>
+              <pre className="article-code whitespace-pre-wrap">
                 <code>{block.expected}</code>
               </pre>
             </div>
           ) : null}
         </div>
       );
+
+    case "code_choices":
+      return <CodeChoicesBlock {...block} />;
+
+    case "cards":
+      return <CardsBlock {...block} />;
+
+    case "list":
+      return <ListBlock {...block} />;
+
+    case "figure":
+      return <FigureBlock block={block} />;
+
+    case "video":
+      return <VideoBlock {...block} />;
+
+    case "audit":
+      return <AuditBlock {...block} />;
 
     case "links":
       return (

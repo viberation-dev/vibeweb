@@ -69,3 +69,16 @@ test("a rail needs two entries to earn its place", () => {
     true,
   );
 });
+
+test("lists the short name, without code marks, but anchors on the title", () => {
+  assert.deepEqual(
+    articleOutline([
+      { kind: "heading", title: "The `@latest` problem" },
+      { kind: "heading", title: "Three risks, often confused", nav: "Three risks" },
+    ]).map(({ id, title }) => [id, title]),
+    [
+      ["the-latest-problem", "The @latest problem"],
+      ["three-risks-often-confused", "Three risks"],
+    ],
+  );
+});

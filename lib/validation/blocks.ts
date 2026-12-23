@@ -40,6 +40,10 @@ export const headingBlock = z.object({
   level: z.union([z.literal(2), z.literal(3)]).default(2),
   title: z.string().min(1),
   eyebrow: z.string().min(1).optional(),
+  /** One sentence set tight under the heading, before the section starts. */
+  description: z.string().min(1).optional(),
+  /** Shorter name for the "On this page" list, when the title is a long one. */
+  nav: z.string().min(1).optional(),
 });
 
 export const calloutBlock = z.object({
@@ -115,6 +119,8 @@ export const promptBlock = z.object({
 export const codeBlock = z.object({
   kind: z.literal("code"),
   language: z.string().default("bash"),
+  /** What the command does, shown beside the language. */
+  title: z.string().min(1).optional(),
   code: z.string().min(1),
   /** What a correct run looks like, shown beside the command (§31). */
   expected: z.string().optional(),
@@ -258,6 +264,158 @@ export const skillInstallBlock = z.object({
   agents: z.array(z.string().min(1)).min(1).optional(),
 });
 
+/** A file in `public/`, never a remote URL: pages serve their own media. */
+const assetPath = z.string().regex(/^\/(?!\/)[\w./-]+$/, "Media lives in public/ and starts with /.");
+
+/**
+ * The 2026-12 article template's own blocks.
+ *
+ * Field names reuse `title`, `body`, `label`, `description`, `prompt` and
+ * `code` on purpose: those are the keys `content_blocks_text` indexes, so
+ * what a reader sees in these blocks is searchable with no migration.
+ */
+
+/** Two to six short points side by side: risks, options, parts of a whole. */
+export const cardsBlock = z.object({
+  kind: z.literal("cards"),
+  cards: z
+    .array(
+      z.object({
+        eyebrow: z.string().min(1).optional(),
+        title: z.string().min(1),
+        body: z.string().min(1),
+        /** Tints the card. For the one the section is really about. */
+        highlight: z.boolean().optional(),
+      }),
+    )
+    .min(2)
+    .max(6),
+});
+
+/** Ticked points. Things to do, not steps in order. */
+export const listBlock = z.object({
+  kind: z.literal("list"),
+  items: z.array(z.object({ body: z.string().min(1) })).min(1),
+});
+
+export const figureBlock = z.object({
+  kind: z.literal("figure"),
+  src: assetPath,
+  alt: z.string().min(1),
+  /** The caption under the picture. */
+  body: z.string().min(1).optional(),
+  /** Small print beside the caption, e.g. "Fig 1.1 · Sandbox model". */
+  label: z.string().min(1).optional(),
+  /** Numbered parts of a diagram, in a strip under it. */
+  legend: z
+    .array(
+      z.object({
+        title: z.string().min(1),
+        body: z.string().min(1),
+        highlight: z.boolean().optional(),
+      }),
+    )
+    .min(1)
+    .optional(),
+  /** Set to offer a full-size view, titled with this. */
+  title: z.string().min(1).optional(),
+});
+
+/** A self-hosted screencast. `src` is required: a player needs a recording. */
+export const videoBlock = z.object({
+  kind: z.literal("video"),
+  src: z.union([assetPath, z.string().regex(/^https:\/\//)]),
+  poster: assetPath,
+  /** What the picture shows, for anyone who cannot see it. */
+  alt: z.string().min(1),
+  /** Whole seconds. Shown before the file has loaded. */
+  duration: z.number().int().positive(),
+  /** WebVTT captions. */
+  captions: assetPath.optional(),
+  chapters: z
+    .array(z.object({ start: z.number().int().min(0), title: z.string().min(1) }))
+    .min(1)
+    .optional(),
+  transcript: z
+    .array(z.object({ start: z.number().int().min(0), body: z.string().min(1) }))
+    .min(1)
+    .optional(),
+});
+
+/** The same command two or more ways, each with a verdict under it. */
+export const codeChoicesBlock = z.object({
+  kind: z.literal("code_choices"),
+  /** Names the choice for screen readers. */
+  label: z.string().min(1),
+  choices: z
+    .array(
+      z.object({
+        title: z.string().min(1),
+        code: z.string().min(1),
+        body: z.string().min(1),
+        tone: z.enum(["good", "bad"]).default("good"),
+      }),
+    )
+    .min(2),
+});
+
+/**
+ * Tick what applies, get a risk level and prompts that match.
+ *
+ * A prompt marks where a ticked box adds text with a `{slot}`; an insert
+ * fills it when every toggle in `when` is ticked, and it vanishes otherwise.
+ */
+export const auditBlock = z
+  .object({
+    kind: z.literal("audit"),
+    /** Its name in "Included in this guide". */
+    label: z.string().min(1).default("Audit builder"),
+    toggles: z
+      .array(
+        z.object({
+          key: z.string().regex(/^[a-z0-9-]+$/),
+          title: z.string().min(1),
+          checked: z.boolean().optional(),
+        }),
+      )
+      .min(1),
+    prompts: z
+      .array(
+        z.object({
+          title: z.string().min(1),
+          prompt: z.string().min(1),
+          inserts: z
+            .array(
+              z.object({
+                slot: z.string().regex(/^\{[a-z0-9-]+\}$/),
+                when: z.array(z.string()).min(1),
+                body: z.string().min(1),
+              }),
+            )
+            .optional(),
+        }),
+      )
+      .min(1),
+  })
+  .superRefine((block, ctx) => {
+    const keys = new Set(block.toggles.map((toggle) => toggle.key));
+    for (const prompt of block.prompts) {
+      for (const slot of prompt.prompt.match(/\{[a-z0-9-]+\}/g) ?? []) {
+        if (!prompt.inserts?.some((insert) => insert.slot === slot)) {
+          ctx.addIssue({ code: "custom", message: `${slot} has no insert` });
+        }
+      }
+      for (const insert of prompt.inserts ?? []) {
+        if (!prompt.prompt.includes(insert.slot)) {
+          ctx.addIssue({ code: "custom", message: `${insert.slot} is not in the prompt` });
+        }
+        for (const key of insert.when) {
+          if (!keys.has(key)) ctx.addIssue({ code: "custom", message: `No toggle "${key}"` });
+        }
+      }
+    }
+  });
+
 /** Every kind both surfaces render. */
 export const sharedBlockSchema = z.discriminatedUnion("kind", [
   textBlock,
@@ -271,8 +429,15 @@ export const sharedBlockSchema = z.discriminatedUnion("kind", [
   mcpConnectBlock,
   cliConfigBlock,
   skillInstallBlock,
+  cardsBlock,
+  listBlock,
+  figureBlock,
+  videoBlock,
+  codeChoicesBlock,
+  auditBlock,
 ]);
 
 export type SharedBlock = z.infer<typeof sharedBlockSchema>;
+export type BlockOf<K extends SharedBlock["kind"]> = Extract<SharedBlock, { kind: K }>;
 export type NestedBlock = z.infer<typeof nestedBlockSchema>;
 export type TabsBlock = z.infer<typeof tabsBlock>;

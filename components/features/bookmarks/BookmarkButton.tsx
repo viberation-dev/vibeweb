@@ -4,8 +4,10 @@ import { IconBookmark } from "@tabler/icons-react";
 
 import { toggleBookmarkAction } from "@/app/(site)/account/bookmarks/actions";
 import { useSaved } from "@/components/features/bookmarks/BookmarksProvider";
+import { pillClass } from "@/components/features/resource/pill";
 import { Button } from "@/components/ui/button";
 import type { BookmarkTarget } from "@/lib/queries/bookmarks";
+import { cn } from "@/lib/utils";
 
 type Props = BookmarkTarget & {
   /**
@@ -27,6 +29,8 @@ type Props = BookmarkTarget & {
    * does not read as twenty identical "Save" buttons.
    */
   iconOnly?: boolean;
+  /** The article header's small pill, with this as its unsaved label. */
+  pillLabel?: string;
   itemName?: string;
 };
 
@@ -48,6 +52,7 @@ export function BookmarkButton({
   modelName,
   iconOnly,
   itemName,
+  pillLabel,
 }: Props) {
   const saved = useSaved();
   const bookmarked = given ?? saved?.has(targetId) ?? false;
@@ -57,7 +62,7 @@ export function BookmarkButton({
       : "Save model"
     : bookmarked
       ? "Saved"
-      : "Save";
+      : (pillLabel ?? "Save");
 
   return (
     <form
@@ -73,7 +78,12 @@ export function BookmarkButton({
         name="intent"
         value={bookmarked ? "remove" : "add"}
       />
-      {iconOnly ? (
+      {pillLabel ? (
+        <button type="submit" aria-pressed={bookmarked} className={cn(pillClass, "w-full")}>
+          <IconBookmark aria-hidden className={cn("size-4", bookmarked && "text-primary fill-current")} />
+          {label}
+        </button>
+      ) : iconOnly ? (
         <Button
           type="submit"
           variant="ghost"

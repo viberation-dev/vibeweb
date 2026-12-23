@@ -14,6 +14,8 @@ type ToolFacts = Pick<
 > & {
   /** Needed for the "Open source" row; leave it out and the row is too. */
   tag_slugs?: string[];
+  /** Live and already formatted ("105.6K"); null when there is no count. */
+  stars?: string | null;
 };
 
 function fixedFacts(tool: ToolFacts): Map<string, string> {
@@ -28,6 +30,7 @@ function fixedFacts(tool: ToolFacts): Map<string, string> {
       "Open source",
       tool.tag_slugs && (isOpenSource(tool.pricing_tier, tool.tag_slugs) ? "Yes" : "No"),
     ],
+    [GITHUB_STARS, tool.stars ?? undefined],
   ];
   return new Map(rows.filter((r): r is [string, string] => Boolean(r[1])));
 }
@@ -38,9 +41,13 @@ export const COMPARE_MAX = 4;
 /** What a tool with no value for a row says, rather than a guess. */
 export const NOT_STATED = "Not stated";
 
+export const GITHUB_STARS = "GitHub stars";
+
 export type MatrixRow = { label: string; values: string[] };
 
-const FIXED_LABELS = ["Category", "Pricing", "Free tier", "Platform", "Best for", "Open source"];
+const FIXED_LABELS = [
+  "Category", "Pricing", "Free tier", "Platform", "Best for", "Open source", GITHUB_STARS,
+];
 
 /**
  * The side-by-side table for any number of tools: a curated "A vs B" page
@@ -112,7 +119,7 @@ const GROUPS = [
     id: "fit",
     title: "Background & fit",
     labels: [
-      "Open source", "Weights", "Made by", "Best for", "Good for", "Use it when",
+      "Open source", GITHUB_STARS, "Weights", "Made by", "Best for", "Good for", "Use it when",
       "Where your data goes", "Status", "Watch out", "Worth knowing",
     ],
   },

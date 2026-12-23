@@ -56,6 +56,12 @@ export const CHANGELOG_KIND_LABELS: Record<ChangelogKind, string> = {
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
     date: "2026-12-23",
+    kind: "added",
+    title: "GitHub stars in comparisons",
+    body: "Comparing open-source tools now shows each one's GitHub star count, fetched live.",
+  },
+  {
+    date: "2026-12-23",
     kind: "improved",
     title: "A clearer tool comparison",
     body: "Comparisons now group every fact under pricing, capabilities, developer experience and background, with a card for each tool on phones. A shared link also keeps your highlighted and differences-only view.",

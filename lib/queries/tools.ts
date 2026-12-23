@@ -441,6 +441,7 @@ export type ToolWrite = Pick<
   | "openrouter_id"
   | "model_best_for"
   | "skills_sh_source"
+  | "github_repo"
   | "skill_category"
   | "skill_agents_excluded"
 > &

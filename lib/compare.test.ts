@@ -74,6 +74,13 @@ test("the open source row needs tags, and reads the tier as well", () => {
   assert.deepEqual(row?.values, ["Yes", "No"]);
 });
 
+test("the stars row shows only when a tool has a count", () => {
+  const labels = compareMatrix([{ ...cursor, stars: null }, devin]).map((r) => r.label);
+  assert.ok(!labels.includes("GitHub stars"));
+  const rows = compareMatrix([{ ...cursor, stars: "105.6K" }, devin]);
+  assert.deepEqual(rows.find((r) => r.label === "GitHub stars")?.values, ["105.6K", "Not stated"]);
+});
+
 test("groupRows orders listed rows and finds a home for unlisted ones", () => {
   const row = (label: string) => ({ label, values: ["x"] });
   const groups = groupRows(

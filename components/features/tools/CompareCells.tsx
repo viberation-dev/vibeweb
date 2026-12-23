@@ -19,6 +19,7 @@ import {
   IconPoint,
   IconServer,
   IconSignature,
+  IconStar,
   IconTag,
   IconTargetArrow,
   IconUser,
@@ -27,7 +28,7 @@ import {
 } from "@tabler/icons-react";
 
 import { PricingBadge } from "@/components/features/tools/PricingBadge";
-import { NOT_STATED } from "@/lib/compare";
+import { GITHUB_STARS, NOT_STATED } from "@/lib/compare";
 import { cn } from "@/lib/utils";
 
 /*
@@ -67,6 +68,7 @@ const ROW_ICONS: Record<string, typeof IconPoint> = {
   "Built on": IconApi,
   "Local models": IconCpu,
   "Open source": IconLockOpen,
+  [GITHUB_STARS]: IconStar,
   "Made by": IconBuilding,
   "Best for": IconUser,
   "Good for": IconTargetArrow,
@@ -90,7 +92,24 @@ export function CompareRowIcon({
 /** One value: a badge for the price tier, a mark for yes/no, else the text. */
 export function CompareValue({ label, value }: { label: string; value: string }) {
   if (value === NOT_STATED) {
+    // Most tools here are closed, so a dash: there is no count to state.
+    if (label === GITHUB_STARS) {
+      return (
+        <span className="text-muted-foreground">
+          <span aria-hidden>—</span>
+          <span className="sr-only">No star count</span>
+        </span>
+      );
+    }
     return <span className="text-muted-foreground">{value}</span>;
+  }
+  if (label === GITHUB_STARS) {
+    return (
+      <span className="inline-flex items-center gap-1 font-medium tabular-nums">
+        <IconStar aria-hidden className="text-primary size-4 shrink-0" />
+        {value}
+      </span>
+    );
   }
   if (label === "Pricing") return <PricingBadge tier={value} />;
   if (value === "Yes") {

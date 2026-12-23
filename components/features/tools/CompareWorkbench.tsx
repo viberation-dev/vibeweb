@@ -35,7 +35,7 @@ import {
   CompareValue,
 } from "@/components/features/tools/CompareCells";
 import type { MatrixGroup, MatrixRow } from "@/lib/compare";
-import { COMPARE_MAX } from "@/lib/compare";
+import { COMPARE_MAX, GITHUB_STARS, NOT_STATED } from "@/lib/compare";
 import { cn } from "@/lib/utils";
 
 export type WorkbenchTool = {
@@ -235,6 +235,8 @@ export function CompareWorkbench({
       firstWhere("Pricing", "Open source"),
       firstWhere("Free tier", "Yes"),
     ].find((i) => i >= 0) ?? -1;
+  const openIndex = firstWhere("Open source", "Yes");
+  const openStars = valueOf(GITHUB_STARS, openIndex);
   const verdicts = [
     {
       label: "Pinned top pick",
@@ -245,8 +247,11 @@ export function CompareWorkbench({
     {
       label: "Best open-source option",
       icon: IconCode,
-      index: firstWhere("Open source", "Yes"),
-      detail: "Source is open",
+      index: openIndex,
+      detail:
+        openStars && openStars !== NOT_STATED
+          ? `${openStars} GitHub stars`
+          : "Source is open",
     },
     {
       label: "Fastest free entry",

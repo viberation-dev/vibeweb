@@ -9,6 +9,7 @@ import {
 import { listTools, type Tool } from "@/lib/queries/tools";
 import {
   bySkillPopularity,
+  formatCount,
   installCommand,
   parseSkillSource,
   skillLine,
@@ -17,6 +18,7 @@ import {
   type SkillAudit,
   type SkillDetail,
   type SkillSource,
+  toolRepo,
 } from "@/lib/skill-facts";
 
 /*
@@ -43,6 +45,15 @@ export async function getSkillCardFacts(
     repo ? getRepoFacts(repo.owner, repo.repo) : null,
   ]);
   return { installs, stars: facts?.stars ?? null };
+}
+
+/** "105.6K", or null when the repository or its count is not known. */
+export async function getToolStars(
+  tool: Pick<Tool, "github_repo" | "skills_sh_source" | "outbound_url">,
+): Promise<string | null> {
+  const repo = toolRepo(tool);
+  const facts = repo ? await getRepoFacts(repo.owner, repo.repo) : null;
+  return facts ? formatCount(facts.stars) : null;
 }
 
 /*

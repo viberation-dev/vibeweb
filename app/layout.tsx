@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono, Inter } from "next/font/google";
 
 import { JS_COOKIE } from "@/lib/crawl-guard";
+import { FILTER_LAYOUT_INIT_SCRIPT } from "@/lib/filter-layout";
 import { AdSense } from "@/lib/integrations/adsense";
 import { JsonLd } from "@/components/features/seo/JsonLd";
 import { designTokensCss } from "@/lib/design-tokens";
@@ -110,6 +111,10 @@ export default async function RootLayout({
             // lib/crawl-guard).
             __html: `if(/(?:^|; )sb-[^=]+-auth-token/.test(document.cookie))document.documentElement.setAttribute("data-member","");document.cookie="${JS_COOKIE}=1;path=/;max-age=31536000;samesite=lax"`,
           }}
+        />
+        {/* Reads data-member, so it runs after the script above. */}
+        <script
+          dangerouslySetInnerHTML={{ __html: FILTER_LAYOUT_INIT_SCRIPT }}
         />
         {/*
           Staff overrides of globals.css tokens (VIB-246). Built only from

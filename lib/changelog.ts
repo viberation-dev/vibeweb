@@ -55,6 +55,12 @@ export const CHANGELOG_KIND_LABELS: Record<ChangelogKind, string> = {
  */
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    date: "2026-12-23",
+    kind: "improved",
+    title: "Simpler filters on the tools directory",
+    body: "Switch between Category and Use case, then pick from one menu that shows how many tools each has. Prefer to see every option at once? Open the gear on the filter bar and choose Visible chips.",
+  },
+  {
     date: "2026-12-22",
     kind: "improved",
     title: "A clearer walkthrough page",

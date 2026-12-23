@@ -119,6 +119,8 @@ export function CompareWorkbench({
   // The view's URL, kept in step without asking the server for anything.
   function writeView(pin: string, hide: Set<string>) {
     const next = new URLSearchParams(params.toString());
+    // Named even on the starting pair, so the link keeps these tools.
+    next.set("tools", slugs.join(","));
     if (pin !== slugs[0]) next.set("pin", pin);
     else next.delete("pin");
     if (hide.size) next.set("hide", [...hide].join("|"));
@@ -169,6 +171,7 @@ export function CompareWorkbench({
   };
 
   async function copy(kind: "copy" | "share") {
+    if (kind === "share") writeView(pinned, hidden);
     const text =
       kind === "share"
         ? window.location.href

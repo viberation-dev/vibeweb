@@ -27,7 +27,7 @@ import { cn } from "@/lib/utils";
 
 const chip = (active: boolean) =>
   cn(
-    "rounded-full px-3.5 py-1.5 text-xs font-bold transition-colors",
+    "rounded-chip px-3.5 py-1.5 text-xs font-bold transition-colors",
     active
       ? "bg-primary text-primary-foreground"
       : "bg-secondary text-muted-foreground hover:text-foreground hover:bg-primary/10",

@@ -54,7 +54,7 @@ export function SubmitToolCard({
         <button
           type="button"
           onClick={() => dialog.current?.showModal()}
-          className="bg-card border-border hover:border-primary inline-flex shrink-0 items-center justify-center gap-1 rounded-full border px-4 py-2 text-sm font-semibold whitespace-nowrap transition-colors"
+          className="bg-card border-border hover:border-primary inline-flex shrink-0 items-center justify-center gap-1 rounded-chip border px-4 py-2 text-sm font-semibold whitespace-nowrap transition-colors"
         >
           <IconPlus aria-hidden className="size-4.5" />
           Submit a tool
@@ -86,7 +86,7 @@ export function SubmitToolCard({
               type="button"
               onClick={() => dialog.current?.close()}
               aria-label="Close"
-              className="text-muted-foreground hover:text-foreground rounded-full p-1"
+              className="text-muted-foreground hover:text-foreground rounded-chip p-1"
             >
               <IconX aria-hidden className="size-5" />
             </button>
@@ -105,7 +105,7 @@ export function SubmitToolCard({
                 type="button"
                 onClick={() => dialog.current?.close()}
                 className={buttonVariants({
-                  className: "self-end rounded-full px-5",
+                  className: "self-end rounded-chip px-5",
                 })}
               >
                 Done
@@ -203,7 +203,7 @@ export function SubmitToolCard({
                   onClick={() => dialog.current?.close()}
                   className={buttonVariants({
                     variant: "outline",
-                    className: "rounded-full px-4",
+                    className: "rounded-chip px-4",
                   })}
                 >
                   Cancel
@@ -211,7 +211,7 @@ export function SubmitToolCard({
                 <button
                   type="submit"
                   disabled={pending}
-                  className={buttonVariants({ className: "rounded-full px-5" })}
+                  className={buttonVariants({ className: "rounded-chip px-5" })}
                 >
                   {pending ? "Sending…" : "Submit for review"}
                 </button>

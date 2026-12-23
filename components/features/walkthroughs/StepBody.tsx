@@ -214,7 +214,7 @@ export function StepBody({ step, blocks, index, count, walkthroughSlug, checklis
               <h2 className="font-heading text-2xl font-semibold">{step.title}</h2>
             </div>
             {file ? (
-              <span className="bg-muted inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-xs">
+              <span className="bg-muted inline-flex items-center gap-1.5 rounded-chip border px-3 py-1 font-mono text-xs">
                 <IconFileText aria-hidden className="text-primary size-3.5" />
                 {file}
               </span>
@@ -277,7 +277,7 @@ function SideItem({ block, kicker }: { block: WalkthroughBlock; kicker?: string 
                 {link.label}
               </span>
             </span>
-            <span className="bg-card text-primary shrink-0 rounded-full border px-3 py-1 text-xs font-medium">
+            <span className="bg-card text-primary shrink-0 rounded-chip border px-3 py-1 text-xs font-medium">
               Guide
             </span>
           </>

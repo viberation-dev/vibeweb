@@ -234,7 +234,7 @@ export function MarketingHome({
           eyebrow="How it works"
           title="Idea in. Live project out."
         />
-        <ol className="bg-secondary grid gap-8 rounded-[1.125rem] p-8 md:grid-cols-3 md:gap-0 md:divide-x md:divide-muted-foreground/25 lg:p-11">
+        <ol className="bg-secondary grid gap-8 rounded-panel p-8 md:grid-cols-3 md:gap-0 md:divide-x md:divide-muted-foreground/25 lg:p-11">
           {STEPS.map((step, i) => (
             <li key={step.title} className="md:px-6">
               <span className="text-primary font-mono text-sm font-semibold">
@@ -356,7 +356,7 @@ export function MarketingHome({
               <li key={collection.id}>
                 <Link
                   href={`/collections/${collection.slug}`}
-                  className="motion-lift bg-secondary flex h-full flex-col overflow-hidden rounded-[1.125rem]"
+                  className="motion-lift bg-secondary flex h-full flex-col overflow-hidden rounded-panel"
                 >
                   {/*
                     v3 uses colour fields where a cover image would go. There
@@ -425,7 +425,7 @@ export function MarketingHome({
               <li key={item.id}>
                 <Link
                   href={`/learn/${item.slug}`}
-                  className="motion-lift bg-secondary flex h-full items-start gap-5 rounded-[1.125rem] p-6"
+                  className="motion-lift bg-secondary flex h-full items-start gap-5 rounded-panel p-6"
                 >
                   <IconTile size="lg">
                     <IconBook2 aria-hidden className="size-6" />
@@ -478,7 +478,7 @@ export function MarketingHome({
               {testimonials.map((t) => (
                 <li
                   key={t.id}
-                  className="flex flex-col rounded-[1.125rem] border border-current/15 bg-current/5 p-6"
+                  className="flex flex-col rounded-panel border border-current/15 bg-current/5 p-6"
                 >
                   <blockquote className="text-[0.95rem] leading-relaxed">
                     &ldquo;{t.quote}&rdquo;
@@ -508,7 +508,7 @@ export function MarketingHome({
               {AUDIENCES.map((audience) => (
                 <li
                   key={audience.tier}
-                  className="rounded-[1.125rem] border border-current/15 bg-current/5 p-6"
+                  className="rounded-panel border border-current/15 bg-current/5 p-6"
                 >
                   <span className="text-xs font-bold tracking-widest uppercase opacity-70">
                     {audience.tier}
@@ -639,7 +639,7 @@ export function MarketingHome({
       {/* Native <details>: no JS, keyboard and screen-reader support for free. */}
       <Section>
         <SectionHead eyebrow="FAQ" title="Questions, answered." />
-        <div className="divide-y rounded-[1.125rem] border">
+        <div className="divide-y rounded-panel border">
           {FAQS.map((faq) => (
             <details key={faq.q} className="group px-6 py-5">
               <summary className="font-heading flex cursor-pointer list-none items-center justify-between gap-4 text-lg font-bold tracking-tight">
@@ -768,7 +768,7 @@ function ToolTiles({ tools, cta }: { tools: Tool[]; cta: string }) {
         <li key={tool.id}>
           <Link
             href={`/tools/${tool.slug}`}
-            className="motion-lift bg-secondary flex h-full flex-col rounded-[1.125rem] p-6"
+            className="motion-lift bg-secondary flex h-full flex-col rounded-panel p-6"
           >
             <IconTile className="has-[img]:bg-white">
               <ToolIcon tool={tool} className="size-5" />
@@ -822,7 +822,7 @@ function ContrastList({
   const Icon = positive ? IconCheck : IconX;
   return (
     <div
-      className={`rounded-[1.125rem] p-8 ${positive ? "bg-primary text-primary-foreground" : "bg-secondary"}`}
+      className={`rounded-panel p-8 ${positive ? "bg-primary text-primary-foreground" : "bg-secondary"}`}
     >
       <h3 className="font-heading text-xl font-bold tracking-tight">
         {heading}

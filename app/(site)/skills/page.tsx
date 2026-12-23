@@ -198,7 +198,7 @@ export default async function SkillsPage({ searchParams }: Props) {
                       className={buttonVariants({
                         variant: "outline",
                         size: "sm",
-                        className: "rounded-full px-3",
+                        className: "rounded-chip px-3",
                       })}
                     >
                       Details
@@ -252,7 +252,7 @@ export default async function SkillsPage({ searchParams }: Props) {
                         className={buttonVariants({
                           variant: "outbound-soft",
                           size: "sm",
-                          className: "rounded-full px-3",
+                          className: "rounded-chip px-3",
                         })}
                       >
                         Visit

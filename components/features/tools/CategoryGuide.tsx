@@ -69,7 +69,7 @@ export function CategoryGuide({
         type="button"
         onClick={() => toggle(false)}
         aria-expanded={false}
-        className="bg-secondary hover:bg-secondary/80 mt-6 flex w-full items-center justify-between gap-4 rounded-[1.125rem] px-6 py-3 text-left text-sm"
+        className="bg-secondary hover:bg-secondary/80 mt-6 flex w-full items-center justify-between gap-4 rounded-panel px-6 py-3 text-left text-sm"
       >
         <span className="font-medium">{guide.title}</span>
         <span className="text-primary flex shrink-0 items-center gap-1 font-semibold">

@@ -30,7 +30,7 @@ const ICONS: Record<string, ComponentType<{ className?: string }>> = {
 };
 
 const chipClass =
-  "border-border bg-card focus-visible:ring-ring hover:border-primary hover:text-primary group/chip inline-flex h-11 items-center rounded-full border px-3.5 text-[0.9375rem] font-semibold transition-all focus-visible:ring-3 focus-visible:outline-none";
+  "border-border bg-card focus-visible:ring-ring hover:border-primary hover:text-primary group/chip inline-flex h-11 items-center rounded-chip border px-3.5 text-[0.9375rem] font-semibold transition-all focus-visible:ring-3 focus-visible:outline-none";
 
 /**
  * The label that grows in on hover.

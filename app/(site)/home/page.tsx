@@ -199,7 +199,7 @@ export default async function HomePage({ searchParams }: Props) {
           <label htmlFor="search-intent" className="sr-only">
             Describe what you want to build
           </label>
-          <div className="bg-secondary focus-within:ring-ring/50 flex h-14 items-center gap-3 rounded-full pr-2 pl-5 focus-within:ring-3">
+          <div className="bg-secondary focus-within:ring-ring/50 flex h-14 items-center gap-3 rounded-chip pr-2 pl-5 focus-within:ring-3">
             <IconSearch
               aria-hidden
               className="text-muted-foreground size-4 shrink-0"
@@ -214,7 +214,7 @@ export default async function HomePage({ searchParams }: Props) {
             <button
               type="submit"
               aria-label="Search"
-              className="bg-primary text-primary-foreground flex size-10 shrink-0 items-center justify-center rounded-full"
+              className="bg-primary text-primary-foreground flex size-10 shrink-0 items-center justify-center rounded-chip"
             >
               <IconArrowRight aria-hidden className="size-[1.1rem]" />
             </button>
@@ -246,14 +246,14 @@ export default async function HomePage({ searchParams }: Props) {
               {hub.href ? (
                 <Link
                   href={hub.href}
-                  className="bg-secondary hover:bg-primary/10 motion-lift block h-full rounded-[1.125rem] p-5 transition-colors"
+                  className="bg-secondary hover:bg-primary/10 motion-lift block h-full rounded-panel p-5 transition-colors"
                 >
                   <HubBody {...hub} showPill={showRoadmap} />
                 </Link>
               ) : (
                 <div
                   aria-disabled
-                  className="bg-secondary/50 text-muted-foreground/60 h-full rounded-[1.125rem] p-5"
+                  className="bg-secondary/50 text-muted-foreground/60 h-full rounded-panel p-5"
                 >
                   <HubBody {...hub} showPill={showRoadmap} />
                 </div>
@@ -266,14 +266,14 @@ export default async function HomePage({ searchParams }: Props) {
       <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
         <div>
           <h2 className="sr-only">Your feed</h2>
-          <div className="bg-secondary mb-5 inline-flex flex-wrap gap-1 rounded-full p-1.5 text-sm">
+          <div className="bg-secondary mb-5 inline-flex flex-wrap gap-1 rounded-chip p-1.5 text-sm">
             {FEED_TABS.map((feedTab) =>
               "disabled" in feedTab && feedTab.disabled ? (
                 <span
                   key={feedTab.value}
                   aria-disabled="true"
                   title="Needs a popularity signal that does not exist yet"
-                  className="text-muted-foreground/50 cursor-default rounded-full px-4 py-2 font-bold"
+                  className="text-muted-foreground/50 cursor-default rounded-chip px-4 py-2 font-bold"
                 >
                   {feedTab.label}
                 </span>
@@ -288,8 +288,8 @@ export default async function HomePage({ searchParams }: Props) {
                   aria-current={tab === feedTab.value ? "page" : undefined}
                   className={
                     tab === feedTab.value
-                      ? "bg-primary text-primary-foreground rounded-full px-4 py-2 font-bold"
-                      : "text-muted-foreground hover:text-foreground hover:bg-card rounded-full px-4 py-2 font-bold transition-colors"
+                      ? "bg-primary text-primary-foreground rounded-chip px-4 py-2 font-bold"
+                      : "text-muted-foreground hover:text-foreground hover:bg-card rounded-chip px-4 py-2 font-bold transition-colors"
                   }
                 >
                   {feedTab.label}
@@ -497,7 +497,7 @@ export default async function HomePage({ searchParams }: Props) {
                   <li key={tag.id}>
                     <Link
                       href={`/tags/${tag.slug}`}
-                      className="hover:bg-accent block rounded-full border px-2 py-0.5 text-xs"
+                      className="hover:bg-accent block rounded-chip border px-2 py-0.5 text-xs"
                     >
                       #{tag.slug}
                     </Link>
@@ -576,7 +576,7 @@ function FeedCard({
   meta: string | null;
 }) {
   return (
-    <div className="bg-secondary hover:bg-primary/10 focus-within:ring-ring relative rounded-[1.125rem] p-5 transition-colors focus-within:ring-2">
+    <div className="bg-secondary hover:bg-primary/10 focus-within:ring-ring relative rounded-panel p-5 transition-colors focus-within:ring-2">
       <p className="text-muted-foreground text-xs font-bold tracking-widest uppercase">
         {eyebrow}
       </p>

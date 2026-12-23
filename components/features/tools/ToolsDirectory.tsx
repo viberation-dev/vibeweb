@@ -308,7 +308,7 @@ export async function ToolsDirectory({ params }: { params: ToolsParams }) {
             className={buttonVariants({
               variant: "outbound-soft",
               size: "sm",
-              className: "rounded-full px-3",
+              className: "rounded-chip px-3",
             })}
           >
             Visit
@@ -404,7 +404,7 @@ export async function ToolsDirectory({ params }: { params: ToolsParams }) {
                   <label htmlFor="filter-tools" className="sr-only">
                     Search tools
                   </label>
-                  <div className="bg-card border-border focus-within:border-primary focus-within:ring-primary/15 flex items-center gap-2 rounded-full border px-3 py-2 transition-colors focus-within:ring-2">
+                  <div className="bg-card border-border focus-within:border-primary focus-within:ring-primary/15 flex items-center gap-2 rounded-chip border px-3 py-2 transition-colors focus-within:ring-2">
                     <IconSearch
                       aria-hidden
                       className="text-muted-foreground size-4.5 shrink-0"
@@ -614,7 +614,7 @@ export async function ToolsDirectory({ params }: { params: ToolsParams }) {
                 </p>
                 <Link
                   href={empty.cta.href}
-                  className={buttonVariants({ className: "rounded-full px-5" })}
+                  className={buttonVariants({ className: "rounded-chip px-5" })}
                 >
                   {empty.cta.label}
                 </Link>

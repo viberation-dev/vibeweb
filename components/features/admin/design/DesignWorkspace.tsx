@@ -21,10 +21,13 @@ import {
 } from "@/components/features/admin/settings-styles";
 import { Button } from "@/components/ui/button";
 import {
+  DESIGN_CHOICE_NAMES,
   DESIGN_MODES,
   DESIGN_TOKEN_NAMES,
   describeDesignChange,
+  designChoiceFieldName,
   designFieldName,
+  resolveDesignChoice,
   resolveDesignToken,
   type DesignState,
 } from "@/lib/design-tokens";
@@ -49,33 +52,32 @@ type Props = {
  * tab or row happens to be open.
  */
 function DraftFields({ draft }: { draft: DesignState }) {
-  return DESIGN_MODES.flatMap((mode) =>
-    DESIGN_TOKEN_NAMES.flatMap((name) =>
-      (
-        [
-          ["design_tokens", draft.tokens],
-          ["design_token_defaults", draft.defaults],
-        ] as const
-      ).map(([group, tokens]) => {
-        const field = designFieldName(group, mode, name);
-        return (
-          <input
-            key={field}
-            type="hidden"
-            name={field}
-            value={resolveDesignToken(tokens, mode, name)}
-          />
-        );
-      }),
-    ),
-  );
+  const groups = [
+    ["design_tokens", draft.tokens],
+    ["design_token_defaults", draft.defaults],
+  ] as const;
+
+  return groups
+    .flatMap(([group, tokens]) => [
+      ...DESIGN_MODES.flatMap((mode) =>
+        DESIGN_TOKEN_NAMES.map((name) => [
+          designFieldName(group, mode, name),
+          resolveDesignToken(tokens, mode, name),
+        ]),
+      ),
+      ...DESIGN_CHOICE_NAMES.map((name) => [
+        designChoiceFieldName(group, name),
+        resolveDesignChoice(tokens, name).id,
+      ]),
+    ])
+    .map(([field, value]) => <input key={field} type="hidden" name={field} value={value} />);
 }
 
 function SaveStatus({ pending, unsaved }: { pending: boolean; unsaved: boolean }) {
   return (
     <span
       role="status"
-      className="bg-card text-muted-foreground inline-flex h-7 items-center gap-1.5 rounded-full border px-3 text-xs font-medium [&_svg]:size-4"
+      className="bg-card text-muted-foreground inline-flex h-7 items-center gap-1.5 rounded-chip border px-3 text-xs font-medium [&_svg]:size-4"
     >
       {pending ? (
         <>
@@ -129,7 +131,7 @@ export function DesignWorkspace({ saved, action, history }: Props) {
           <Button
             type="button"
             variant="outline"
-            className="rounded-full px-4"
+            className="rounded-chip px-4"
             disabled={atDefaults || pending}
             onClick={() => setDraft({ ...draft, tokens: draft.defaults })}
           >
@@ -139,7 +141,7 @@ export function DesignWorkspace({ saved, action, history }: Props) {
           <Button
             type="submit"
             form={FORM_ID}
-            className="rounded-full px-5"
+            className="rounded-chip px-5"
             disabled={!unsaved || pending}
           >
             <IconDeviceFloppy aria-hidden />
@@ -164,7 +166,7 @@ export function DesignWorkspace({ saved, action, history }: Props) {
                 </div>
                 <Button
                   type="submit"
-                  className="rounded-full px-4"
+                  className="rounded-chip px-4"
                   disabled={!unsaved || pending}
                 >
                   <IconCheck aria-hidden />
@@ -212,13 +214,14 @@ export function DesignWorkspace({ saved, action, history }: Props) {
                 )}
               </Tabs.Root>
 
-              {/* Last on purpose: ahead of the tabs, React gives the tabs
-                  different ids on the server and in the browser. */}
               <DraftFields draft={draft} />
             </form>
           </section>
 
-          {history}
+          {/* In its own div on purpose: it streams in from the server, and as a
+              direct sibling of the form it can leave the tabs with different
+              ids on the server and in the browser. */}
+          <div>{history}</div>
         </div>
 
         <aside

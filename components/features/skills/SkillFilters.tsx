@@ -80,7 +80,7 @@ export function SkillFilters({ filters, counts, creators, useCases }: Props) {
                     aria-current={selected ? "page" : undefined}
                     scroll={false}
                     className={cn(
-                      "inline-flex rounded-full border px-3 py-1 text-sm transition-colors",
+                      "inline-flex rounded-chip border px-3 py-1 text-sm transition-colors",
                       selected
                         ? "border-primary bg-primary/10 text-foreground font-medium"
                         : "text-muted-foreground hover:bg-muted/40 hover:text-foreground",
@@ -108,7 +108,7 @@ export function SkillFilters({ filters, counts, creators, useCases }: Props) {
                     aria-current={selected ? "page" : undefined}
                     scroll={false}
                     className={cn(
-                      "inline-flex rounded-full border px-3 py-1 text-sm transition-colors",
+                      "inline-flex rounded-chip border px-3 py-1 text-sm transition-colors",
                       selected
                         ? "border-primary bg-primary/10 text-foreground font-medium"
                         : "text-muted-foreground hover:bg-muted/40 hover:text-foreground",

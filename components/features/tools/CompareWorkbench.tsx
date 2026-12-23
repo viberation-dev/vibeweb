@@ -59,11 +59,11 @@ type View = {
 };
 
 const pill =
-  "border-border bg-card text-muted-foreground hover:text-foreground hover:border-muted-foreground/40 inline-flex h-8 items-center gap-1 rounded-full border px-3 text-xs font-medium whitespace-nowrap transition-colors md:h-9 aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground";
+  "border-border bg-card text-muted-foreground hover:text-foreground hover:border-muted-foreground/40 inline-flex h-8 items-center gap-1 rounded-chip border px-3 text-xs font-medium whitespace-nowrap transition-colors md:h-9 aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground";
 const smallPill =
-  "border-border bg-card text-muted-foreground hover:border-primary hover:text-primary focus-within:border-primary focus-within:text-primary group/act relative inline-flex h-7 items-center rounded-full border text-xs font-medium transition-colors";
+  "border-border bg-card text-muted-foreground hover:border-primary hover:text-primary focus-within:border-primary focus-within:text-primary group/act relative inline-flex h-7 items-center rounded-chip border text-xs font-medium transition-colors";
 const roundButton =
-  "border-border bg-card text-muted-foreground hover:border-primary hover:text-primary inline-flex size-8 shrink-0 items-center justify-center rounded-full border transition-colors aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground";
+  "border-border bg-card text-muted-foreground hover:border-primary hover:text-primary inline-flex size-8 shrink-0 items-center justify-center rounded-chip border transition-colors aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground";
 /** Icon-first: the label slides out on hover or focus, as in the design. */
 const slideLabel =
   "max-w-0 overflow-hidden whitespace-nowrap opacity-0 transition-all group-hover/act:ml-1 group-hover/act:max-w-20 group-hover/act:opacity-100 group-focus-within/act:ml-1 group-focus-within/act:max-w-20 group-focus-within/act:opacity-100 group-focus-visible/act:ml-1 group-focus-visible/act:max-w-20 group-focus-visible/act:opacity-100";
@@ -406,7 +406,7 @@ export function CompareWorkbench({
           </button>
           <span
             className={cn(
-              "bg-primary text-primary-foreground focus-within:ring-ring/50 relative inline-flex h-8 items-center gap-1 rounded-full px-3 text-xs font-medium focus-within:ring-3 md:h-9",
+              "bg-primary text-primary-foreground focus-within:ring-ring/50 relative inline-flex h-8 items-center gap-1 rounded-chip px-3 text-xs font-medium focus-within:ring-3 md:h-9",
               full && "opacity-50",
             )}
           >
@@ -487,7 +487,7 @@ export function CompareWorkbench({
                 key={r.label}
                 type="button"
                 onClick={() => toggleRow(r.label)}
-                className="bg-card border-border hover:border-primary inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5"
+                className="bg-card border-border hover:border-primary inline-flex items-center gap-1 rounded-chip border px-2.5 py-0.5"
               >
                 <span className="sr-only">Show </span>
                 {r.label}
@@ -498,7 +498,7 @@ export function CompareWorkbench({
           <button
             type="button"
             onClick={() => update({ hide: new Set() })}
-            className="bg-card border-border text-primary hover:border-primary inline-flex items-center gap-1 rounded-full border px-3 py-1 text-xs font-medium"
+            className="bg-card border-border text-primary hover:border-primary inline-flex items-center gap-1 rounded-chip border px-3 py-1 text-xs font-medium"
           >
             <IconEye aria-hidden className="size-4" />
             Show all rows
@@ -527,7 +527,7 @@ export function CompareWorkbench({
             />
             <span
               aria-hidden
-              className="bg-foreground text-background pointer-events-none absolute left-full ml-2 hidden rounded-full px-3 py-1 text-[0.6875rem] font-medium shadow-md group-hover/expand:block"
+              className="bg-foreground text-background pointer-events-none absolute left-full ml-2 hidden rounded-chip px-3 py-1 text-[0.6875rem] font-medium shadow-md group-hover/expand:block"
             >
               Expand
             </span>
@@ -567,7 +567,7 @@ export function CompareWorkbench({
                 <p className="text-muted-foreground text-[0.6875rem] font-medium tabular-nums">
                   {shown} / {allRows.length} shown
                 </p>
-                <label className="bg-secondary border-border focus-within:border-primary flex items-center gap-2 rounded-full border px-3 py-1.5">
+                <label className="bg-secondary border-border focus-within:border-primary flex items-center gap-2 rounded-chip border px-3 py-1.5">
                   <IconSearch
                     aria-hidden
                     className="text-muted-foreground size-4 shrink-0"
@@ -636,7 +636,7 @@ export function CompareWorkbench({
                     key={t.slug}
                     href={`#card-${t.slug}`}
                     className={cn(
-                      "border-border bg-card inline-flex h-7 items-center gap-1 rounded-full border px-2 text-[0.6875rem] font-medium",
+                      "border-border bg-card inline-flex h-7 items-center gap-1 rounded-chip border px-2 text-[0.6875rem] font-medium",
                       t.slug === pin && "border-primary/40 bg-primary/10 text-primary",
                     )}
                   >
@@ -653,7 +653,7 @@ export function CompareWorkbench({
                 onClick={() =>
                   setCollapsed(allCollapsed ? new Set() : new Set(cardKeys))
                 }
-                className="border-border bg-card text-muted-foreground inline-flex h-7 shrink-0 items-center gap-1 rounded-full border px-2 text-[0.6875rem] font-medium"
+                className="border-border bg-card text-muted-foreground inline-flex h-7 shrink-0 items-center gap-1 rounded-chip border px-2 text-[0.6875rem] font-medium"
               >
                 <IconFold aria-hidden className="size-3.5" />
                 {allCollapsed ? "Expand" : "Collapse"}
@@ -796,7 +796,7 @@ export function CompareWorkbench({
                             onClick={() => toggleRow(r.label)}
                             aria-label={`Hide ${r.label} row`}
                             title="Hide row"
-                            className="hover:bg-secondary hover:text-foreground shrink-0 rounded-full p-1 opacity-0 transition-opacity group-hover/row:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"
+                            className="hover:bg-secondary hover:text-foreground shrink-0 rounded-chip p-1 opacity-0 transition-opacity group-hover/row:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"
                           >
                             <IconEyeOff aria-hidden className="size-4" />
                           </button>
@@ -961,7 +961,7 @@ function CardHead(props: HeadProps) {
       <div className="flex items-center justify-between gap-1">
         {swap("gap-1 px-2", "Swap")}
         <div className="flex items-center gap-1">
-          <span className="[&_button]:h-7 [&_button]:gap-1 [&_button]:rounded-full [&_button]:px-2 [&_button]:text-xs">
+          <span className="[&_button]:h-7 [&_button]:gap-1 [&_button]:rounded-chip [&_button]:px-2 [&_button]:text-xs">
             <BookmarkButton
               targetType="tool"
               targetId={tool.id}
@@ -973,7 +973,7 @@ function CardHead(props: HeadProps) {
               {...tool.visit}
               target="_blank"
               aria-label={`Open ${tool.name}`}
-              className="bg-highlight text-highlight-foreground hover:bg-highlight-hover inline-flex h-7 items-center gap-1 rounded-full px-2.5 text-xs font-medium"
+              className="bg-highlight text-highlight-foreground hover:bg-highlight-hover inline-flex h-7 items-center gap-1 rounded-chip px-2.5 text-xs font-medium"
             >
               Open
               <IconArrowUpRight aria-hidden className="size-3.5" />

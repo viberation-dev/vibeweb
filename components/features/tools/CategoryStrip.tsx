@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils";
 export type StripItem = { href: string; label: string; active: boolean };
 
 const round =
-  "border-border bg-card text-muted-foreground hover:text-foreground hover:border-muted-foreground/40 inline-flex size-8 shrink-0 items-center justify-center rounded-full border transition-colors";
+  "border-border bg-card text-muted-foreground hover:text-foreground hover:border-muted-foreground/40 inline-flex size-8 shrink-0 items-center justify-center rounded-chip border transition-colors";
 
 /**
  * A row of filter chips (categories, or use cases) in one scrolling line, with arrows and an
@@ -81,7 +81,7 @@ export function CategoryStrip({
             href={item.href}
             aria-current={item.active ? "page" : undefined}
             className={cn(
-              "focus-visible:outline-ring inline-flex shrink-0 items-center rounded-full border px-3 py-1 text-xs font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2",
+              "focus-visible:outline-ring inline-flex shrink-0 items-center rounded-chip border px-3 py-1 text-xs font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2",
               item.active
                 ? "bg-primary text-primary-foreground border-primary"
                 : "bg-card text-muted-foreground border-border hover:bg-secondary hover:text-foreground",
@@ -107,7 +107,7 @@ export function CategoryStrip({
         type="button"
         onClick={() => setExpanded(!expanded)}
         aria-expanded={expanded}
-        className="border-border bg-secondary hover:border-primary inline-flex shrink-0 items-center gap-1 self-start rounded-full border px-3 py-1 text-xs font-medium whitespace-nowrap transition-colors"
+        className="border-border bg-secondary hover:border-primary inline-flex shrink-0 items-center gap-1 self-start rounded-chip border px-3 py-1 text-xs font-medium whitespace-nowrap transition-colors"
       >
         {expanded ? "Show less" : `All ${noun}`}
         {expanded ? (

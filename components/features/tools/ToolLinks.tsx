@@ -48,7 +48,7 @@ export function ToolLinks({
             well with it.
           </p>
         </div>
-        <span className="bg-primary/10 text-primary rounded-full px-3 py-1 text-xs font-medium tabular-nums">
+        <span className="bg-primary/10 text-primary rounded-chip px-3 py-1 text-xs font-medium tabular-nums">
           {total} {total === 1 ? "integration" : "integrations"}
         </span>
       </div>

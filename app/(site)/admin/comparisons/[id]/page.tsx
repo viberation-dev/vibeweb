@@ -57,7 +57,7 @@ export default async function EditComparisonPage({
       {/* Its own form, so deleting is never one misclick from saving. */}
       <form
         action={deleteComparisonAction.bind(null, comparison.id)}
-        className="border-destructive/30 space-y-3 rounded-[1.125rem] border p-5"
+        className="border-destructive/30 space-y-3 rounded-panel border p-5"
       >
         <p className="text-sm font-medium">Delete this comparison</p>
         <p className="text-muted-foreground text-sm">

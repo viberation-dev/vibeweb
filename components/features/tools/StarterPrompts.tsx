@@ -64,7 +64,7 @@ export function StarterPrompts({ prompts }: { prompts: readonly Prompt[] }) {
               <button
                 type="button"
                 onClick={() => open(i)}
-                className="bg-secondary border-border text-primary hover:border-primary inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors"
+                className="bg-secondary border-border text-primary hover:border-primary inline-flex items-center gap-1.5 rounded-chip border px-3 py-1.5 text-xs font-medium transition-colors"
               >
                 <IconExternalLink aria-hidden className="size-4" />
                 View full prompt
@@ -104,7 +104,7 @@ export function StarterPrompts({ prompts }: { prompts: readonly Prompt[] }) {
                 type="button"
                 aria-label="Close prompt"
                 onClick={() => dialog.current?.close()}
-                className="hover:bg-secondary flex size-9 items-center justify-center rounded-full"
+                className="hover:bg-secondary flex size-9 items-center justify-center rounded-chip"
               >
                 <IconX aria-hidden className="size-5" />
               </button>
@@ -123,7 +123,7 @@ export function StarterPrompts({ prompts }: { prompts: readonly Prompt[] }) {
                 type="button"
                 variant="outline"
                 size="sm"
-                className="rounded-full"
+                className="rounded-chip"
                 onClick={() => step(-1)}
                 disabled={prompts.length < 2}
               >
@@ -133,7 +133,7 @@ export function StarterPrompts({ prompts }: { prompts: readonly Prompt[] }) {
               <Button
                 type="button"
                 size="sm"
-                className="rounded-full"
+                className="rounded-chip"
                 onClick={() => step(1)}
                 disabled={prompts.length < 2}
               >

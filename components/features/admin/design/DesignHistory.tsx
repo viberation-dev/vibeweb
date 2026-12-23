@@ -61,7 +61,7 @@ export function DesignHistory({ entries, restoreAction }: Props) {
                     type="submit"
                     variant="outline"
                     size="xs"
-                    className="text-primary rounded-full px-2.5"
+                    className="text-primary rounded-chip px-2.5"
                   >
                     Restore
                   </Button>

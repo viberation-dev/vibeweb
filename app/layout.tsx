@@ -113,8 +113,8 @@ export default async function RootLayout({
         />
         {/*
           Staff overrides of globals.css tokens (VIB-246). Built only from
-          registered token names and 6-digit hex values, so there is nothing
-          in it to escape.
+          registered token names, hex values and CSS written in
+          lib/design-tokens.ts, so there is nothing in it to escape.
         */}
         {designCss ? <style dangerouslySetInnerHTML={{ __html: designCss }} /> : null}
       </head>

@@ -124,7 +124,7 @@ export function ModelBrowser({
               badge.
             </p>
           </div>
-          <span className="bg-primary/10 text-primary rounded-full px-3 py-1 text-xs font-medium tabular-nums">
+          <span className="bg-primary/10 text-primary rounded-chip px-3 py-1 text-xs font-medium tabular-nums">
             {models.length} {models.length === 1 ? "model" : "models"} in family
           </span>
         </div>
@@ -180,7 +180,7 @@ export function ModelBrowser({
                   aria-pressed={tier === t}
                   onClick={() => setTier(t)}
                   className={cn(
-                    "rounded-full border px-3 py-1 text-xs font-medium transition-colors",
+                    "rounded-chip border px-3 py-1 text-xs font-medium transition-colors",
                     tier === t
                       ? "bg-primary border-primary text-primary-foreground"
                       : "bg-card border-border text-muted-foreground hover:text-foreground",

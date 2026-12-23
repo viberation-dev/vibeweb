@@ -91,8 +91,8 @@ export function BookmarkButton({
           aria-pressed={bookmarked}
           className={
             bookmarked
-              ? "text-primary bg-primary/10 rounded-full"
-              : "text-muted-foreground rounded-full"
+              ? "text-primary bg-primary/10 rounded-chip"
+              : "text-muted-foreground rounded-chip"
           }
         >
           <IconBookmark

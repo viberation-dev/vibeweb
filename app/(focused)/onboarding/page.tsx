@@ -346,7 +346,7 @@ function StepLevel({ level }: { level: RoleLevel }) {
             return (
               <label
                 key={value}
-                className="bg-secondary hover:bg-primary/10 has-checked:ring-primary has-focus-visible:ring-ring flex cursor-pointer flex-col items-center rounded-[1.125rem] p-6 text-center transition-colors has-checked:ring-2 has-focus-visible:ring-2"
+                className="bg-secondary hover:bg-primary/10 has-checked:ring-primary has-focus-visible:ring-ring flex cursor-pointer flex-col items-center rounded-panel p-6 text-center transition-colors has-checked:ring-2 has-focus-visible:ring-2"
               >
                 {/* Pre-checked with the saved tier, which defaults to beginner (§31). */}
                 <input
@@ -398,7 +398,7 @@ function StepCards({
               name={stepKey}
               value={value}
               aria-pressed={selected === value}
-              className="bg-secondary hover:bg-primary/10 aria-pressed:ring-primary flex items-start gap-4 rounded-[1.125rem] p-5 text-left transition-colors aria-pressed:ring-2"
+              className="bg-secondary hover:bg-primary/10 aria-pressed:ring-primary flex items-start gap-4 rounded-panel p-5 text-left transition-colors aria-pressed:ring-2"
             >
               <IconTile>
                 <OptionIcon className="size-5" aria-hidden />
@@ -438,7 +438,7 @@ function StepChips({
   multiple?: boolean;
 }) {
   const chip =
-    "bg-secondary hover:bg-primary/10 inline-flex cursor-pointer items-center gap-2 rounded-full px-4 py-2 text-sm font-bold transition-colors";
+    "bg-secondary hover:bg-primary/10 inline-flex cursor-pointer items-center gap-2 rounded-chip px-4 py-2 text-sm font-bold transition-colors";
 
   return (
     <>

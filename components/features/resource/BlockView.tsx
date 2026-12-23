@@ -131,7 +131,7 @@ export function BlockView({
             <p className="text-muted-foreground min-w-0 font-mono text-[11px] leading-4">
               {block.title ? `${block.language} · ${block.title}` : block.language}
             </p>
-            <CopyButton text={block.code} className="h-6 rounded-full px-3 text-[11px]" />
+            <CopyButton text={block.code} className="h-6 rounded-chip px-3 text-[11px]" />
           </div>
           <pre className="article-code overflow-x-auto p-3">
             <code>{block.code}</code>

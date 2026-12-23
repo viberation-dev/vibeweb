@@ -11,6 +11,10 @@
  * it. The form, the validation, the history and the override all read this
  * file, so nothing else changes and no migration is needed.
  *
+ * Settings that are a pick from a list rather than a colour (radius, fonts)
+ * live in DESIGN_CHOICES and work the same way: add an entry there and it is
+ * stored, validated, painted and recorded.
+ *
  * Alias-free and dependency-free so it runs under plain `node --test`, for
  * the same reason lib/theme.ts is.
  */
@@ -110,10 +114,67 @@ export const DESIGN_PRESETS = [
   { label: "Lime", colour: "#e4ff1a" },
 ] as const;
 
+type ChoiceSpec = {
+  label: string;
+  /**
+   * The first is what globals.css ships. Only the id is stored; the CSS is
+   * written here, so nothing from the database reaches the style block.
+   */
+  options: readonly {
+    id: string;
+    label: string;
+    hint: string;
+    css: Record<string, string>;
+  }[];
+};
+
+/** `--radius` for a card of this many pixels: a card is 1.8x the base. */
+const cardRadius = (px: number) => ({ "--radius": `${+(px / 1.8 / 16).toFixed(4)}rem` });
+const controlRadius = (value: string) => ({
+  "--control-radius": value,
+  "--chip-radius": value,
+});
+
+export const DESIGN_CHOICES = {
+  "surface-radius": {
+    label: "Card & surface radius",
+    options: [
+      { id: "soft", label: "Soft", hint: "22px", css: { "--radius": "0.75rem" } },
+      { id: "standard", label: "Standard", hint: "16px", css: cardRadius(16) },
+      { id: "medium", label: "Medium", hint: "12px", css: cardRadius(12) },
+      { id: "sharp", label: "Sharp", hint: "6px", css: cardRadius(6) },
+    ],
+  },
+  "control-radius": {
+    label: "Button & chip radius",
+    options: [
+      {
+        id: "mixed",
+        label: "Mixed",
+        hint: "12px buttons, pill chips",
+        css: { "--control-radius": "0.75rem", "--chip-radius": "9999px" },
+      },
+      { id: "pill", label: "Pill", hint: "Fully round", css: controlRadius("9999px") },
+      { id: "soft", label: "Soft", hint: "12px", css: controlRadius("0.75rem") },
+      { id: "rounded", label: "Rounded", hint: "6px", css: controlRadius("0.375rem") },
+    ],
+  },
+} as const satisfies Record<string, ChoiceSpec>;
+
+export type DesignChoiceName = keyof typeof DESIGN_CHOICES;
+
+export const DESIGN_CHOICE_NAMES = Object.keys(DESIGN_CHOICES) as [
+  DesignChoiceName,
+  ...DesignChoiceName[],
+];
+
 /** Overrides only: a token left at its stock value is absent. */
 export type DesignTokens = Partial<
   Record<DesignMode, Partial<Record<DesignTokenName, string>>>
->;
+> & {
+  /** Option ids, for both modes. */
+  choices?: Partial<Record<DesignChoiceName, string>>;
+};
 
 /** The two things a save can change: the colours in force, and the defaults. */
 export type DesignState = { tokens: DesignTokens; defaults: DesignTokens };
@@ -152,12 +213,23 @@ export function designFieldName(
   return `${group}.${mode}.${name}`;
 }
 
+/** The form field for one choice. */
+export function designChoiceFieldName(group: DesignFieldGroup, name: DesignChoiceName): string {
+  return `${group}.choices.${name}`;
+}
+
 /** One group's fields out of a submitted form, as the shape the schema takes. */
 export function designTokensFromForm(
   form: { get(key: string): unknown },
   group: DesignFieldGroup,
-): Record<DesignMode, Record<string, unknown>> {
-  return Object.fromEntries(
+): Record<DesignMode | "choices", Record<string, unknown>> {
+  const choices = Object.fromEntries(
+    DESIGN_CHOICE_NAMES.map((name) => [
+      name,
+      form.get(designChoiceFieldName(group, name)) ?? undefined,
+    ]),
+  );
+  const colours = Object.fromEntries(
     DESIGN_MODES.map((mode) => [
       mode,
       Object.fromEntries(
@@ -168,11 +240,12 @@ export function designTokensFromForm(
       ),
     ]),
   ) as Record<DesignMode, Record<string, unknown>>;
+  return { ...colours, choices };
 }
 
 /**
- * Narrows the stored JSON to known tokens with valid colours, minus anything
- * equal to stock.
+ * Narrows the stored JSON to known tokens with valid colours and known
+ * choices, minus anything equal to stock.
  *
  * The result goes into a <style> block, so nothing reaches it that is not a
  * registered name and a hex colour, whatever the column holds.
@@ -194,6 +267,16 @@ export function parseDesignTokens(value: unknown): DesignTokens {
       (out[mode] ??= {})[name] = colour;
     }
   }
+
+  const choices = (value as Record<string, unknown>).choices;
+  if (choices && typeof choices === "object") {
+    for (const name of DESIGN_CHOICE_NAMES) {
+      const id = (choices as Record<string, unknown>)[name];
+      const [stock, ...others] = DESIGN_CHOICES[name].options;
+      if (id === stock.id || !others.some((option) => option.id === id)) continue;
+      (out.choices ??= {})[name] = id as string;
+    }
+  }
   return out;
 }
 
@@ -204,6 +287,36 @@ export function resolveDesignToken(
   name: DesignTokenName,
 ): string {
   return tokens[mode]?.[name] ?? STOCK[mode][name];
+}
+
+/** The option in force for a choice: the pick, or what globals.css ships. */
+export function resolveDesignChoice(tokens: DesignTokens, name: DesignChoiceName) {
+  const options: ChoiceSpec["options"] = DESIGN_CHOICES[name].options;
+  return options.find((option) => option.id === tokens.choices?.[name]) ?? options[0];
+}
+
+/** The same overrides with one choice changed. */
+export function withDesignChoice(
+  tokens: DesignTokens,
+  name: DesignChoiceName,
+  id: string,
+): DesignTokens {
+  return parseDesignTokens({ ...tokens, choices: { ...tokens.choices, [name]: id } });
+}
+
+/**
+ * Everything one mode is painted with, as custom properties for inline style.
+ * Stock values are spelled out too, so a preview is right even when the page
+ * around it has something else saved.
+ */
+export function designPreviewVars(
+  tokens: DesignTokens,
+  mode: DesignMode,
+): Record<string, string> {
+  return Object.assign(
+    resolveDesignColours(tokens, mode),
+    ...DESIGN_CHOICE_NAMES.map((name) => resolveDesignChoice(tokens, name).css),
+  );
 }
 
 /** The same overrides with one token moved. Set to stock, it stops being one. */
@@ -218,8 +331,7 @@ export function withDesignToken(
 
 /**
  * Every colour in force in one mode, by custom property: stock, overrides,
- * and what they link to. Set as inline style, it paints a preview whatever
- * mode the page around it is in.
+ * and what they link to.
  */
 export function resolveDesignColours(
   tokens: DesignTokens,
@@ -249,7 +361,14 @@ export function designTokensCss(tokens: DesignTokens): string {
     dark: "html.dark",
   };
 
-  return DESIGN_MODES.map((mode) => {
+  // Same in both modes, so one rule: still above globals.css's plain :root.
+  const picked = DESIGN_CHOICE_NAMES.filter((name) => tokens.choices?.[name])
+    .flatMap((name) => Object.entries(resolveDesignChoice(tokens, name).css))
+    .map(([property, value]) => `${property}:${value}`)
+    .join(";");
+  const choices = picked ? `html:root{${picked}}` : "";
+
+  const colours = DESIGN_MODES.map((mode) => {
     const declarations = Object.entries(tokens[mode] ?? {})
       .flatMap(([name, colour]) => {
         const spec: TokenSpec = DESIGN_TOKENS[name as DesignTokenName];
@@ -264,6 +383,7 @@ export function designTokensCss(tokens: DesignTokens): string {
       .join(";");
     return declarations ? `${selectors[mode]}{${declarations}}` : "";
   }).join("");
+  return choices + colours;
 }
 
 /** WCAG AA for normal-size text. */
@@ -359,6 +479,13 @@ export function describeDesignChange(before: DesignState, after: DesignState): s
             `${DESIGN_MODE_LABELS[mode]} ${DESIGN_TOKENS[name].label}${suffix}: ${was} to ${now}`,
           );
         }
+      }
+    }
+    for (const name of DESIGN_CHOICE_NAMES) {
+      const was = resolveDesignChoice(before[group], name);
+      const now = resolveDesignChoice(after[group], name);
+      if (was.id !== now.id) {
+        changes.push(`${DESIGN_CHOICES[name].label}${suffix}: ${was.label} to ${now.label}`);
       }
     }
   }

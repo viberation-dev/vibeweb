@@ -150,7 +150,7 @@ export default async function WalkthroughRunnerPage({
   // Checklists render in the sidebar; StepBody lays out the rest.
   const checklists = step.blocks.filter((b) => b.kind === "checklist");
   const savePill =
-    "bg-muted hover:border-primary inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors";
+    "bg-muted hover:border-primary inline-flex items-center gap-1.5 rounded-chip border px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors";
   const renderBlock = (block: WalkthroughBlock, key: string) => (
     <WalkthroughBlockView
       key={key}
@@ -324,7 +324,7 @@ export default async function WalkthroughRunnerPage({
               <Link
                 href={walkthroughHref(walkthrough.slug, stepIndex + 1)}
                 rel="next"
-                className={buttonVariants({ size: "lg", className: "rounded-full" })}
+                className={buttonVariants({ size: "lg", className: "rounded-chip" })}
               >
                 Next step: {steps[stepIndex + 1].title}
                 <IconArrowRight aria-hidden />
@@ -339,7 +339,7 @@ export default async function WalkthroughRunnerPage({
             <section className="bg-card flex flex-col gap-4 rounded-xl border p-6">
               <div className="flex items-center justify-between gap-2">
                 <h2 className="font-heading text-lg font-semibold">Step {stepIndex + 1} checklist</h2>
-                <span className="bg-secondary text-secondary-foreground rounded-full px-2 py-0.5 text-xs font-medium tabular-nums">
+                <span className="bg-secondary text-secondary-foreground rounded-chip px-2 py-0.5 text-xs font-medium tabular-nums">
                   {current.done} of {current.total}
                 </span>
               </div>
@@ -379,7 +379,7 @@ export default async function WalkthroughRunnerPage({
                         {view.badges?.map((badge) => (
                           <span
                             key={badge}
-                            className={cn("w-fit rounded-full px-2 py-0.5 text-xs font-medium capitalize", pricingTone(badge))}
+                            className={cn("w-fit rounded-chip px-2 py-0.5 text-xs font-medium capitalize", pricingTone(badge))}
                           >
                             {badge}
                           </span>

@@ -3,6 +3,7 @@ import { z } from "zod";
 // Relative, with the extension: imported by a plain `node --test` file,
 // which resolves no "@/" alias.
 import {
+  DESIGN_CHOICE_NAMES,
   DESIGN_TOKEN_NAMES,
   HEX_COLOUR,
   designContrastProblem,
@@ -27,7 +28,12 @@ const designModeSchema = z
  * save could hide the form needed to undo it.
  */
 const designShape = z
-  .object({ light: designModeSchema, dark: designModeSchema })
+  .object({
+    light: designModeSchema,
+    dark: designModeSchema,
+    // Ids only: parseDesignTokens drops any that is not a listed option.
+    choices: z.partialRecord(z.enum(DESIGN_CHOICE_NAMES), z.string()).default({}),
+  })
   .transform(parseDesignTokens);
 
 export const designTokensSchema = designShape.superRefine((tokens, ctx) => {

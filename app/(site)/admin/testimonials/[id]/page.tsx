@@ -48,7 +48,7 @@ export default async function EditTestimonialPage({
       */}
       <form
         action={deleteTestimonialAction.bind(null, testimonial.id)}
-        className="border-destructive/30 space-y-3 rounded-[1.125rem] border p-5"
+        className="border-destructive/30 space-y-3 rounded-panel border p-5"
       >
         <p className="text-sm font-medium">Delete this testimonial</p>
         <p className="text-muted-foreground text-sm">

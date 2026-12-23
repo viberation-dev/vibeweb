@@ -11,11 +11,12 @@ import { useState, type CSSProperties } from "react";
 
 import { Logo } from "@/components/features/nav/Logo";
 import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
 import {
   DESIGN_MODES,
   DESIGN_MODE_LABELS,
   designContrastProblem,
-  resolveDesignColours,
+  designPreviewVars,
   type DesignMode,
   type DesignState,
 } from "@/lib/design-tokens";
@@ -37,14 +38,14 @@ export function DesignPreview({ draft }: { draft: DesignState }) {
           <h2 className="font-heading text-lg font-semibold tracking-tight">Live preview</h2>
           <p className="text-muted-foreground text-sm">Directory card with your changes</p>
         </div>
-        <div role="group" aria-label="Preview mode" className="bg-secondary flex rounded-full border p-0.5">
+        <div role="group" aria-label="Preview mode" className="bg-secondary flex rounded-chip border p-0.5">
           {DESIGN_MODES.map((value) => (
             <button
               key={value}
               type="button"
               aria-pressed={mode === value}
               onClick={() => setMode(value)}
-              className="text-muted-foreground aria-pressed:bg-primary aria-pressed:text-primary-foreground focus-visible:ring-ring/50 rounded-full px-2.5 py-1 text-xs font-medium outline-none focus-visible:ring-3"
+              className="text-muted-foreground aria-pressed:bg-primary aria-pressed:text-primary-foreground focus-visible:ring-ring/50 rounded-chip px-2.5 py-1 text-xs font-medium outline-none focus-visible:ring-3"
             >
               {DESIGN_MODE_LABELS[value]}
             </button>
@@ -55,7 +56,7 @@ export function DesignPreview({ draft }: { draft: DesignState }) {
       <div
         data-preview={mode}
         style={
-          { ...resolveDesignColours(draft.tokens, mode), colorScheme: mode } as CSSProperties
+          { ...designPreviewVars(draft.tokens, mode), colorScheme: mode } as CSSProperties
         }
         className="bg-background text-foreground border-border space-y-3 rounded-2xl border p-3"
       >
@@ -86,9 +87,14 @@ export function DesignPreview({ draft }: { draft: DesignState }) {
               <Badge variant="highlight">Staff pick</Badge>
               <Badge variant="secondary">CLI</Badge>
             </span>
-            <span className="bg-primary text-primary-foreground inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold">
-              Visit
-              <IconArrowUpRight aria-hidden className="size-3.5" />
+            <span className="flex items-center gap-1.5">
+              <span className={buttonVariants({ variant: "secondary", size: "xs" })}>
+                Details
+              </span>
+              <span className="bg-primary text-primary-foreground inline-flex items-center gap-1 rounded-chip px-3 py-1 text-xs font-semibold">
+                Visit
+                <IconArrowUpRight aria-hidden className="size-3.5" />
+              </span>
             </span>
           </div>
         </div>

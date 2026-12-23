@@ -105,7 +105,7 @@ export function ToolQuickView({
                   type="button"
                   onClick={() => dialog.current?.close()}
                   aria-label="Close tool details"
-                  className="text-muted-foreground hover:bg-secondary hover:text-foreground rounded-full p-1.5"
+                  className="text-muted-foreground hover:bg-secondary hover:text-foreground rounded-chip p-1.5"
                 >
                   <IconX aria-hidden className="size-5" />
                 </button>
@@ -162,7 +162,7 @@ export function ToolQuickView({
                   target="_blank"
                   className={buttonVariants({
                     variant: "outbound",
-                    className: "rounded-full",
+                    className: "rounded-chip",
                   })}
                 >
                   Visit tool

@@ -420,7 +420,7 @@ export default async function ToolPage({ params, searchParams }: Props) {
       href={compareHref}
       className={buttonVariants({
         variant: "secondary",
-        className: "w-full rounded-full",
+        className: "w-full rounded-chip",
       })}
     >
       <IconArrowsLeftRight aria-hidden />
@@ -438,7 +438,7 @@ export default async function ToolPage({ params, searchParams }: Props) {
         rel={outboundRel(tool.is_affiliate)}
         className={buttonVariants({
           size: "lg",
-          className: "w-full rounded-full",
+          className: "w-full rounded-chip",
         })}
       >
         {label}
@@ -520,7 +520,7 @@ export default async function ToolPage({ params, searchParams }: Props) {
                   <Link
                     key={tag.id}
                     href={toolsHref({ use: tag.slug })}
-                    className="bg-primary/10 text-primary hover:bg-primary/15 rounded-full px-2.5 py-0.5 text-xs font-medium"
+                    className="bg-primary/10 text-primary hover:bg-primary/15 rounded-chip px-2.5 py-0.5 text-xs font-medium"
                   >
                     {tag.name}
                   </Link>
@@ -538,7 +538,7 @@ export default async function ToolPage({ params, searchParams }: Props) {
                   <Link
                     key={tag.id}
                     href={`/tags/${tag.slug}`}
-                    className="bg-secondary text-muted-foreground hover:text-foreground rounded-full px-2.5 py-0.5 text-xs font-medium"
+                    className="bg-secondary text-muted-foreground hover:text-foreground rounded-chip px-2.5 py-0.5 text-xs font-medium"
                   >
                     #{tag.slug}
                   </Link>
@@ -592,7 +592,7 @@ export default async function ToolPage({ params, searchParams }: Props) {
                   Saves the model on screen; the hero's Save saves the
                   family. Two separate bookmarks (VIB-113).
                 */}
-                <div className="[&_button]:w-full [&_button]:rounded-full">
+                <div className="[&_button]:w-full [&_button]:rounded-chip">
                   <BookmarkButton
                     targetType="tool"
                     targetId={tool.id}
@@ -813,7 +813,7 @@ export default async function ToolPage({ params, searchParams }: Props) {
       : []),
   ];
 
-  const chip = "rounded-full px-3 py-0.5 text-xs font-medium tabular-nums";
+  const chip = "rounded-chip px-3 py-0.5 text-xs font-medium tabular-nums";
 
   return (
     <main className="w-full">
@@ -864,7 +864,7 @@ export default async function ToolPage({ params, searchParams }: Props) {
                 </li>
               </ol>
             </nav>
-            <div className="flex flex-wrap items-center gap-2 [&_button]:rounded-full">
+            <div className="flex flex-wrap items-center gap-2 [&_button]:rounded-chip">
               <BookmarkButton
                 targetType="tool"
                 targetId={tool.id}
@@ -876,7 +876,7 @@ export default async function ToolPage({ params, searchParams }: Props) {
                   href={compareHref}
                   className={buttonVariants({
                     variant: "outline",
-                    className: "rounded-full",
+                    className: "rounded-chip",
                   })}
                 >
                   <IconArrowsLeftRight aria-hidden />
@@ -890,7 +890,7 @@ export default async function ToolPage({ params, searchParams }: Props) {
                   rel={outboundRel(tool.is_affiliate)}
                   className={buttonVariants({
                     variant: "outbound",
-                    className: "rounded-full",
+                    className: "rounded-chip",
                   })}
                 >
                   Visit {tool.name}

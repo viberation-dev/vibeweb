@@ -31,7 +31,7 @@ export function ReplyBox({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="text-muted-foreground hover:bg-secondary hover:text-foreground inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-sm transition-colors"
+        className="text-muted-foreground hover:bg-secondary hover:text-foreground inline-flex items-center gap-1.5 rounded-chip px-2.5 py-1 text-sm transition-colors"
       >
         <IconCornerDownRight aria-hidden className="size-4" />
         Reply

@@ -35,7 +35,7 @@ type Props = {
 };
 
 const chip =
-  "rounded-full border px-3 py-1 text-sm transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
+  "rounded-chip border px-3 py-1 text-sm transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 const chipActive = "border-transparent bg-primary text-primary-foreground hover:bg-primary/80";
 const control =
   "text-muted-foreground hover:text-foreground flex cursor-pointer list-none items-center gap-1 rounded-md border px-3 py-1 text-sm";

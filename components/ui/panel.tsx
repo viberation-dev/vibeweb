@@ -19,7 +19,7 @@ const TONES = {
 } as const;
 
 const SIZES = {
-  md: "rounded-[1.125rem] p-6 sm:p-8",
+  md: "rounded-panel p-6 sm:p-8",
   lg: "rounded-3xl p-9 lg:p-14",
 } as const;
 

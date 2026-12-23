@@ -69,7 +69,7 @@ export function HamburgerMenu() {
         type="button"
         aria-label="Open menu"
         onClick={openMenu}
-        className="bg-secondary hover:bg-primary/10 hover:text-primary flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors"
+        className="bg-secondary hover:bg-primary/10 hover:text-primary flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-chip transition-colors"
       >
         <IconMenu2 aria-hidden className="size-5" />
       </button>
@@ -109,7 +109,7 @@ export function HamburgerMenu() {
             type="button"
             onClick={close}
             aria-label="Close menu"
-            className="hover:bg-background/10 dark:hover:bg-foreground/10 -ml-2 flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors"
+            className="hover:bg-background/10 dark:hover:bg-foreground/10 -ml-2 flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-chip transition-colors"
           >
             <IconX aria-hidden className="size-6" />
           </button>

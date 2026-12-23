@@ -43,10 +43,10 @@ type Props = {
 
 /** A rounded control on the toolbar's right. */
 const control =
-  "border-border bg-card text-muted-foreground hover:bg-secondary hover:text-foreground inline-flex cursor-pointer list-none items-center gap-1 rounded-full border px-3 py-1 text-xs font-medium whitespace-nowrap transition-colors [&::-webkit-details-marker]:hidden";
+  "border-border bg-card text-muted-foreground hover:bg-secondary hover:text-foreground inline-flex cursor-pointer list-none items-center gap-1 rounded-chip border px-3 py-1 text-xs font-medium whitespace-nowrap transition-colors [&::-webkit-details-marker]:hidden";
 
 const chip =
-  "rounded-full border px-3 py-1 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
+  "rounded-chip border px-3 py-1 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 const chipIdle =
   "border-border bg-secondary text-muted-foreground hover:text-foreground";
 const chipActive = "border-primary bg-primary text-primary-foreground";
@@ -171,7 +171,7 @@ export function DirectoryFilters({
                 <li key={f.key}>
                   <Link
                     href={f.href}
-                    className="bg-primary/10 text-primary hover:bg-primary/15 inline-flex items-center gap-1 rounded-full px-3 py-0.5 text-xs font-medium"
+                    className="bg-primary/10 text-primary hover:bg-primary/15 inline-flex items-center gap-1 rounded-chip px-3 py-0.5 text-xs font-medium"
                   >
                     {f.label}
                     <IconX aria-hidden className="size-3.5" />
@@ -200,7 +200,7 @@ export function DirectoryFilters({
           <div
             role="group"
             aria-label="Filter by pricing"
-            className="border-border bg-secondary inline-flex items-center rounded-full border p-0.5"
+            className="border-border bg-secondary inline-flex items-center rounded-chip border p-0.5"
           >
             {[{ value: undefined, label: "All" }, ...PRICING_FILTERS].map(
               (option) => {
@@ -211,7 +211,7 @@ export function DirectoryFilters({
                     href={href({ pricing: option.value })}
                     aria-current={on ? "page" : undefined}
                     className={cn(
-                      "rounded-full px-3 py-1 text-xs font-medium whitespace-nowrap transition-colors",
+                      "rounded-chip px-3 py-1 text-xs font-medium whitespace-nowrap transition-colors",
                       on
                         ? "bg-card text-foreground shadow-xs"
                         : "text-muted-foreground hover:text-foreground",
@@ -233,7 +233,7 @@ export function DirectoryFilters({
                 <IconHash aria-hidden className="size-3.5" />
                 Tags
                 {tagList.length ? (
-                  <span className="bg-primary text-primary-foreground rounded-full px-1.5 text-[0.6875rem] tabular-nums">
+                  <span className="bg-primary text-primary-foreground rounded-chip px-1.5 text-[0.6875rem] tabular-nums">
                     {tagList.length}
                   </span>
                 ) : null}

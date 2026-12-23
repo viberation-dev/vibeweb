@@ -9,16 +9,20 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import {
+  DESIGN_CHOICES,
+  DESIGN_CHOICE_NAMES,
   DESIGN_MODES,
   DESIGN_TOKENS,
   DESIGN_TOKEN_NAMES,
   STOCK,
   describeDesignChange,
   designContrastProblem,
+  designPreviewVars,
   designTokensCss,
   parseDesignTokens,
   resolveDesignColours,
   withAlpha,
+  withDesignChoice,
   withDesignToken,
 } from "./design-tokens.ts";
 
@@ -50,6 +54,45 @@ test("linked tokens really do share the stock colour in globals.css", () => {
       }
     }
   }
+});
+
+test("the first option of every choice is what globals.css ships", () => {
+  const start = css.indexOf(":root {");
+  const root = css.slice(start, css.indexOf("\n}", start));
+  for (const name of DESIGN_CHOICE_NAMES) {
+    for (const [property, value] of Object.entries(DESIGN_CHOICES[name].options[0].css)) {
+      assert.ok(root.includes(`  ${property}: ${value};`), `${property}: ${value}`);
+    }
+  }
+});
+
+test("a choice is stored by id, and only a listed one that is not stock", () => {
+  assert.deepEqual(
+    parseDesignTokens({ choices: { "surface-radius": "sharp", "control-radius": "mixed" } }),
+    { choices: { "surface-radius": "sharp" } },
+  );
+  assert.deepEqual(
+    parseDesignTokens({ choices: { "surface-radius": "9px;} body{display:none", nope: "x" } }),
+    {},
+  );
+  assert.deepEqual(withDesignChoice({}, "control-radius", "pill"), {
+    choices: { "control-radius": "pill" },
+  });
+});
+
+test("a choice is painted once for both modes, and named in the history", () => {
+  const picked = withDesignChoice({}, "control-radius", "rounded");
+  assert.equal(
+    designTokensCss(picked),
+    "html:root{--control-radius:0.375rem;--chip-radius:0.375rem}",
+  );
+  assert.equal(designContrastProblem(picked), null);
+  assert.equal(
+    describeDesignChange({ tokens: {}, defaults: {} }, { tokens: picked, defaults: {} }),
+    "Button & chip radius: Mixed to Rounded",
+  );
+  // The preview spells stock out, so it does not inherit what is saved.
+  assert.equal(designPreviewVars({}, "light")["--chip-radius"], "9999px");
 });
 
 test("parseDesignTokens keeps only registered tokens with hex colours", () => {

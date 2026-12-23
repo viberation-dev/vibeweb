@@ -20,7 +20,7 @@ export function EcosystemGrid({
     active === "all" ? groups : groups.filter((g) => g.category === active);
   const pill = (on: boolean) =>
     cn(
-      "rounded-full border px-3 py-1 text-xs font-medium transition-colors",
+      "rounded-chip border px-3 py-1 text-xs font-medium transition-colors",
       on
         ? "bg-primary border-primary text-primary-foreground"
         : "bg-card border-border text-muted-foreground hover:text-foreground",
@@ -87,7 +87,7 @@ export function EcosystemGrid({
                   <Link
                     href={`/tools/${link.tool.slug}`}
                     title={link.note ?? undefined}
-                    className="bg-secondary border-border hover:border-primary inline-flex max-w-full items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors"
+                    className="bg-secondary border-border hover:border-primary inline-flex max-w-full items-center gap-1.5 rounded-chip border px-3 py-1 text-xs font-medium transition-colors"
                   >
                     <ToolIcon
                       tool={link.tool}

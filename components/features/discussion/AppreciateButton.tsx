@@ -27,10 +27,9 @@ export function AppreciateButton({
   count: number;
   mine: boolean;
   returnTo: string;
-  /** "compact" is the dock's icon-and-number form; "pill" the walkthrough action bar's. */
-  variant?: "full" | "compact" | "pill";
+  /** "full" ends an article; "pill" is the walkthrough action bar's. */
+  variant?: "full" | "pill";
 }) {
-  const compact = variant === "compact";
   const pill = variant === "pill";
 
   return (
@@ -43,30 +42,17 @@ export function AppreciateButton({
         type="submit"
         aria-pressed={mine}
         className={cn(
-          "focus-visible:ring-ring inline-flex items-center gap-2.5 rounded-full font-semibold transition-colors focus-visible:ring-3 focus-visible:outline-none",
-          compact
-            ? "text-muted-foreground hover:bg-secondary hover:text-foreground px-4 py-2 text-[0.9375rem]"
-            : pill
-              ? "bg-muted hover:border-primary gap-1.5 border px-3 py-1.5 text-xs font-medium whitespace-nowrap"
-              : "font-heading border-foreground border-2 px-5 py-2.5 text-base",
-          mine &&
-            (compact
-              ? "bg-highlight text-highlight-foreground"
-              : "bg-highlight border-highlight text-highlight-foreground"),
+          "hover:border-primary focus-visible:ring-ring inline-flex cursor-pointer items-center gap-1.5 rounded-full border text-xs font-medium whitespace-nowrap transition-colors focus-visible:ring-3 focus-visible:outline-none",
+          pill ? "bg-muted px-3 py-1.5" : "bg-card px-4 py-2",
+          mine && "bg-highlight border-highlight text-highlight-foreground",
         )}
       >
         <IconHeart
           aria-hidden
-          className={cn(pill ? "size-4" : "size-[1.1875rem]", mine && "fill-current")}
+          className={cn(pill ? "size-4" : "size-[18px]", mine && "fill-current")}
         />
-        {compact ? null : (
-          <span>{mine ? "Thanks!" : "Appreciate this"}</span>
-        )}
-        <span
-          className={
-            compact ? undefined : pill ? "text-primary tabular-nums" : "before:mr-1 before:content-['·']"
-          }
-        >
+        <span>{mine ? "Thanks!" : "Appreciate this"}</span>
+        <span className={cn("tabular-nums", !pill && "font-mono", !mine && "text-primary")}>
           {count}
         </span>
         <span className="sr-only">

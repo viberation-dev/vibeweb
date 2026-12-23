@@ -64,13 +64,13 @@ export function CommentForm({
         onChange={(event) => setLength(event.target.value.length)}
         className={
           note === undefined
-            ? "border-border bg-card focus-visible:ring-ring w-full rounded-xl border p-3.5 text-base focus-visible:ring-3 focus-visible:outline-none"
+            ? "border-border bg-card focus-visible:ring-ring w-full rounded-xl border p-3.5 text-base sm:text-sm focus-visible:ring-3 focus-visible:outline-none"
             : "border-border bg-muted/50 dark:bg-muted focus-visible:ring-ring w-full rounded-lg border p-3.5 text-sm focus-visible:ring-3 focus-visible:outline-none"
         }
       />
 
       <div className={note === undefined ? "flex items-center gap-3" : "flex flex-row-reverse items-center justify-between gap-3"}>
-        <Button type="submit" size="sm" className={note === undefined ? undefined : "shrink-0 rounded-full"}>
+        <Button type="submit" size="sm" className={note === undefined ? "h-8 rounded-full px-4" : "shrink-0 rounded-full"}>
           <IconSend aria-hidden />
           {parentId ? "Reply" : "Post comment"}
         </Button>

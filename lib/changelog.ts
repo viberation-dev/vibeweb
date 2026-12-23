@@ -57,6 +57,12 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
   {
     date: "2026-12-23",
     kind: "improved",
+    title: "Guides that are easier to find your way around",
+    body: "Every guide now keeps its contents beside the text, with a list of the prompts, diagrams and install steps inside it. Save and copy link sit at the top, and related guides at the end show how long each one takes to read.",
+  },
+  {
+    date: "2026-12-23",
+    kind: "improved",
     title: "A clearer tool comparison",
     body: "Comparisons now group every fact under pricing, capabilities, developer experience and background, with a card for each tool on phones. A shared link also keeps your highlighted and differences-only view.",
   },

@@ -6,8 +6,9 @@ import { after } from "next/server";
 
 import { BookmarkButton } from "@/components/features/bookmarks/BookmarkButton";
 import { AppreciateButton } from "@/components/features/discussion/AppreciateButton";
-import { ArticleDock } from "@/components/features/discussion/ArticleDock";
 import { CommentThread } from "@/components/features/discussion/CommentThread";
+import { Prose } from "@/components/features/resource/ArticleBody";
+import { CopyLinkButton } from "@/components/features/resource/CopyLinkButton";
 import { ArticleFooter } from "@/components/features/resource/ArticleFooter";
 import { Breadcrumb } from "@/components/features/resource/Breadcrumb";
 import { ArticleHeader } from "@/components/features/resource/ArticleHeader";
@@ -92,13 +93,15 @@ export default async function BlogPostPage({ params }: Props) {
     }
   });
 
+  const returnTo = `/blog/${item.slug}`;
+  const url = `${siteUrl}${returnTo}`;
+
   return (
     /*
-     * No outline: an announcement is one short piece of prose with no
-     * heading blocks, so the rail has nothing to list. ArticleShell hides it
-     * on its own rather than each page deciding.
+     * No outline: an announcement is one short piece of prose with no heading
+     * blocks, so ArticleShell gives it a single column and no sidebar.
      */
-    <ArticleShell outline={[]}>
+    <ArticleShell>
       <JsonLd
         data={[
           {
@@ -117,15 +120,28 @@ export default async function BlogPostPage({ params }: Props) {
         ]}
       />
 
-      <Breadcrumb
-        items={[
-          { label: "Home", href: "/" },
-          { label: "Blog", href: "/blog" },
-          { label: item.title },
-        ]}
-      />
-
       <ArticleHeader
+        breadcrumb={
+          <Breadcrumb
+            items={[
+              { label: "Home", href: "/" },
+              { label: "Blog", href: "/blog" },
+              { label: item.title },
+            ]}
+          />
+        }
+        actions={
+          <>
+            <BookmarkButton
+              targetType="content"
+              targetId={item.id}
+              bookmarked={bookmarked}
+              returnTo={returnTo}
+              pillLabel="Save post"
+            />
+            <CopyLinkButton url={url} />
+          </>
+        }
         kicker="Announcement"
         title={item.title}
         contributor={person(item.contributor_key)}
@@ -143,69 +159,50 @@ export default async function BlogPostPage({ params }: Props) {
          * dependency, and nothing an author types becomes HTML. Both swap
          * together when authored content needs headings and links.
          */
-        <ArticleBody body={item.body} />
+        <PostBody body={item.body} />
       ) : null}
 
-      <AdSlot id="blog-post-end" className="mt-10" />
+      <AdSlot id="blog-post-end" />
 
       <ArticleFooter
-        url={`${siteUrl}/blog/${item.slug}`}
+        url={url}
         title={item.title}
         tags={tags}
         action={
-          <>
-            <AppreciateButton
-              target={target}
-              count={appreciation.count}
-              mine={appreciation.mine}
-              returnTo={`/blog/${item.slug}`}
-            />
-            <BookmarkButton
-              targetType="content"
-              targetId={item.id}
-              bookmarked={bookmarked}
-              returnTo={`/blog/${item.slug}`}
-            />
-          </>
+          <AppreciateButton
+            target={target}
+            count={appreciation.count}
+            mine={appreciation.mine}
+            returnTo={returnTo}
+          />
         }
       />
 
       <CommentThread
         target={target}
-        returnTo={`/blog/${item.slug}`}
+        returnTo={returnTo}
         comments={comments}
         signedIn={Boolean(auth.user)}
-      />
-
-      <ArticleDock
-        target={target}
-        returnTo={`/blog/${item.slug}`}
-        appreciations={appreciation.count}
-        appreciated={appreciation.mine}
-        commentCount={commentCount}
-        url={`${siteUrl}/blog/${item.slug}`}
-        title={item.title}
       />
     </ArticleShell>
   );
 }
 
 /**
- * The post as preformatted text, split after the 3rd paragraph for the
- * in-article ad. Both halves keep the same class, so the split is invisible
- * when the slot is off or the post is shorter than that.
+ * The post, split after the 3rd paragraph for the in-article ad. The split is
+ * invisible when the slot is off or the post is shorter than that.
  */
-function ArticleBody({ body }: { body: string }) {
+function PostBody({ body }: { body: string }) {
   const [head, tail] = splitAfterParagraph(body, 3);
   return (
-    <>
-      <div className="reading mt-10 whitespace-pre-wrap">{head}</div>
+    <div className="flex flex-col gap-3">
+      <Prose body={head} lead />
       {tail ? (
         <>
-          <AdSlot id="blog-post-in-article" className="my-8" />
-          <div className="reading whitespace-pre-wrap">{tail}</div>
+          <AdSlot id="blog-post-in-article" className="my-4" />
+          <Prose body={tail} lead continued />
         </>
       ) : null}
-    </>
+    </div>
   );
 }

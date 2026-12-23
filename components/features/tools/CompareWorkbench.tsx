@@ -2,76 +2,103 @@
 
 import {
   IconAdjustmentsHorizontal,
-  IconArrowUpRight,
+  IconArrowLeft,
   IconArrowsExchange,
-  IconCategory,
+  IconArrowsMaximize,
+  IconArrowsMinimize,
+  IconArrowUpRight,
   IconCheck,
+  IconChevronDown,
+  IconChevronUp,
   IconCode,
   IconCopy,
-  IconCurrencyDollar,
-  IconDevices,
   IconEye,
   IconEyeOff,
-  IconGift,
-  IconLayoutGrid,
-  IconLockOpen,
+  IconFileDiff,
+  IconFilter,
+  IconFold,
+  IconLink,
   IconPig,
   IconPin,
-  IconPoint,
-  IconRefresh,
+  IconPlus,
+  IconRestore,
   IconSearch,
-  IconShare,
-  IconTable,
-  IconUser,
   IconX,
 } from "@tabler/icons-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 
+import { BookmarkButton } from "@/components/features/bookmarks/BookmarkButton";
+import {
+  CompareRowIcon,
+  CompareValue,
+} from "@/components/features/tools/CompareCells";
 import type { MatrixGroup, MatrixRow } from "@/lib/compare";
 import { COMPARE_MAX } from "@/lib/compare";
 import { cn } from "@/lib/utils";
 
 export type WorkbenchTool = {
+  id: string;
   slug: string;
   name: string;
   tagline: string | null;
   icon: ReactNode;
-  /** The tool's bookmark button, rendered on the server. */
-  save: ReactNode;
-  /** /go/[slug], or null when the tool has no safe outbound link. */
-  visitHref: string | null;
+  /** /go/[slug] with its rel, or null when the tool has no safe outbound link. */
+  visit: { href: string; rel: string } | null;
 };
 
-const ROW_ICONS: Record<string, typeof IconPoint> = {
-  Category: IconCategory,
-  Platform: IconDevices,
-  "Best for": IconUser,
-  Pricing: IconCurrencyDollar,
-  "Free tier": IconGift,
-  "Open source": IconLockOpen,
+type Option = { slug: string; name: string };
+
+/** Everything about the view that Share link carries, besides the tools. */
+type View = {
+  pin: string;
+  hide: Set<string>;
+  highlight: boolean;
+  diffOnly: boolean;
 };
 
 const pill =
-  "border-border bg-card text-muted-foreground hover:text-foreground hover:border-muted-foreground/40 inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors aria-pressed:border-primary aria-pressed:bg-primary/10 aria-pressed:text-primary";
-const iconPill =
-  "border-border bg-card text-muted-foreground hover:border-primary hover:text-primary group/act relative inline-flex h-7 items-center rounded-full border px-1.5 text-xs font-medium transition-colors";
+  "border-border bg-card text-muted-foreground hover:text-foreground hover:border-muted-foreground/40 inline-flex h-8 items-center gap-1 rounded-full border px-3 text-xs font-medium whitespace-nowrap transition-colors md:h-9 aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground";
+const smallPill =
+  "border-border bg-card text-muted-foreground hover:border-primary hover:text-primary focus-within:border-primary focus-within:text-primary group/act relative inline-flex h-7 items-center rounded-full border text-xs font-medium transition-colors";
+const roundButton =
+  "border-border bg-card text-muted-foreground hover:border-primary hover:text-primary inline-flex size-8 shrink-0 items-center justify-center rounded-full border transition-colors aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground";
 /** Icon-first: the label slides out on hover or focus, as in the design. */
-const actLabel =
-  "max-w-0 overflow-hidden whitespace-nowrap opacity-0 transition-all group-hover/act:ml-1 group-hover/act:max-w-20 group-hover/act:opacity-100 group-focus-within/act:ml-1 group-focus-within/act:max-w-20 group-focus-within/act:opacity-100";
+const slideLabel =
+  "max-w-0 overflow-hidden whitespace-nowrap opacity-0 transition-all group-hover/act:ml-1 group-hover/act:max-w-20 group-hover/act:opacity-100 group-focus-within/act:ml-1 group-focus-within/act:max-w-20 group-focus-within/act:opacity-100 group-focus-visible/act:ml-1 group-focus-visible/act:max-w-20 group-focus-visible/act:opacity-100";
+const groupTitle = "text-primary text-xs font-bold tracking-wider uppercase";
 
 const same = (row: MatrixRow) => row.values.every((v) => v === row.values[0]);
 
+function viewQuery(slugs: string[], view: View): string {
+  const qs = new URLSearchParams({ tools: slugs.join(",") });
+  if (slugs.includes(view.pin) && view.pin !== slugs[0]) qs.set("pin", view.pin);
+  if (view.hide.size) qs.set("hide", [...view.hide].join("|"));
+  if (view.highlight) qs.set("highlight", "1");
+  if (view.diffOnly) qs.set("diff", "1");
+  return qs.toString();
+}
+
+/** A toolbar label with a shorter form for phones. */
+function Label({ short, children }: { short: string; children: string }) {
+  return (
+    <>
+      <span className="md:hidden">{short}</span>
+      <span className="max-md:hidden">{children}</span>
+    </>
+  );
+}
+
 /**
- * The comparison workbench (2026-12 redesign, after Ali's "Tool Comparison"
- * sample): pick and pin tools, hide or filter criteria, show only the rows
- * that differ, and copy or share the result.
+ * The comparison workbench (2026-12 redesign, refined from Ali's "Tool
+ * Comparison" desktop and mobile designs): a wide matrix from `md` up, one
+ * card per tool below it. Pin a top pick, hide or filter criteria, show only
+ * the rows that differ, and copy or share the result.
  *
  * The tools live in `?tools=`, so adding, swapping or removing one asks the
- * server for the new columns. The view (pin, hidden rows) lives in `?pin=`
- * and `?hide=` too, written without a reload, so Share link copies exactly
- * what is on screen.
+ * server for the new columns. The rest of the view is in the URL too,
+ * written without a reload, so Share link copies what is on screen.
  */
 export function CompareWorkbench({
   tools,
@@ -80,53 +107,51 @@ export function CompareWorkbench({
 }: {
   tools: WorkbenchTool[];
   groups: MatrixGroup[];
-  options: { slug: string; name: string }[];
+  options: Option[];
 }) {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
 
   const slugs = tools.map((t) => t.slug);
-  const [pinned, setPinned] = useState(() => {
+  const [view, setView] = useState<View>(() => {
     const pin = params.get("pin");
-    return pin && slugs.includes(pin) ? pin : slugs[0];
+    return {
+      pin: pin && slugs.includes(pin) ? pin : slugs[0],
+      hide: new Set(params.get("hide")?.split("|").filter(Boolean)),
+      highlight: params.get("highlight") === "1",
+      diffOnly: params.get("diff") === "1",
+    };
   });
-  const [hidden, setHidden] = useState<Set<string>>(
-    () => new Set(params.get("hide")?.split("|").filter(Boolean) ?? []),
-  );
-  const [diffOnly, setDiffOnly] = useState(false);
-  const [highlight, setHighlight] = useState(false);
   const [query, setQuery] = useState("");
   const [railOpen, setRailOpen] = useState(false);
-  const [mobileView, setMobileView] = useState<"cards" | "table">("cards");
+  /** Closed groups on the phone cards, as `slug:group`. */
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
   const [flash, setFlash] = useState<"copy" | "share" | null>(null);
+  const railOpener = useRef<HTMLElement | null>(null);
 
+  const { pin, hide, highlight, diffOnly } = view;
   const allRows = groups.flatMap((g) => g.rows);
+  // A shared link or a swapped tool can hide a row these tools don't have.
+  const hiddenRows = allRows.filter((r) => hide.has(r.label));
+  const shown = allRows.length - hiddenRows.length;
   const q = query.trim().toLowerCase();
-  const visibleGroups = groups
-    .map((g) => ({
-      ...g,
-      rows: g.rows.filter(
-        (r) =>
-          !hidden.has(r.label) &&
-          (!q || r.label.toLowerCase().includes(q)) &&
-          (!diffOnly || !same(r)),
-      ),
-    }))
-    .filter((g) => g.rows.length > 0);
+  const matches = (r: MatrixRow) => !q || r.label.toLowerCase().includes(q);
+  const filterRows = (keep: (r: MatrixRow) => boolean) =>
+    groups
+      .map((g) => ({ ...g, rows: g.rows.filter(keep) }))
+      .filter((g) => g.rows.length > 0);
+  const visibleGroups = filterRows(
+    (r) => !hide.has(r.label) && matches(r) && (!diffOnly || !same(r)),
+  );
 
-  // The view's URL, kept in step without asking the server for anything.
-  function writeView(pin: string, hide: Set<string>) {
-    const next = new URLSearchParams(params.toString());
-    if (pin !== slugs[0]) next.set("pin", pin);
-    else next.delete("pin");
-    if (hide.size) next.set("hide", [...hide].join("|"));
-    else next.delete("hide");
-    window.history.replaceState(null, "", `${pathname}?${next.toString()}`);
+  function update(patch: Partial<View>) {
+    const next = { ...view, ...patch };
+    setView(next);
+    window.history.replaceState(null, "", `${pathname}?${viewQuery(slugs, next)}`);
   }
 
-  function setTools(next: string[]) {
+  function setTools(next: string[], nextPin = pin) {
     try {
       // Keep the directory's compare dock on the same pick.
       localStorage.setItem(
@@ -141,31 +166,40 @@ export function CompareWorkbench({
     } catch {
       // The dock just won't match; the comparison itself is in the URL.
     }
-    const qs = new URLSearchParams();
-    qs.set("tools", next.join(","));
-    if (next.includes(pinned)) qs.set("pin", pinned);
-    if (hidden.size) qs.set("hide", [...hidden].join("|"));
-    router.push(`${pathname}?${qs.toString()}`, { scroll: false });
+    router.push(`${pathname}?${viewQuery(next, { ...view, pin: nextPin })}`, {
+      scroll: false,
+    });
   }
 
-  const pin = (slug: string) => {
-    setPinned(slug);
-    writeView(slug, hidden);
-  };
-  const hideRow = (label: string, on: boolean) => {
-    const next = new Set(hidden);
-    if (on) next.add(label);
-    else next.delete(label);
-    setHidden(next);
-    writeView(pinned, next);
+  const toggleRow = (label: string) => {
+    const next = new Set(hide);
+    if (!next.delete(label)) next.add(label);
+    update({ hide: next });
   };
   const reset = () => {
-    setPinned(slugs[0]);
-    setHidden(new Set());
-    setDiffOnly(false);
-    setHighlight(false);
     setQuery("");
-    writeView(slugs[0], new Set());
+    setCollapsed(new Set());
+    update({ pin: slugs[0], hide: new Set(), highlight: false, diffOnly: false });
+  };
+
+  const openRail = (e: React.MouseEvent<HTMLElement>) => {
+    railOpener.current = e.currentTarget;
+    setRailOpen(true);
+  };
+  const closeRail = () => {
+    setRailOpen(false);
+    railOpener.current?.focus();
+  };
+
+  const cardKeys = tools.flatMap((t) =>
+    visibleGroups.map((g) => `${t.slug}:${g.id}`),
+  );
+  const allCollapsed =
+    cardKeys.length > 0 && cardKeys.every((k) => collapsed.has(k));
+  const toggleGroup = (key: string) => {
+    const next = new Set(collapsed);
+    if (!next.delete(key)) next.add(key);
+    setCollapsed(next);
   };
 
   async function copy(kind: "copy" | "share") {
@@ -188,435 +222,527 @@ export function CompareWorkbench({
     }
   }
 
-  // The three quick verdicts. Each reads a row the matrix already shows.
+  // The three quick verdicts. Each reads a row the matrix already has.
   const valueOf = (label: string, i: number) =>
     allRows.find((r) => r.label === label)?.values[i];
-  const pinIndex = Math.max(0, slugs.indexOf(pinned));
-  const ossIndex = tools.findIndex(
-    (_, i) => valueOf("Pricing", i) === "Open source",
-  );
-  const freeIndex = tools.findIndex(
-    (_, i) => valueOf("Free tier", i) === "Yes",
-  );
-  const freeDetail = (i: number) =>
-    allRows.find((r) => /free plan/i.test(r.label))?.values[i] ??
-    valueOf("Pricing", i);
+  const firstWhere = (label: string, value: string) =>
+    tools.findIndex((_, i) => valueOf(label, i) === value);
+  const pinIndex = Math.max(0, slugs.indexOf(pin));
+  // Free outright beats a free plan with limits.
+  const freeIndex =
+    [
+      firstWhere("Pricing", "Free"),
+      firstWhere("Pricing", "Open source"),
+      firstWhere("Free tier", "Yes"),
+    ].find((i) => i >= 0) ?? -1;
   const verdicts = [
     {
       label: "Pinned top pick",
       icon: IconPin,
       index: pinIndex,
-      detail: tools[pinIndex].tagline ?? valueOf("Best for", pinIndex),
+      detail: tools[pinIndex].tagline,
     },
     {
       label: "Best open-source option",
       icon: IconCode,
-      index: ossIndex,
-      detail: "Open source, free to run",
+      index: firstWhere("Open source", "Yes"),
+      detail: "Source is open",
     },
     {
       label: "Fastest free entry",
       icon: IconPig,
       index: freeIndex,
-      detail: freeIndex >= 0 ? freeDetail(freeIndex) : undefined,
+      detail: valueOf("Pricing", freeIndex),
     },
   ];
 
-  const addable = options.filter((o) => !slugs.includes(o.slug));
+  const full = slugs.length >= COMPARE_MAX;
+
+  const controls = (tool: WorkbenchTool) => ({
+    tool,
+    pinned: tool.slug === pin,
+    onPin: () => update({ pin: tool.slug }),
+    // A comparison needs two sides, so the last two stay.
+    onRemove:
+      slugs.length > 2
+        ? () => setTools(slugs.filter((s) => s !== tool.slug))
+        : undefined,
+    swap: (className: string, label: ReactNode) => (
+      <span className={cn(smallPill, className)}>
+        <IconArrowsExchange aria-hidden className="size-3.5 shrink-0" />
+        {label}
+        <select
+          value={tool.slug}
+          onChange={(e) => {
+            const to = e.target.value;
+            // The new tool takes the old one's place, top pick included.
+            setTools(
+              slugs.map((s) => (s === tool.slug ? to : s)),
+              tool.slug === pin ? to : pin,
+            );
+          }}
+          aria-label={`Swap ${tool.name} for another tool`}
+          className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+        >
+          {options.map((o) => (
+            <option
+              key={o.slug}
+              value={o.slug}
+              disabled={o.slug !== tool.slug && slugs.includes(o.slug)}
+            >
+              {o.name}
+            </option>
+          ))}
+        </select>
+      </span>
+    ),
+    returnTo: `/compare?${viewQuery(slugs, view)}`,
+  });
+
+  const empty =
+    visibleGroups.length === 0 ? (
+      <p className="text-muted-foreground p-6 text-center text-sm">
+        {q
+          ? "No criteria match your filter."
+          : shown === 0
+            ? "Every row is hidden."
+            : "These tools agree on every visible row."}{" "}
+        <button
+          type="button"
+          onClick={reset}
+          className="text-primary hover:underline"
+        >
+          Reset view
+        </button>
+      </p>
+    ) : null;
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-4 md:gap-6">
       {/* Command header */}
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-        <div className="flex max-w-2xl flex-col gap-2">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between lg:gap-6">
+        <div className="flex max-w-xl flex-col gap-1">
           <Link
             href="/tools"
-            className="text-muted-foreground hover:text-foreground w-fit text-sm"
+            className="text-muted-foreground hover:text-primary inline-flex w-fit items-center gap-1 text-xs font-medium"
           >
-            ← Back to directory
+            <IconArrowLeft aria-hidden className="size-4" />
+            Back to directory
           </Link>
-          <h1 className="font-heading text-[1.875rem] leading-tight font-bold tracking-tight md:text-[2.5rem]">
-            Compare tools
+          <h1 className="font-heading text-[1.875rem] leading-tight font-bold tracking-tight text-balance md:text-[2.5rem]">
+            <span className="max-md:hidden">Tool </span>Comparison Workbench
           </h1>
-          <p className="text-muted-foreground text-pretty">
-            Choose which criteria to show, hide the rows you do not need, pin a
-            top pick, and share the result.
+          <p className="text-muted-foreground text-sm text-pretty md:text-base">
+            Customize visible criteria, hide rows you do not need, pin a top
+            pick, and inspect side-by-side specs.
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-1 md:gap-2 lg:justify-end xl:shrink-0">
           <button
             type="button"
-            onClick={() => setRailOpen(true)}
-            className={cn(pill, "xl:hidden")}
+            aria-expanded={railOpen}
+            onClick={openRail}
+            className={cn(pill, "text-foreground xl:hidden")}
           >
-            <IconAdjustmentsHorizontal aria-hidden className="size-4" />
+            <IconAdjustmentsHorizontal
+              aria-hidden
+              className="text-primary size-4"
+            />
             Criteria
+            <span className="text-muted-foreground tabular-nums">
+              {shown}/{allRows.length}
+            </span>
           </button>
           <button
             type="button"
             aria-pressed={diffOnly}
-            onClick={() => setDiffOnly(!diffOnly)}
+            onClick={() => update({ diffOnly: !diffOnly })}
             className={pill}
           >
-            Differences only
+            <IconFilter aria-hidden className="size-4" />
+            <Label short="Diffs only">Differences only</Label>
           </button>
           <button
             type="button"
             aria-pressed={highlight}
-            onClick={() => setHighlight(!highlight)}
+            onClick={() => update({ highlight: !highlight })}
             className={pill}
           >
-            Highlight diffs
+            <IconFileDiff aria-hidden className="size-4" />
+            <Label short="Highlight">Highlight diffs</Label>
           </button>
-          <button type="button" onClick={() => copy("copy")} className={pill}>
+          <button
+            type="button"
+            onClick={() => copy("copy")}
+            className={cn(pill, "text-foreground")}
+          >
             {flash === "copy" ? (
               <IconCheck aria-hidden className="size-4" />
             ) : (
               <IconCopy aria-hidden className="size-4" />
             )}
-            {flash === "copy" ? "Copied" : "Copy Markdown"}
+            {flash === "copy" ? (
+              "Copied"
+            ) : (
+              <Label short="Copy MD">Copy Markdown</Label>
+            )}
           </button>
-          <button type="button" onClick={() => copy("share")} className={pill}>
+          {/* Phones share from the browser; the URL already holds the view. */}
+          <button
+            type="button"
+            onClick={() => copy("share")}
+            className={cn(pill, "text-foreground max-md:hidden")}
+          >
             {flash === "share" ? (
               <IconCheck aria-hidden className="size-4" />
             ) : (
-              <IconShare aria-hidden className="size-4" />
+              <IconLink aria-hidden className="size-4" />
             )}
             {flash === "share" ? "Link copied" : "Share link"}
           </button>
           <button type="button" onClick={reset} className={pill}>
-            <IconRefresh aria-hidden className="size-4" />
-            Reset view
+            <IconRestore aria-hidden className="size-4" />
+            <Label short="Reset">Reset view</Label>
           </button>
-          <label className="sr-only" htmlFor="add-tool">
-            Add a tool to the comparison
-          </label>
-          <select
-            id="add-tool"
-            value=""
-            disabled={slugs.length >= COMPARE_MAX}
-            onChange={(e) =>
-              e.target.value && setTools([...slugs, e.target.value])
-            }
-            className="bg-primary text-primary-foreground w-auto rounded-full border-0 px-3 py-1.5 text-xs font-semibold disabled:opacity-50"
+          <span
+            className={cn(
+              "bg-primary text-primary-foreground focus-within:ring-ring/50 relative inline-flex h-8 items-center gap-1 rounded-full px-3 text-xs font-medium focus-within:ring-3 md:h-9",
+              full && "opacity-50",
+            )}
           >
-            <option value="">
-              {slugs.length >= COMPARE_MAX
-                ? `${COMPARE_MAX} tools max`
-                : "+ Add tool"}
-            </option>
-            {addable.map((o) => (
-              <option key={o.slug} value={o.slug}>
-                {o.name}
-              </option>
-            ))}
-          </select>
+            <IconPlus aria-hidden className="size-4" />
+            {full ? `Max ${COMPARE_MAX} tools` : "Add tool"}
+            <IconChevronDown aria-hidden className="ml-1 size-3.5" />
+            <select
+              aria-label="Add a tool to the comparison"
+              value=""
+              disabled={full}
+              onChange={(e) =>
+                e.target.value && setTools([...slugs, e.target.value])
+              }
+              className="absolute inset-0 h-full w-full cursor-pointer opacity-0 disabled:cursor-not-allowed"
+            >
+              <option value="">Add tool</option>
+              {options
+                .filter((o) => !slugs.includes(o.slug))
+                .map((o) => (
+                  <option key={o.slug} value={o.slug}>
+                    {o.name}
+                  </option>
+                ))}
+            </select>
+          </span>
         </div>
       </div>
 
       {/* Quick verdicts */}
-      <ul className="grid gap-3 md:grid-cols-3">
-        {verdicts.map((v) => {
+      <ul aria-label="Quick verdicts" className="grid gap-1 md:grid-cols-3 md:gap-3">
+        {verdicts.map((v, n) => {
           const tool = v.index >= 0 ? tools[v.index] : null;
           return (
             <li
               key={v.label}
-              className="bg-card border-border flex items-start gap-3 rounded-2xl border p-4"
+              className={cn(
+                "bg-card border-border flex items-center justify-between gap-3 rounded-2xl border px-3 py-2 md:px-4 md:py-3",
+                n === 0 && "max-md:border-primary/50 max-md:bg-primary/5",
+              )}
             >
-              <span className="bg-primary/10 text-primary flex size-9 shrink-0 items-center justify-center rounded-xl">
-                <v.icon aria-hidden className="size-4.5" />
-              </span>
-              <div className="min-w-0">
-                <p className="text-muted-foreground text-xs font-semibold tracking-wide uppercase">
-                  {v.label}
-                </p>
-                <p className="font-heading mt-0.5 font-semibold">
-                  {tool ? tool.name : "None of these"}
-                </p>
-                {tool && v.detail ? (
-                  <p className="text-muted-foreground mt-0.5 line-clamp-2 text-sm">
-                    {v.detail}
+              <div className="flex min-w-0 items-center gap-2 md:gap-3">
+                <span className="bg-primary/10 text-primary flex size-8 shrink-0 items-center justify-center rounded-xl md:size-9">
+                  <v.icon aria-hidden className="size-4.5" />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-muted-foreground text-[0.6875rem] font-medium md:tracking-wider md:uppercase">
+                    {v.label}
                   </p>
-                ) : null}
+                  <p className="font-heading font-semibold">
+                    {tool ? tool.name : "None of these"}
+                  </p>
+                </div>
               </div>
+              {tool && v.detail ? (
+                <p className="text-muted-foreground line-clamp-2 max-w-[45%] text-right text-[0.8125rem]">
+                  {v.detail}
+                </p>
+              ) : null}
             </li>
           );
         })}
       </ul>
 
       {/* Hidden rows, with a way back */}
-      {hidden.size ? (
+      {hiddenRows.length ? (
         <section
           aria-label="Hidden criteria"
-          className="bg-secondary border-border flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-4 py-3"
+          className="bg-primary/5 border-border flex flex-wrap items-center justify-between gap-2 rounded-2xl border px-3 py-3 md:px-4"
         >
-          <div className="flex flex-wrap items-center gap-2 text-sm">
-            <span className="text-muted-foreground inline-flex items-center gap-1">
+          <div className="flex flex-wrap items-center gap-2 text-xs font-medium">
+            <span className="text-primary inline-flex items-center gap-1">
               <IconEyeOff aria-hidden className="size-4" />
-              {hidden.size} hidden {hidden.size === 1 ? "row" : "rows"}:
+              {hiddenRows.length} hidden{" "}
+              {hiddenRows.length === 1 ? "row" : "rows"}:
             </span>
-            {[...hidden].map((label) => (
+            {hiddenRows.map((r) => (
               <button
-                key={label}
+                key={r.label}
                 type="button"
-                onClick={() => hideRow(label, false)}
-                className="bg-card border-border hover:border-primary inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium"
+                onClick={() => toggleRow(r.label)}
+                className="bg-card border-border hover:border-primary inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5"
               >
-                {label}
-                <IconEye aria-hidden className="size-3.5" />
-                <span className="sr-only">Show again</span>
+                <span className="sr-only">Show </span>
+                {r.label}
+                <IconPlus aria-hidden className="text-primary size-3.5" />
               </button>
             ))}
           </div>
           <button
             type="button"
-            onClick={() => {
-              setHidden(new Set());
-              writeView(pinned, new Set());
-            }}
-            className="text-primary text-xs font-medium hover:underline"
+            onClick={() => update({ hide: new Set() })}
+            className="bg-card border-border text-primary hover:border-primary inline-flex items-center gap-1 rounded-full border px-3 py-1 text-xs font-medium"
           >
+            <IconEye aria-hidden className="size-4" />
             Show all rows
           </button>
         </section>
       ) : null}
 
-      <div
-        className={cn(
-          "grid grid-cols-1 gap-4",
-          railOpen
-            ? "xl:grid-cols-[16rem_minmax(0,1fr)]"
-            : "xl:grid-cols-[3.5rem_minmax(0,1fr)]",
-        )}
-      >
-        {/* Criteria rail: an icon on desktop until opened; a drawer on mobile. */}
-        {railOpen ? (
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[3.5rem_minmax(0,1fr)]">
+        {/* Criteria: an icon that opens a panel over the matrix on wide
+            screens, and a drawer from the toolbar button below that. */}
+        <div className="max-xl:contents xl:sticky xl:top-20 xl:z-30 xl:self-start">
           <button
             type="button"
-            aria-label="Close criteria"
-            onClick={() => setRailOpen(false)}
-            className="bg-foreground/30 fixed inset-0 z-40 xl:hidden"
-          />
-        ) : null}
-        <aside
-          aria-label="Criteria"
-          className={cn(
-            railOpen
-              ? "bg-card border-border fixed inset-y-0 left-0 z-50 flex w-72 flex-col gap-3 overflow-y-auto border-r p-4 xl:sticky xl:top-20 xl:z-auto xl:w-auto xl:self-start xl:rounded-2xl xl:border"
-              : "hidden xl:sticky xl:top-20 xl:flex xl:self-start",
-          )}
-        >
+            onClick={openRail}
+            aria-expanded={railOpen}
+            aria-label="Expand criteria panel"
+            className="bg-card border-border text-primary group/expand hover:border-primary relative hidden size-14 items-center justify-center rounded-2xl border transition-colors xl:flex"
+          >
+            <IconAdjustmentsHorizontal
+              aria-hidden
+              className="size-5 group-hover/expand:hidden"
+            />
+            <IconArrowsMaximize
+              aria-hidden
+              className="hidden size-5 group-hover/expand:block"
+            />
+            <span
+              aria-hidden
+              className="bg-foreground text-background pointer-events-none absolute left-full ml-2 hidden rounded-full px-3 py-1 text-[0.6875rem] font-medium shadow-md group-hover/expand:block"
+            >
+              Expand
+            </span>
+          </button>
           {railOpen ? (
             <>
-              <div className="flex items-center justify-between">
-                <h2 className="font-heading font-semibold">Criteria</h2>
-                <button
-                  type="button"
-                  onClick={() => setRailOpen(false)}
-                  aria-label="Collapse criteria"
-                  className="text-muted-foreground hover:bg-secondary rounded-full p-1"
-                >
-                  <IconX aria-hidden className="size-4" />
-                </button>
-              </div>
-              <p className="text-muted-foreground text-xs tabular-nums">
-                {allRows.length - hidden.size} / {allRows.length} shown
-              </p>
-              <label className="bg-secondary border-border flex items-center gap-2 rounded-full border px-3 py-1.5">
-                <IconSearch
-                  aria-hidden
-                  className="text-muted-foreground size-4"
-                />
-                <span className="sr-only">Filter criteria</span>
-                <input
-                  type="search"
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Filter criteria"
-                  className="w-full bg-transparent text-sm outline-none"
-                />
-              </label>
-              {groups.map((g) => (
-                <fieldset key={g.id} className="flex flex-col gap-1">
-                  <legend className="text-primary mb-1 text-xs font-bold tracking-wider uppercase">
-                    {g.title}
-                  </legend>
-                  {g.rows.map((r) => (
-                    <label
-                      key={r.label}
-                      className="hover:bg-secondary flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1 text-sm"
+              <div
+                aria-hidden
+                onClick={closeRail}
+                className="fixed inset-0 z-60 bg-black/40 xl:hidden"
+              />
+              <aside
+                aria-label="Criteria"
+                onKeyDown={(e) => e.key === "Escape" && closeRail()}
+                className="bg-card border-border fixed inset-y-0 left-0 z-60 flex w-72 max-w-[85vw] flex-col gap-3 overflow-y-auto border-r p-3 shadow-xl xl:absolute xl:inset-auto xl:top-0 xl:left-0 xl:max-h-[calc(100dvh-7rem)] xl:rounded-2xl xl:border"
+              >
+                <div className="flex items-center justify-between">
+                  <h2 className="font-heading flex items-center gap-1.5 font-bold">
+                    <IconAdjustmentsHorizontal
+                      aria-hidden
+                      className="text-primary size-4.5"
+                    />
+                    Criteria
+                  </h2>
+                  <button
+                    type="button"
+                    autoFocus
+                    onClick={closeRail}
+                    aria-label="Collapse criteria panel"
+                    title="Collapse"
+                    className={roundButton}
+                  >
+                    <IconArrowsMinimize aria-hidden className="size-4 max-xl:hidden" />
+                    <IconX aria-hidden className="size-4 xl:hidden" />
+                  </button>
+                </div>
+                <p className="text-muted-foreground text-[0.6875rem] font-medium tabular-nums">
+                  {shown} / {allRows.length} shown
+                </p>
+                <label className="bg-secondary border-border focus-within:border-primary flex items-center gap-2 rounded-full border px-3 py-1.5">
+                  <IconSearch
+                    aria-hidden
+                    className="text-muted-foreground size-4 shrink-0"
+                  />
+                  <span className="sr-only">Filter criteria</span>
+                  <input
+                    type="search"
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                    placeholder="Filter rows..."
+                    className="w-full bg-transparent text-sm outline-none"
+                  />
+                </label>
+                {filterRows(matches).map((g) => (
+                  <fieldset key={g.id} className="flex min-w-0 flex-col gap-0.5">
+                    <legend
+                      className={cn(
+                        groupTitle,
+                        "bg-primary/5 mb-1 w-full rounded-md px-2 py-1",
+                      )}
                     >
-                      <input
-                        type="checkbox"
-                        checked={!hidden.has(r.label)}
-                        onChange={(e) => hideRow(r.label, !e.target.checked)}
-                        className="accent-primary"
-                      />
-                      {r.label}
-                    </label>
-                  ))}
-                </fieldset>
-              ))}
+                      {g.title}
+                    </legend>
+                    {g.rows.map((r) => {
+                      const on = !hide.has(r.label);
+                      return (
+                        <label
+                          key={r.label}
+                          className="hover:bg-secondary flex cursor-pointer items-center gap-2 rounded-md px-1 py-1 text-[0.8125rem]"
+                        >
+                          <input
+                            type="checkbox"
+                            checked={on}
+                            onChange={() => toggleRow(r.label)}
+                            className="accent-primary shrink-0"
+                          />
+                          <CompareRowIcon
+                            label={r.label}
+                            className={on ? undefined : "text-muted-foreground"}
+                          />
+                          <span
+                            className={cn(
+                              "truncate",
+                              !on && "text-muted-foreground line-through",
+                            )}
+                          >
+                            {r.label}
+                          </span>
+                        </label>
+                      );
+                    })}
+                  </fieldset>
+                ))}
+              </aside>
             </>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setRailOpen(true)}
-              aria-label="Expand criteria panel"
-              title="Criteria"
-              className="bg-card border-border text-muted-foreground hover:border-primary hover:text-primary flex size-10 items-center justify-center rounded-xl border"
-            >
-              <IconAdjustmentsHorizontal aria-hidden className="size-5" />
-            </button>
-          )}
-        </aside>
+          ) : null}
+        </div>
 
         <section aria-label="Tool comparison" className="min-w-0">
-          {/* Mobile: cards or the table */}
-          <div className="mb-3 flex items-center justify-between gap-2 md:hidden">
-            <button
-              type="button"
-              onClick={() =>
-                setCollapsed(
-                  collapsed.size ? new Set() : new Set(groups.map((g) => g.id)),
-                )
-              }
-              className={pill}
-            >
-              {collapsed.size ? "Expand all" : "Collapse all"}
-            </button>
-            <div
-              role="group"
-              aria-label="Layout"
-              className="border-border bg-secondary inline-flex rounded-full border p-0.5"
-            >
-              {(
-                [
-                  ["cards", "Cards", IconLayoutGrid],
-                  ["table", "Table", IconTable],
-                ] as const
-              ).map(([value, label, Icon]) => (
-                <button
-                  key={value}
-                  type="button"
-                  aria-pressed={mobileView === value}
-                  onClick={() => setMobileView(value)}
-                  className={cn(
-                    "inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-medium",
-                    mobileView === value
-                      ? "bg-card text-foreground shadow-xs"
-                      : "text-muted-foreground",
-                  )}
-                >
-                  <Icon aria-hidden className="size-3.5" />
-                  {label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {mobileView === "cards" ? (
-            <div className="flex flex-col gap-4 md:hidden">
-              <nav
-                aria-label="Jump to tool"
-                className="bg-background sticky top-16 z-10 -mx-1 flex gap-2 overflow-x-auto px-1 py-2 [scrollbar-width:none]"
-              >
+          {/* Phones: one card per tool */}
+          <div className="flex flex-col gap-3 md:hidden">
+            <div className="flex items-center justify-between gap-2">
+              <nav aria-label="Jump to tool" className="flex flex-wrap gap-1">
                 {tools.map((t) => (
                   <a
                     key={t.slug}
                     href={`#card-${t.slug}`}
-                    className={cn(pill, "shrink-0")}
+                    className={cn(
+                      "border-border bg-card inline-flex h-7 items-center gap-1 rounded-full border px-2 text-[0.6875rem] font-medium",
+                      t.slug === pin && "border-primary/40 bg-primary/10 text-primary",
+                    )}
                   >
+                    <span className="flex size-3.5 items-center justify-center overflow-hidden *:size-3.5">
+                      {t.icon}
+                    </span>
                     {t.name}
                   </a>
                 ))}
               </nav>
-              {tools.map((tool, i) => (
-                <article
-                  key={tool.slug}
-                  id={`card-${tool.slug}`}
-                  className={cn(
-                    "bg-card border-border scroll-mt-28 rounded-2xl border p-4",
-                    tool.slug === pinned && "border-primary",
-                  )}
-                >
-                  <ToolHead
-                    tool={tool}
-                    pinned={tool.slug === pinned}
-                    onPin={() => pin(tool.slug)}
-                    onRemove={
-                      slugs.length > 2
-                        ? () => setTools(slugs.filter((s) => s !== tool.slug))
-                        : undefined
-                    }
-                    onSwap={(to) =>
-                      setTools(slugs.map((s) => (s === tool.slug ? to : s)))
-                    }
-                    options={options}
-                    slugs={slugs}
-                  />
-                  {visibleGroups.map((g) => (
-                    <details
-                      key={g.id}
-                      open={!collapsed.has(g.id)}
-                      onToggle={(e) => {
-                        const open = (e.target as HTMLDetailsElement).open;
-                        if (open === !collapsed.has(g.id)) return;
-                        const next = new Set(collapsed);
-                        if (open) next.delete(g.id);
-                        else next.add(g.id);
-                        setCollapsed(next);
-                      }}
-                      className="border-border mt-3 border-t pt-3"
-                    >
-                      <summary className="text-primary cursor-pointer text-xs font-bold tracking-wider uppercase">
-                        {g.title}
-                      </summary>
-                      <dl className="mt-2 flex flex-col gap-2">
-                        {g.rows.map((r) => (
-                          <div
-                            key={r.label}
-                            className={cn(
-                              "grid grid-cols-[8rem_minmax(0,1fr)] gap-2 text-sm",
-                              highlight &&
-                                (same(r)
-                                  ? "opacity-50"
-                                  : "bg-primary/5 rounded-md"),
-                            )}
-                          >
-                            <dt className="text-muted-foreground">{r.label}</dt>
-                            <dd>{r.values[i]}</dd>
-                          </div>
-                        ))}
-                      </dl>
-                    </details>
-                  ))}
-                </article>
-              ))}
+              <button
+                type="button"
+                aria-expanded={!allCollapsed}
+                onClick={() =>
+                  setCollapsed(allCollapsed ? new Set() : new Set(cardKeys))
+                }
+                className="border-border bg-card text-muted-foreground inline-flex h-7 shrink-0 items-center gap-1 rounded-full border px-2 text-[0.6875rem] font-medium"
+              >
+                <IconFold aria-hidden className="size-3.5" />
+                {allCollapsed ? "Expand" : "Collapse"}
+              </button>
             </div>
-          ) : null}
+            {tools.map((tool, i) => (
+              <article
+                key={tool.slug}
+                id={`card-${tool.slug}`}
+                aria-label={tool.name}
+                className={cn(
+                  "bg-card border-border scroll-mt-20 overflow-hidden rounded-2xl border",
+                  tool.slug === pin && "border-primary",
+                )}
+              >
+                <CardHead {...controls(tool)} />
+                {visibleGroups.map((g) => {
+                  const key = `${tool.slug}:${g.id}`;
+                  const open = !collapsed.has(key);
+                  return (
+                    <div key={g.id}>
+                      <h3>
+                        <button
+                          type="button"
+                          aria-expanded={open}
+                          onClick={() => toggleGroup(key)}
+                          className={cn(
+                            groupTitle,
+                            "bg-primary/5 border-border flex w-full items-center justify-between border-y px-3 py-1.5 text-left text-[0.6875rem]",
+                          )}
+                        >
+                          {g.title}
+                          {open ? (
+                            <IconChevronUp aria-hidden className="size-4" />
+                          ) : (
+                            <IconChevronDown aria-hidden className="size-4" />
+                          )}
+                        </button>
+                      </h3>
+                      {open ? (
+                        <dl className="divide-border divide-y">
+                          {g.rows.map((r) => (
+                            <div
+                              key={r.label}
+                              className={cn(
+                                "flex items-center justify-between gap-4 px-3 py-2",
+                                highlight &&
+                                  (same(r) ? "opacity-45" : "bg-primary/5"),
+                              )}
+                            >
+                              <dt className="text-muted-foreground flex max-w-[45%] shrink-0 items-center gap-1.5 text-[0.6875rem] font-medium">
+                                <CompareRowIcon
+                                  label={r.label}
+                                  className="size-3.5"
+                                />
+                                {r.label}
+                              </dt>
+                              <dd className="min-w-0 text-right text-[0.8125rem]">
+                                <CompareValue label={r.label} value={r.values[i]} />
+                              </dd>
+                            </div>
+                          ))}
+                        </dl>
+                      ) : null}
+                    </div>
+                  );
+                })}
+                {empty}
+              </article>
+            ))}
+          </div>
 
-          <div
-            className={cn(
-              "bg-card border-border overflow-x-auto rounded-2xl border",
-              mobileView === "cards" && "max-md:hidden",
-            )}
-          >
+          {/* Everything wider: the matrix */}
+          <div className="bg-card border-border relative overflow-x-auto rounded-2xl border max-md:hidden">
             <table
-              className="w-full border-separate border-spacing-0 text-left text-sm"
-              style={{ minWidth: `${14 + tools.length * 12}rem` }}
+              className="w-full table-fixed border-separate border-spacing-0 text-left text-sm"
+              style={{ minWidth: 240 + tools.length * 185 }}
             >
               <thead>
                 <tr>
                   <th
                     scope="col"
-                    className="bg-secondary border-border sticky left-0 z-20 w-56 border-r border-b p-4 align-bottom"
+                    className="bg-secondary border-border sticky left-0 z-20 w-60 border-r border-b p-4 align-bottom"
                   >
-                    <span className="text-muted-foreground text-xs font-semibold tracking-wider uppercase">
+                    <span className="text-muted-foreground text-xs font-medium tracking-wider uppercase">
                       Criteria
                     </span>
-                    <span className="text-muted-foreground mt-0.5 block text-xs font-normal">
-                      Hover a row to hide it
+                    <span className="text-muted-foreground mt-1 block text-[0.8125rem] font-normal">
+                      Hover row to hide
                     </span>
                   </th>
                   {tools.map((tool) => (
@@ -625,106 +751,74 @@ export function CompareWorkbench({
                       scope="col"
                       className={cn(
                         "border-border border-r border-b p-4 align-top font-normal last:border-r-0",
-                        tool.slug === pinned ? "bg-primary/10" : "bg-secondary",
+                        tool.slug === pin ? "bg-primary/10" : "bg-secondary",
                       )}
                     >
-                      <ToolHead
-                        tool={tool}
-                        pinned={tool.slug === pinned}
-                        onPin={() => pin(tool.slug)}
-                        onRemove={
-                          slugs.length > 2
-                            ? () =>
-                                setTools(slugs.filter((s) => s !== tool.slug))
-                            : undefined
-                        }
-                        onSwap={(to) =>
-                          setTools(slugs.map((s) => (s === tool.slug ? to : s)))
-                        }
-                        options={options}
-                        slugs={slugs}
-                      />
+                      <ColumnHead {...controls(tool)} />
                     </th>
                   ))}
                 </tr>
               </thead>
-              <tbody>
-                {visibleGroups.map((g) => [
-                  <tr key={g.id}>
+              {visibleGroups.map((g) => (
+                <tbody key={g.id} className="last:[&>tr:last-child>*]:border-b-0">
+                  <tr>
                     <th
                       colSpan={tools.length + 1}
                       scope="colgroup"
-                      className="bg-primary/5 text-primary border-border border-b px-4 py-2 text-xs font-bold tracking-wider uppercase"
+                      className={cn(
+                        groupTitle,
+                        "bg-primary/5 border-border border-b px-4 py-2",
+                      )}
                     >
                       {g.title}
                     </th>
-                  </tr>,
-                  ...g.rows.map((r) => {
-                    const Icon = ROW_ICONS[r.label] ?? IconPoint;
-                    return (
-                      <tr
-                        key={r.label}
-                        className={cn(
-                          "group",
-                          highlight &&
-                            (same(r) ? "opacity-50" : "[&>td]:bg-primary/5"),
-                        )}
+                  </tr>
+                  {g.rows.map((r) => (
+                    <tr
+                      key={r.label}
+                      className={cn(
+                        "group/row",
+                        highlight &&
+                          (same(r) ? "opacity-45" : "[&>td]:bg-primary/5"),
+                      )}
+                    >
+                      <th
+                        scope="row"
+                        className="bg-card border-border text-muted-foreground sticky left-0 z-10 border-r border-b px-4 py-3 text-xs font-medium"
                       >
-                        <th
-                          scope="row"
-                          className="bg-card border-border text-muted-foreground sticky left-0 z-10 border-r border-b px-4 py-3 align-top font-medium"
-                        >
-                          <span className="flex items-center justify-between gap-2">
-                            <span className="inline-flex items-center gap-1.5">
-                              <Icon
-                                aria-hidden
-                                className="text-primary/80 size-4 shrink-0"
-                              />
-                              {r.label}
-                            </span>
-                            <button
-                              type="button"
-                              onClick={() => hideRow(r.label, true)}
-                              aria-label={`Hide ${r.label} row`}
-                              title="Hide row"
-                              className="hover:bg-secondary hover:text-foreground rounded-full p-1 opacity-0 group-hover:opacity-100 focus:opacity-100"
-                            >
-                              <IconEyeOff aria-hidden className="size-3.5" />
-                            </button>
+                        <span className="flex items-center justify-between gap-1">
+                          <span className="inline-flex items-center gap-1.5">
+                            <CompareRowIcon label={r.label} />
+                            {r.label}
                           </span>
-                        </th>
-                        {r.values.map((value, i) => (
-                          <td
-                            key={tools[i].slug}
-                            className={cn(
-                              "border-border border-r border-b px-4 py-3 align-top last:border-r-0",
-                              tools[i].slug === pinned && "bg-primary/5",
-                            )}
+                          <button
+                            type="button"
+                            onClick={() => toggleRow(r.label)}
+                            aria-label={`Hide ${r.label} row`}
+                            title="Hide row"
+                            className="hover:bg-secondary hover:text-foreground shrink-0 rounded-full p-1 opacity-0 transition-opacity group-hover/row:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"
                           >
-                            {value}
-                          </td>
-                        ))}
-                      </tr>
-                    );
-                  }),
-                ])}
-              </tbody>
+                            <IconEyeOff aria-hidden className="size-4" />
+                          </button>
+                        </span>
+                      </th>
+                      {r.values.map((value, i) => (
+                        <td
+                          key={tools[i].slug}
+                          className={cn(
+                            "border-border border-r border-b px-4 py-3 last:border-r-0",
+                            tools[i].slug === pin && "bg-primary/3",
+                          )}
+                        >
+                          <CompareValue label={r.label} value={value} />
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              ))}
             </table>
-            {visibleGroups.length === 0 ? (
-              <p className="text-muted-foreground p-6 text-center text-sm">
-                No rows to show.{" "}
-                {diffOnly
-                  ? "These tools agree on every visible row."
-                  : "Every row is hidden."}{" "}
-                <button
-                  type="button"
-                  onClick={reset}
-                  className="text-primary hover:underline"
-                >
-                  Reset view
-                </button>
-              </p>
-            ) : null}
+            {empty}
           </div>
         </section>
       </div>
@@ -732,114 +826,160 @@ export function CompareWorkbench({
   );
 }
 
-function ToolHead({
-  tool,
-  pinned,
-  onPin,
-  onRemove,
-  onSwap,
-  options,
-  slugs,
-}: {
+type HeadProps = {
   tool: WorkbenchTool;
   pinned: boolean;
   onPin: () => void;
   onRemove?: () => void;
-  onSwap: (slug: string) => void;
-  options: { slug: string; name: string }[];
-  slugs: string[];
-}) {
+  swap: (className: string, label: ReactNode) => ReactNode;
+  returnTo: string;
+};
+
+function ToolTitle({ tool, pinned }: Pick<HeadProps, "tool" | "pinned">) {
+  return (
+    <div className="flex min-w-0 flex-1 items-center gap-2">
+      <span className="bg-card border-border text-primary flex size-9 shrink-0 items-center justify-center rounded-xl border has-[img]:bg-white">
+        {tool.icon}
+      </span>
+      <div className="min-w-0">
+        <div className="flex flex-wrap items-center gap-x-1.5">
+          <Link
+            href={`/tools/${tool.slug}`}
+            className="font-heading truncate text-base font-semibold hover:underline"
+          >
+            {tool.name}
+          </Link>
+          {pinned ? (
+            <span className="bg-primary/10 text-primary shrink-0 rounded-md px-1.5 py-0.5 text-[0.6875rem] font-medium">
+              Top pick
+            </span>
+          ) : null}
+        </div>
+        {tool.tagline ? (
+          <p
+            title={tool.tagline}
+            className="text-muted-foreground truncate text-[0.8125rem]"
+          >
+            {tool.tagline}
+          </p>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+function PinAndRemove({ tool, pinned, onPin, onRemove }: HeadProps) {
+  return (
+    <>
+      <button
+        type="button"
+        onClick={onPin}
+        aria-pressed={pinned}
+        aria-label={`Pin ${tool.name} as top pick`}
+        title="Marks this tool as your top pick: highlights it and fills the Pinned top pick card."
+        className={roundButton}
+      >
+        <IconPin aria-hidden className="size-4" />
+      </button>
+      {onRemove ? (
+        <button
+          type="button"
+          onClick={onRemove}
+          aria-label={`Remove ${tool.name}`}
+          title="Remove tool"
+          className={cn(
+            roundButton,
+            "hover:border-destructive hover:text-destructive",
+          )}
+        >
+          <IconX aria-hidden className="size-4" />
+        </button>
+      ) : null}
+    </>
+  );
+}
+
+/** A matrix column's head: icon actions, with pin and remove on hover. */
+function ColumnHead(props: HeadProps) {
+  const { tool, swap, returnTo } = props;
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex items-start gap-2">
-        <span className="bg-card border-border text-primary flex size-9 shrink-0 items-center justify-center rounded-lg border has-[img]:bg-white">
-          {tool.icon}
-        </span>
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-1">
-            <Link
-              href={`/tools/${tool.slug}`}
-              className="font-heading truncate font-semibold hover:underline"
-            >
-              {tool.name}
-            </Link>
-            {pinned ? (
-              <span className="bg-primary/10 text-primary rounded-sm px-1.5 py-0.5 text-[0.6875rem] font-medium">
-                Top pick
-              </span>
-            ) : null}
-          </div>
-          {tool.tagline ? (
-            <p className="text-muted-foreground line-clamp-2 text-xs">
-              {tool.tagline}
-            </p>
-          ) : null}
+      <div className="group/head relative flex items-center gap-1">
+        <ToolTitle {...props} />
+        {/* Over the name on hover or focus; always beside it on touch. The
+            veil lets clicks through, so the name stays a link. */}
+        <div className="bg-secondary/80 pointer-events-none absolute inset-0 flex items-center justify-center gap-2 rounded-lg opacity-0 backdrop-blur-[2px] transition-opacity group-hover/head:opacity-100 focus-within:opacity-100 *:pointer-events-auto pointer-coarse:static pointer-coarse:gap-1 pointer-coarse:bg-transparent pointer-coarse:opacity-100 pointer-coarse:backdrop-blur-none">
+          <PinAndRemove {...props} />
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-1">
-        <button
-          type="button"
-          onClick={onPin}
-          aria-pressed={pinned}
-          title="Marks this tool as your top pick: highlights its column and fills the Pinned top pick card."
-          className={cn(
-            iconPill,
-            pinned &&
-              "border-primary bg-primary text-primary-foreground hover:text-primary-foreground",
-          )}
-        >
-          <IconPin aria-hidden className="size-3.5 shrink-0" />
-          <span className={actLabel}>{pinned ? "Pinned" : "Pin"}</span>
-        </button>
-        <span className={iconPill}>
-          <IconArrowsExchange aria-hidden className="size-3.5 shrink-0" />
-          <span className={actLabel}>Swap</span>
-          <select
-            value={tool.slug}
-            onChange={(e) => onSwap(e.target.value)}
-            aria-label={`Swap ${tool.name} for another tool`}
-            className="absolute inset-0 cursor-pointer opacity-0"
-          >
-            {options.map((o) => (
-              <option
-                key={o.slug}
-                value={o.slug}
-                disabled={o.slug !== tool.slug && slugs.includes(o.slug)}
-              >
-                {o.name}
-              </option>
-            ))}
-          </select>
+        {swap("px-1.5", <span className={slideLabel}>Swap</span>)}
+        <span className="[&_button]:border-border [&_button:not([aria-pressed=true])]:bg-card [&_button]:size-7 [&_button]:border">
+          <BookmarkButton
+            targetType="tool"
+            targetId={tool.id}
+            returnTo={returnTo}
+            iconOnly
+            itemName={tool.name}
+          />
         </span>
-        <span className="[&_button]:size-7">{tool.save}</span>
-        {tool.visitHref ? (
+        {tool.visit ? (
           <a
-            href={tool.visitHref}
+            {...tool.visit}
             target="_blank"
-            rel="sponsored noopener"
+            aria-label={`Visit ${tool.name}`}
             className={cn(
-              iconPill,
-              "hover:bg-highlight hover:text-highlight-foreground hover:border-highlight",
+              smallPill,
+              "text-foreground hover:bg-highlight hover:text-highlight-foreground hover:border-highlight px-1.5",
             )}
           >
             <IconArrowUpRight aria-hidden className="size-3.5 shrink-0" />
-            <span className={actLabel}>Visit</span>
+            <span className={slideLabel}>Visit</span>
           </a>
         ) : null}
-        {onRemove ? (
-          <button
-            type="button"
-            onClick={onRemove}
-            aria-label={`Remove ${tool.name}`}
-            title="Remove tool"
-            className={cn(
-              iconPill,
-              "hover:border-destructive hover:text-destructive",
-            )}
-          >
-            <IconX aria-hidden className="size-3.5 shrink-0" />
-          </button>
-        ) : null}
+      </div>
+    </div>
+  );
+}
+
+/** A phone card's head: the same actions, all labelled and in reach. */
+function CardHead(props: HeadProps) {
+  const { tool, pinned, swap, returnTo } = props;
+  return (
+    <div
+      className={cn(
+        "flex flex-col gap-2 p-3",
+        pinned ? "bg-primary/5" : "bg-secondary",
+      )}
+    >
+      <div className="flex items-start gap-2">
+        <ToolTitle {...props} />
+        <div className="flex shrink-0 gap-1">
+          <PinAndRemove {...props} />
+        </div>
+      </div>
+      <div className="flex items-center justify-between gap-1">
+        {swap("gap-1 px-2", "Swap")}
+        <div className="flex items-center gap-1">
+          <span className="[&_button]:h-7 [&_button]:gap-1 [&_button]:rounded-full [&_button]:px-2 [&_button]:text-xs">
+            <BookmarkButton
+              targetType="tool"
+              targetId={tool.id}
+              returnTo={returnTo}
+            />
+          </span>
+          {tool.visit ? (
+            <a
+              {...tool.visit}
+              target="_blank"
+              aria-label={`Open ${tool.name}`}
+              className="bg-highlight text-highlight-foreground hover:bg-highlight-hover inline-flex h-7 items-center gap-1 rounded-full px-2.5 text-xs font-medium"
+            >
+              Open
+              <IconArrowUpRight aria-hidden className="size-3.5" />
+            </a>
+          ) : null}
+        </div>
       </div>
     </div>
   );

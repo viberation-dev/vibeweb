@@ -3,10 +3,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { JsonLd } from "@/components/features/seo/JsonLd";
+import { CompareRowIcon, CompareValue } from "@/components/features/tools/CompareCells";
 import { ToolIcon } from "@/components/features/tools/ToolIcon";
 import { buttonVariants } from "@/components/ui/button";
 import { Panel } from "@/components/ui/panel";
-import { compareRows } from "@/lib/compare";
+import { compareMatrix, groupRows } from "@/lib/compare";
 import {
   getOpenRouterModels,
   type OpenRouterModel,
@@ -20,7 +21,7 @@ import {
 } from "@/lib/model-facts";
 import { outboundRel, safeOutboundUrl } from "@/lib/outbound";
 import { getComparisonBySlug } from "@/lib/queries/comparisons";
-import type { Tool } from "@/lib/queries/tools";
+import { getToolTagsByIds, type Tool } from "@/lib/queries/tools";
 import {
   breadcrumbLd,
   plainSummary,
@@ -62,7 +63,15 @@ export default async function ComparePage({ params }: Props) {
     ids.flatMap((id) => (live?.get(id) ? [live.get(id)!] : []));
   const modelsA = pick(page.models_a);
   const modelsB = pick(page.models_b);
-  const rows = compareRows(a, b);
+  const tags = await getToolTagsByIds(supabase, [a.id, b.id]);
+  const groups = groupRows(
+    compareMatrix(
+      [a, b].map((t) => ({
+        ...t,
+        tag_slugs: (tags.get(t.id) ?? []).map((tag) => tag.slug),
+      })),
+    ),
+  );
   const updated = new Date(
     Math.max(Date.parse(page.updated_at), Date.parse(a.updated_at), Date.parse(b.updated_at)),
   );
@@ -103,38 +112,72 @@ export default async function ComparePage({ params }: Props) {
         <Verdict tool={b} text={page.pick_b} />
       </div>
 
-      <h2 className="font-heading mt-10 text-xl font-medium">Side by side</h2>
+      <div className="mt-10 flex flex-wrap items-center justify-between gap-2">
+        <h2 className="font-heading text-xl font-medium">Side by side</h2>
+        <Link
+          href={`/compare?tools=${a.slug},${b.slug}`}
+          rel="nofollow"
+          className="text-sm underline underline-offset-4"
+        >
+          Open in the workbench
+        </Link>
+      </div>
       {/* Columns wrap rather than scroll: a phone must see both sides at once. */}
-      <div className="mt-3 overflow-x-auto">
-        <table className="w-full text-left text-sm">
+      <div className="bg-card border-border mt-3 overflow-hidden rounded-2xl border">
+        <table className="w-full table-fixed border-collapse text-left text-sm">
           <thead>
-            <tr className="border-b">
-              <th scope="col" className="w-1/4 py-2 pr-4 font-normal">
-                <span className="sr-only">Fact</span>
+            <tr className="bg-secondary border-b">
+              <th scope="col" className="w-[28%] border-r p-3 align-bottom text-xs font-medium md:p-4">
+                <span className="text-muted-foreground tracking-wider uppercase">Criteria</span>
               </th>
-              <th scope="col" className="py-2 pr-4 font-heading font-semibold">
-                <Link href={`/tools/${a.slug}`} className="hover:underline">
-                  {a.name}
-                </Link>
-              </th>
-              <th scope="col" className="py-2 font-heading font-semibold">
-                <Link href={`/tools/${b.slug}`} className="hover:underline">
-                  {b.name}
-                </Link>
-              </th>
+              {[a, b].map((tool) => (
+                <th key={tool.id} scope="col" className="border-r p-3 last:border-r-0 md:p-4">
+                  <span className="flex items-center gap-2">
+                    <span className="bg-card text-primary flex size-9 shrink-0 items-center justify-center rounded-xl border has-[img]:bg-white max-md:hidden">
+                      <ToolIcon tool={tool} className="size-4.5" />
+                    </span>
+                    <Link
+                      href={`/tools/${tool.slug}`}
+                      className="font-heading text-base font-semibold hover:underline"
+                    >
+                      {tool.name}
+                    </Link>
+                  </span>
+                </th>
+              ))}
             </tr>
           </thead>
-          <tbody>
-            {rows.map((row) => (
-              <tr key={row.label} className="border-b last:border-b-0">
-                <th scope="row" className="text-muted-foreground py-2 pr-4 align-top font-normal">
-                  {row.label}
+          {groups.map((group) => (
+            <tbody key={group.id}>
+              <tr className="bg-primary/5 border-b">
+                <th
+                  colSpan={3}
+                  scope="colgroup"
+                  className="text-primary px-3 py-2 text-xs font-bold tracking-wider uppercase md:px-4"
+                >
+                  {group.title}
                 </th>
-                <td className="py-2 pr-4 align-top">{row.a}</td>
-                <td className="py-2 align-top">{row.b}</td>
               </tr>
-            ))}
-          </tbody>
+              {group.rows.map(({ label, values }) => (
+                <tr key={label} className="border-b in-[tbody:last-child]:last:border-b-0">
+                  <th
+                    scope="row"
+                    className="text-muted-foreground border-r px-3 py-3 text-xs font-medium md:px-4"
+                  >
+                    <span className="flex items-center gap-1.5">
+                      <CompareRowIcon label={label} className="max-md:hidden" />
+                      {label}
+                    </span>
+                  </th>
+                  {[a, b].map((tool, i) => (
+                    <td key={tool.id} className="border-r px-3 py-3 last:border-r-0 md:px-4">
+                      <CompareValue label={label} value={values[i]} />
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          ))}
         </table>
       </div>
 

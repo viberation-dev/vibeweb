@@ -52,9 +52,17 @@ export async function getToolStars(
   tool: Pick<Tool, "github_repo" | "skills_sh_source" | "outbound_url">,
 ): Promise<string | null> {
   const repo = toolRepo(tool);
-  const facts = repo ? await getRepoFacts(repo.owner, repo.repo) : null;
-  return facts ? formatCount(facts.stars) : null;
+  const stars = repo ? await cachedStars(repo.owner, repo.repo) : null;
+  return stars === null ? null : formatCount(stars);
 }
+
+/** Remembers a miss too, for the reason cachedCardFacts below gives. */
+const cachedStars = unstable_cache(
+  async (owner: string, repo: string) =>
+    (await getRepoFacts(owner, repo))?.stars ?? null,
+  ["tool-stars"],
+  { revalidate: 15 * 60 },
+);
 
 /*
  * Every card's facts for a set of rows, cached as one entry (VIB-180).

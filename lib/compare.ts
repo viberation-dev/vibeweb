@@ -4,13 +4,17 @@
 import { toKeyFacts } from "./key-facts.ts";
 import { ROLE_LEVELS } from "./role-level.ts";
 import { toolCategoryLabel } from "./tool-categories.ts";
-import { hasFreeTier } from "./tool-facts.ts";
+import { hasFreeTier, isOpenSource } from "./tool-facts.ts";
 import { platformSummary } from "./tool-platforms.ts";
 import type { Tool } from "./queries/tools.ts";
 
-export type CompareRow = { label: string; a: string; b: string };
-
-type ToolFacts = Pick<Tool, "category" | "pricing_tier" | "platform" | "best_for" | "key_facts">;
+type ToolFacts = Pick<
+  Tool,
+  "category" | "pricing_tier" | "platform" | "best_for" | "key_facts"
+> & {
+  /** Needed for the "Open source" row; leave it out and the row is too. */
+  tag_slugs?: string[];
+};
 
 function fixedFacts(tool: ToolFacts): Map<string, string> {
   const level = ROLE_LEVELS.find((l) => l.value === tool.best_for)?.label;
@@ -20,6 +24,10 @@ function fixedFacts(tool: ToolFacts): Map<string, string> {
     ["Free tier", tool.pricing_tier ? (hasFreeTier(tool.pricing_tier) ? "Yes" : "No") : undefined],
     ["Platform", platformSummary(tool.platform) || undefined],
     ["Best for", level],
+    [
+      "Open source",
+      tool.tag_slugs && (isOpenSource(tool.pricing_tier, tool.tag_slugs) ? "Yes" : "No"),
+    ],
   ];
   return new Map(rows.filter((r): r is [string, string] => Boolean(r[1])));
 }
@@ -27,9 +35,12 @@ function fixedFacts(tool: ToolFacts): Map<string, string> {
 /** The most tools the directory's compare dock puts side by side. */
 export const COMPARE_MAX = 4;
 
+/** What a tool with no value for a row says, rather than a guess. */
+export const NOT_STATED = "Not stated";
+
 export type MatrixRow = { label: string; values: string[] };
 
-const FIXED_LABELS = ["Category", "Pricing", "Free tier", "Platform", "Best for"];
+const FIXED_LABELS = ["Category", "Pricing", "Free tier", "Platform", "Best for", "Open source"];
 
 /**
  * The side-by-side table for any number of tools: a curated "A vs B" page
@@ -52,7 +63,7 @@ export function compareMatrix(tools: ToolFacts[]): MatrixRow[] {
   const row = (label: string, maps: Map<string, string>[]): MatrixRow[] => {
     const values = maps.map((m) => m.get(label));
     return values.some(Boolean)
-      ? [{ label, values: values.map((v) => v ?? "Not stated") }]
+      ? [{ label, values: values.map((v) => v ?? NOT_STATED) }]
       : [];
   };
 
@@ -62,38 +73,70 @@ export function compareMatrix(tools: ToolFacts[]): MatrixRow[] {
   ];
 }
 
-/** Two tools as `a` and `b`, for the curated comparison page. */
-export function compareRows(a: ToolFacts, b: ToolFacts): CompareRow[] {
-  return compareMatrix([a, b]).map(({ label, values: [left, right] }) => ({
-    label,
-    a: left,
-    b: right,
-  }));
-}
-
 export type MatrixGroup = { id: string; title: string; rows: MatrixRow[] };
 
-const OVERVIEW_LABELS = ["Category", "Platform", "Best for"];
-const PRICING_LABELS = ["Pricing", "Free tier", "Open source"];
-/** An editorial fact about money: "Free plan", "Paid plans from", "Trial". */
+/**
+ * The comparison's row groups and the order rows take inside them (2026-12
+ * refined design). Key facts are free-form labels, so these are the common
+ * ones; anything unlisted lands in Capabilities, or in Pricing when it reads
+ * like money.
+ */
+const GROUPS = [
+  {
+    id: "pricing",
+    title: "Pricing & licensing",
+    labels: [
+      "Pricing", "Free tier", "Free plan", "Free trial", "Trial", "Paid plans from",
+      "Paid plans", "Price", "Cost", "Costs", "Your own API key",
+    ],
+  },
+  {
+    id: "capabilities",
+    title: "Capabilities & output",
+    labels: [
+      "Category", "What it is", "What it does", "Builds", "Makes", "Models",
+      "Code it writes", "Own your code", "Exports", "Backend", "Databases",
+      "Hosting", "Hosts", "Custom domains",
+    ],
+  },
+  {
+    id: "dx",
+    title: "Developer experience",
+    labels: [
+      "Platform", "Runs on", "Install", "Needs", "Setup", "Do you need to code?",
+      "Works in", "Works with", "Built on", "Local models", "Add it with",
+      "Sign-in", "Deploy from", "Frameworks",
+    ],
+  },
+  {
+    id: "fit",
+    title: "Background & fit",
+    labels: [
+      "Open source", "Weights", "Made by", "Best for", "Good for", "Use it when",
+      "Where your data goes", "Status", "Watch out", "Worth knowing",
+    ],
+  },
+];
+/** An unlisted fact about money, such as "Seat price". */
 const PRICE_WORDS = /pric|plan|free|cost|credit|trial|seat|\$/i;
 
-/**
- * The comparison workbench's row groups (2026-12 redesign): what the tool
- * is, what it costs, then every other editorial fact. A group with no rows
- * is dropped.
- */
+function groupOf(label: string): string {
+  const listed = GROUPS.find((g) => g.labels.includes(label));
+  return listed?.id ?? (PRICE_WORDS.test(label) ? "pricing" : "capabilities");
+}
+
+/** Rows sorted into the groups above. A group with no rows is dropped. */
 export function groupRows(rows: MatrixRow[]): MatrixGroup[] {
-  const take = (test: (label: string) => boolean) =>
-    rows.filter((r) => test(r.label));
-  const overview = take((l) => OVERVIEW_LABELS.includes(l));
-  const pricing = take(
-    (l) => PRICING_LABELS.includes(l) || (!OVERVIEW_LABELS.includes(l) && PRICE_WORDS.test(l)),
-  );
-  const details = rows.filter((r) => !overview.includes(r) && !pricing.includes(r));
-  return [
-    { id: "overview", title: "Overview", rows: overview },
-    { id: "pricing", title: "Pricing & licensing", rows: pricing },
-    { id: "details", title: "Details", rows: details },
-  ].filter((g) => g.rows.length > 0);
+  return GROUPS.map(({ id, title, labels }) => {
+    // Unlisted rows follow the listed ones, in the order they came.
+    const rank = (r: MatrixRow) =>
+      labels.includes(r.label) ? labels.indexOf(r.label) : labels.length;
+    return {
+      id,
+      title,
+      rows: rows
+        .filter((r) => groupOf(r.label) === id)
+        .sort((a, b) => rank(a) - rank(b)),
+    };
+  }).filter((g) => g.rows.length > 0);
 }

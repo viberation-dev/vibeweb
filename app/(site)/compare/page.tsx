@@ -1,21 +1,19 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { BookmarkButton } from "@/components/features/bookmarks/BookmarkButton";
 import { BookmarksProvider } from "@/components/features/bookmarks/BookmarksProvider";
 import { ResourceCard } from "@/components/features/resource/ResourceCard";
 import { CompareWorkbench } from "@/components/features/tools/CompareWorkbench";
 import { ToolIcon } from "@/components/features/tools/ToolIcon";
 import { COMPARE_MAX, compareMatrix, groupRows } from "@/lib/compare";
 import { createClient } from "@/lib/integrations/supabase/server";
-import { safeOutboundUrl } from "@/lib/outbound";
+import { outboundRel, safeOutboundUrl } from "@/lib/outbound";
 import { listPublishedComparisons } from "@/lib/queries/comparisons";
 import {
   getToolTagsByIds,
   getToolsBySlugs,
   listToolOptions,
 } from "@/lib/queries/tools";
-import { isOpenSource } from "@/lib/tool-facts";
 
 /** The published comparison whose tools fill the matrix when none are named. */
 const STARTER = "cursor-vs-devin-desktop";
@@ -71,28 +69,18 @@ export default async function CompareIndexPage({ searchParams }: Props) {
     picked = inOrder(pair, await getToolsBySlugs(supabase, pair));
   }
   const workbench = picked.length >= 2;
-  const tags = workbench
-    ? await getToolTagsByIds(
-        supabase,
-        picked.map((t) => t.id),
-      )
-    : new Map();
-
-  const groups = groupRows([
-    ...compareMatrix(picked),
-    {
-      label: "Open source",
-      values: picked.map((t) =>
-        isOpenSource(
-          t.pricing_tier,
-          (tags.get(t.id) ?? []).map((tag: { slug: string }) => tag.slug),
-        )
-          ? "Yes"
-          : "No",
-      ),
-    },
-  ]);
-  const returnTo = `/compare?tools=${picked.map((t) => t.slug).join(",")}`;
+  const tags = await getToolTagsByIds(
+    supabase,
+    workbench ? picked.map((t) => t.id) : [],
+  );
+  const groups = groupRows(
+    compareMatrix(
+      picked.map((t) => ({
+        ...t,
+        tag_slugs: (tags.get(t.id) ?? []).map((tag) => tag.slug),
+      })),
+    ),
+  );
 
   return (
     <main className="mx-auto w-full max-w-7xl p-6 md:py-8">
@@ -103,25 +91,30 @@ export default async function CompareIndexPage({ searchParams }: Props) {
             groups={groups}
             options={options}
             tools={picked.map((t) => ({
+              id: t.id,
               slug: t.slug,
               name: t.name,
               tagline: t.tagline,
               icon: <ToolIcon tool={t} className="size-4.5" />,
-              save: (
-                <BookmarkButton
-                  targetType="tool"
-                  targetId={t.id}
-                  returnTo={returnTo}
-                  iconOnly
-                  itemName={t.name}
-                />
-              ),
               // Through /go, never straight out (§06): the click is logged first.
-              visitHref: safeOutboundUrl(t.outbound_url)
-                ? `/go/${t.slug}`
+              visit: safeOutboundUrl(t.outbound_url)
+                ? { href: `/go/${t.slug}`, rel: outboundRel(t.is_affiliate) }
                 : null,
             }))}
           />
+          {picked.some((t) => t.is_affiliate) ? (
+            <p className="text-muted-foreground mt-3 max-w-2xl text-xs">
+              We may earn a commission if you sign up through some of these
+              links, at no extra cost to you.{" "}
+              <Link
+                className="underline underline-offset-4"
+                href="/terms#affiliate-disclosure"
+              >
+                How this works
+              </Link>
+              .
+            </p>
+          ) : null}
         </BookmarksProvider>
       ) : null}
 

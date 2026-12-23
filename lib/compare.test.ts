@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { compareMatrix, compareRows, groupRows } from "./compare.ts";
+import { compareMatrix, groupRows } from "./compare.ts";
 
 const cursor = {
   category: "ides" as const,
@@ -26,7 +26,7 @@ const devin = {
 };
 
 test("fixed rows first, then key facts in first-seen order", () => {
-  const labels = compareRows(cursor, devin).map((r) => r.label);
+  const labels = compareMatrix([cursor, devin]).map((r) => r.label);
   assert.deepEqual(labels, [
     "Category",
     "Pricing",
@@ -40,22 +40,22 @@ test("fixed rows first, then key facts in first-seen order", () => {
 });
 
 test("a side without a value says so instead of guessing", () => {
-  const rows = new Map(compareRows(cursor, devin).map((r) => [r.label, r]));
-  assert.equal(rows.get("Pricing")?.b, "Not stated");
-  assert.equal(rows.get("Local models")?.b, "Not stated");
-  assert.equal(rows.get("Agent")?.a, "Not stated");
-  assert.equal(rows.get("Paid plans from")?.b, "$20 a month (Pro)");
+  const rows = new Map(compareMatrix([cursor, devin]).map((r) => [r.label, r]));
+  assert.equal(rows.get("Pricing")?.values[1], "Not stated");
+  assert.equal(rows.get("Local models")?.values[1], "Not stated");
+  assert.equal(rows.get("Agent")?.values[0], "Not stated");
+  assert.equal(rows.get("Paid plans from")?.values[1], "$20 a month (Pro)");
 });
 
 test("a key fact reusing a fixed label never prints twice", () => {
-  const pricing = compareRows(cursor, devin).filter((r) => r.label === "Pricing");
+  const pricing = compareMatrix([cursor, devin]).filter((r) => r.label === "Pricing");
   assert.equal(pricing.length, 1);
-  assert.equal(pricing[0].a, "Freemium");
+  assert.equal(pricing[0].values[0], "Freemium");
 });
 
 test("a row neither side states is left out", () => {
   const bare = { ...devin, key_facts: [] };
-  const labels = compareRows(bare, bare).map((r) => r.label);
+  const labels = compareMatrix([bare, bare]).map((r) => r.label);
   assert.deepEqual(labels, ["Category"]);
 });
 
@@ -67,19 +67,24 @@ test("compareMatrix takes more than two tools", () => {
   assert.deepEqual(agent?.values, ["Not stated", "Devin Local", "Not stated"]);
 });
 
-test("groupRows sorts rows into overview, pricing and details", () => {
-  const groups = groupRows([
-    { label: "Category", values: ["IDEs"] },
-    { label: "Pricing", values: ["Freemium"] },
-    { label: "Paid plans from", values: ["$20"] },
-    { label: "Agent", values: ["Devin"] },
-  ]);
+test("the open source row needs tags, and reads the tier as well", () => {
+  const open = { ...cursor, tag_slugs: ["open-source"] };
+  const closed = { ...devin, tag_slugs: [] };
+  const row = compareMatrix([open, closed]).find((r) => r.label === "Open source");
+  assert.deepEqual(row?.values, ["Yes", "No"]);
+});
+
+test("groupRows orders listed rows and finds a home for unlisted ones", () => {
+  const row = (label: string) => ({ label, values: ["x"] });
+  const groups = groupRows(
+    ["Category", "Agent", "Best for", "Free tier", "Seat price", "Pricing", "Open source"].map(row),
+  );
   assert.deepEqual(
     groups.map((g) => [g.id, g.rows.map((r) => r.label)]),
     [
-      ["overview", ["Category"]],
-      ["pricing", ["Pricing", "Paid plans from"]],
-      ["details", ["Agent"]],
+      ["pricing", ["Pricing", "Free tier", "Seat price"]],
+      ["capabilities", ["Category", "Agent"]],
+      ["fit", ["Open source", "Best for"]],
     ],
   );
 });

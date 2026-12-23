@@ -62,10 +62,13 @@ export function SiteHeader({
   }, []);
 
   return (
-    /* Sticky at a fixed h-14: the sidebar rail docks under it at top-14 (VIB-174). */
-    <div className="bg-background sticky top-0 z-50 flex h-14 items-center gap-4 border-b px-6">
+    /* Sticky at a fixed h-14: the sidebar rail docks under it at top-14 (VIB-174).
+       Below sm the row only fits a phone with tighter spacing, the mark in
+       place of the wordmark, and no role badge or bell. */
+    <div className="bg-background sticky top-0 z-50 flex h-14 items-center gap-4 border-b px-6 max-sm:gap-3 max-sm:px-4">
       <Link href="/" aria-label="Viberation — home" className="shrink-0">
-        <Logo className="h-5" />
+        <Logo className="h-5 max-sm:hidden" />
+        <Logo variant="mark" className="h-5 sm:hidden" />
       </Link>
 
       {/*
@@ -132,11 +135,12 @@ export function SiteHeader({
       */}
       <TextSize className="hidden shrink-0 sm:inline-flex [body:has([data-own-text-size])_&]:hidden" />
 
+      {/* Hidden on phones: the avatar menu names the role and links to /admin. */}
       {staffLabel && (
         <Badge
           variant="highlight"
           render={<Link href="/admin" title="Staff dashboard" />}
-          className="shrink-0"
+          className="shrink-0 max-sm:hidden"
         >
           <IconShieldCheck aria-hidden data-icon="inline-start" />
           {staffLabel}
@@ -156,7 +160,7 @@ export function SiteHeader({
         same treatment the sidebar's Later group gets: it signals direction
         without being a control that lies about working.
       */}
-      <IconBell aria-hidden className="text-muted-foreground/40 size-4" />
+      <IconBell aria-hidden className="text-muted-foreground/40 size-4 max-sm:hidden" />
 
       {/*
         The avatar is a menu, not a link. It was a bare link to /account,

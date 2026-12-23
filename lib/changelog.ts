@@ -55,6 +55,12 @@ export const CHANGELOG_KIND_LABELS: Record<ChangelogKind, string> = {
  */
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    date: "2026-12-24",
+    kind: "fixed",
+    title: "The header fits on small phones",
+    body: "Signed-in pages could scroll sideways on a narrow phone. The header now fits, and the search box has room to type in.",
+  },
+  {
     date: "2026-12-23",
     kind: "improved",
     title: "Guides that are easier to find your way around",

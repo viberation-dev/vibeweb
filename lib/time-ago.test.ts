@@ -9,7 +9,8 @@ test("picks the largest whole unit", () => {
   assert.equal(timeAgo("2026-12-23T11:59:30Z", now), "just now");
   assert.match(timeAgo("2026-12-23T11:50:00Z", now), /^10\s?m/);
   assert.match(timeAgo("2026-12-23T10:00:00Z", now), /^2\s?h/);
-  assert.equal(timeAgo("2026-12-22T11:00:00Z", now), "yesterday");
+  // 47 hours is one whole day, but two calendar days back: not "yesterday".
+  assert.match(timeAgo("2026-12-21T13:00:00Z", now), /^1\s?d/);
   assert.match(timeAgo("2026-12-03T12:00:00Z", now), /^20/);
 });
 

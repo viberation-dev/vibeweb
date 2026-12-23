@@ -1,4 +1,4 @@
-const format = new Intl.RelativeTimeFormat("en-GB", { numeric: "auto", style: "narrow" });
+const format = new Intl.RelativeTimeFormat("en-GB", { numeric: "always", style: "narrow" });
 
 const UNITS = [
   ["year", 365 * 86_400],
@@ -8,7 +8,7 @@ const UNITS = [
   ["minute", 60],
 ] as const;
 
-/** "10m ago", "2h ago", "yesterday". Under a minute, or in the future: "just now". */
+/** "10 min ago", "2 hr ago", "1 day ago". Counts elapsed time, so never "yesterday". Under a minute, or in the future: "just now". */
 export function timeAgo(iso: string, now: Date = new Date()): string {
   const seconds = (now.getTime() - new Date(iso).getTime()) / 1000;
   for (const [unit, size] of UNITS) {

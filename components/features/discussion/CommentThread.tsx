@@ -42,88 +42,66 @@ export function CommentThread({
   card?: boolean;
 }) {
   const total = countCommentNodes(comments);
-  const empty = "Nothing here yet. If something worked or did not, say so.";
+  const empty = card
+    ? "Nothing here yet. If something worked or did not, say so."
+    : "Nothing here yet. If something in this piece worked, or did not, say so.";
+  const placeholder = card
+    ? "Ask a question or share what worked on this step..."
+    : "Ask a question or share what worked...";
   const signIn = `/login?redirectTo=${encodeURIComponent(returnTo)}`;
 
   return (
     <section
       id="comments"
-      className={cn("scroll-mt-24", card ? "bg-card rounded-xl border p-6" : "article-measure mt-14")}
+      className={cn("scroll-mt-24", card ? "bg-card rounded-xl border p-6" : "border-t pt-4")}
     >
-      {card ? (
-        <>
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="font-heading text-lg font-bold">Comments</h2>
-            <span className="text-muted-foreground text-xs tabular-nums">
-              {total} {total === 1 ? "comment" : "comments"}
-            </span>
+      <div className="flex items-center justify-between gap-2">
+        <h2 className={cn("font-heading", card ? "text-lg font-bold" : "text-[22px] leading-7 font-semibold tracking-tight")}>
+          Comments
+        </h2>
+        <span className={cn("text-muted-foreground tabular-nums", card ? "text-xs" : "font-mono text-[11px]")}>
+          {total} {total === 1 ? "comment" : "comments"}
+        </span>
+      </div>
+      <div className={card ? "mt-4" : "mt-3"}>
+        {signedIn ? (
+          <CommentForm
+            target={target}
+            returnTo={returnTo}
+            placeholder={placeholder}
+            note={card ? <span className="text-muted-foreground text-[13px]">{empty}</span> : undefined}
+          />
+        ) : (
+          /* Signed out: the same box, leading to sign-in rather than posting. */
+          <div className="grid gap-2.5">
+            <Link
+              href={signIn}
+              className={cn(
+                "border-border text-muted-foreground hover:border-primary block min-h-20 border p-3.5 text-sm",
+                card ? "bg-muted/50 dark:bg-muted rounded-lg" : "bg-card rounded-xl",
+              )}
+            >
+              {placeholder}
+            </Link>
+            <div className={cn("flex items-center gap-3", card && "justify-between")}>
+              {card ? (
+                <span className="text-muted-foreground text-[13px]">
+                  {total === 0 ? empty : "Sign in to join the discussion."}
+                </span>
+              ) : null}
+              <Link href={signIn} className={cn(buttonVariants({ size: "sm" }), "shrink-0 rounded-full", !card && "h-8 px-4")}>
+                <IconSend aria-hidden />
+                Sign in to comment
+              </Link>
+            </div>
           </div>
-          <div className="mt-4">
-            {signedIn ? (
-              <CommentForm
-                target={target}
-                returnTo={returnTo}
-                placeholder="Ask a question or share what worked on this step..."
-                note={<span className="text-muted-foreground text-[13px]">{empty}</span>}
-              />
-            ) : (
-              /* Signed out: the same box, leading to sign-in rather than posting. */
-              <div className="grid gap-2.5">
-                <Link
-                  href={signIn}
-                  className="border-border bg-muted/50 dark:bg-muted text-muted-foreground hover:border-primary block min-h-20 rounded-lg border p-3.5 text-sm"
-                >
-                  Ask a question or share what worked on this step...
-                </Link>
-                <div className="flex items-center justify-between gap-3">
-                  <span className="text-muted-foreground text-[13px]">
-                    {total === 0 ? empty : "Sign in to join the discussion."}
-                  </span>
-                  <Link href={signIn} className={cn(buttonVariants({ size: "sm" }), "shrink-0 rounded-full")}>
-                    <IconSend aria-hidden />
-                    Sign in to comment
-                  </Link>
-                </div>
-              </div>
-            )}
-          </div>
-        </>
-      ) : (
-      <>
-      <h2
-        className={cn(
-          "font-heading font-bold",
-          card ? "text-lg" : "border-border border-t pt-8 text-2xl",
         )}
-      >
-        {total === 0 ? "Comments" : `Comments (${total})`}
-      </h2>
-
-      {signedIn ? (
-        <div className="mt-5">
-          <CommentForm target={target} returnTo={returnTo} />
-        </div>
-      ) : (
-        <p className="text-muted-foreground mt-3">
-          <Link
-            href={`/login?redirectTo=${encodeURIComponent(returnTo)}`}
-            className="text-primary font-semibold hover:underline"
-          >
-            Sign in
-          </Link>{" "}
-          to join the discussion.
-        </p>
-      )}
-
-      </>
-      )}
+      </div>
 
       {comments.length === 0 ? (
-        card ? null : <p className="text-muted-foreground mt-8">
-          Nothing here yet. If something in this piece worked, or did not, say so.
-        </p>
+        card ? null : <p className="text-muted-foreground mt-3 text-[13px]">{empty}</p>
       ) : (
-        <ol className="mt-8">
+        <ol className={card ? "mt-8" : "mt-4"}>
           {comments.map((comment) => (
             <li key={comment.id} className="border-border border-t py-5">
               <Comment

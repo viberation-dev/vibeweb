@@ -5,33 +5,37 @@ import { after } from "next/server";
 
 import { BookmarkButton } from "@/components/features/bookmarks/BookmarkButton";
 import { AppreciateButton } from "@/components/features/discussion/AppreciateButton";
-import { ArticleDock } from "@/components/features/discussion/ArticleDock";
 import { CommentThread } from "@/components/features/discussion/CommentThread";
-import { ArticleBody } from "@/components/features/resource/ArticleBody";
+import { ArticleBody, Prose } from "@/components/features/resource/ArticleBody";
 import { Breadcrumb } from "@/components/features/resource/Breadcrumb";
 import { ArticleFooter } from "@/components/features/resource/ArticleFooter";
-import { ArticleHeader } from "@/components/features/resource/ArticleHeader";
-import { ArticleShell } from "@/components/features/resource/ArticleShell";
-import { Badge } from "@/components/ui/badge";
+import { ArticleBadge, ArticleHeader } from "@/components/features/resource/ArticleHeader";
+import { ArticleContents, ArticleShell } from "@/components/features/resource/ArticleShell";
+import { CopyLinkButton } from "@/components/features/resource/CopyLinkButton";
+import { RelatedGuides, type RelatedItem } from "@/components/features/resource/RelatedGuides";
 import { JsonLd } from "@/components/features/seo/JsonLd";
+import { includedMedia, layoutArticle, linkKind, type ArticleLink } from "@/lib/article-layout";
 import { articleOutline } from "@/lib/article-outline";
 import { person } from "@/lib/byline";
-import { readingTimeLabel } from "@/lib/reading-time";
+import { readingMinutes, readingTimeLabel } from "@/lib/reading-time";
 import { breadcrumbLd, plainSummary } from "@/lib/structured-data";
 import { createClient } from "@/lib/integrations/supabase/server";
 import { siteUrl } from "@/lib/site-url";
-import { contentPillarLabel, contentTypeLabel, learnHref } from "@/lib/learn";
+import { contentPillarLabel, contentTypeLabel, learnHref, LEARN_TYPE_VALUES } from "@/lib/learn";
 import { countCommentNodes } from "@/lib/comment-tree";
 import { getAppreciationState } from "@/lib/queries/appreciations";
 import { isBookmarked } from "@/lib/queries/bookmarks";
 import { listComments } from "@/lib/queries/comments";
 import {
   getContentBySlug,
+  getContentBySlugs,
   getContentTags,
   incrementContentViews,
+  listContentCached,
+  type Content,
 } from "@/lib/queries/content";
 import { recordVisit } from "@/lib/queries/history";
-import { cn } from "@/lib/utils";
+import { ROLE_LEVELS } from "@/lib/role-level";
 import { toGuideBlocks } from "@/lib/validation/guide";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -84,7 +88,12 @@ export default async function ContentPage({ params }: Props) {
    */
   const target = { targetType: "content", targetId: item.id } as const;
 
-  const [tags, bookmarked, appreciation, comments] = await Promise.all([
+  const blocks = toGuideBlocks(item.blocks);
+  const outline = blocks ? articleOutline(blocks) : [];
+  const layout = layoutArticle(blocks ?? [], outline);
+  const included = includedMedia(layout.sections);
+
+  const [tags, bookmarked, appreciation, comments, related] = await Promise.all([
     getContentTags(supabase, item.id),
     auth.user
       ? isBookmarked(supabase, auth.user.id, target)
@@ -97,6 +106,7 @@ export default async function ContentPage({ params }: Props) {
      */
     getAppreciationState(supabase, target, auth.user?.id),
     listComments(supabase, target, auth.user?.id),
+    relatedItems(supabase, item, layout.related),
   ]);
 
   const commentCount = countCommentNodes(comments);
@@ -113,7 +123,6 @@ export default async function ContentPage({ params }: Props) {
    * "most read by people who happened to be logged in".
    */
   const userId = auth.user?.id;
-  const blocks = toGuideBlocks(item.blocks);
   after(async () => {
     await incrementContentViews(supabase, item.slug);
     if (userId) {
@@ -124,11 +133,12 @@ export default async function ContentPage({ params }: Props) {
     }
   });
 
-  const outline = articleOutline(item.blocks);
-  const url = `${siteUrl}/learn/${item.slug}`;
+  const returnTo = `/learn/${item.slug}`;
+  const url = `${siteUrl}${returnTo}`;
+  const level = ROLE_LEVELS.find(({ value }) => value === item.role_level);
 
   return (
-    <ArticleShell outline={outline}>
+    <ArticleShell outline={outline} included={included}>
       <JsonLd
         data={[
           {
@@ -147,19 +157,20 @@ export default async function ContentPage({ params }: Props) {
         ]}
       />
 
-      <Breadcrumb
-        items={[
-          { label: "Home", href: "/" },
-          { label: "Learn", href: "/learn" },
-          {
-            label: contentTypeLabel(item.type),
-            href: learnHref({ type: item.type }),
-          },
-          { label: item.title },
-        ]}
-      />
-
       <ArticleHeader
+        breadcrumb={
+          <Breadcrumb
+            items={[
+              { label: "Home", href: "/" },
+              { label: "Learn", href: "/learn" },
+              {
+                label: contentTypeLabel(item.type),
+                href: learnHref({ type: item.type }),
+              },
+              { label: item.title },
+            ]}
+          />
+        }
         kicker={
           item.pillar ? contentPillarLabel(item.pillar) : contentTypeLabel(item.type)
         }
@@ -183,90 +194,106 @@ export default async function ContentPage({ params }: Props) {
         badges={
           <>
             <Link href={learnHref({ type: item.type })}>
-              <Badge variant="secondary" size="lg">
-                {contentTypeLabel(item.type)}
-              </Badge>
+              <ArticleBadge>{contentTypeLabel(item.type)}</ArticleBadge>
             </Link>
-            {item.role_level ? (
-              <Link href={learnHref({ level: item.role_level })}>
-                <Badge variant="outline" size="lg">
-                  {item.role_level}
-                </Badge>
+            {level ? (
+              <Link href={learnHref({ level: level.value })}>
+                <ArticleBadge tinted>{level.label}</ArticleBadge>
               </Link>
             ) : null}
             {/* Only role_guide rows carry an audience; it is null on everything else. */}
-            {item.audience ? <Badge variant="outline" size="lg">{item.audience}</Badge> : null}
+            {item.audience ? <ArticleBadge>{item.audience}</ArticleBadge> : null}
+          </>
+        }
+        actions={
+          <>
+            <BookmarkButton
+              targetType="content"
+              targetId={item.id}
+              bookmarked={bookmarked}
+              returnTo={returnTo}
+              pillLabel={`Save ${contentTypeLabel(item.type).toLowerCase()}`}
+            />
+            <CopyLinkButton url={url} />
           </>
         }
       />
 
+      <ArticleContents outline={outline} included={included} />
+
       {blocks ? (
-        <ArticleBody blocks={blocks} outline={outline} className="mt-10" />
+        <ArticleBody sections={layout.sections} ids={layout.ids} />
       ) : item.body ? (
-        /*
-         * ponytail: bodies render as preformatted text, not Markdown — no
-         * parser, no sanitiser, no new dependency, and nothing an author can
-         * type becomes HTML. Structured guides (VIB-192) take the branch
-         * above instead; this is still how every prose row renders.
-         *
-         * pre-wrap, not pre-line: pre-line collapses runs of spaces, which
-         * is exactly what a cheatsheet uses to line its columns up. And
-         * columns only line up in a fixed-width font, so cheatsheets get one.
-         *
-         * A cheatsheet opts out of the reader's text size as well: its
-         * columns are laid out in characters, and scaling it up is how a
-         * lined-up table becomes a wrapped one.
-         */
-        <div
-          className={cn(
-            "mt-10 whitespace-pre-wrap",
-            item.type === "cheatsheet"
-              ? "max-w-[68ch] font-mono text-sm leading-6"
-              : "reading",
-          )}
-        >
-          {item.body}
-        </div>
+        item.type === "cheatsheet" ? (
+          /*
+           * Preformatted: a cheatsheet lines its columns up with runs of
+           * spaces, which only works unwrapped in a fixed-width font. It keeps
+           * its own size too, since scaling it is how columns start to wrap.
+           */
+          <div className="bg-card overflow-x-auto rounded-xl border p-4 font-mono text-[13px] leading-6 whitespace-pre-wrap">
+            {item.body}
+          </div>
+        ) : (
+          // Plain text, not Markdown: nothing an author types becomes HTML.
+          <Prose body={item.body} lead />
+        )
       ) : null}
+
+      <RelatedGuides items={related} />
 
       <ArticleFooter
         url={url}
         title={item.title}
         tags={tags}
         action={
-          <>
-            <AppreciateButton
-              target={target}
-              count={appreciation.count}
-              mine={appreciation.mine}
-              returnTo={`/learn/${item.slug}`}
-            />
-            <BookmarkButton
-              targetType="content"
-              targetId={item.id}
-              bookmarked={bookmarked}
-              returnTo={`/learn/${item.slug}`}
-            />
-          </>
+          <AppreciateButton
+            target={target}
+            count={appreciation.count}
+            mine={appreciation.mine}
+            returnTo={returnTo}
+          />
         }
       />
 
       <CommentThread
         target={target}
-        returnTo={`/learn/${item.slug}`}
+        returnTo={returnTo}
         comments={comments}
         signedIn={Boolean(auth.user)}
       />
-
-      <ArticleDock
-        target={target}
-        returnTo={`/learn/${item.slug}`}
-        appreciations={appreciation.count}
-        appreciated={appreciation.mine}
-        commentCount={commentCount}
-        url={url}
-        title={item.title}
-      />
     </ArticleShell>
   );
+}
+
+/**
+ * What to read next.
+ *
+ * The links a guide ends on are its author's own picks, so they win; each one
+ * that points at a guide gets that guide's pillar and reading time. A piece
+ * that ends without any gets the newest from its own pillar.
+ */
+async function relatedItems(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  item: Content,
+  links: ArticleLink[],
+): Promise<RelatedItem[]> {
+  const meta = (row: Content) =>
+    `${row.pillar ? contentPillarLabel(row.pillar) : contentTypeLabel(row.type)} · ${readingMinutes(row.body, row.blocks)} min`;
+
+  if (links.length) {
+    const slugOf = (href: string) => href.match(/^\/learn\/([^/?#]+)/)?.[1];
+    const rows = await getContentBySlugs(supabase, links.flatMap(({ href }) => slugOf(href) ?? []));
+    return links.map(({ label, href }) => {
+      const row = rows.find(({ slug }) => slug === slugOf(href));
+      return { title: label, href, meta: row ? meta(row) : linkKind(href) };
+    });
+  }
+
+  const { items } = await listContentCached(
+    item.pillar ? { types: LEARN_TYPE_VALUES, pillar: item.pillar } : { types: [item.type] },
+  );
+  return items
+    .filter(({ slug }) => slug !== item.slug)
+    .slice(0, 3)
+    .map((row) => ({ title: row.title, href: `/learn/${row.slug}`, meta: meta(row) }));
 }

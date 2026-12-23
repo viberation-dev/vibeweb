@@ -1,19 +1,16 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { ShareChips } from "@/components/features/resource/ShareChips";
+import { CopyLinkButton } from "@/components/features/resource/CopyLinkButton";
+import { pillClass } from "@/components/features/resource/pill";
+import { ShareMenu } from "@/components/features/resource/ShareMenu";
 import { SITE_BYLINE } from "@/lib/byline";
 
 /**
- * Everything below the body of a long-form page (VIB-198).
+ * Below the body of a long-form page: appreciate, share, tags, who wrote it.
  *
- * Share row, tags, save, and who wrote it — the same four in the same order
- * on /learn, /blog and /docs, because a reader who finishes a piece on one
- * of them should not have to re-learn where the share buttons went.
- *
- * The canonical URL comes from the page, not from `window.location`, so a
- * link shared out of a page reached with a `?ref=` query is still the clean
- * address of the piece.
+ * The same order on /learn and /blog. The URL comes from the page, not from
+ * `window.location`, so what gets shared is the piece's clean address.
  */
 export function ArticleFooter({
   url,
@@ -24,49 +21,41 @@ export function ArticleFooter({
   url: string;
   title: string;
   tags?: { id: string; name: string; slug: string }[];
-  /** The save control — a Server Action form, so it is passed in, not built here. */
+  /** The appreciate control: a Server Action form, so it is passed in. */
   action?: ReactNode;
 }) {
   return (
-    <footer className="article-measure mt-12">
-      {action ? (
-        <div className="border-border flex flex-wrap items-center gap-3 border-t pt-7">
-          {action}
+    <footer className="flex flex-col gap-4 border-t pt-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        {action}
+        <div className="flex items-center gap-1">
+          <span className="text-muted-foreground mr-1 text-xs font-medium max-sm:hidden">Share</span>
+          <CopyLinkButton url={url} iconOnly />
+          <ShareMenu url={url} title={title} />
         </div>
-      ) : null}
-
-      <div className="bg-secondary mt-6 flex flex-wrap items-center gap-2.5 rounded-[1.125rem] p-5">
-        <span className="font-heading mr-1 font-bold">Share this</span>
-        <ShareChips url={url} title={title} />
       </div>
 
       {tags?.length ? (
-        <div className="mt-6 flex flex-wrap items-center gap-2">
-          <span className="text-muted-foreground text-sm">Tagged</span>
+        <div className="flex flex-wrap items-center gap-1">
+          <span className="text-muted-foreground mr-1 text-xs font-medium">Tagged</span>
           {tags.map((tag) => (
-            <Link
-              key={tag.id}
-              href={`/tags/${tag.slug}`}
-              className="border-border bg-secondary hover:border-primary hover:text-primary rounded-full border px-3 py-1 text-sm font-medium transition-colors"
-            >
+            <Link key={tag.id} href={`/tags/${tag.slug}`} className={pillClass}>
               {tag.name}
             </Link>
           ))}
         </div>
       ) : null}
 
-      <div className="bg-secondary mt-6 flex gap-4 rounded-[1.125rem] p-5">
+      <div className="bg-muted/50 dark:bg-muted flex items-center gap-3 rounded-xl border p-4">
         <span
           aria-hidden
-          className="bg-primary text-primary-foreground font-heading flex size-11 shrink-0 items-center justify-center rounded-full text-sm font-bold"
+          className="bg-primary text-primary-foreground font-heading flex size-12 shrink-0 items-center justify-center rounded-full font-semibold"
         >
           {SITE_BYLINE.initials}
         </span>
-        <div>
-          <p className="font-semibold">{SITE_BYLINE.name}</p>
-          <p className="text-muted-foreground mt-1 text-sm leading-relaxed">
-            {SITE_BYLINE.bio}
-          </p>
+        <div className="min-w-0">
+          <p className="font-heading leading-[22px] font-semibold">{SITE_BYLINE.name}</p>
+          <p className="text-muted-foreground mt-0.5 text-[13px] leading-[18px] text-pretty">{SITE_BYLINE.bio}</p>
         </div>
       </div>
     </footer>

@@ -34,19 +34,19 @@ type TokenSpec = {
 
 export const DESIGN_TOKENS = {
   "--background": { label: "Page background", linked: [] },
-  "--card": { label: "Card", linked: ["--popover", "--sidebar"] },
-  "--border": { label: "Border", linked: ["--input", "--sidebar-border"] },
+  "--card": { label: "Card surface", linked: ["--popover", "--sidebar"] },
+  "--border": { label: "Border outline", linked: ["--input", "--sidebar-border"] },
   "--foreground": {
-    label: "Text",
+    label: "Body text",
     linked: ["--card-foreground", "--popover-foreground", "--sidebar-foreground"],
   },
   "--secondary-foreground": {
-    label: "Strong text",
+    label: "Strong heading text",
     linked: ["--accent-foreground", "--sidebar-accent-foreground"],
   },
-  "--muted-foreground": { label: "Muted text", linked: [] },
+  "--muted-foreground": { label: "Muted metadata text", linked: [] },
   "--primary": {
-    label: "Primary",
+    label: "Primary accent",
     linked: ["--ring", "--sidebar-primary"],
     // Hover is a colour swap, never opacity: darker in light, lighter in dark.
     derived: {
@@ -206,6 +206,35 @@ export function resolveDesignToken(
   return tokens[mode]?.[name] ?? STOCK[mode][name];
 }
 
+/** The same overrides with one token moved. Set to stock, it stops being one. */
+export function withDesignToken(
+  tokens: DesignTokens,
+  mode: DesignMode,
+  name: DesignTokenName,
+  colour: string,
+): DesignTokens {
+  return parseDesignTokens({ ...tokens, [mode]: { ...tokens[mode], [name]: colour } });
+}
+
+/**
+ * Every colour in force in one mode, by custom property: stock, overrides,
+ * and what they link to. Set as inline style, it paints a preview whatever
+ * mode the page around it is in.
+ */
+export function resolveDesignColours(
+  tokens: DesignTokens,
+  mode: DesignMode,
+): Record<string, string> {
+  const colours: Record<string, string> = { ...STOCK[mode] };
+  for (const [name, colour] of Object.entries(tokens[mode] ?? {})) {
+    colours[name] = colour;
+    for (const linked of DESIGN_TOKENS[name as DesignTokenName].linked) {
+      colours[linked] = colour;
+    }
+  }
+  return colours;
+}
+
 /**
  * The override stylesheet, or "" when nothing is overridden.
  *
@@ -295,14 +324,8 @@ function over(top: string, bottom: string): string {
  */
 export function designContrastProblem(tokens: DesignTokens): string | null {
   for (const mode of DESIGN_MODES) {
-    const colours: Record<string, string> = { ...STOCK[mode] };
     // An override moves its linked tokens too, so they are checked as moved.
-    for (const [name, colour] of Object.entries(tokens[mode] ?? {})) {
-      colours[name] = colour;
-      for (const linked of DESIGN_TOKENS[name as DesignTokenName].linked) {
-        colours[linked] = colour;
-      }
-    }
+    const colours = resolveDesignColours(tokens, mode);
     const page = over(colours["--background"], CANVAS[mode]);
     const flat = (name: string) =>
       name === "--background" ? page : over(colours[name], page);

@@ -17,7 +17,9 @@ import {
   designContrastProblem,
   designTokensCss,
   parseDesignTokens,
+  resolveDesignColours,
   withAlpha,
+  withDesignToken,
 } from "./design-tokens.ts";
 
 const css = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
@@ -132,6 +134,26 @@ test("the contrast guard flattens opacity before measuring", () => {
   );
 });
 
+test("withDesignToken moves one token and leaves the rest alone", () => {
+  const start = { light: { "--card": "#fafafa" }, dark: { "--card": "#000000" } };
+  assert.deepEqual(withDesignToken(start, "light", "--border", "#CCCCCC"), {
+    light: { "--card": "#fafafa", "--border": "#cccccc" },
+    dark: { "--card": "#000000" },
+  });
+  // Back to stock is not an override any more.
+  assert.deepEqual(withDesignToken(start, "dark", "--card", STOCK.dark["--card"]), {
+    light: { "--card": "#fafafa" },
+  });
+});
+
+test("resolveDesignColours is stock plus overrides plus their linked tokens", () => {
+  assert.deepEqual(resolveDesignColours({}, "dark"), STOCK.dark);
+  const light = resolveDesignColours({ light: { "--foreground": "#222222" } }, "light");
+  assert.equal(light["--foreground"], "#222222");
+  assert.equal(light["--card-foreground"], "#222222");
+  assert.equal(light["--background"], STOCK.light["--background"]);
+});
+
 test("describeDesignChange names what moved, and is empty when nothing did", () => {
   const empty = { tokens: {}, defaults: {} };
   assert.equal(describeDesignChange(empty, empty), "");
@@ -140,7 +162,7 @@ test("describeDesignChange names what moved, and is empty when nothing did", () 
       tokens: { light: { "--background": "#ffeedd" } },
       defaults: { dark: { "--card": "#000000" } },
     }),
-    "Light Page background: #fffff2 to #ffeedd; Dark Card default: #101018 to #000000",
+    "Light Page background: #fffff2 to #ffeedd; Dark Card surface default: #101018 to #000000",
   );
 });
 
@@ -155,7 +177,7 @@ test("changing Text is checked on the card too, through its linked token", () =>
   );
   assert.match(
     designContrastProblem({ dark: { "--muted-foreground": "#444444" } }) ?? "",
-    /Dark mode: Muted text/,
+    /Dark mode: Muted metadata text/,
   );
 });
 
@@ -175,6 +197,6 @@ test("strong text carries its linked tokens and is checked on every surface", ()
   );
   assert.match(
     designContrastProblem({ light: { "--secondary-foreground": "#bbbbbb" } }) ?? "",
-    /Light mode: Strong text/,
+    /Light mode: Strong heading text/,
   );
 });

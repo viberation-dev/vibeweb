@@ -36,13 +36,13 @@ export const designTokensSchema = designShape.superRefine((tokens, ctx) => {
   });
 
 /**
- * Server-side validation for the site settings form (VIB-187).
+ * Server-side validation for the card badges form (VIB-187).
  *
  * The bounds match the CHECK constraints in the migration rather than being
  * looser: a value the database would refuse should come back as a form error
  * naming the field, not a 500 naming a constraint.
  */
-export const siteSettingsSchema = z.object({
+export const badgeSettingsSchema = z.object({
   tool_badge_mode: z.enum(BADGE_MODES),
   badge_new_days: z.coerce
     .number()
@@ -53,10 +53,12 @@ export const siteSettingsSchema = z.object({
     .number()
     .int("Views have to be a whole number.")
     .min(1, "The threshold has to be at least one view."),
+});
+
+/** Server-side validation for the Design & Style form. */
+export const designSettingsSchema = z.object({
   design_tokens: designTokensSchema,
   // Not contrast-checked: a default paints nothing until it is reset to and
   // saved, and that save goes through the check above.
   design_token_defaults: designShape,
 });
-
-export type SiteSettingsInput = z.infer<typeof siteSettingsSchema>;

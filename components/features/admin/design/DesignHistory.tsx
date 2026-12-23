@@ -1,5 +1,8 @@
+import { settingsCardClass } from "@/components/features/admin/settings-styles";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { DesignHistoryEntry } from "@/lib/queries/settings";
+import { cn } from "@/lib/utils";
 
 type Props = {
   entries: DesignHistoryEntry[];
@@ -21,35 +24,45 @@ const WHEN = new Intl.DateTimeFormat("en-GB", {
  */
 export function DesignHistory({ entries, restoreAction }: Props) {
   return (
-    <section className="space-y-4 border-t pt-6">
+    <section className={cn(settingsCardClass, "space-y-4")}>
       <div>
-        <h2 className="font-heading text-xl font-bold tracking-[-0.02em]">
+        <h2 className="font-heading text-lg font-semibold tracking-tight">
           Design history
         </h2>
         <p className="text-muted-foreground text-sm">
-          Every saved change to the colours above. Restore returns the site to
-          how that change left it.
+          Every saved change to the design. Restore returns the site to how
+          that change left it.
         </p>
       </div>
 
       {entries.length === 0 ? (
         <p className="text-muted-foreground text-sm">No changes yet.</p>
       ) : (
-        <ol className="divide-y">
+        <ol className="space-y-1.5">
           {entries.map((entry, index) => (
-            <li key={entry.id} className="flex items-start justify-between gap-4 py-3">
-              <div className="min-w-0 space-y-1">
-                <p className="text-sm break-words">{entry.summary}</p>
+            <li
+              key={entry.id}
+              className="bg-secondary/60 flex items-center justify-between gap-4 rounded-2xl border px-3 py-2"
+            >
+              <div className="min-w-0">
+                <p className="text-sm font-medium break-words">{entry.summary}</p>
                 <p className="text-muted-foreground text-xs">
                   {entry.actor_name} · {WHEN.format(new Date(entry.created_at))} UTC
                 </p>
               </div>
               {index === 0 ? (
-                <span className="text-muted-foreground shrink-0 text-xs">Current</span>
+                <Badge variant="outline" className="text-success">
+                  Current
+                </Badge>
               ) : (
                 <form action={restoreAction} className="shrink-0">
                   <input type="hidden" name="id" value={entry.id} />
-                  <Button type="submit" variant="outline" size="sm">
+                  <Button
+                    type="submit"
+                    variant="outline"
+                    size="xs"
+                    className="text-primary rounded-full px-2.5"
+                  >
                     Restore
                   </Button>
                 </form>

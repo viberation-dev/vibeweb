@@ -23,7 +23,7 @@ import {
 } from "@/lib/queries/settings";
 import { isSuperAdmin } from "@/lib/app-role";
 import { requireStaff } from "@/lib/staff";
-import { siteSettingsSchema } from "@/lib/validation/settings";
+import { badgeSettingsSchema, designSettingsSchema } from "@/lib/validation/settings";
 
 export type SettingsFormState = { error?: string; saved?: boolean };
 
@@ -34,8 +34,8 @@ const designStateOf = (settings: SiteSettings): DesignState => ({
 
 /**
  * Records a design change (VIB-247) and drops the cached tokens, when the
- * save actually moved something. A save that only touched the badge settings
- * leaves no history row.
+ * save actually moved something. A save that changed nothing leaves no
+ * history row.
  */
 async function recordDesignChange(
   client: Awaited<ReturnType<typeof createClient>>,
@@ -59,7 +59,7 @@ async function recordDesignChange(
 }
 
 /**
- * Save the site settings (VIB-187).
+ * Save the card badge rules (VIB-187).
  *
  * Same shape as saveToolAction: requireStaff() so the action answers like the
  * page it was posted from, with the `site_settings_write` policy as the
@@ -69,29 +69,24 @@ async function recordDesignChange(
  * somebody will nudge a couple of times in a row, so it reports "Saved"
  * instead of bouncing them back to the staff index.
  */
-export async function saveSettingsAction(
+export async function saveBadgesAction(
   _previous: SettingsFormState,
   formData: FormData,
 ): Promise<SettingsFormState> {
-  const staff = await requireStaff("/admin/settings");
+  const staff = await requireStaff("/admin/settings/badges");
   if (!isSuperAdmin(staff.app_role)) return { error: "Only a super admin can change site settings." };
 
-  const parsed = siteSettingsSchema.safeParse({
+  const parsed = badgeSettingsSchema.safeParse({
     tool_badge_mode: formData.get("tool_badge_mode"),
     badge_new_days: formData.get("badge_new_days"),
     badge_popular_views: formData.get("badge_popular_views"),
-    design_tokens: designTokensFromForm(formData, "design_tokens"),
-    design_token_defaults: designTokensFromForm(formData, "design_token_defaults"),
   });
 
   if (!parsed.success) {
     return { error: parsed.error.issues[0].message };
   }
 
-  const client = await createClient();
-  const before = designStateOf(await getSiteSettings(client));
-
-  await updateSiteSettings(client, parsed.data);
+  await updateSiteSettings(await createClient(), parsed.data);
 
   // Every surface that renders a tool card reads these.
   revalidatePath("/tools", "layout");
@@ -100,6 +95,29 @@ export async function saveSettingsAction(
   revalidatePath("/collections", "layout");
   revalidatePath("/");
 
+  return { saved: true };
+}
+
+/** Save the Design & Style area: the overrides and the defaults together. */
+export async function saveDesignAction(
+  _previous: SettingsFormState,
+  formData: FormData,
+): Promise<SettingsFormState> {
+  const staff = await requireStaff("/admin/settings");
+  if (!isSuperAdmin(staff.app_role)) return { error: "Only a super admin can change site settings." };
+
+  const parsed = designSettingsSchema.safeParse({
+    design_tokens: designTokensFromForm(formData, "design_tokens"),
+    design_token_defaults: designTokensFromForm(formData, "design_token_defaults"),
+  });
+  if (!parsed.success) {
+    return { error: parsed.error.issues[0].message };
+  }
+
+  const client = await createClient();
+  const before = designStateOf(await getSiteSettings(client));
+
+  await updateSiteSettings(client, parsed.data);
   await recordDesignChange(client, staff, before, {
     tokens: parsed.data.design_tokens,
     defaults: parsed.data.design_token_defaults,
@@ -153,7 +171,7 @@ export async function saveAdSlotsAction(
   _previous: SettingsFormState,
   formData: FormData,
 ): Promise<SettingsFormState> {
-  const staff = await requireStaff("/admin/settings");
+  const staff = await requireStaff("/admin/settings/badges");
   if (!isSuperAdmin(staff.app_role)) return { error: "Only a super admin can change site settings." };
 
   const client = await createClient();

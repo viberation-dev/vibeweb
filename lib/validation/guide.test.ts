@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 
+import { segmentPrompt } from "../prompt-placeholders.ts";
 import { toGuideBlocks } from "./guide.ts";
 
 test("a guide accepts every shared block kind", () => {
@@ -98,8 +99,23 @@ test("every guide authored in a migration survives this schema", () => {
       }
       if (!Array.isArray(parsed) || !parsed.every((b) => typeof b?.kind === "string")) continue;
 
-      assert.ok(toGuideBlocks(parsed), `${name}: blocks rejected, the guide would render as body`);
+      const blocks = toGuideBlocks(parsed);
+      assert.ok(blocks, `${name}: blocks rejected, the guide would render as body`);
       checked += 1;
+
+      // A hint that matches no blank is dropped in silence, tip and all. The
+      // search migration's blocks are its own self-check, not a guide.
+      if (name === "20261207110000_search_indexes_block_content.sql") continue;
+      for (const block of blocks) {
+        if (block.kind !== "prompt") continue;
+        const prompts = [block.prompt, ...(block.prompts ?? []).map((option) => option.prompt)];
+        for (const hint of block.placeholders ?? []) {
+          assert.ok(
+            prompts.some((prompt) => segmentPrompt(prompt, [hint]).some((segment) => segment.hint)),
+            `${name}: the hint for ${hint.token} matches no blank`,
+          );
+        }
+      }
     }
   }
 

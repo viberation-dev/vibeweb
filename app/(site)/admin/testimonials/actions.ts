@@ -2,11 +2,13 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { z } from "zod";
 
 import { createClient } from "@/lib/integrations/supabase/server";
 import {
   createTestimonial,
   deleteTestimonial,
+  publishTestimonial,
   updateTestimonial,
 } from "@/lib/queries/testimonials";
 import { requireStaff } from "@/lib/staff";
@@ -62,6 +64,19 @@ export async function saveTestimonialAction(
 
   // redirect() throws, so it sits outside any try above it.
   redirect("/admin/testimonials");
+}
+
+/** Publish one draft from the dashboard's review list, and stay there. */
+export async function publishTestimonialAction(formData: FormData): Promise<void> {
+  await requireStaff("/admin");
+
+  const id = z.uuid().parse(formData.get("id"));
+  await publishTestimonial(await createClient(), id);
+
+  revalidatePath("/");
+  revalidatePath("/tools", "layout");
+  revalidatePath("/admin/testimonials");
+  revalidatePath("/admin");
 }
 
 /**

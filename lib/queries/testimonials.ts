@@ -123,6 +123,18 @@ export async function updateTestimonial(
   return data;
 }
 
+/** Puts a draft on the homepage without touching the rest of it. */
+export async function publishTestimonial(client: Client, id: string): Promise<void> {
+  const { error } = await client
+    .from("testimonials")
+    .update({ published: true, updated_at: new Date().toISOString() })
+    .eq("id", id);
+
+  if (error) {
+    throw new Error(`publishTestimonial(${id}): ${error.message}`);
+  }
+}
+
 export async function deleteTestimonial(
   client: Client,
   id: string,

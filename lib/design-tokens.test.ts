@@ -20,9 +20,11 @@ import {
   designPreviewVars,
   designTokensCss,
   parseDesignTokens,
+  resolveBrand,
   resolveDesignColours,
   withAlpha,
   withDesignChoice,
+  withDesignText,
   withDesignToken,
 } from "./design-tokens.ts";
 
@@ -251,4 +253,29 @@ test("strong text carries its linked tokens and is checked on every surface", ()
     designContrastProblem({ light: { "--secondary-foreground": "#bbbbbb" } }) ?? "",
     /Light mode: Strong heading text/,
   );
+});
+
+test("brand text is cleaned, bounded, and never reaches the stylesheet", () => {
+  const hostile = "</style><script>";
+  const tokens = parseDesignTokens({ text: { "brand-name": `  ${hostile}  `, tagline: "a\n b" } });
+  assert.deepEqual(tokens, { text: { "brand-name": hostile, tagline: "a b" } });
+  assert.equal(designTokensCss(tokens), "");
+  // Too long, empty, stock and unknown are all "no override".
+  assert.deepEqual(
+    parseDesignTokens({ text: { "brand-name": "x".repeat(25), tagline: " ", nope: "x" } }),
+    {},
+  );
+  assert.deepEqual(parseDesignTokens({ text: { "brand-name": "Viberation" } }), {});
+});
+
+test("a half-typed name survives other edits, and trailing space is no change", () => {
+  const typing = withDesignText({}, "brand-name", "");
+  assert.equal(resolveBrand(withDesignChoice(typing, "brand-mark", "bolt")).name, "");
+  const at = (name: string) => ({ tokens: withDesignText({}, "brand-name", name), defaults: {} });
+  assert.equal(describeDesignChange(at("Acme"), at("Acme ")), "");
+  assert.equal(describeDesignChange(at("Viberation"), at("Acme")), "Brand name: Viberation to Acme");
+});
+
+test("a mark alone writes no CSS", () => {
+  assert.equal(designTokensCss(withDesignChoice({}, "brand-mark", "hub")), "");
 });

@@ -16,10 +16,11 @@ import { JS_COOKIE } from "@/lib/crawl-guard";
 import { FILTER_LAYOUT_INIT_SCRIPT } from "@/lib/filter-layout";
 import { AdSense } from "@/lib/integrations/adsense";
 import { JsonLd } from "@/components/features/seo/JsonLd";
-import { designTokensCss } from "@/lib/design-tokens";
+import { designTokensCss, resolveBrand } from "@/lib/design-tokens";
 import { UmamiAnalytics } from "@/lib/integrations/umami";
 import { getDesignTokens } from "@/lib/queries/settings";
 import { siteUrl } from "@/lib/site-url";
+import { BrandProvider } from "@/components/features/nav/Brand";
 import { siteLd } from "@/lib/structured-data";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
 
@@ -98,7 +99,7 @@ const fontVariables = [
   .map((font) => font.variable)
   .join(" ");
 
-export const metadata: Metadata = {
+const metadata: Metadata = {
   // Absolute base for canonical and social-card URLs (VIB-165).
   metadataBase: new URL(siteUrl),
   /*
@@ -108,22 +109,26 @@ export const metadata: Metadata = {
    * they list.
    */
   alternates: { canonical: "./" },
-  // The image itself comes from app/opengraph-image.tsx (VIB-166).
-  openGraph: { siteName: "Viberation", type: "website" },
   twitter: { card: "summary_large_image" },
-  /*
-   * Every page sets just its own name; the suffix is applied here (VIB-119).
-   * It used to be hand-written on all 41 of them, with an em dash Ali does
-   * not want in visitor-facing copy, browser tabs and search results
-   * included.
-   */
-  title: {
-    default: "Viberation",
-    template: "%s · Viberation",
-  },
   description:
     "A curated AI tool library, role-aware guides, and a place to keep what works. Everything a vibe coder needs to ship something real.",
 };
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { name } = resolveBrand(await getDesignTokens());
+  return {
+    ...metadata,
+    // The image itself comes from app/opengraph-image.png (VIB-166).
+    openGraph: { siteName: name, type: "website" },
+    /*
+     * Every page sets just its own name; the suffix is applied here (VIB-119).
+     * It used to be hand-written on all 41 of them, with an em dash Ali does
+     * not want in visitor-facing copy, browser tabs and search results
+     * included.
+     */
+    title: { default: name, template: `%s · ${name}` },
+  };
+}
 
 /**
  * Document shell only — <html>, fonts, the pre-paint theme script.
@@ -139,7 +144,9 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const designCss = designTokensCss(await getDesignTokens());
+  const design = await getDesignTokens();
+  const designCss = designTokensCss(design);
+  const brand = resolveBrand(design);
 
   return (
     /*
@@ -204,8 +211,8 @@ export default async function RootLayout({
          */
         suppressHydrationWarning
       >
-        <JsonLd data={siteLd} />
-        {children}
+        <JsonLd data={siteLd(brand.name)} />
+        <BrandProvider brand={brand}>{children}</BrandProvider>
         {/* Cookieless page counts, so no consent banner (VIB-171). */}
         <UmamiAnalytics />
         {/*

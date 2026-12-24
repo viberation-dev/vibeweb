@@ -9,6 +9,7 @@ import {
 } from "@tabler/icons-react";
 import { useState, type CSSProperties } from "react";
 
+import { BrandProvider, BrandTagline } from "@/components/features/nav/Brand";
 import { Logo } from "@/components/features/nav/Logo";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
@@ -17,6 +18,7 @@ import {
   DESIGN_MODE_LABELS,
   designContrastProblem,
   designPreviewVars,
+  resolveBrand,
   type DesignMode,
   type DesignState,
 } from "@/lib/design-tokens";
@@ -62,8 +64,12 @@ export function DesignPreview({ draft }: { draft: DesignState }) {
       >
         <div className="flex items-center justify-between gap-3 px-1">
           <div className="min-w-0">
-            <Logo className="text-secondary-foreground h-4" />
-            <p className="text-muted-foreground mt-1 text-xs">AI tools and guides</p>
+            <BrandProvider brand={resolveBrand(draft.tokens)}>
+              <Logo size={16} className="text-secondary-foreground" />
+              <p className="text-muted-foreground mt-1 truncate text-xs">
+                <BrandTagline />
+              </p>
+            </BrandProvider>
           </div>
           <Badge variant="highlight">New</Badge>
         </div>
@@ -85,7 +91,7 @@ export function DesignPreview({ draft }: { draft: DesignState }) {
           <p className="text-sm">
             Agentic coding tool that edits files, runs tests and opens PRs from your terminal.
           </p>
-          <code className="bg-muted block truncate rounded-lg px-3 py-2 font-mono text-xs">
+          <code className="bg-secondary block truncate rounded-lg px-3 py-2 font-mono text-xs">
             npm i -g @anthropic-ai/claude-code
           </code>
           <div className="border-border flex flex-wrap items-center justify-between gap-2 border-t pt-3">

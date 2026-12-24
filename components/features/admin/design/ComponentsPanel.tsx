@@ -6,14 +6,10 @@ import type { CSSProperties } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import {
-  DESIGN_CHOICES,
-  designPreviewVars,
-  resolveDesignChoice,
-  withDesignChoice,
-} from "@/lib/design-tokens";
+import { designPreviewVars } from "@/lib/design-tokens";
 
 import type { DesignPanelProps } from "./categories";
+import { ChoiceToggle } from "./ChoiceToggle";
 
 /** Two-option choices, each a switch between its options. */
 const TOGGLES = [
@@ -73,38 +69,9 @@ export function ComponentsPanel({ draft, onChange }: DesignPanelProps) {
       <div role="group" aria-label="Directory cards" className="space-y-2">
         <h3 className="text-sm font-semibold">Directory cards</h3>
         <div className="grid gap-2 @2xl:grid-cols-3">
-          {TOGGLES.map(({ name, on, off }) => {
-            const current = resolveDesignChoice(draft.tokens, name);
-            return (
-              <label
-                key={name}
-                className="bg-secondary/40 hover:border-primary flex cursor-pointer items-center justify-between gap-3 rounded-xl border p-3 transition-colors"
-              >
-                <span>
-                  <span className="block text-sm font-medium">{DESIGN_CHOICES[name].label}</span>
-                  <span className="text-muted-foreground block text-xs">{current.hint}</span>
-                </span>
-                <input
-                  // Outside the form, as the font menus are: React's reset
-                  // after a save would put it back to its first state.
-                  form=""
-                  type="checkbox"
-                  checked={current.id === on}
-                  onChange={(event) =>
-                    onChange({
-                      ...draft,
-                      tokens: withDesignChoice(
-                        draft.tokens,
-                        name,
-                        event.target.checked ? on : off,
-                      ),
-                    })
-                  }
-                  className="accent-primary size-4 shrink-0"
-                />
-              </label>
-            );
-          })}
+          {TOGGLES.map((toggle) => (
+            <ChoiceToggle key={toggle.name} {...toggle} draft={draft} onChange={onChange} />
+          ))}
         </div>
       </div>
 

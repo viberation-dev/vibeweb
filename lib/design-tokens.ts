@@ -249,6 +249,39 @@ export const DESIGN_CHOICES = {
       },
     ],
   },
+  /* Drawn by components/features/nav/Logo.tsx, so there is no CSS to set. */
+  "brand-mark": {
+    label: "Brand mark icon",
+    options: [
+      { id: "original", label: "Original", hint: "The Viberation mark", css: {} },
+      { id: "bolt", label: "Bolt", hint: "Fast and direct", css: {} },
+      { id: "spark", label: "Spark", hint: "The usual AI sign", css: {} },
+      { id: "hub", label: "Hub", hint: "Tools, connected", css: {} },
+      { id: "terminal", label: "Terminal", hint: "Made for builders", css: {} },
+    ],
+  },
+  "lime-accent": {
+    label: "Electric lime accent",
+    options: [
+      {
+        id: "lime",
+        label: "On",
+        hint: "Lime on badges, highlights and launch buttons",
+        css: { "--highlight": "#e4ff1a", "--highlight-hover": "#c7e000" },
+      },
+      {
+        // Pale, because lime is also used as text on ink and as a fill on
+        // primary, where primary itself would not show.
+        id: "tint",
+        label: "Off",
+        hint: "A pale tint of the primary color instead",
+        css: {
+          "--highlight": "color-mix(in oklab, var(--primary) 18%, white)",
+          "--highlight-hover": "color-mix(in oklab, var(--primary) 30%, white)",
+        },
+      },
+    ],
+  },
 } as const satisfies Record<string, ChoiceSpec>;
 
 export type DesignChoiceName = keyof typeof DESIGN_CHOICES;
@@ -258,12 +291,35 @@ export const DESIGN_CHOICE_NAMES = Object.keys(DESIGN_CHOICES) as [
   ...DesignChoiceName[],
 ];
 
+/**
+ * The words the site calls itself by. Free text, so unlike everything else
+ * here it is only ever rendered as text and never reaches the style block.
+ */
+export const DESIGN_TEXTS = {
+  "brand-name": { label: "Brand name", stock: "Viberation", max: 24 },
+  tagline: {
+    label: "Tagline",
+    stock: "Tools and learning for the next generation of AI builders.",
+    max: 100,
+  },
+} as const;
+
+export type DesignTextName = keyof typeof DESIGN_TEXTS;
+
+export const DESIGN_TEXT_NAMES = Object.keys(DESIGN_TEXTS) as [
+  DesignTextName,
+  ...DesignTextName[],
+];
+
+const cleanText = (value: string) => value.replace(/\s+/g, " ").trim();
+
 /** Overrides only: a token left at its stock value is absent. */
 export type DesignTokens = Partial<
   Record<DesignMode, Partial<Record<DesignTokenName, string>>>
 > & {
   /** Option ids, for both modes. */
   choices?: Partial<Record<DesignChoiceName, string>>;
+  text?: Partial<Record<DesignTextName, string>>;
 };
 
 /** The two things a save can change: the colours in force, and the defaults. */
@@ -308,11 +364,16 @@ export function designChoiceFieldName(group: DesignFieldGroup, name: DesignChoic
   return `${group}.choices.${name}`;
 }
 
+/** The form field for one piece of text. */
+export function designTextFieldName(group: DesignFieldGroup, name: DesignTextName): string {
+  return `${group}.text.${name}`;
+}
+
 /** One group's fields out of a submitted form, as the shape the schema takes. */
 export function designTokensFromForm(
   form: { get(key: string): unknown },
   group: DesignFieldGroup,
-): Record<DesignMode | "choices", Record<string, unknown>> {
+): Record<DesignMode | "choices" | "text", Record<string, unknown>> {
   const choices = Object.fromEntries(
     DESIGN_CHOICE_NAMES.map((name) => [
       name,
@@ -330,15 +391,19 @@ export function designTokensFromForm(
       ),
     ]),
   ) as Record<DesignMode, Record<string, unknown>>;
-  return { ...colours, choices };
+  const text = Object.fromEntries(
+    DESIGN_TEXT_NAMES.map((name) => [name, form.get(designTextFieldName(group, name)) ?? undefined]),
+  );
+  return { ...colours, choices, text };
 }
 
 /**
  * Narrows the stored JSON to known tokens with valid colours and known
  * choices, minus anything equal to stock.
  *
- * The result goes into a <style> block, so nothing reaches it that is not a
- * registered name and a hex colour, whatever the column holds.
+ * Colours and choices go into a <style> block, so nothing reaches it that is
+ * not a registered name and a hex colour, whatever the column holds. Text
+ * does not: see DESIGN_TEXTS.
  */
 export function parseDesignTokens(value: unknown): DesignTokens {
   const out: DesignTokens = {};
@@ -367,8 +432,50 @@ export function parseDesignTokens(value: unknown): DesignTokens {
       (out.choices ??= {})[name] = id as string;
     }
   }
+
+  const text = (value as Record<string, unknown>).text;
+  if (text && typeof text === "object") {
+    for (const name of DESIGN_TEXT_NAMES) {
+      const raw = (text as Record<string, unknown>)[name];
+      const { stock, max } = DESIGN_TEXTS[name];
+      const clean = typeof raw === "string" ? cleanText(raw) : "";
+      if (!clean || clean.length > max || clean === stock) continue;
+      (out.text ??= {})[name] = clean;
+    }
+  }
   return out;
 }
+
+/** The text in force. */
+export function resolveDesignText(tokens: DesignTokens, name: DesignTextName): string {
+  return tokens.text?.[name] ?? DESIGN_TEXTS[name].stock;
+}
+
+/**
+ * The same overrides with one text changed, exactly as typed: a draft may be
+ * empty or end in a space halfway through a word. Saving cleans it.
+ */
+export function withDesignText(
+  tokens: DesignTokens,
+  name: DesignTextName,
+  value: string,
+): DesignTokens {
+  return { ...tokens, text: { ...tokens.text, [name]: value } };
+}
+
+/** Who the site says it is, for the logo, footer and page titles. */
+export function resolveBrand(tokens: DesignTokens) {
+  const name = resolveDesignText(tokens, "brand-name");
+  return {
+    name,
+    /** The drawn wordmark spells the stock name only. */
+    isStockName: name === DESIGN_TEXTS["brand-name"].stock,
+    tagline: resolveDesignText(tokens, "tagline"),
+    mark: resolveDesignChoice(tokens, "brand-mark").id,
+  };
+}
+
+export type Brand = ReturnType<typeof resolveBrand>;
 
 /** The colour in force for a token: the override, or what globals.css ships. */
 export function resolveDesignToken(
@@ -391,7 +498,10 @@ export function withDesignChoice(
   name: DesignChoiceName,
   id: string,
 ): DesignTokens {
-  return parseDesignTokens({ ...tokens, choices: { ...tokens.choices, [name]: id } });
+  // text is put back as typed: parsing would drop a half-written draft.
+  const { text } = tokens;
+  const next = parseDesignTokens({ ...tokens, choices: { ...tokens.choices, [name]: id } });
+  return text ? { ...next, text } : next;
 }
 
 /**
@@ -416,7 +526,9 @@ export function withDesignToken(
   name: DesignTokenName,
   colour: string,
 ): DesignTokens {
-  return parseDesignTokens({ ...tokens, [mode]: { ...tokens[mode], [name]: colour } });
+  const { text } = tokens;
+  const next = parseDesignTokens({ ...tokens, [mode]: { ...tokens[mode], [name]: colour } });
+  return text ? { ...next, text } : next;
 }
 
 /**
@@ -576,6 +688,13 @@ export function describeDesignChange(before: DesignState, after: DesignState): s
       const now = resolveDesignChoice(after[group], name);
       if (was.id !== now.id) {
         changes.push(`${DESIGN_CHOICES[name].label}${suffix}: ${was.label} to ${now.label}`);
+      }
+    }
+    for (const name of DESIGN_TEXT_NAMES) {
+      const was = cleanText(resolveDesignText(before[group], name));
+      const now = cleanText(resolveDesignText(after[group], name));
+      if (was !== now) {
+        changes.push(`${DESIGN_TEXTS[name].label}${suffix}: ${was} to ${now}`);
       }
     }
   }

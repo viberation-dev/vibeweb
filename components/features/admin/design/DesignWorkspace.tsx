@@ -23,11 +23,14 @@ import { Button } from "@/components/ui/button";
 import {
   DESIGN_CHOICE_NAMES,
   DESIGN_MODES,
+  DESIGN_TEXT_NAMES,
   DESIGN_TOKEN_NAMES,
   describeDesignChange,
   designChoiceFieldName,
   designFieldName,
+  designTextFieldName,
   resolveDesignChoice,
+  resolveDesignText,
   resolveDesignToken,
   type DesignState,
 } from "@/lib/design-tokens";
@@ -68,6 +71,10 @@ function DraftFields({ draft }: { draft: DesignState }) {
       ...DESIGN_CHOICE_NAMES.map((name) => [
         designChoiceFieldName(group, name),
         resolveDesignChoice(tokens, name).id,
+      ]),
+      ...DESIGN_TEXT_NAMES.map((name) => [
+        designTextFieldName(group, name),
+        resolveDesignText(tokens, name),
       ]),
     ])
     .map(([field, value]) => <input key={field} type="hidden" name={field} value={value} />);
@@ -151,7 +158,7 @@ export function DesignWorkspace({ saved, action, history }: Props) {
         </>
       }
     >
-      <div className="grid items-start gap-6 @4xl:grid-cols-[minmax(0,1fr)_20rem] @6xl:grid-cols-[minmax(0,1fr)_23.75rem]">
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 @4xl:grid-cols-[minmax(0,1fr)_20rem] @6xl:grid-cols-[minmax(0,1fr)_23.75rem]">
         <div className="min-w-0 space-y-6">
           <section className={cn(settingsCardClass, "@container")}>
             <form id={FORM_ID} action={formAction} className="space-y-4">

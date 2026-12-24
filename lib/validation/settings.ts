@@ -4,6 +4,7 @@ import { z } from "zod";
 // which resolves no "@/" alias.
 import {
   DESIGN_CHOICE_NAMES,
+  DESIGN_TEXTS,
   DESIGN_TOKEN_NAMES,
   HEX_COLOUR,
   designContrastProblem,
@@ -20,6 +21,14 @@ const designModeSchema = z
   )
   .default({});
 
+const designText = ({ label, max }: { label: string; max: number }) =>
+  z
+    .string()
+    .trim()
+    .min(1, `${label} cannot be empty.`)
+    .max(max, `${label} can be ${max} characters at most.`)
+    .optional();
+
 /**
  * The design tokens half of the form (VIB-246).
  *
@@ -33,6 +42,12 @@ const designShape = z
     dark: designModeSchema,
     // Ids only: parseDesignTokens drops any that is not a listed option.
     choices: z.partialRecord(z.enum(DESIGN_CHOICE_NAMES), z.string()).default({}),
+    text: z
+      .object({
+        "brand-name": designText(DESIGN_TEXTS["brand-name"]),
+        tagline: designText(DESIGN_TEXTS.tagline),
+      })
+      .default({}),
   })
   .transform(parseDesignTokens);
 

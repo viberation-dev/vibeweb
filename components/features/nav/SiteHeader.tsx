@@ -11,7 +11,7 @@ import Link from "next/link";
 import { useEffect, useRef } from "react";
 
 import { SignOutButton } from "@/components/features/auth/SignOutButton";
-import { Logo } from "@/components/features/nav/Logo";
+import { BrandLink } from "@/components/features/nav/Logo";
 import { Avatar } from "@/components/features/profile/Avatar";
 import { ThemeToggle } from "@/components/features/nav/ThemeToggle";
 import { Badge } from "@/components/ui/badge";
@@ -64,9 +64,7 @@ export function SiteHeader({
   return (
     /* Sticky at a fixed h-14: the sidebar rail docks under it at top-14 (VIB-174). */
     <div className="bg-background sticky top-0 z-50 flex h-14 items-center gap-4 border-b px-6">
-      <Link href="/" aria-label="Viberation — home" className="shrink-0">
-        <Logo className="h-5" />
-      </Link>
+      <BrandLink size={20} />
 
       {/*
         Native <details> rather than a menu library: it opens on click and on

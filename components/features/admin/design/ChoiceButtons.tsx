@@ -13,8 +13,8 @@ import type { DesignPanelProps } from "./categories";
 
 type Props = DesignPanelProps & {
   name: DesignChoiceName;
-  /** A small drawing of what an option does, from the CSS it sets. */
-  sample: (css: Record<string, string>) => ReactNode;
+  /** A small drawing of what an option does, from the CSS it sets or its id. */
+  sample: (css: Record<string, string>, id: string) => ReactNode;
 };
 
 /** One design choice as a row of buttons, the option in force pressed. */
@@ -39,7 +39,7 @@ export function ChoiceButtons({ name, draft, onChange, sample }: Props) {
             }
             className="bg-secondary/40 hover:border-primary aria-pressed:border-primary aria-pressed:bg-primary/5 aria-pressed:ring-primary focus-visible:ring-ring/50 flex flex-col items-start gap-2 rounded-xl border p-3 text-left transition-colors outline-none focus-visible:ring-3 aria-pressed:ring-1"
           >
-            {sample(option.css)}
+            {sample(option.css, option.id)}
             <span>
               <span className="block text-sm font-medium">
                 {option.label}

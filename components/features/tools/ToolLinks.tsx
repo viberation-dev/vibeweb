@@ -152,7 +152,7 @@ function Panel({
   return (
     <section
       className={cn(
-        "bg-card border-border flex min-w-0 flex-col gap-gutter-sm rounded-2xl border p-card-sm md:p-card",
+        "bg-card border-border flex min-w-0 flex-col gap-2 md:gap-gutter-sm rounded-2xl border p-card-sm md:p-card",
         className,
       )}
     >

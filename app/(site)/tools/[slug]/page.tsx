@@ -687,7 +687,7 @@ export default async function ToolPage({ params, searchParams }: Props) {
   );
 
   const panelClass =
-    "bg-card border-border flex flex-col gap-gutter-sm rounded-2xl border p-card-sm md:p-card";
+    "bg-card border-border flex flex-col gap-2 md:gap-gutter-sm rounded-2xl border p-card-sm md:p-card";
   const panelTitle = "font-heading text-lg font-semibold";
   const tileClass =
     "bg-secondary border-border hover:border-primary h-full rounded-xl border p-[calc(var(--card-pad)/2)] transition-colors";
@@ -696,7 +696,7 @@ export default async function ToolPage({ params, searchParams }: Props) {
   const guideRow = (href: string, title: string, sub: string) => (
     <Link
       href={href}
-      className={cn(tileClass, "flex items-center justify-between gap-3")}
+      className={cn(tileClass, "flex items-center justify-between gap-2 md:gap-3")}
     >
       <span className="min-w-0">
         <span className="font-heading block font-semibold">{title}</span>
@@ -742,12 +742,12 @@ export default async function ToolPage({ params, searchParams }: Props) {
                   ? "Similar Model Families"
                   : `Similar in ${toolCategoryLabel(tool.category)}`}
               </h2>
-              <ul className="grid grid-cols-2 gap-2">
+              <ul className="grid grid-cols-2 gap-1 md:gap-2">
                 {related.map((other) => (
                   <li key={other.id}>
                     <Link
                       href={`/tools/${other.slug}`}
-                      className={cn(tileClass, "block")}
+                      className={cn(tileClass, "block p-[calc(var(--card-pad)/3)] md:p-[calc(var(--card-pad)/2)]")}
                     >
                       <span className="font-heading block font-semibold">
                         {other.name}
@@ -796,7 +796,7 @@ export default async function ToolPage({ params, searchParams }: Props) {
                   href={item.href}
                   className={cn(
                     tileClass,
-                    "flex flex-col justify-between gap-2 md:gap-3 md:p-card-sm",
+                    "flex flex-col justify-between gap-1 md:gap-3 md:p-card-sm",
                   )}
                 >
                   <span className="flex flex-col gap-1">
@@ -896,7 +896,7 @@ export default async function ToolPage({ params, searchParams }: Props) {
 
       {/* Hero band (2026-12 redesign): breadcrumb and quick actions, then a bento. */}
       <section className="bg-secondary border-border border-b">
-        <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-4 md:gap-4 md:px-6 md:py-6">
+        <div className="mx-auto flex max-w-7xl flex-col gap-3 px-3 py-4 md:gap-4 md:px-6 md:py-6">
           <div className="flex flex-wrap items-center justify-between gap-2 md:gap-3">
             <nav
               aria-label="Breadcrumb"
@@ -1080,7 +1080,7 @@ export default async function ToolPage({ params, searchParams }: Props) {
         </div>
       </section>
 
-      <div className="mx-auto max-w-7xl px-4 py-4 md:px-6 md:py-6">
+      <div className="mx-auto max-w-7xl px-3 py-4 md:px-6 md:py-6">
         <PageTabs label={`${tool.name} sections`} tabs={tabs} />
       </div>
     </main>

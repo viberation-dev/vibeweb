@@ -77,7 +77,7 @@ export default async function AccountOverviewPage() {
   ];
 
   return (
-    <div className="grid gap-5">
+    <div className="grid gap-gutter-lg">
       <Panel>
         <div className="flex flex-wrap items-start justify-between gap-5">
           <h2 className="font-heading text-xl font-bold tracking-tight">
@@ -108,7 +108,7 @@ export default async function AccountOverviewPage() {
         </dl>
       </Panel>
 
-      <ul className="grid gap-5 sm:grid-cols-3">
+      <ul className="grid gap-gutter-lg sm:grid-cols-3">
         {SHORTCUTS.map(({ href, icon: Icon, title, blurb }) => (
           <li key={href}>
             <Link href={href} className="block h-full">

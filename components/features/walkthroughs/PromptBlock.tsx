@@ -112,7 +112,7 @@ export function PromptBlock({ label, prompt, prompts, placeholders, followUp, em
           <div
             role="group"
             aria-label="Prompt versions"
-            className="bg-muted flex w-fit max-w-full min-w-0 items-center gap-1 overflow-x-auto rounded-full border p-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            className="bg-muted flex w-fit max-w-full min-w-0 items-center gap-1 overflow-x-auto rounded-chip border p-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           >
             {options.map((option, i) => (
               <button
@@ -121,7 +121,7 @@ export function PromptBlock({ label, prompt, prompts, placeholders, followUp, em
                 aria-pressed={i === selected}
                 onClick={() => setSelected(i)}
                 className={cn(
-                  "shrink-0 cursor-pointer rounded-full px-3 py-1 text-xs font-medium whitespace-nowrap transition-colors",
+                  "shrink-0 cursor-pointer rounded-chip px-3 py-1 text-xs font-medium whitespace-nowrap transition-colors",
                   i === selected
                     ? "bg-primary text-primary-foreground"
                     : "text-muted-foreground hover:text-foreground",
@@ -140,14 +140,14 @@ export function PromptBlock({ label, prompt, prompts, placeholders, followUp, em
               type="button"
               size="sm"
               variant="outline"
-              className="rounded-full"
+              className="rounded-chip"
               onClick={() => setExample(-1)}
             >
               <IconEye aria-hidden />
               See an example
             </Button>
           ) : null}
-          <CopyButton text={text} label="Copy prompt" variant="default" className="rounded-full" />
+          <CopyButton text={text} label="Copy prompt" variant="default" className="rounded-chip" />
         </div>
       </div>
 
@@ -336,7 +336,7 @@ function LauncherList({
             className={buttonVariants({
               variant: tool.name === lastTool ? "default" : "outline",
               size: "sm",
-              className: "rounded-full",
+              className: "rounded-chip",
             })}
           >
             {tool.name}

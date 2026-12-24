@@ -33,7 +33,7 @@ export default async function AccountSettingsPage() {
   const displayName = answers?.display_name ?? null;
 
   return (
-    <div className="grid gap-5">
+    <div className="grid gap-gutter-lg">
       <Panel>
         <h2 className="font-heading text-xl font-bold tracking-tight">
           Your profile

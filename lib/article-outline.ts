@@ -13,6 +13,7 @@
 export type OutlineEntry = {
   /** The heading's `id`, and the rail link's href without the `#`. */
   id: string;
+  /** The heading as a list entry: its `nav` name if it has one, no backticks. */
   title: string;
   level: 2 | 3;
   /** Small line above the heading, e.g. "Step 02". Rail links ignore it. */
@@ -69,7 +70,7 @@ export function articleOutline(blocks: unknown): OutlineEntry[] {
 
     entries.push({
       id: seen === 0 ? base : `${base}-${seen + 1}`,
-      title,
+      title: (typeof candidate.nav === "string" ? candidate.nav : title).replaceAll("`", ""),
       level: candidate.level === 3 ? 3 : 2,
       eyebrow: typeof candidate.eyebrow === "string" ? candidate.eyebrow : undefined,
     });

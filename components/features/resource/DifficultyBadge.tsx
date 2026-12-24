@@ -19,7 +19,7 @@ import type { RoleLevel } from "@/lib/role-level";
  * no visual change. Only the *label* was settled by VIB-83's copy pass.
  */
 const difficultyBadgeVariants = cva(
-  "inline-flex h-[22px] w-fit shrink-0 items-center gap-1.5 rounded-4xl border px-2.5 text-xs font-semibold whitespace-nowrap before:content-[''] before:size-1.5 before:shrink-0 before:rounded-full before:bg-current",
+  "inline-flex h-[22px] w-fit shrink-0 items-center gap-1.5 rounded-chip border px-2.5 text-xs font-semibold whitespace-nowrap before:content-[''] before:size-1.5 before:shrink-0 before:rounded-full before:bg-current",
   {
     variants: {
       level: {

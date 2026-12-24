@@ -9,15 +9,23 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import {
+  DESIGN_CHOICES,
+  DESIGN_CHOICE_NAMES,
   DESIGN_MODES,
   DESIGN_TOKENS,
   DESIGN_TOKEN_NAMES,
   STOCK,
   describeDesignChange,
   designContrastProblem,
+  designPreviewVars,
   designTokensCss,
   parseDesignTokens,
+  resolveBrand,
+  resolveDesignColours,
   withAlpha,
+  withDesignChoice,
+  withDesignText,
+  withDesignToken,
 } from "./design-tokens.ts";
 
 const css = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
@@ -48,6 +56,54 @@ test("linked tokens really do share the stock colour in globals.css", () => {
       }
     }
   }
+});
+
+test("the first option of every choice is what globals.css ships", () => {
+  const start = css.indexOf(":root {");
+  const root = css.slice(start, css.indexOf("\n}", start));
+  for (const name of DESIGN_CHOICE_NAMES) {
+    for (const [property, value] of Object.entries(DESIGN_CHOICES[name].options[0].css)) {
+      assert.ok(root.includes(`  ${property}: ${value};`), `${property}: ${value}`);
+    }
+  }
+});
+
+test("every font on offer is loaded by the root layout", () => {
+  const layout = readFileSync(new URL("../app/layout.tsx", import.meta.url), "utf8");
+  for (const name of ["heading-font", "body-font", "mono-font"] as const) {
+    for (const { id } of DESIGN_CHOICES[name].options) {
+      assert.ok(layout.includes(`variable: "--font-${id}"`), id);
+    }
+  }
+});
+
+test("a choice is stored by id, and only a listed one that is not stock", () => {
+  assert.deepEqual(
+    parseDesignTokens({ choices: { "surface-radius": "sharp", "control-radius": "mixed" } }),
+    { choices: { "surface-radius": "sharp" } },
+  );
+  assert.deepEqual(
+    parseDesignTokens({ choices: { "surface-radius": "9px;} body{display:none", nope: "x" } }),
+    {},
+  );
+  assert.deepEqual(withDesignChoice({}, "control-radius", "pill"), {
+    choices: { "control-radius": "pill" },
+  });
+});
+
+test("a choice is painted once for both modes, and named in the history", () => {
+  const picked = withDesignChoice({}, "control-radius", "rounded");
+  assert.equal(
+    designTokensCss(picked),
+    "html:root{--control-radius:0.375rem;--chip-radius:0.375rem}",
+  );
+  assert.equal(designContrastProblem(picked), null);
+  assert.equal(
+    describeDesignChange({ tokens: {}, defaults: {} }, { tokens: picked, defaults: {} }),
+    "Button & chip radius: Mixed to Rounded",
+  );
+  // The preview spells stock out, so it does not inherit what is saved.
+  assert.equal(designPreviewVars({}, "light")["--chip-radius"], "9999px");
 });
 
 test("parseDesignTokens keeps only registered tokens with hex colours", () => {
@@ -132,6 +188,26 @@ test("the contrast guard flattens opacity before measuring", () => {
   );
 });
 
+test("withDesignToken moves one token and leaves the rest alone", () => {
+  const start = { light: { "--card": "#fafafa" }, dark: { "--card": "#000000" } };
+  assert.deepEqual(withDesignToken(start, "light", "--border", "#CCCCCC"), {
+    light: { "--card": "#fafafa", "--border": "#cccccc" },
+    dark: { "--card": "#000000" },
+  });
+  // Back to stock is not an override any more.
+  assert.deepEqual(withDesignToken(start, "dark", "--card", STOCK.dark["--card"]), {
+    light: { "--card": "#fafafa" },
+  });
+});
+
+test("resolveDesignColours is stock plus overrides plus their linked tokens", () => {
+  assert.deepEqual(resolveDesignColours({}, "dark"), STOCK.dark);
+  const light = resolveDesignColours({ light: { "--foreground": "#222222" } }, "light");
+  assert.equal(light["--foreground"], "#222222");
+  assert.equal(light["--card-foreground"], "#222222");
+  assert.equal(light["--background"], STOCK.light["--background"]);
+});
+
 test("describeDesignChange names what moved, and is empty when nothing did", () => {
   const empty = { tokens: {}, defaults: {} };
   assert.equal(describeDesignChange(empty, empty), "");
@@ -140,7 +216,7 @@ test("describeDesignChange names what moved, and is empty when nothing did", () 
       tokens: { light: { "--background": "#ffeedd" } },
       defaults: { dark: { "--card": "#000000" } },
     }),
-    "Light Page background: #fffff2 to #ffeedd; Dark Card default: #101018 to #000000",
+    "Light Page background: #fffff2 to #ffeedd; Dark Card surface default: #101018 to #000000",
   );
 });
 
@@ -155,7 +231,7 @@ test("changing Text is checked on the card too, through its linked token", () =>
   );
   assert.match(
     designContrastProblem({ dark: { "--muted-foreground": "#444444" } }) ?? "",
-    /Dark mode: Muted text/,
+    /Dark mode: Muted metadata text/,
   );
 });
 
@@ -175,6 +251,31 @@ test("strong text carries its linked tokens and is checked on every surface", ()
   );
   assert.match(
     designContrastProblem({ light: { "--secondary-foreground": "#bbbbbb" } }) ?? "",
-    /Light mode: Strong text/,
+    /Light mode: Strong heading text/,
   );
+});
+
+test("brand text is cleaned, bounded, and never reaches the stylesheet", () => {
+  const hostile = "</style><script>";
+  const tokens = parseDesignTokens({ text: { "brand-name": `  ${hostile}  `, tagline: "a\n b" } });
+  assert.deepEqual(tokens, { text: { "brand-name": hostile, tagline: "a b" } });
+  assert.equal(designTokensCss(tokens), "");
+  // Too long, empty, stock and unknown are all "no override".
+  assert.deepEqual(
+    parseDesignTokens({ text: { "brand-name": "x".repeat(25), tagline: " ", nope: "x" } }),
+    {},
+  );
+  assert.deepEqual(parseDesignTokens({ text: { "brand-name": "Viberation" } }), {});
+});
+
+test("a half-typed name survives other edits, and trailing space is no change", () => {
+  const typing = withDesignText({}, "brand-name", "");
+  assert.equal(resolveBrand(withDesignChoice(typing, "brand-mark", "bolt")).name, "");
+  const at = (name: string) => ({ tokens: withDesignText({}, "brand-name", name), defaults: {} });
+  assert.equal(describeDesignChange(at("Acme"), at("Acme ")), "");
+  assert.equal(describeDesignChange(at("Viberation"), at("Acme")), "Brand name: Viberation to Acme");
+});
+
+test("a mark alone writes no CSS", () => {
+  assert.equal(designTokensCss(withDesignChoice({}, "brand-mark", "hub")), "");
 });

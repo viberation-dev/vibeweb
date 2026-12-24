@@ -103,7 +103,7 @@ export default async function BlogPage({ searchParams }: Props) {
           articles, but they were never announcements — pointing at where they
           actually live beats padding this out with them.
         */
-        <div className="bg-secondary mt-12 rounded-2xl p-8">
+        <div className="bg-secondary mt-12 rounded-2xl p-card-lg">
           <h2 className="font-heading text-lg font-bold tracking-tight">
             Nothing announced yet
           </h2>

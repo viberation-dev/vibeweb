@@ -182,7 +182,7 @@ export function StepBody({ step, blocks, index, count, walkthroughSlug, checklis
       // "After the AI answers" and the like head the card in place of "Tip".
       const titled = splitTitle(section.block.body);
       return (
-        <aside key={key} className={cn("flex gap-3 rounded-xl border p-4 sm:px-6", c.tone)}>
+        <aside key={key} className={cn("flex gap-3 rounded-xl border p-card-sm sm:px-card", c.tone)}>
           <c.icon aria-hidden className="mt-0.5 size-5 shrink-0" />
           <div className="flex min-w-0 flex-col gap-1 break-words">
             <p className="text-xs font-semibold tracking-wide uppercase">{titled?.title ?? c.label}</p>
@@ -197,7 +197,7 @@ export function StepBody({ step, blocks, index, count, walkthroughSlug, checklis
     const side = section.blocks.filter((b) => noteTitle(b) || b.kind === "links");
 
     return (
-      <article key={key} className="bg-card flex flex-col gap-4 rounded-xl border p-6 break-words">
+      <article key={key} className="bg-card flex flex-col gap-gutter rounded-xl border p-card break-words">
         {s === 0 ? (
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
@@ -207,7 +207,7 @@ export function StepBody({ step, blocks, index, count, walkthroughSlug, checklis
               <h2 className="font-heading text-2xl font-semibold">{step.title}</h2>
             </div>
             {step.output ? (
-              <span className="bg-muted inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-xs">
+              <span className="bg-muted inline-flex items-center gap-1.5 rounded-chip border px-3 py-1 font-mono text-xs">
                 <IconFileText aria-hidden className="text-primary size-3.5" />
                 {step.output}
               </span>
@@ -235,7 +235,7 @@ export function StepBody({ step, blocks, index, count, walkthroughSlug, checklis
           </div>
         ) : null}
         {side.length ? (
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-gutter-sm sm:grid-cols-2">
             {side.map((block, b) => (
               <SideItem key={b} block={block} kicker={kickers.get(block)} />
             ))}
@@ -250,7 +250,7 @@ function SideItem({ block, kicker }: { block: WalkthroughBlock; kicker?: Kicker 
   const note = noteTitle(block);
   if (note) {
     return (
-      <details className="group bg-muted/50 dark:bg-muted h-full rounded-lg border p-4 sm:col-span-1 open:sm:col-span-2">
+      <details className="group bg-muted/50 dark:bg-muted h-full rounded-lg border p-card-sm sm:col-span-1 open:sm:col-span-2">
         <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-sm font-medium [&::-webkit-details-marker]:hidden">
           <span className="flex items-center gap-1.5">
             <IconFolder aria-hidden className="text-primary size-4" />
@@ -287,13 +287,13 @@ function SideItem({ block, kicker }: { block: WalkthroughBlock; kicker?: Kicker 
                 <span className="text-muted-foreground mt-1 text-[13px] leading-[18px]">{lead.body}</span>
               ) : null}
             </span>
-            <span className="bg-card text-primary shrink-0 rounded-full border px-3 py-1 text-xs font-medium">
+            <span className="bg-card text-primary shrink-0 rounded-chip border px-3 py-1 text-xs font-medium">
               {action}
             </span>
           </>
         );
         const cls =
-          "border-primary/30 bg-primary/5 hover:border-primary flex h-full items-center justify-between gap-3 rounded-lg border p-4 transition-colors";
+          "border-primary/30 bg-primary/5 hover:border-primary flex h-full items-center justify-between gap-3 rounded-lg border p-card-sm transition-colors";
         return internal ? (
           <Link key={link.href} href={link.href} className={cls}>
             {body}

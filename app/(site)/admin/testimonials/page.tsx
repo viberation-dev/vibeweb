@@ -38,7 +38,7 @@ export default async function AdminTestimonialsPage() {
         </Link>
       </div>
 
-      <ul className="bg-secondary divide-border/60 divide-y overflow-hidden rounded-[1.125rem]">
+      <ul className="bg-secondary divide-border/60 divide-y overflow-hidden rounded-panel">
         {items.map((item) => (
           <li
             key={item.id}

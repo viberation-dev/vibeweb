@@ -142,7 +142,7 @@ export function WalkthroughStepper({ slug, steps, currentIndex, progress }: Prop
                   onClick={() => scroll(dir)}
                   disabled={dir === -1 ? edges.start : edges.end}
                   aria-label={dir === -1 ? "Scroll steps left" : "Scroll steps right"}
-                  className="bg-card text-foreground hover:border-primary flex size-7 items-center justify-center rounded-full border transition-colors disabled:opacity-40"
+                  className="bg-card text-foreground hover:border-primary flex size-7 items-center justify-center rounded-chip border transition-colors disabled:opacity-40"
                 >
                   {dir === -1 ? (
                     <IconChevronLeft aria-hidden className="size-4" />
@@ -239,7 +239,7 @@ export function WalkthroughStepper({ slug, steps, currentIndex, progress }: Prop
                         {step.total > 0 ? (
                           <span
                             className={cn(
-                              "rounded-full px-2 py-0.5 text-xs font-medium tabular-nums",
+                              "rounded-chip px-2 py-0.5 text-xs font-medium tabular-nums",
                               current ? "inline-flex" : "hidden md:inline-flex",
                               complete
                                 ? "bg-success/15 text-success"
@@ -284,7 +284,7 @@ export function WalkthroughStepper({ slug, steps, currentIndex, progress }: Prop
                           {step.total > 0 ? (
                             <span
                               className={cn(
-                                "rounded-full px-2 py-0.5 text-xs font-medium tabular-nums",
+                                "rounded-chip px-2 py-0.5 text-xs font-medium tabular-nums",
                                 complete ? "bg-success/15 text-success" : "bg-muted text-muted-foreground",
                               )}
                             >

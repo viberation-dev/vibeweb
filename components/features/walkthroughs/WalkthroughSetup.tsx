@@ -64,7 +64,7 @@ export function WalkthroughSetup({ slug, stepKey, setup, options }: Props) {
           <span className="text-muted-foreground text-xs">How are you doing this?</span>
           <span className="truncate text-sm font-semibold">{current}</span>
         </span>
-        <span className="text-primary bg-muted hover:border-primary shrink-0 rounded-full border px-3 py-1 text-xs font-medium ">
+        <span className="text-primary bg-muted hover:border-primary shrink-0 rounded-chip border px-3 py-1 text-xs font-medium ">
           <span className="group-open:hidden">Change</span>
           <span className="hidden group-open:inline">Done</span>
         </span>
@@ -97,8 +97,8 @@ export function WalkthroughSetup({ slug, stepKey, setup, options }: Props) {
                   title={option.hint}
                   className={
                     on
-                      ? "bg-primary text-primary-foreground rounded-full px-3 py-1 text-xs font-medium"
-                      : "bg-muted text-muted-foreground hover:text-foreground rounded-full px-3 py-1 text-xs font-medium"
+                      ? "bg-primary text-primary-foreground rounded-chip px-3 py-1 text-xs font-medium"
+                      : "bg-muted text-muted-foreground hover:text-foreground rounded-chip px-3 py-1 text-xs font-medium"
                   }
                 >
                   {option.label}

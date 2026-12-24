@@ -46,7 +46,7 @@ const EDITORS = [
     href: "/admin/settings",
     icon: IconAdjustments,
     title: "Site settings",
-    blurb: "Where card badges come from, and the thresholds behind them.",
+    blurb: "Site colours, card badges and ad slots.",
   },
   {
     href: "/admin/comparisons",
@@ -81,7 +81,7 @@ export default async function AdminPage() {
         className="mb-8"
       />
 
-      <ul className="grid gap-5 sm:grid-cols-3">
+      <ul className="grid gap-gutter-lg sm:grid-cols-3">
         {EDITORS.filter(
           ({ href }) =>
             href !== "/admin/settings" || isSuperAdmin(profile.app_role),

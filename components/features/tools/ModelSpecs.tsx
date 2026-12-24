@@ -120,7 +120,7 @@ export function ModelSpecs({
   return (
     <section
       aria-labelledby="model-inspector"
-      className="bg-card border-border flex flex-col gap-3 rounded-2xl border p-4 md:gap-4 md:p-6"
+      className="bg-card border-border flex flex-col gap-gutter-sm rounded-2xl border p-card-sm md:gap-gutter md:p-card"
     >
       <div className="flex flex-col gap-1">
         <div className="flex flex-wrap items-center gap-1">
@@ -142,7 +142,7 @@ export function ModelSpecs({
         </p>
       </div>
 
-      <dl className="bg-secondary border-border flex flex-col gap-1 rounded-xl border p-3 text-[0.8125rem] leading-[1.125rem] md:gap-2">
+      <dl className="bg-secondary border-border flex flex-col gap-1 rounded-xl border p-[calc(var(--card-pad)/2)] text-[0.8125rem] leading-[1.125rem] md:gap-2">
         {rows.map(([label, value]) => (
           <div key={label} className="flex items-center justify-between gap-2">
             <dt className="text-muted-foreground shrink-0">{label}</dt>

@@ -436,7 +436,7 @@ export default async function ToolPage({ params, searchParams }: Props) {
       className={buttonVariants({
         variant: "secondary",
         className:
-          "h-auto min-h-9 w-full rounded-full py-1.5 text-center text-xs whitespace-normal",
+          "h-auto min-h-9 w-full rounded-chip py-1.5 text-center text-xs whitespace-normal",
       })}
     >
       {rivalsLabel}
@@ -453,7 +453,7 @@ export default async function ToolPage({ params, searchParams }: Props) {
         rel={outboundRel(tool.is_affiliate)}
         className={buttonVariants({
           className:
-            "w-full rounded-full text-xs md:h-10 md:text-sm md:font-semibold",
+            "w-full rounded-chip text-xs md:h-10 md:text-sm md:font-semibold",
         })}
       >
         <span className="md:hidden">{shortLabel}</span>
@@ -463,7 +463,7 @@ export default async function ToolPage({ params, searchParams }: Props) {
     ) : null;
 
   const keyInfo = (
-    <div className="bg-card border-border rounded-2xl border p-4 md:p-6">
+    <div className="bg-card border-border rounded-2xl border p-card-sm md:p-card">
       <div className="flex items-center justify-between gap-2">
         <h2 className="font-heading text-lg font-semibold">Key info</h2>
         {outbound ? (
@@ -551,7 +551,7 @@ export default async function ToolPage({ params, searchParams }: Props) {
                   <Link
                     key={tag.id}
                     href={toolsHref({ use: tag.slug })}
-                    className="bg-primary/10 text-primary hover:bg-primary/15 rounded-full px-2.5 py-0.5 text-xs font-medium"
+                    className="bg-primary/10 text-primary hover:bg-primary/15 rounded-chip px-2.5 py-0.5 text-xs font-medium"
                   >
                     {tag.name}
                   </Link>
@@ -569,7 +569,7 @@ export default async function ToolPage({ params, searchParams }: Props) {
                   <Link
                     key={tag.id}
                     href={`/tags/${tag.slug}`}
-                    className="bg-secondary text-muted-foreground hover:text-foreground rounded-full px-2.5 py-0.5 text-xs font-medium"
+                    className="bg-secondary text-muted-foreground hover:text-foreground rounded-chip px-2.5 py-0.5 text-xs font-medium"
                   >
                     #{tag.slug}
                   </Link>
@@ -643,7 +643,7 @@ export default async function ToolPage({ params, searchParams }: Props) {
                   Saves the model on screen; the hero's Save saves the
                   family. Two separate bookmarks (VIB-113).
                 */}
-                <div className="[&_button]:bg-secondary grid grid-cols-2 gap-1 md:grid-cols-1 md:gap-2 [&_button]:w-full [&_button]:rounded-full [&_button]:text-xs md:[&_button]:h-10">
+                <div className="[&_button]:bg-secondary grid grid-cols-2 gap-1 md:grid-cols-1 md:gap-2 [&_button]:w-full [&_button]:rounded-chip [&_button]:text-xs md:[&_button]:h-10">
                   <BookmarkButton
                     targetType="tool"
                     targetId={tool.id}
@@ -662,7 +662,7 @@ export default async function ToolPage({ params, searchParams }: Props) {
         ) : (
           <aside
             aria-label="Actions"
-            className="bg-card border-border flex flex-col gap-3 rounded-2xl border p-4 md:p-6"
+            className="bg-card border-border flex flex-col gap-gutter-sm rounded-2xl border p-card-sm md:p-card"
           >
             <p className="font-heading text-lg font-semibold">{tool.name}</p>
             {tool.tagline ? (
@@ -687,10 +687,10 @@ export default async function ToolPage({ params, searchParams }: Props) {
   );
 
   const panelClass =
-    "bg-card border-border flex flex-col gap-3 rounded-2xl border p-4 md:p-6";
+    "bg-card border-border flex flex-col gap-gutter-sm rounded-2xl border p-card-sm md:p-card";
   const panelTitle = "font-heading text-lg font-semibold";
   const tileClass =
-    "bg-secondary border-border hover:border-primary h-full rounded-xl border p-3 transition-colors";
+    "bg-secondary border-border hover:border-primary h-full rounded-xl border p-[calc(var(--card-pad)/2)] transition-colors";
 
   // A guide row (2026-12 redesign): title, a line under it, an arrow.
   const guideRow = (href: string, title: string, sub: string) => (
@@ -766,7 +766,7 @@ export default async function ToolPage({ params, searchParams }: Props) {
           {comparisons.length ? (
             <section className={cn(panelClass, "lg:col-span-2")}>
               <h2 className={panelTitle}>Head-to-Head Comparisons</h2>
-              <ul className="grid grid-cols-1 gap-2 md:grid-cols-2 md:gap-3">
+              <ul className="grid grid-cols-1 gap-2 md:grid-cols-2 md:gap-gutter-sm">
                 {comparisons.map((c) => (
                   <li key={c.id}>
                     {guideRow(
@@ -789,14 +789,14 @@ export default async function ToolPage({ params, searchParams }: Props) {
               {reading.length} {reading.length === 1 ? "article" : "articles"}
             </span>
           </div>
-          <ul className="grid grid-cols-1 gap-2 md:grid-cols-2 md:gap-3">
+          <ul className="grid grid-cols-1 gap-2 md:grid-cols-2 md:gap-gutter-sm">
             {reading.map(contentView).map((item) => (
               <li key={item.id}>
                 <Link
                   href={item.href}
                   className={cn(
                     tileClass,
-                    "flex flex-col justify-between gap-2 md:gap-3 md:p-4",
+                    "flex flex-col justify-between gap-2 md:gap-3 md:p-card-sm",
                   )}
                 >
                   <span className="flex flex-col gap-1">
@@ -876,7 +876,7 @@ export default async function ToolPage({ params, searchParams }: Props) {
       : []),
   ];
 
-  const chip = "rounded-full px-2 py-0.5 text-[0.6875rem] leading-4 font-medium tabular-nums md:px-3";
+  const chip = "rounded-chip px-2 py-0.5 text-[0.6875rem] leading-4 font-medium tabular-nums md:px-3";
 
   return (
     <main className="w-full">
@@ -961,8 +961,8 @@ export default async function ToolPage({ params, searchParams }: Props) {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 items-stretch gap-3 md:gap-6 lg:grid-cols-[minmax(0,1fr)_400px]">
-            <div className="bg-card border-border flex flex-col justify-between gap-3 rounded-2xl border p-4 md:gap-4 md:p-6">
+          <div className="grid grid-cols-1 items-stretch gap-gutter-sm md:gap-gutter-xl lg:grid-cols-[minmax(0,1fr)_400px]">
+            <div className="bg-card border-border flex flex-col justify-between gap-gutter-sm rounded-2xl border p-card-sm md:gap-gutter md:p-card">
               <div className="flex flex-col gap-3">
                 <div className="flex flex-wrap items-center gap-1">
                   {madeBy ? (

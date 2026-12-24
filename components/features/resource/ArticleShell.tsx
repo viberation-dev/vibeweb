@@ -58,12 +58,12 @@ export function ArticleShell({
 
         {sidebar ? (
           <aside className="hidden max-h-[calc(100dvh-7rem)] flex-col gap-4 overflow-y-auto lg:sticky lg:top-24 lg:flex">
-            <section className="bg-card flex flex-col gap-2 rounded-xl border p-4">
+            <section className="bg-card flex flex-col gap-2 rounded-xl border p-card-sm">
               <h2 className="font-heading text-base leading-[22px] font-semibold">On this page</h2>
               <ArticleToc entries={outline} />
             </section>
             {included.length ? (
-              <section className="bg-muted/50 dark:bg-muted flex flex-col gap-2 rounded-xl border p-4">
+              <section className="bg-muted/50 dark:bg-muted flex flex-col gap-2 rounded-xl border p-card-sm">
                 <h2 className="font-heading text-base leading-[22px] font-semibold">Included in this guide</h2>
                 <ul className="flex flex-col gap-1">
                   {included.map((item) => {

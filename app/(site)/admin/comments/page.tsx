@@ -51,7 +51,7 @@ export default async function AdminCommentsPage() {
       {comments.length === 0 ? (
         <p className="text-muted-foreground">Nobody has commented yet.</p>
       ) : (
-        <ul className="bg-secondary divide-border/60 divide-y overflow-hidden rounded-[1.125rem]">
+        <ul className="bg-secondary divide-border/60 divide-y overflow-hidden rounded-panel">
           {comments.map((comment) => (
             <li
               key={comment.id}

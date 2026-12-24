@@ -35,11 +35,11 @@ export function StarterPrompts({ prompts }: { prompts: readonly Prompt[] }) {
 
   return (
     <section>
-      <ul className="grid grid-cols-1 items-stretch gap-3 md:grid-cols-2 md:gap-4">
+      <ul className="grid grid-cols-1 items-stretch gap-gutter-sm md:grid-cols-2 md:gap-gutter">
         {prompts.map((prompt, i) => (
           <li
             key={prompt.id}
-            className="bg-card border-border flex h-full flex-col justify-between gap-2 rounded-2xl border p-4 md:p-6"
+            className="bg-card border-border flex h-full flex-col justify-between gap-2 rounded-2xl border p-card-sm md:p-card"
           >
             <div className="flex flex-col gap-2">
               <div className="flex items-center justify-between gap-2">
@@ -53,7 +53,7 @@ export function StarterPrompts({ prompts }: { prompts: readonly Prompt[] }) {
                 <CopyButton
                   text={prompt.prompt_text}
                   label="Copy"
-                  className="bg-secondary text-primary rounded-full text-[0.6875rem]"
+                  className="bg-secondary text-primary rounded-chip text-[0.6875rem]"
                 />
               </div>
               <h3 className="font-heading font-semibold">{prompt.title}</h3>
@@ -65,7 +65,7 @@ export function StarterPrompts({ prompts }: { prompts: readonly Prompt[] }) {
               <button
                 type="button"
                 onClick={() => open(i)}
-                className="bg-secondary border-border text-primary hover:border-primary inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[0.6875rem] leading-4 font-medium transition-colors"
+                className="bg-secondary border-border text-primary hover:border-primary inline-flex items-center gap-1.5 rounded-chip border px-3 py-1.5 text-[0.6875rem] leading-4 font-medium transition-colors"
               >
                 <IconExternalLink aria-hidden className="size-4" />
                 View full prompt
@@ -103,20 +103,20 @@ export function StarterPrompts({ prompts }: { prompts: readonly Prompt[] }) {
               <CopyButton
                 text={current.prompt_text}
                 label="Copy prompt"
-                className="bg-secondary text-primary rounded-full"
+                className="bg-secondary text-primary rounded-chip"
               />
               <button
                 type="button"
                 aria-label="Close prompt"
                 onClick={() => dialog.current?.close()}
-                className="bg-secondary border-border text-muted-foreground hover:text-foreground flex size-8 items-center justify-center rounded-full border"
+                className="bg-secondary border-border text-muted-foreground hover:text-foreground flex size-8 items-center justify-center rounded-chip border"
               >
                 <IconX aria-hidden className="size-5" />
               </button>
             </div>
           </div>
           {/* pre-wrap keeps the prompt's own line breaks and indentation. */}
-          <div className="flex-1 overflow-y-auto p-4 md:p-6">
+          <div className="flex-1 overflow-y-auto p-card-sm md:p-card">
             <p className="bg-secondary border-border rounded-xl border p-4 font-mono text-[0.8125rem] leading-relaxed break-words whitespace-pre-wrap">
               {current.prompt_text}
             </p>
@@ -130,7 +130,7 @@ export function StarterPrompts({ prompts }: { prompts: readonly Prompt[] }) {
                 type="button"
                 variant="outline"
                 size="sm"
-                className="rounded-full"
+                className="rounded-chip"
                 onClick={() => step(-1)}
                 disabled={prompts.length < 2}
               >
@@ -141,7 +141,7 @@ export function StarterPrompts({ prompts }: { prompts: readonly Prompt[] }) {
                 type="button"
                 variant="outline"
                 size="sm"
-                className="rounded-full"
+                className="rounded-chip"
                 onClick={() => step(1)}
                 disabled={prompts.length < 2}
               >

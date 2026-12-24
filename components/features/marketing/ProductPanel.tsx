@@ -34,7 +34,7 @@ export function ProductPanel({ tools }: { tools: Tool[] }) {
             <span className="bg-muted-foreground/30 size-2.5 rounded-full" />
             <span className="bg-muted-foreground/30 size-2.5 rounded-full" />
           </span>
-          <span className="bg-background text-muted-foreground mx-auto rounded-full border px-4 py-0.5 font-mono text-xs">
+          <span className="bg-background text-muted-foreground mx-auto rounded-chip border px-4 py-0.5 font-mono text-xs">
             viberation.dev/tools
           </span>
         </div>
@@ -85,7 +85,7 @@ export function ProductPanel({ tools }: { tools: Tool[] }) {
                       {tool.tagline}
                     </span>
                   </span>
-                  <span className="text-muted-foreground ml-auto hidden shrink-0 rounded-full border px-2.5 py-0.5 text-[0.7rem] lg:block">
+                  <span className="text-muted-foreground ml-auto hidden shrink-0 rounded-chip border px-2.5 py-0.5 text-[0.7rem] lg:block">
                     {TOOL_CATEGORIES.find((c) => c.value === tool.category)
                       ?.label ?? tool.category}
                   </span>

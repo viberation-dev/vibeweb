@@ -1,6 +1,4 @@
-import Link from "next/link";
-
-import { Logo } from "@/components/features/nav/Logo";
+import { BrandLink } from "@/components/features/nav/Logo";
 
 /**
  * Auth chrome — logo only (handoff §4 screen 7).
@@ -17,9 +15,7 @@ export default function AuthLayout({
   return (
     <div className="flex min-h-svh flex-col">
       <header className="flex justify-center p-6">
-        <Link href="/" aria-label="Viberation home" className="text-foreground">
-          <Logo className="h-6" />
-        </Link>
+        <BrandLink size={24} className="text-foreground" />
       </header>
 
       <main className="flex flex-1 items-start justify-center px-6 pb-16">

@@ -340,13 +340,13 @@ function StepLevel({ level }: { level: RoleLevel }) {
 
       <form action={saveAnswerAction} className="mt-8">
         <input type="hidden" name="step" value="level" />
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div className="grid gap-gutter-sm sm:grid-cols-3">
           {ROLE_LEVELS.map(({ value, label }) => {
             const LevelIcon = LEVEL_ICONS[value];
             return (
               <label
                 key={value}
-                className="bg-secondary hover:bg-primary/10 has-checked:ring-primary has-focus-visible:ring-ring flex cursor-pointer flex-col items-center rounded-[1.125rem] p-6 text-center transition-colors has-checked:ring-2 has-focus-visible:ring-2"
+                className="bg-secondary hover:bg-primary/10 has-checked:ring-primary has-focus-visible:ring-ring flex cursor-pointer flex-col items-center rounded-panel p-card text-center transition-colors has-checked:ring-2 has-focus-visible:ring-2"
               >
                 {/* Pre-checked with the saved tier, which defaults to beginner (§31). */}
                 <input
@@ -390,7 +390,7 @@ function StepCards({
       <Lede>{lede}</Lede>
       <form action={saveAnswerAction} className="mt-8">
         <input type="hidden" name="step" value={stepKey} />
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-gutter-sm sm:grid-cols-2">
           {options.map(({ value, label, blurb, icon: OptionIcon }) => (
             <button
               key={value}
@@ -398,7 +398,7 @@ function StepCards({
               name={stepKey}
               value={value}
               aria-pressed={selected === value}
-              className="bg-secondary hover:bg-primary/10 aria-pressed:ring-primary flex items-start gap-4 rounded-[1.125rem] p-5 text-left transition-colors aria-pressed:ring-2"
+              className="bg-secondary hover:bg-primary/10 aria-pressed:ring-primary flex items-start gap-4 rounded-panel p-card-md text-left transition-colors aria-pressed:ring-2"
             >
               <IconTile>
                 <OptionIcon className="size-5" aria-hidden />
@@ -438,7 +438,7 @@ function StepChips({
   multiple?: boolean;
 }) {
   const chip =
-    "bg-secondary hover:bg-primary/10 inline-flex cursor-pointer items-center gap-2 rounded-full px-4 py-2 text-sm font-bold transition-colors";
+    "bg-secondary hover:bg-primary/10 inline-flex cursor-pointer items-center gap-2 rounded-chip px-4 py-2 text-sm font-bold transition-colors";
 
   return (
     <>
@@ -536,7 +536,7 @@ function StepReveal({
         </Panel>
       ) : null}
 
-      <div className="mt-4 grid gap-4 sm:grid-cols-3">
+      <div className="mt-4 grid gap-gutter sm:grid-cols-3">
         {tools.length ? (
           <Panel className="sm:col-span-2">
             <h2 className="text-muted-foreground text-xs font-bold tracking-widest uppercase">

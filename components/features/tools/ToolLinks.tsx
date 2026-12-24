@@ -51,13 +51,13 @@ export function ToolLinks({
             well with it.
           </p>
         </div>
-        <span className="bg-primary/10 text-primary rounded-full px-3 py-1 text-[0.6875rem] font-medium tabular-nums">
+        <span className="bg-primary/10 text-primary rounded-chip px-3 py-1 text-[0.6875rem] font-medium tabular-nums">
           {total} ecosystem {total === 1 ? "integration" : "integrations"}
         </span>
       </div>
 
       {official.length || runsIn.length ? (
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+        <div className="grid grid-cols-1 gap-gutter lg:grid-cols-12">
           {official.length ? (
             <Panel
               icon={IconApps}
@@ -152,7 +152,7 @@ function Panel({
   return (
     <section
       className={cn(
-        "bg-card border-border flex min-w-0 flex-col gap-3 rounded-2xl border p-4 md:p-6",
+        "bg-card border-border flex min-w-0 flex-col gap-gutter-sm rounded-2xl border p-card-sm md:p-card",
         className,
       )}
     >

@@ -67,7 +67,7 @@ export function PageTabs({ tabs, label }: { tabs: PageTab[]; label: string }) {
               onClick={() => choose(tab.id)}
               onKeyDown={(e) => onKeyDown(e, i)}
               className={cn(
-                "focus-visible:ring-ring inline-flex shrink-0 items-center gap-1 rounded-full border px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors focus-visible:ring-3 focus-visible:outline-none sm:px-4 sm:py-1 sm:text-sm sm:leading-5 sm:font-semibold",
+                "focus-visible:ring-ring inline-flex shrink-0 items-center gap-1 rounded-chip border px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors focus-visible:ring-3 focus-visible:outline-none sm:px-4 sm:py-1 sm:text-sm sm:leading-5 sm:font-semibold",
                 on
                   ? "bg-primary border-primary text-primary-foreground"
                   : "bg-card border-border text-muted-foreground hover:text-foreground hover:border-primary",

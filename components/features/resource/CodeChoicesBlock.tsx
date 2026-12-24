@@ -33,7 +33,7 @@ export function CodeChoicesBlock({ label, choices }: BlockOf<"code_choices">) {
           ))}
         </div>
         {/* Keyed, so "Copied" does not carry over to the other command. */}
-        <CopyButton key={active} text={choices[active].code} className="h-6 rounded-full px-3 text-[11px]" />
+        <CopyButton key={active} text={choices[active].code} className="h-6 rounded-chip px-3 text-[11px]" />
       </div>
       {choices.map((choice, i) => (
         <div

@@ -60,11 +60,11 @@ export function EcosystemGrid({
         </div>
       </div>
 
-      <ul className="grid grid-cols-1 gap-3 md:gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <ul className="grid grid-cols-1 gap-gutter-sm md:gap-gutter md:grid-cols-2 lg:grid-cols-3">
         {shown.map((g) => (
           <li
             key={g.category}
-            className="bg-card border-border flex flex-col gap-2 rounded-2xl border p-4 md:gap-3 md:p-6"
+            className="bg-card border-border flex flex-col gap-2 rounded-2xl border p-card-sm md:gap-gutter-sm md:p-card"
           >
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
@@ -86,7 +86,7 @@ export function EcosystemGrid({
                   <Link
                     href={`/tools/${link.tool.slug}`}
                     title={link.note ?? undefined}
-                    className="bg-secondary border-border hover:border-primary inline-flex max-w-full items-center gap-1.5 rounded-full border px-2 py-0.5 text-[0.6875rem] leading-4 font-medium transition-colors md:px-3 md:py-1"
+                    className="bg-secondary border-border hover:border-primary inline-flex max-w-full items-center gap-1.5 rounded-chip border px-2 py-0.5 text-[0.6875rem] leading-4 font-medium transition-colors md:px-3 md:py-1"
                   >
                     <ToolIcon
                       tool={link.tool}

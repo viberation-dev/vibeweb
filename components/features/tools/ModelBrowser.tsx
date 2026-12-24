@@ -55,7 +55,7 @@ export function TaskPicker({
   maxContext: string | null;
 }) {
   return (
-    <div className="bg-card border-border flex flex-col gap-3 rounded-2xl border p-3 md:p-6">
+    <div className="bg-card border-border flex flex-col gap-gutter-sm rounded-2xl border p-[calc(var(--card-pad)/2)] md:p-card">
       <div className="flex items-start justify-between gap-2 md:items-center">
         <div>
           <h2 className="font-heading text-lg font-semibold md:text-[1.375rem] md:leading-7">
@@ -66,7 +66,7 @@ export function TaskPicker({
             <span className="hidden md:inline"> with a recommendation badge</span>.
           </p>
         </div>
-        <span className="bg-primary/10 text-primary shrink-0 rounded-full px-2 py-0.5 text-[0.6875rem] font-medium tabular-nums md:px-3 md:py-1">
+        <span className="bg-primary/10 text-primary shrink-0 rounded-chip px-2 py-0.5 text-[0.6875rem] font-medium tabular-nums md:px-3 md:py-1">
           {modelCount} {modelCount === 1 ? "model" : "models"}
           <span className="hidden md:inline"> in family</span>
         </span>
@@ -146,7 +146,7 @@ export function ModelList({
           scroll={false}
           aria-current={active ? "true" : undefined}
           className={cn(
-            "flex h-full flex-col justify-between gap-1 rounded-2xl border p-3 sm:gap-2 sm:p-4 transition-colors",
+            "flex h-full flex-col justify-between gap-1 rounded-2xl border p-[calc(var(--card-pad)/2)] sm:gap-2 sm:p-card-sm transition-colors",
             active
               ? "bg-primary/[0.07] border-primary"
               : "bg-card border-border hover:border-primary",
@@ -217,7 +217,7 @@ export function ModelList({
         </div>
 
         {current.length ? (
-          <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-3">
+          <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-gutter-sm">
             {current.map(card)}
           </ul>
         ) : null}
@@ -246,7 +246,7 @@ export function ModelList({
               />
             </button>
             {olderOpen ? (
-              <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-3">
+              <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-gutter-sm">
                 {older.map(card)}
               </ul>
             ) : null}

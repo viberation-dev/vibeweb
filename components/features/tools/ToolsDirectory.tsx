@@ -1,6 +1,7 @@
 import { AdSlot } from "@/components/features/ads/AdSlot";
 import { Fragment, Suspense } from "react";
 import {
+  IconArrowsLeftRight,
   IconArrowUpRight,
   IconSearch,
   IconSearchOff,
@@ -45,6 +46,7 @@ import { listPublishedTestimonialsCached } from "@/lib/queries/testimonials";
 import { toolBadgeLabel } from "@/lib/tool-badges";
 import { listCategoryTagsCached, listUseCasesCached } from "@/lib/queries/tags";
 import {
+  countToolsByFilterCached,
   getToolTagsByIdsCached,
   listTools,
   listToolsCached,
@@ -159,7 +161,7 @@ export async function ToolsDirectory({ params }: { params: ToolsParams }) {
   const showPicks =
     !!category && !tag && !use && !q && !pricing && !saved && page === 1;
 
-  const [result, tags, useCases, picks, quotes] = await Promise.all([
+  const [result, tags, useCases, counts, picks, quotes] = await Promise.all([
     listing(
       browsing
         ? // ponytail: fetches every tool to fill the rows and count each
@@ -170,6 +172,7 @@ export async function ToolsDirectory({ params }: { params: ToolsParams }) {
     ),
     listCategoryTagsCached(category),
     listUseCasesCached(),
+    countToolsByFilterCached(),
     showPicks
       ? listToolsCached({
           category,
@@ -394,12 +397,20 @@ export async function ToolsDirectory({ params }: { params: ToolsParams }) {
             filters as you type; the GET form is the no-JavaScript fallback,
             and its hidden inputs carry the active filters through.
           */}
-              <div className="flex w-full items-center gap-2 md:w-auto">
+              <div className="flex w-full shrink-0 flex-wrap items-center gap-2 md:w-96 md:justify-end">
+                {/* On a phone Compare sits in the filter bar instead. */}
+                <Link
+                  href="/compare"
+                  className="border-border bg-primary/10 text-primary hover:border-primary inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors max-md:hidden"
+                >
+                  <IconArrowsLeftRight aria-hidden className="size-3.5" />
+                  Compare matrix
+                </Link>
                 <form
                   method="get"
                   action="/tools"
                   role="search"
-                  className="min-w-0 flex-1 md:w-96 md:flex-none"
+                  className="min-w-0 flex-1 md:order-last md:basis-full"
                 >
                   <label htmlFor="filter-tools" className="sr-only">
                     Search tools
@@ -474,6 +485,7 @@ export async function ToolsDirectory({ params }: { params: ToolsParams }) {
               tag={tag}
               use={use}
               useCases={useCases}
+              counts={counts}
               sort={sort}
               q={q}
               pricing={pricing}

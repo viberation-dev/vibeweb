@@ -2,6 +2,7 @@
 
 import {
   IconBrandFacebook,
+  IconBrandGoogle,
   IconBrandInstagram,
   IconBrandLinkedin,
   IconBrandPinterest,
@@ -13,7 +14,10 @@ import {
 } from "@tabler/icons-react";
 import { useEffect, useRef, useState, type ComponentType } from "react";
 
-import { SHARE_NETWORKS } from "@/lib/share";
+import { pillClass } from "@/components/features/resource/pill";
+import { preferredSourceUrl, SHARE_NETWORKS } from "@/lib/share";
+import { siteUrl } from "@/lib/site-url";
+import { cn } from "@/lib/utils";
 
 const ICONS: Record<string, ComponentType<{ className?: string }>> = {
   x: IconBrandX,
@@ -26,15 +30,14 @@ const ICONS: Record<string, ComponentType<{ className?: string }>> = {
 const itemClass =
   "hover:bg-secondary flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-[0.9375rem] text-left transition-colors";
 
+/** The site's bare domain, which is what Google's preferences page expects. */
+const domain = new URL(siteUrl).hostname;
+
 /**
- * The dock's share control: one button that opens the same networks the
- * chips at the end of the article offer (VIB-199).
+ * The share button at the end of an article: every network, copy link, and
+ * Google's "preferred source" setting, behind one icon.
  *
- * A menu rather than seven chips, because the dock floats over the text and
- * a row of seven would cover the line you were reading.
- *
- * Click to open, not hover: the dock sits over content on a phone, where
- * there is no hover, and a menu that only opens on hover is a menu half the
+ * Click to open, not hover: a menu that only opens on hover is one phone
  * readers never see.
  */
 export function ShareMenu({ url, title }: { url: string; title: string }) {
@@ -77,16 +80,16 @@ export function ShareMenu({ url, title }: { url: string; title: string }) {
         aria-expanded={open}
         aria-haspopup="menu"
         onClick={() => setOpen((value) => !value)}
-        className="text-muted-foreground hover:bg-secondary hover:text-foreground inline-flex items-center gap-2 rounded-full px-4 py-2 text-[0.9375rem] transition-colors"
+        className={cn(pillClass, "text-muted-foreground hover:text-primary size-9 p-0")}
       >
-        <IconShare2 aria-hidden className="size-[1.1875rem]" />
-        <span className="max-sm:sr-only">Share</span>
+        <IconShare2 aria-hidden className="size-[17px]" />
+        <span className="sr-only">Share</span>
       </button>
 
       {open ? (
         <div
           role="menu"
-          className="border-border bg-card absolute right-0 bottom-[calc(100%+0.75rem)] min-w-48 rounded-2xl border p-2 shadow-xl"
+          className="border-border bg-card absolute right-0 bottom-[calc(100%+0.5rem)] z-20 min-w-56 rounded-2xl border p-2 shadow-xl"
         >
           {SHARE_NETWORKS.map((network) => {
             const Icon = ICONS[network.key];
@@ -119,6 +122,18 @@ export function ShareMenu({ url, title }: { url: string; title: string }) {
             )}
             {copied ? "Copied" : "Copy link"}
           </button>
+
+          {/* A link to Google's own setting, not a claim that we already are one. */}
+          <a
+            role="menuitem"
+            href={preferredSourceUrl(domain)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={cn(itemClass, "mt-1 border-t pt-3")}
+          >
+            <IconBrandGoogle className="size-[1.1875rem]" />
+            Prefer us on Google
+          </a>
         </div>
       ) : null}
     </div>

@@ -28,7 +28,7 @@ const CALLOUTS = {
     label: "Careful",
     icon: IconAlertTriangle,
     box: "border-destructive/30 bg-destructive/5 dark:bg-destructive/10",
-    tone: "text-destructive",
+    tone: "text-[color-mix(in_oklab,var(--destructive)_85%,var(--foreground))]",
   },
 } as const;
 

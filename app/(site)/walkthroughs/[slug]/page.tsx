@@ -409,11 +409,12 @@ export default async function WalkthroughRunnerPage({
 }
 
 /** Each pricing tier gets its own colour, so the sidebar reads at a glance. */
+// Text is mixed 15% towards the foreground: the plain colour on its own tint falls under 4.5:1.
 function pricingTone(tier: string): string {
   const t = tier.toLowerCase();
-  if (t.includes("open")) return "bg-primary/10 text-primary";
-  if (t.includes("freemium")) return "bg-success/15 text-success";
-  if (t.includes("free")) return "bg-teal-500/15 text-teal-700 dark:text-teal-300";
-  if (t.includes("paid")) return "bg-amber-500/15 text-amber-700 dark:text-amber-300";
+  if (t.includes("open")) return "bg-primary/10 text-[color-mix(in_oklab,var(--primary)_85%,var(--foreground))]";
+  if (t.includes("freemium")) return "bg-success/15 text-[color-mix(in_oklab,var(--success)_85%,var(--foreground))]";
+  if (t.includes("free")) return "bg-teal-500/15 text-teal-800 dark:text-teal-300";
+  if (t.includes("paid")) return "bg-amber-500/15 text-amber-800 dark:text-amber-300";
   return "bg-muted text-muted-foreground";
 }

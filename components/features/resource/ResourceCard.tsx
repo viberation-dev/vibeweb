@@ -97,7 +97,7 @@ export function ResourceCard({
         // The 2026-12 listing redesign: a white card on the paper background,
         // outlined, and the outline darkens on hover rather than the fill
         // changing. The motion utilities still come in through className.
-        "bg-card border-border hover:border-muted-foreground/40 focus-within:ring-ring relative flex h-full flex-col gap-4 rounded-2xl border p-6 transition-colors focus-within:ring-2",
+        "bg-card border-border hover:border-muted-foreground/40 focus-within:ring-ring relative flex h-full flex-col gap-gutter rounded-2xl border p-card transition-colors focus-within:ring-2",
         className,
       )}
     >
@@ -173,8 +173,14 @@ export function ResourceCard({
           the card-wide click target would swallow every control in here.
           mt-auto keeps it on the bottom edge however tall the card grows.
         */
-        <footer className="border-border relative z-10 mt-auto flex items-center justify-between gap-2 border-t pt-3">
-          <div className="flex min-w-0 flex-wrap items-center gap-1">
+        <footer
+          className={cn(
+            "border-border relative z-10 mt-auto items-center justify-between gap-2 border-t pt-3",
+            // Tags alone: hiding them (Design & Style) hides the ruled bar too.
+            action ? "flex" : "[display:var(--card-tags)]",
+          )}
+        >
+          <div className="min-w-0 flex-wrap items-center gap-1 [display:var(--card-tags)]">
             {badges?.map((badge) => (
               <span
                 key={badge}
@@ -185,7 +191,7 @@ export function ResourceCard({
             ))}
           </div>
           {action ? (
-            <div className="flex shrink-0 items-center gap-2">{action}</div>
+            <div className="ml-auto flex shrink-0 items-center gap-2">{action}</div>
           ) : null}
         </footer>
       ) : null}

@@ -32,7 +32,7 @@ export function NewsletterForm() {
             autoComplete="email"
             placeholder="you@example.com"
             required
-            className="border-input bg-card placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 h-14 w-full rounded-full border px-6 text-[0.9375rem] outline-none focus-visible:ring-3"
+            className="border-input bg-card placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 h-14 w-full rounded-chip border px-6 text-[0.9375rem] outline-none focus-visible:ring-3"
           />
         </div>
         <button

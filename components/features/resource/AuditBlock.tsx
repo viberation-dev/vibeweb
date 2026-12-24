@@ -34,13 +34,13 @@ export function AuditBlock({ toggles, prompts }: BlockOf<"audit">) {
   const text = auditPrompt(prompts[active], ticked);
 
   return (
-    <div className="bg-card flex flex-col gap-4 rounded-xl border p-3 sm:p-6">
+    <div className="bg-card flex flex-col gap-gutter rounded-xl border p-3 sm:p-card">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b pb-3">
         <div role="group" aria-label="What your setup exposes" className="flex flex-wrap items-center gap-2">
           {toggles.map((toggle) => (
             <label
               key={toggle.key}
-              className="bg-muted/50 dark:bg-muted hover:border-primary inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs leading-4 font-medium"
+              className="bg-muted/50 dark:bg-muted hover:border-primary inline-flex cursor-pointer items-center gap-1.5 rounded-chip border px-3 py-1.5 text-xs leading-4 font-medium"
             >
               <input
                 type="checkbox"
@@ -60,7 +60,7 @@ export function AuditBlock({ toggles, prompts }: BlockOf<"audit">) {
         <span
           aria-live="polite"
           className={cn(
-            "inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] leading-4 font-medium",
+            "inline-flex items-center gap-1 rounded-chip px-3 py-1 text-[11px] leading-4 font-medium",
             risk.tone,
           )}
         >
@@ -86,7 +86,7 @@ export function AuditBlock({ toggles, prompts }: BlockOf<"audit">) {
             </button>
           ))}
         </div>
-        <CopyButton key={text} text={text} label="Copy prompt" className="rounded-full px-3 text-xs" />
+        <CopyButton key={text} text={text} label="Copy prompt" className="rounded-chip px-3 text-xs" />
       </div>
 
       <p

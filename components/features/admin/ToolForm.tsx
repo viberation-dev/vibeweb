@@ -381,7 +381,7 @@ export function ToolForm({ tool, action, useCases, selectedUseCases }: Props) {
         <p className="text-muted-foreground text-sm">
           Shown on the card in the directory. Whether badges come from here,
           from the view counts, or from both is set in{" "}
-          <Link href="/admin/settings" className="underline">
+          <Link href="/admin/settings/badges" className="underline">
             site settings
           </Link>
           .

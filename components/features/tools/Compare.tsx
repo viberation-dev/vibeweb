@@ -103,7 +103,7 @@ export function CompareToggle({ slug, name }: Picked) {
             : "Add to comparison"
       }
       className={cn(
-        "inline-flex size-8 items-center justify-center rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-40",
+        "inline-flex size-8 items-center justify-center rounded-chip transition-colors disabled:cursor-not-allowed disabled:opacity-40",
         on
           ? "bg-primary text-primary-foreground"
           : "text-muted-foreground hover:bg-secondary hover:text-foreground",
@@ -125,7 +125,7 @@ function CompareDock() {
     <div
       role="region"
       aria-label="Selected tools for comparison"
-      className="bg-foreground text-background fixed bottom-6 left-1/2 z-30 flex w-[calc(100%-2rem)] max-w-3xl -translate-x-1/2 items-center justify-between gap-3 rounded-full px-4 py-2 shadow-lg"
+      className="bg-foreground text-background fixed bottom-6 left-1/2 z-30 flex w-[calc(100%-2rem)] max-w-3xl -translate-x-1/2 items-center justify-between gap-3 rounded-chip px-4 py-2 shadow-lg"
     >
       <div className="flex min-w-0 items-center gap-2 overflow-x-auto [scrollbar-width:none]">
         <span className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold tabular-nums">
@@ -135,14 +135,14 @@ function CompareDock() {
         {picked.map((p) => (
           <span
             key={p.slug}
-            className="bg-background/15 inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium"
+            className="bg-background/15 inline-flex shrink-0 items-center gap-1 rounded-chip px-2.5 py-0.5 text-xs font-medium"
           >
             {p.name}
             <button
               type="button"
               onClick={() => remove(p.slug)}
               aria-label={`Remove ${p.name} from comparison`}
-              className="rounded-full hover:opacity-75"
+              className="rounded-chip hover:opacity-75"
             >
               <IconX aria-hidden className="size-3.5" />
             </button>
@@ -160,7 +160,7 @@ function CompareDock() {
         {ready ? (
           <Link
             href={`/compare?tools=${picked.map((p) => p.slug).join(",")}`}
-            className="bg-highlight text-highlight-foreground inline-flex items-center gap-1 rounded-full px-4 py-1.5 text-xs font-semibold hover:opacity-90"
+            className="bg-highlight text-highlight-foreground inline-flex items-center gap-1 rounded-chip px-4 py-1.5 text-xs font-semibold hover:opacity-90"
           >
             Compare now
             <IconArrowRight aria-hidden className="size-3.5" />
@@ -169,7 +169,7 @@ function CompareDock() {
           <span
             aria-disabled="true"
             title="Pick at least two tools"
-            className="bg-highlight text-highlight-foreground inline-flex items-center gap-1 rounded-full px-4 py-1.5 text-xs font-semibold opacity-60"
+            className="bg-highlight text-highlight-foreground inline-flex items-center gap-1 rounded-chip px-4 py-1.5 text-xs font-semibold opacity-60"
           >
             Compare now
             <IconArrowRight aria-hidden className="size-3.5" />

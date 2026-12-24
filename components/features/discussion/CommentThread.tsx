@@ -53,7 +53,7 @@ export function CommentThread({
   return (
     <section
       id="comments"
-      className={cn("scroll-mt-24", card ? "bg-card rounded-xl border p-6" : "border-t pt-4")}
+      className={cn("scroll-mt-24", card ? "bg-card rounded-xl border p-card" : "border-t pt-4")}
     >
       <div className="flex items-center justify-between gap-2">
         <h2 className={cn("font-heading", card ? "text-lg font-bold" : "text-[22px] leading-7 font-semibold tracking-tight")}>
@@ -89,7 +89,7 @@ export function CommentThread({
                   {total === 0 ? empty : "Sign in to join the discussion."}
                 </span>
               ) : null}
-              <Link href={signIn} className={cn(buttonVariants({ size: "sm" }), "shrink-0 rounded-full", !card && "h-8 px-4")}>
+              <Link href={signIn} className={cn(buttonVariants({ size: "sm" }), "shrink-0 rounded-chip", !card && "h-8 px-4")}>
                 <IconSend aria-hidden />
                 Sign in to comment
               </Link>
@@ -187,7 +187,7 @@ function Comment({
               type="submit"
               aria-pressed={comment.mine}
               className={cn(
-                "hover:bg-secondary inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-sm transition-colors",
+                "hover:bg-secondary inline-flex items-center gap-1.5 rounded-chip px-2.5 py-1 text-sm transition-colors",
                 comment.mine
                   ? "text-primary font-semibold"
                   : "text-muted-foreground hover:text-foreground",
@@ -219,7 +219,7 @@ function Comment({
               <input type="hidden" name="return_to" value={returnTo} />
               <button
                 type="submit"
-                className="text-muted-foreground hover:bg-secondary hover:text-destructive inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-sm transition-colors"
+                className="text-muted-foreground hover:bg-secondary hover:text-destructive inline-flex items-center gap-1.5 rounded-chip px-2.5 py-1 text-sm transition-colors"
               >
                 <IconTrash aria-hidden className="size-4" />
                 Delete

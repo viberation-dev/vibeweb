@@ -14,7 +14,7 @@ export function PromptWorkbench({ stages }: { stages: { label: string; content: 
   return (
     <section className="bg-card overflow-hidden rounded-xl border">
       <div className="border-b px-4 pt-3 sm:px-6">
-        <div role="tablist" aria-label="Prompt stage" className="bg-muted mb-3 inline-flex rounded-full border p-0.5">
+        <div role="tablist" aria-label="Prompt stage" className="bg-muted mb-3 inline-flex rounded-chip border p-0.5">
           {stages.map((stage, i) => (
             <button
               key={stage.label}
@@ -23,7 +23,7 @@ export function PromptWorkbench({ stages }: { stages: { label: string; content: 
               aria-selected={i === active}
               onClick={() => setActive(i)}
               className={cn(
-                "cursor-pointer rounded-full px-3 py-1 text-xs font-medium transition-colors",
+                "cursor-pointer rounded-chip px-3 py-1 text-xs font-medium transition-colors",
                 i === active ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground",
               )}
             >

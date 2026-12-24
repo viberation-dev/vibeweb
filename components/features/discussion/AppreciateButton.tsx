@@ -42,7 +42,7 @@ export function AppreciateButton({
         type="submit"
         aria-pressed={mine}
         className={cn(
-          "hover:border-primary focus-visible:ring-ring inline-flex cursor-pointer items-center gap-1.5 rounded-full border text-xs font-medium whitespace-nowrap transition-colors focus-visible:ring-3 focus-visible:outline-none",
+          "hover:border-primary focus-visible:ring-ring inline-flex cursor-pointer items-center gap-1.5 rounded-chip border text-xs font-medium whitespace-nowrap transition-colors focus-visible:ring-3 focus-visible:outline-none",
           pill ? "bg-muted px-3 py-1.5" : "bg-card px-4 py-2",
           mine && "bg-highlight border-highlight text-highlight-foreground",
         )}

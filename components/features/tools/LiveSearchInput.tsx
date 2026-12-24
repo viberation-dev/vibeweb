@@ -75,7 +75,7 @@ export function LiveSearchInput({
             inputRef.current?.focus();
           }}
           aria-label="Clear search"
-          className="text-muted-foreground hover:text-foreground shrink-0 rounded-full"
+          className="text-muted-foreground hover:text-foreground shrink-0 rounded-chip"
         >
           <IconX aria-hidden className="size-4" />
         </button>

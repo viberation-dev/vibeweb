@@ -93,7 +93,7 @@ export function ThemeToggle({
            switch rather than three loose words (VIB-177). */
         orientation === "vertical"
           ? "flex-col"
-          : "bg-muted w-fit gap-1 rounded-full border p-1",
+          : "bg-muted w-fit gap-1 rounded-chip border p-1",
       )}
     >
       {THEME_MODES.map((value) => {
@@ -109,8 +109,8 @@ export function ThemeToggle({
             className={cn(
               "group flex items-center justify-center rounded text-xs transition-colors",
               orientation === "vertical"
-                ? "size-9.5 rounded-full"
-                : "rounded-full px-2 py-1.5",
+                ? "size-9.5 rounded-chip"
+                : "rounded-chip px-2 py-1.5",
               /*
                 Active is the brand fill, per the mockup's `.tgl` — the
                 shipped state was --accent, a muted surface that read as

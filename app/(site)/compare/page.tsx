@@ -150,7 +150,7 @@ export default async function CompareIndexPage({ searchParams }: Props) {
         </p>
 
         {items.length ? (
-          <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="mt-8 grid gap-gutter sm:grid-cols-2 lg:grid-cols-3">
             {items.map((item) => (
               <li key={item.id}>
                 <ResourceCard

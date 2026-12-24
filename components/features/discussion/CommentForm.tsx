@@ -70,7 +70,7 @@ export function CommentForm({
       />
 
       <div className={note === undefined ? "flex items-center gap-3" : "flex flex-row-reverse items-center justify-between gap-3"}>
-        <Button type="submit" size="sm" className={note === undefined ? "h-8 rounded-full px-4" : "shrink-0 rounded-full"}>
+        <Button type="submit" size="sm" className={note === undefined ? "h-8 rounded-chip px-4" : "shrink-0 rounded-chip"}>
           <IconSend aria-hidden />
           {parentId ? "Reply" : "Post comment"}
         </Button>

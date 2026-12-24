@@ -1,14 +1,27 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Inter } from "next/font/google";
+import {
+  DM_Sans,
+  Geist,
+  Geist_Mono,
+  Instrument_Sans,
+  Inter,
+  JetBrains_Mono,
+  Plus_Jakarta_Sans,
+  Red_Hat_Text,
+  Source_Code_Pro,
+  Space_Grotesk,
+} from "next/font/google";
 
 import { JS_COOKIE } from "@/lib/crawl-guard";
 import { FILTER_LAYOUT_INIT_SCRIPT } from "@/lib/filter-layout";
 import { AdSense } from "@/lib/integrations/adsense";
 import { JsonLd } from "@/components/features/seo/JsonLd";
-import { designTokensCss } from "@/lib/design-tokens";
+import { designTokensCss, resolveBrand } from "@/lib/design-tokens";
 import { UmamiAnalytics } from "@/lib/integrations/umami";
-import { getDesignTokens } from "@/lib/queries/settings";
+import { getDesignTokens, getSeoSettings } from "@/lib/queries/settings";
+import { isIndexed } from "@/lib/seo-settings";
 import { siteUrl } from "@/lib/site-url";
+import { BrandProvider } from "@/components/features/nav/Brand";
 import { siteLd } from "@/lib/structured-data";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
 
@@ -31,7 +44,63 @@ const inter = Inter({
   subsets: ["latin"],
 });
 
-export const metadata: Metadata = {
+/*
+ * The other fonts /admin/settings offers (DESIGN_CHOICES in
+ * lib/design-tokens.ts). Not preloaded: a browser downloads one only when it
+ * is the font in use, so a visitor pays nothing for the ones that are not.
+ */
+const redHatText = Red_Hat_Text({
+  variable: "--font-red-hat-text",
+  subsets: ["latin"],
+  preload: false,
+});
+const plusJakartaSans = Plus_Jakarta_Sans({
+  variable: "--font-plus-jakarta-sans",
+  subsets: ["latin"],
+  preload: false,
+});
+const spaceGrotesk = Space_Grotesk({
+  variable: "--font-space-grotesk",
+  subsets: ["latin"],
+  preload: false,
+});
+const instrumentSans = Instrument_Sans({
+  variable: "--font-instrument-sans",
+  subsets: ["latin"],
+  preload: false,
+});
+const dmSans = DM_Sans({
+  variable: "--font-dm-sans",
+  subsets: ["latin"],
+  preload: false,
+});
+const sourceCodePro = Source_Code_Pro({
+  variable: "--font-source-code-pro",
+  subsets: ["latin"],
+  preload: false,
+});
+const jetBrainsMono = JetBrains_Mono({
+  variable: "--font-jetbrains-mono",
+  subsets: ["latin"],
+  preload: false,
+});
+
+const fontVariables = [
+  geistSans,
+  geistMono,
+  inter,
+  redHatText,
+  plusJakartaSans,
+  spaceGrotesk,
+  instrumentSans,
+  dmSans,
+  sourceCodePro,
+  jetBrainsMono,
+]
+  .map((font) => font.variable)
+  .join(" ");
+
+const metadata: Metadata = {
   // Absolute base for canonical and social-card URLs (VIB-165).
   metadataBase: new URL(siteUrl),
   /*
@@ -41,22 +110,31 @@ export const metadata: Metadata = {
    * they list.
    */
   alternates: { canonical: "./" },
-  // The image itself comes from app/opengraph-image.tsx (VIB-166).
-  openGraph: { siteName: "Viberation", type: "website" },
-  twitter: { card: "summary_large_image" },
-  /*
-   * Every page sets just its own name; the suffix is applied here (VIB-119).
-   * It used to be hand-written on all 41 of them, with an em dash Ali does
-   * not want in visitor-facing copy, browser tabs and search results
-   * included.
-   */
-  title: {
-    default: "Viberation",
-    template: "%s · Viberation",
-  },
-  description:
-    "A curated AI tool library, role-aware guides, and a place to keep what works. Everything a vibe coder needs to ship something real.",
 };
+
+export async function generateMetadata(): Promise<Metadata> {
+  const [design, seo] = await Promise.all([getDesignTokens(), getSeoSettings()]);
+  const { name } = resolveBrand(design);
+  return {
+    ...metadata,
+    description: seo.description,
+    twitter: {
+      card: "summary_large_image",
+      ...(seo.xHandle ? { site: seo.xHandle } : {}),
+    },
+    // Absent means "index, follow". A page that sets its own noindex keeps it.
+    ...(isIndexed(seo.robots) ? {} : { robots: seo.robots }),
+    // The image itself comes from app/opengraph-image.png (VIB-166).
+    openGraph: { siteName: name, type: "website" },
+    /*
+     * Every page sets just its own name; the suffix is applied here (VIB-119).
+     * It used to be hand-written on all 41 of them, with an em dash Ali does
+     * not want in visitor-facing copy, browser tabs and search results
+     * included. The wording is a setting (SEO & Indexing).
+     */
+    title: { default: name, template: seo.titleTemplate },
+  };
+}
 
 /**
  * Document shell only — <html>, fonts, the pre-paint theme script.
@@ -72,7 +150,9 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const designCss = designTokensCss(await getDesignTokens());
+  const design = await getDesignTokens();
+  const designCss = designTokensCss(design);
+  const brand = resolveBrand(design);
 
   return (
     /*
@@ -83,7 +163,7 @@ export default async function RootLayout({
     */
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} ${inter.variable}`}
+      className={fontVariables}
       /*
         The inline script below sets a class and colorScheme on this element
         before React hydrates, so the server-rendered markup and the DOM
@@ -118,8 +198,8 @@ export default async function RootLayout({
         />
         {/*
           Staff overrides of globals.css tokens (VIB-246). Built only from
-          registered token names and 6-digit hex values, so there is nothing
-          in it to escape.
+          registered token names, hex values and CSS written in
+          lib/design-tokens.ts, so there is nothing in it to escape.
         */}
         {designCss ? <style dangerouslySetInnerHTML={{ __html: designCss }} /> : null}
       </head>
@@ -137,8 +217,8 @@ export default async function RootLayout({
          */
         suppressHydrationWarning
       >
-        <JsonLd data={siteLd} />
-        {children}
+        <JsonLd data={siteLd(brand.name)} />
+        <BrandProvider brand={brand}>{children}</BrandProvider>
         {/* Cookieless page counts, so no consent banner (VIB-171). */}
         <UmamiAnalytics />
         {/*

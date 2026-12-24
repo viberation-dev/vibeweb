@@ -39,7 +39,7 @@ export function FigureZoom({ src, alt, title }: { src: string; alt: string; titl
             type="button"
             aria-label="Close"
             onClick={() => dialog.current?.close()}
-            className="bg-muted text-muted-foreground hover:text-foreground focus-visible:ring-ring inline-flex size-9 items-center justify-center rounded-full focus-visible:ring-3 focus-visible:outline-none"
+            className="bg-muted text-muted-foreground hover:text-foreground focus-visible:ring-ring inline-flex size-9 items-center justify-center rounded-chip focus-visible:ring-3 focus-visible:outline-none"
           >
             <IconX aria-hidden className="size-[18px]" />
           </button>

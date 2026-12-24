@@ -1,8 +1,13 @@
 import type { Metadata } from "next";
+
+import { BookmarksProvider } from "@/components/features/bookmarks/BookmarksProvider";
 import { CollectionCard } from "@/components/features/collections/CollectionCard";
+import { CollectionsBrowser } from "@/components/features/collections/CollectionsBrowser";
+import { CollectionSpotlight } from "@/components/features/collections/CollectionSpotlight";
+import { SPOTLIGHT_SLUG } from "@/lib/collections";
 import { createAnonClient } from "@/lib/integrations/supabase/anon";
 import {
-  countCollectionItems,
+  getEntriesByCollection,
   listCollections,
 } from "@/lib/queries/collections";
 
@@ -18,38 +23,43 @@ export const revalidate = 300;
 export default async function CollectionsPage() {
   const supabase = createAnonClient();
   const collections = await listCollections(supabase);
-  const counts = await countCollectionItems(
+  const entries = await getEntriesByCollection(
     supabase,
     collections.map((collection) => collection.id),
   );
+  const spotlight =
+    collections.find(({ slug }) => slug === SPOTLIGHT_SLUG) ?? collections[0];
 
   return (
-    <main className="mx-auto w-full max-w-6xl p-6">
-      <h1 className="font-heading text-2xl font-semibold">Collections</h1>
-      <p className="mt-1 text-muted-foreground">
-        Starter stacks, already picked for you. Each one gathers the tools and
-        guides for a single job, so you start from something instead of a blank
-        page.
-      </p>
-
-      {collections.length ? (
-        <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {collections.map((collection) => {
-            const count = counts.get(collection.id) ?? 0;
-            return (
-              <li key={collection.id}>
-                <CollectionCard
-                  collection={collection}
-                  eyebrow={collection.is_featured ? "Featured" : undefined}
-                  count={count}
-                />
-              </li>
-            );
+    <main className="mx-auto flex w-full max-w-6xl flex-col gap-4 p-4 md:gap-8 md:p-6 md:py-8">
+      <BookmarksProvider targetType="collection">
+        <CollectionsBrowser
+          spotlightId={spotlight?.id}
+          spotlight={
+            spotlight ? (
+              <CollectionSpotlight
+                collection={spotlight}
+                entries={entries.get(spotlight.id) ?? []}
+              />
+            ) : null
+          }
+          items={collections.map((collection) => {
+            const inside = entries.get(collection.id) ?? [];
+            return {
+              id: collection.id,
+              category: collection.category,
+              text: [
+                collection.title,
+                collection.description,
+                ...inside.map((entry) =>
+                  entry.kind === "tool" ? entry.tool.name : entry.content.title,
+                ),
+              ].join(" "),
+              card: <CollectionCard collection={collection} entries={inside} />,
+            };
           })}
-        </ul>
-      ) : (
-        <p className="mt-8 text-muted-foreground">No collections yet.</p>
-      )}
+        />
+      </BookmarksProvider>
     </main>
   );
 }

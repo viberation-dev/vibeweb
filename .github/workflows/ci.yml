@@ -20,6 +20,10 @@ jobs:
           node-version: 22
           cache: npm
 
+      # Two migrations with one version break a fresh `supabase start`.
+      - name: Check for duplicate migration versions
+        run: "! ls supabase/migrations | cut -d_ -f1 | sort | uniq -d | grep ."
+
       - run: npm ci
 
       - run: npm run lint

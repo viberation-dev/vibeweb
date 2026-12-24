@@ -319,7 +319,11 @@ begin
   select string_agg(h.label, '; ')
   into problem
   from _task_help h
-  where not exists (
+  -- On a fresh database seed.sql, which runs after the migrations, creates
+  -- "Ship your first web project". Its two tasks are only checked if it exists.
+  where (h.label not in ('Cut it down to one screen', 'Decided what done looks like, so I know when to stop')
+         or exists (select 1 from wizards where slug = 'ship-your-first-web-project'))
+  and not exists (
     select 1
     from wizards w,
       jsonb_array_elements(w.steps) as step(val),

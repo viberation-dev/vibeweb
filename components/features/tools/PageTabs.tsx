@@ -7,6 +7,8 @@ import { cn } from "@/lib/utils";
 export type PageTab = {
   id: string;
   label: string;
+  /** What a phone shows, where four full labels do not fit. */
+  shortLabel?: string;
   icon: ReactNode;
   panel: ReactNode;
 };
@@ -45,11 +47,11 @@ export function PageTabs({ tabs, label }: { tabs: PageTab[]; label: string }) {
   }
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-4 md:gap-6">
       <div
         role="tablist"
         aria-label={label}
-        className="border-border flex gap-2 overflow-x-auto border-b pb-4 [scrollbar-width:none]"
+        className="border-border flex flex-wrap gap-1 border-b pb-3 sm:gap-2"
       >
         {tabs.map((tab, i) => {
           const on = tab.id === active;
@@ -65,16 +67,23 @@ export function PageTabs({ tabs, label }: { tabs: PageTab[]; label: string }) {
               onClick={() => choose(tab.id)}
               onKeyDown={(e) => onKeyDown(e, i)}
               className={cn(
-                "inline-flex shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium whitespace-nowrap transition-colors",
+                "focus-visible:ring-ring inline-flex shrink-0 items-center gap-1 rounded-full border px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors focus-visible:ring-3 focus-visible:outline-none sm:px-4 sm:py-1 sm:text-sm sm:leading-5 sm:font-semibold",
                 on
                   ? "bg-primary border-primary text-primary-foreground"
                   : "bg-card border-border text-muted-foreground hover:text-foreground hover:border-primary",
               )}
             >
-              <span aria-hidden className="[&_svg]:size-4.5">
+              <span aria-hidden className="[&_svg]:size-4 sm:[&_svg]:size-4.5">
                 {tab.icon}
               </span>
-              {tab.label}
+              {tab.shortLabel ? (
+                <>
+                  <span className="sm:hidden">{tab.shortLabel}</span>
+                  <span className="hidden sm:inline">{tab.label}</span>
+                </>
+              ) : (
+                tab.label
+              )}
             </button>
           );
         })}

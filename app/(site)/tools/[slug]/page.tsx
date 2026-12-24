@@ -5,29 +5,30 @@ import { notFound } from "next/navigation";
 import { after } from "next/server";
 
 import { BookmarkButton } from "@/components/features/bookmarks/BookmarkButton";
-import { ToolIcon } from "@/components/features/tools/ToolIcon";
 import { Fact } from "@/components/features/tools/Fact";
 import { DifficultyBadge } from "@/components/features/resource/DifficultyBadge";
-import { ResourceCard } from "@/components/features/resource/ResourceCard";
+import { pillClass } from "@/components/features/resource/pill";
 import {
-  ModelBrowser,
+  ModelList,
+  TaskPicker,
   type BrowserModel,
 } from "@/components/features/tools/ModelBrowser";
 import { ModelSpecs } from "@/components/features/tools/ModelSpecs";
 import { JsonLd } from "@/components/features/seo/JsonLd";
 import { SkillFacts } from "@/components/features/tools/SkillFacts";
 import { StarterPrompts } from "@/components/features/tools/StarterPrompts";
+import { ToolIcon } from "@/components/features/tools/ToolIcon";
 import { ToolLinks } from "@/components/features/tools/ToolLinks";
 import {
   IconAdjustmentsHorizontal,
+  IconAffiliate,
   IconArrowRight,
   IconArrowUpRight,
   IconArrowsLeftRight,
   IconBook2,
+  IconChevronRight,
   IconCircleCheck,
   IconLayoutDashboard,
-  IconPlugConnected,
-  IconRoute,
   IconTerminal2,
 } from "@tabler/icons-react";
 
@@ -81,6 +82,7 @@ import { platformSummary } from "@/lib/tool-platforms";
 import { ROLE_LEVELS } from "@/lib/role-level";
 import { hasFreeTier, isOpenSource } from "@/lib/tool-facts";
 import { toolsHref } from "@/lib/tools-url";
+import { cn } from "@/lib/utils";
 import { breadcrumbLd, softwareApplicationLd } from "@/lib/structured-data";
 
 type Props = {
@@ -293,11 +295,24 @@ export default async function ToolPage({ params, searchParams }: Props) {
     : related[0]
       ? `/compare?tools=${tool.slug},${related[0].slug}`
       : null;
-  const compareLabel = comparisons[0]
-    ? `${comparisons[0].tool_a.name} vs ${comparisons[0].tool_b.name}`
-    : related[0]
-      ? `Compare with ${related[0].name}`
-      : null;
+  // The side card's Compare: this tool, the editors' rival if there is one,
+  // then its nearest neighbours, three in all.
+  const editorRivals = comparisons.map((c) =>
+    c.tool_a.slug === tool.slug ? c.tool_b : c.tool_a,
+  );
+  const rivals = [
+    ...new Map(
+      [...editorRivals, ...related].map((t) => [t.slug, t.name]),
+    ),
+  ]
+    .slice(0, 2)
+    .map(([slug, name]) => ({ slug, name }));
+  const rivalsHref = rivals.length
+    ? `/compare?tools=${[tool, ...rivals].map((t) => t.slug).join(",")}`
+    : compareHref;
+  const rivalsLabel = rivals.length
+    ? `Compare vs ${rivals.map((t) => t.name).join(" & ")}`
+    : "Compare";
 
   const keyFacts = toKeyFacts(tool.key_facts);
   const madeBy = keyFacts.find((fact) => fact.label === "Made by")?.value;
@@ -331,30 +346,30 @@ export default async function ToolPage({ params, searchParams }: Props) {
     good?: boolean;
   }[] = featured
     ? [
-        { label: "Flagship pick", value: shortName(featured.name) },
+        { label: "Flagship Pick", value: shortName(featured.name) },
         {
-          label: "Max context",
+          label: "Max Context",
           value: maxContext ? `${formatTokens(maxContext)} tokens` : null,
         },
         {
-          label: "API pricing",
+          label: "API Pricing",
           value:
             featured.price.input !== null && featured.price.output !== null
               ? `${dollars(featured.price.input)} / ${dollars(featured.price.output)}`
               : null,
         },
         {
-          label: "24h uptime",
+          label: "24h Uptime",
           value: uptime !== null ? `${uptime.toFixed(2)}%` : null,
           good: true,
         },
       ]
     : [
         { label: "Pricing", value: tool.pricing_tier },
-        { label: "Best for", value: bestFor },
+        { label: "Best For", value: bestFor },
         { label: "Platform", value: platforms },
         {
-          label: "Free tier",
+          label: "Free Tier",
           value: hasFreeTier(tool.pricing_tier) ? "Yes" : "No",
           good: hasFreeTier(tool.pricing_tier),
         },
@@ -415,20 +430,20 @@ export default async function ToolPage({ params, searchParams }: Props) {
       </p>
     ) : null;
 
-  const compareButton = compareHref ? (
+  const compareButton = rivalsHref ? (
     <Link
-      href={compareHref}
+      href={rivalsHref}
       className={buttonVariants({
         variant: "secondary",
-        className: "w-full rounded-full",
+        className:
+          "h-auto min-h-9 w-full rounded-full py-1.5 text-center text-xs whitespace-normal",
       })}
     >
-      <IconArrowsLeftRight aria-hidden />
-      {compareLabel}
+      {rivalsLabel}
     </Link>
   ) : null;
 
-  const tryButton = (label: string) =>
+  const tryButton = (label: string, shortLabel = label) =>
     outbound ? (
       <a
         // Through /go, never straight out — §06: the click has to be logged
@@ -437,22 +452,24 @@ export default async function ToolPage({ params, searchParams }: Props) {
         target="_blank"
         rel={outboundRel(tool.is_affiliate)}
         className={buttonVariants({
-          size: "lg",
-          className: "w-full rounded-full",
+          className:
+            "w-full rounded-full text-xs md:h-10 md:text-sm md:font-semibold",
         })}
       >
-        {label}
+        <span className="md:hidden">{shortLabel}</span>
+        <span className="hidden md:inline">{label}</span>
         <IconArrowUpRight aria-hidden />
       </a>
     ) : null;
 
   const keyInfo = (
-    <div className="bg-card border-border rounded-2xl border p-5 md:p-6">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="font-heading text-xl font-semibold">Key info</h2>
+    <div className="bg-card border-border rounded-2xl border p-4 md:p-6">
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="font-heading text-lg font-semibold">Key info</h2>
         {outbound ? (
-          <span className="text-muted-foreground text-xs">
-            Tracked link · /go/{tool.slug}
+          <span className="text-muted-foreground text-[0.6875rem] font-medium">
+            <span className="hidden md:inline">Tracked link · </span>/go/
+            {tool.slug}
           </span>
         ) : null}
       </div>
@@ -461,7 +478,7 @@ export default async function ToolPage({ params, searchParams }: Props) {
         omitted rather than rendered as "—": a directory that admits it does
         not know is worth more than one that fills the gap with a guess.
       */}
-      <dl className="mt-3">
+      <dl className="mt-2 md:mt-3">
         {tool.pricing_tier ? (
           <Fact label="Pricing" value={tool.pricing_tier} />
         ) : null}
@@ -477,7 +494,21 @@ export default async function ToolPage({ params, searchParams }: Props) {
           label="Open source"
           value={isOpenSource(tool.pricing_tier, tagSlugs) ? "Yes" : "No"}
         />
-        <Fact label="In collections" value={String(collectionCount)} />
+        <Fact
+          label="In collections"
+          value={
+            collectionCount ? (
+              <Link
+                href="/collections"
+                className="text-primary tabular-nums hover:underline"
+              >
+                {collectionCount}
+              </Link>
+            ) : (
+              "0"
+            )
+          }
+        />
         <Fact label="Category" value={toolCategoryLabel(tool.category)} />
         {platforms ? <Fact label="Platform" value={platforms} /> : null}
         {tool.category === "skills" ? (
@@ -552,10 +583,30 @@ export default async function ToolPage({ params, searchParams }: Props) {
   );
 
   const overview = (
-    <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
-      <div className="flex min-w-0 flex-col gap-8">
+    /*
+      On phones the inspector sits right under the task picker, so a pick
+      shows its result without scrolling past the list. From lg it is the
+      sticky right column. The 1fr row takes any slack, so a tall inspector
+      never stretches the picker.
+    */
+    <div className="grid grid-cols-1 items-start gap-4 md:gap-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:grid-rows-[auto_1fr]">
+      {selected && recommendations ? (
+        <TaskPicker
+          modelCount={members.length}
+          maxContext={maxContext ? formatTokens(maxContext) : null}
+          useCase={useCase}
+          recommendations={recommendations}
+          basePath={`/tools/${tool.slug}`}
+        />
+      ) : null}
+      <div
+        className={cn(
+          "flex min-w-0 flex-col gap-4 md:gap-6 lg:col-start-1",
+          selected && "order-1 lg:order-none",
+        )}
+      >
         {selected && recommendations ? (
-          <ModelBrowser
+          <ModelList
             familyName={tool.name}
             models={browserModels}
             selectedId={selected.id}
@@ -576,7 +627,7 @@ export default async function ToolPage({ params, searchParams }: Props) {
       </div>
 
       {/* The inspector, sticky beside the models (or the actions, elsewhere). */}
-      <div className="flex flex-col gap-6 lg:sticky lg:top-20">
+      <div className="flex min-w-0 flex-col gap-4 md:gap-6 lg:sticky lg:top-20 lg:col-start-2 lg:row-span-2 lg:row-start-1">
         {selected && liveModels && recommendations ? (
           <ModelSpecs
             model={selected}
@@ -587,12 +638,12 @@ export default async function ToolPage({ params, searchParams }: Props) {
             recommended={selected.id === recommendations[useCase]}
             bestFor={bestForModel(selected)}
             actions={
-              <div className="border-border flex flex-col gap-2 border-t pt-5">
+              <div className="border-border flex flex-col gap-1 border-t pt-2 md:gap-2">
                 {/*
                   Saves the model on screen; the hero's Save saves the
                   family. Two separate bookmarks (VIB-113).
                 */}
-                <div className="[&_button]:w-full [&_button]:rounded-full">
+                <div className="[&_button]:bg-secondary grid grid-cols-2 gap-1 md:grid-cols-1 md:gap-2 [&_button]:w-full [&_button]:rounded-full [&_button]:text-xs md:[&_button]:h-10">
                   <BookmarkButton
                     targetType="tool"
                     targetId={tool.id}
@@ -601,8 +652,8 @@ export default async function ToolPage({ params, searchParams }: Props) {
                     bookmarked={modelBookmarked}
                     returnTo={pageHref}
                   />
+                  {tryButton("Try this model", "Try model")}
                 </div>
-                {tryButton("Try this model")}
                 {compareButton}
                 {disclosure}
               </div>
@@ -611,7 +662,7 @@ export default async function ToolPage({ params, searchParams }: Props) {
         ) : (
           <aside
             aria-label="Actions"
-            className="bg-card border-border flex flex-col gap-3 rounded-2xl border p-5 md:p-6"
+            className="bg-card border-border flex flex-col gap-3 rounded-2xl border p-4 md:p-6"
           >
             <p className="font-heading text-lg font-semibold">{tool.name}</p>
             {tool.tagline ? (
@@ -635,135 +686,143 @@ export default async function ToolPage({ params, searchParams }: Props) {
     </div>
   );
 
+  const panelClass =
+    "bg-card border-border flex flex-col gap-3 rounded-2xl border p-4 md:p-6";
+  const panelTitle = "font-heading text-lg font-semibold";
+  const tileClass =
+    "bg-secondary border-border hover:border-primary h-full rounded-xl border p-3 transition-colors";
+
   // A guide row (2026-12 redesign): title, a line under it, an arrow.
-  const guideRow = (
-    href: string,
-    title: string,
-    sub: React.ReactNode,
-    icon: React.ReactNode,
-  ) => (
+  const guideRow = (href: string, title: string, sub: string) => (
     <Link
       href={href}
-      className="bg-card border-border hover:border-primary group flex items-center gap-3 rounded-xl border p-4 transition-colors"
+      className={cn(tileClass, "flex items-center justify-between gap-3")}
     >
-      <span className="bg-primary/10 text-primary flex size-9 shrink-0 items-center justify-center rounded-lg [&_svg]:size-5">
-        {icon}
-      </span>
-      <span className="min-w-0 flex-1">
-        <span className="block font-medium">{title}</span>
-        <span className="text-muted-foreground flex flex-wrap items-center gap-1.5 text-xs">
+      <span className="min-w-0">
+        <span className="font-heading block font-semibold">{title}</span>
+        <span className="text-muted-foreground block text-[0.8125rem]">
           {sub}
         </span>
       </span>
-      <IconArrowRight
-        aria-hidden
-        className="text-muted-foreground group-hover:text-primary size-4 shrink-0"
-      />
+      <IconArrowRight aria-hidden className="text-primary size-4.5 shrink-0" />
     </Link>
   );
 
   const guidesPanel = (
-    <div className="flex flex-col gap-10">
+    <div className="flex flex-col gap-4 md:gap-6">
       {comparisons.length || guides.length || related.length ? (
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
-          {comparisons.length || guides.length ? (
-            <div className="flex flex-col gap-6">
-              {guides.length ? (
-                <div className="flex flex-col gap-3">
-                  <h2 className="font-heading text-lg font-semibold">
-                    Guided walkthroughs
-                  </h2>
-                  <ul className="flex flex-col gap-2">
-                    {guides.map((walkthrough) => (
-                      <li key={walkthrough.slug}>
-                        {guideRow(
-                          walkthroughHref(walkthrough.slug),
-                          walkthrough.title,
-                          <>
-                            {walkthrough.role_level ? (
-                              <DifficultyBadge level={walkthrough.role_level} />
-                            ) : null}
-                            Hands-on walkthrough
-                          </>,
-                          <IconRoute />,
-                        )}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ) : null}
-              {comparisons.length ? (
-                <div className="flex flex-col gap-3">
-                  <h2 className="font-heading text-lg font-semibold">
-                    Head-to-head comparisons
-                  </h2>
-                  <ul className="flex flex-col gap-2">
-                    {comparisons.map((c) => (
-                      <li key={c.id}>
-                        {guideRow(
-                          `/compare/${c.slug}`,
-                          `${c.tool_a.name} vs ${c.tool_b.name}`,
-                          "Editor's comparison",
-                          <IconArrowsLeftRight />,
-                        )}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ) : null}
-            </div>
+        <div className="grid grid-cols-1 gap-4 md:gap-6 lg:grid-cols-2">
+          {guides.length ? (
+            <section className={panelClass}>
+              <h2 className={panelTitle}>Guided Walkthroughs</h2>
+              <ul className="flex flex-col gap-2 md:gap-3">
+                {guides.map((walkthrough) => {
+                  const level = ROLE_LEVELS.find(
+                    (l) => l.value === walkthrough.role_level,
+                  )?.label;
+                  return (
+                    <li key={walkthrough.slug}>
+                      {guideRow(
+                        walkthroughHref(walkthrough.slug),
+                        walkthrough.title,
+                        [level, `Hands-on with ${tool.name}`]
+                          .filter(Boolean)
+                          .join(" · "),
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
           ) : null}
           {related.length ? (
-            <div className="flex flex-col gap-3">
-              <h2 className="font-heading text-lg font-semibold">
+            <section className={panelClass}>
+              <h2 className={panelTitle}>
                 {tool.category === "models"
-                  ? "Similar model families"
+                  ? "Similar Model Families"
                   : `Similar in ${toolCategoryLabel(tool.category)}`}
               </h2>
-              <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <ul className="grid grid-cols-2 gap-2">
                 {related.map((other) => (
                   <li key={other.id}>
                     <Link
                       href={`/tools/${other.slug}`}
-                      className="bg-card border-border hover:border-primary flex h-full items-start gap-3 rounded-xl border p-4 transition-colors"
+                      className={cn(tileClass, "block")}
                     >
-                      <span className="bg-secondary text-primary flex size-9 shrink-0 items-center justify-center rounded-lg has-[img]:bg-white">
-                        <ToolIcon tool={other} className="size-5" />
+                      <span className="font-heading block font-semibold">
+                        {other.name}
                       </span>
-                      <span className="min-w-0">
-                        <span className="block font-medium">{other.name}</span>
-                        {other.tagline ? (
-                          <span className="text-muted-foreground line-clamp-2 text-xs">
-                            {other.tagline}
-                          </span>
-                        ) : null}
-                      </span>
+                      {other.tagline ? (
+                        <span className="text-muted-foreground line-clamp-2 text-[0.8125rem] leading-[1.125rem]">
+                          {other.tagline}
+                        </span>
+                      ) : null}
                     </Link>
                   </li>
                 ))}
               </ul>
-            </div>
+            </section>
+          ) : null}
+          {comparisons.length ? (
+            <section className={cn(panelClass, "lg:col-span-2")}>
+              <h2 className={panelTitle}>Head-to-Head Comparisons</h2>
+              <ul className="grid grid-cols-1 gap-2 md:grid-cols-2 md:gap-3">
+                {comparisons.map((c) => (
+                  <li key={c.id}>
+                    {guideRow(
+                      `/compare/${c.slug}`,
+                      `${c.tool_a.name} vs ${c.tool_b.name}`,
+                      "Editor's comparison",
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </section>
           ) : null}
         </div>
       ) : null}
       {reading.length ? (
-        <div className="flex flex-col gap-3">
-          <div className="flex items-baseline justify-between gap-2">
-            <h2 className="font-heading text-lg font-semibold">
-              Related reading
-            </h2>
-            <span className="text-muted-foreground text-xs">
+        <section className={panelClass}>
+          <div className="flex items-center justify-between gap-2">
+            <h2 className={panelTitle}>Related reading</h2>
+            <span className="text-muted-foreground text-[0.6875rem] font-medium">
               {reading.length} {reading.length === 1 ? "article" : "articles"}
             </span>
           </div>
-          <ul className="grid gap-4 md:grid-cols-2">
-            {reading.map((item) => (
+          <ul className="grid grid-cols-1 gap-2 md:grid-cols-2 md:gap-3">
+            {reading.map(contentView).map((item) => (
               <li key={item.id}>
-                <ResourceCard {...contentView(item)} />
+                <Link
+                  href={item.href}
+                  className={cn(
+                    tileClass,
+                    "flex flex-col justify-between gap-2 md:gap-3 md:p-4",
+                  )}
+                >
+                  <span className="flex flex-col gap-1">
+                    <span className="text-muted-foreground text-[0.6875rem] font-medium tracking-wider uppercase">
+                      {item.eyebrow}
+                    </span>
+                    <span className="font-heading font-semibold">
+                      {item.title}
+                    </span>
+                    {item.description ? (
+                      <span className="text-muted-foreground hidden text-[0.8125rem] leading-[1.125rem] md:line-clamp-2">
+                        {item.description}
+                      </span>
+                    ) : null}
+                  </span>
+                  <span className="text-muted-foreground flex flex-wrap items-center gap-2 text-[0.6875rem] font-medium tabular-nums">
+                    {item.difficulty ? (
+                      <DifficultyBadge level={item.difficulty} />
+                    ) : null}
+                    {item.meta}
+                  </span>
+                </Link>
               </li>
             ))}
           </ul>
-        </div>
+        </section>
       ) : null}
     </div>
   );
@@ -771,7 +830,7 @@ export default async function ToolPage({ params, searchParams }: Props) {
   const tabs: PageTab[] = [
     {
       id: "overview",
-      label: selected ? "Pick a model" : "Overview",
+      label: selected ? "Pick a Model" : "Overview",
       icon: selected ? <IconAdjustmentsHorizontal /> : <IconLayoutDashboard />,
       panel: overview,
     },
@@ -779,11 +838,13 @@ export default async function ToolPage({ params, searchParams }: Props) {
       ? [
           {
             id: "integrations",
-            label: "Apps & integrations",
-            icon: <IconPlugConnected />,
+            label: "Apps & Integrations",
+            shortLabel: "Apps",
+            icon: <IconAffiliate />,
             panel: (
               <ToolLinks
                 name={tool.name}
+                madeBy={madeBy}
                 outgoing={links.outgoing}
                 incoming={links.incoming}
               />
@@ -795,7 +856,8 @@ export default async function ToolPage({ params, searchParams }: Props) {
       ? [
           {
             id: "prompts",
-            label: "Starter prompts",
+            label: "Starter Prompts",
+            shortLabel: "Prompts",
             icon: <IconTerminal2 />,
             panel: <StarterPrompts prompts={prompts} />,
           },
@@ -805,7 +867,8 @@ export default async function ToolPage({ params, searchParams }: Props) {
       ? [
           {
             id: "guides",
-            label: "Guides & alternatives",
+            label: "Guides & Alternatives",
+            shortLabel: "Guides",
             icon: <IconBook2 />,
             panel: guidesPanel,
           },
@@ -813,7 +876,7 @@ export default async function ToolPage({ params, searchParams }: Props) {
       : []),
   ];
 
-  const chip = "rounded-full px-3 py-0.5 text-xs font-medium tabular-nums";
+  const chip = "rounded-full px-2 py-0.5 text-[0.6875rem] leading-4 font-medium tabular-nums md:px-3";
 
   return (
     <main className="w-full">
@@ -833,20 +896,20 @@ export default async function ToolPage({ params, searchParams }: Props) {
 
       {/* Hero band (2026-12 redesign): breadcrumb and quick actions, then a bento. */}
       <section className="bg-secondary border-border border-b">
-        <div className="mx-auto flex max-w-7xl flex-col gap-6 px-6 py-8">
-          <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-4 md:gap-4 md:px-6 md:py-6">
+          <div className="flex flex-wrap items-center justify-between gap-2 md:gap-3">
             <nav
               aria-label="Breadcrumb"
-              className="text-muted-foreground text-sm"
+              className="text-muted-foreground w-full text-xs font-medium sm:w-auto"
             >
-              <ol className="flex flex-wrap items-center gap-1.5">
+              <ol className="flex flex-wrap items-center gap-1">
                 <li>
                   <Link href="/tools" className="hover:text-primary">
                     Tools
                   </Link>
                 </li>
-                <li aria-hidden className="opacity-50">
-                  ›
+                <li aria-hidden>
+                  <IconChevronRight className="size-3.5" />
                 </li>
                 <li>
                   <Link
@@ -856,30 +919,28 @@ export default async function ToolPage({ params, searchParams }: Props) {
                     {toolCategoryLabel(tool.category)}
                   </Link>
                 </li>
-                <li aria-hidden className="opacity-50">
-                  ›
+                <li aria-hidden>
+                  <IconChevronRight className="size-3.5" />
                 </li>
                 <li aria-current="page" className="text-foreground">
                   {tool.name}
                 </li>
               </ol>
             </nav>
-            <div className="flex flex-wrap items-center gap-2 [&_button]:rounded-full">
+            <div className="flex flex-wrap items-center gap-1 [&_button]:h-8 md:[&_button]:h-9">
               <BookmarkButton
                 targetType="tool"
                 targetId={tool.id}
                 bookmarked={bookmarked}
                 returnTo={pageHref}
+                pillLabel="Save tool"
               />
               {compareHref ? (
                 <Link
                   href={compareHref}
-                  className={buttonVariants({
-                    variant: "outline",
-                    className: "rounded-full",
-                  })}
+                  className={cn(pillClass, "h-8 md:h-9")}
                 >
-                  <IconArrowsLeftRight aria-hidden />
+                  <IconArrowsLeftRight aria-hidden className="size-4" />
                   Compare
                 </Link>
               ) : null}
@@ -888,22 +949,22 @@ export default async function ToolPage({ params, searchParams }: Props) {
                   href={`/go/${tool.slug}`}
                   target="_blank"
                   rel={outboundRel(tool.is_affiliate)}
-                  className={buttonVariants({
-                    variant: "outbound",
-                    className: "rounded-full",
-                  })}
+                  className={cn(
+                    pillClass,
+                    "bg-highlight text-highlight-foreground hover:bg-highlight-hover h-8 border-transparent hover:border-transparent md:h-9",
+                  )}
                 >
                   Visit {tool.name}
-                  <IconArrowUpRight aria-hidden />
+                  <IconArrowUpRight aria-hidden className="size-4" />
                 </a>
               ) : null}
             </div>
           </div>
 
-          <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-[minmax(0,1fr)_400px]">
-            <div className="bg-card border-border flex flex-col justify-between gap-6 rounded-2xl border p-6 md:p-7">
-              <div className="flex flex-col gap-4">
-                <div className="flex flex-wrap items-center gap-1.5">
+          <div className="grid grid-cols-1 items-stretch gap-3 md:gap-6 lg:grid-cols-[minmax(0,1fr)_400px]">
+            <div className="bg-card border-border flex flex-col justify-between gap-3 rounded-2xl border p-4 md:gap-4 md:p-6">
+              <div className="flex flex-col gap-3">
+                <div className="flex flex-wrap items-center gap-1">
                   {madeBy ? (
                     <span className={`${chip} bg-primary/10 text-primary`}>
                       {madeBy}
@@ -930,15 +991,15 @@ export default async function ToolPage({ params, searchParams }: Props) {
                     </Link>
                   )}
                 </div>
-                <div className="flex flex-col gap-3">
-                  <h1 className="font-heading text-[2rem] leading-[1.1] font-bold tracking-tight text-balance md:text-[2.75rem]">
+                <div className="flex flex-col gap-1 md:gap-2">
+                  <h1 className="font-heading text-3xl leading-9 font-bold tracking-tight text-balance md:text-[2.5rem] md:leading-[2.875rem]">
                     {tool.name}
                     {tool.tagline
                       ? ` — ${tool.tagline.replace(/\.$/, "")}`
                       : null}
                   </h1>
                   {tool.description ? (
-                    <p className="text-muted-foreground max-w-2xl text-lg leading-relaxed text-pretty whitespace-pre-line">
+                    <p className="text-muted-foreground max-w-2xl text-sm leading-[1.3125rem] text-pretty md:text-base md:leading-6 whitespace-pre-line">
                       {tool.description}
                     </p>
                   ) : null}
@@ -946,21 +1007,21 @@ export default async function ToolPage({ params, searchParams }: Props) {
               </div>
 
               {glanceCards.length ? (
-                <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                <dl className="grid grid-cols-2 gap-1 sm:grid-cols-4 sm:gap-2">
                   {glanceCards.map((card) => (
                     <div
                       key={card.label}
                       className={
                         card.good
-                          ? "bg-success/15 border-success/30 flex flex-col gap-1 rounded-xl border p-3.5"
-                          : "bg-secondary border-border flex flex-col gap-1 rounded-xl border p-3.5"
+                          ? "bg-success/15 border-border flex flex-col gap-0.5 rounded-xl border p-2 md:gap-1 md:p-3"
+                          : "bg-secondary border-border flex flex-col gap-0.5 rounded-xl border p-2 md:gap-1 md:p-3"
                       }
                     >
                       <dt
                         className={
                           card.good
-                            ? "text-success text-xs"
-                            : "text-muted-foreground text-xs"
+                            ? "text-success text-[0.6875rem] leading-4 font-medium"
+                            : "text-muted-foreground text-[0.6875rem] leading-4 font-medium"
                         }
                       >
                         {card.label}
@@ -968,8 +1029,8 @@ export default async function ToolPage({ params, searchParams }: Props) {
                       <dd
                         className={
                           card.good
-                            ? "font-heading text-success text-lg font-semibold tabular-nums"
-                            : "font-heading text-lg font-semibold tabular-nums"
+                            ? "font-heading text-success leading-[1.375rem] font-semibold tabular-nums"
+                            : "font-heading leading-[1.375rem] font-semibold tabular-nums"
                         }
                       >
                         {card.value}
@@ -982,18 +1043,18 @@ export default async function ToolPage({ params, searchParams }: Props) {
 
             {/* The design's editorial artwork card, with the tool's mark on it. */}
             <div className="bg-card border-border flex flex-col overflow-hidden rounded-2xl border">
-              <div className="relative min-h-56 flex-1">
+              <div className="relative min-h-40 flex-1 md:min-h-56">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src="/images/tool-hero.webp"
                   alt=""
                   className="absolute inset-0 size-full object-cover"
                 />
-                <span className="bg-card/90 border-border text-primary absolute bottom-4 left-4 flex size-12 items-center justify-center rounded-xl border has-[img]:bg-white">
+                <span className="bg-card/90 border-border text-primary absolute bottom-3 left-3 flex size-12 items-center justify-center rounded-xl border has-[img]:bg-white md:bottom-4 md:left-4">
                   <ToolIcon tool={tool} className="size-6" />
                 </span>
               </div>
-              <div className="border-border flex items-center justify-between gap-2 border-t px-4 py-3 text-xs">
+              <div className="border-border flex items-center justify-between gap-2 border-t px-3 py-2 text-[0.6875rem] leading-4 font-medium md:p-3">
                 <span className="text-muted-foreground">
                   {selected
                     ? "Live telemetry · OpenRouter"
@@ -1019,7 +1080,7 @@ export default async function ToolPage({ params, searchParams }: Props) {
         </div>
       </section>
 
-      <div className="mx-auto max-w-7xl px-6 py-8">
+      <div className="mx-auto max-w-7xl px-4 py-4 md:px-6 md:py-6">
         <PageTabs label={`${tool.name} sections`} tabs={tabs} />
       </div>
     </main>

@@ -1,5 +1,16 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Inter } from "next/font/google";
+import {
+  DM_Sans,
+  Geist,
+  Geist_Mono,
+  Instrument_Sans,
+  Inter,
+  JetBrains_Mono,
+  Plus_Jakarta_Sans,
+  Red_Hat_Text,
+  Source_Code_Pro,
+  Space_Grotesk,
+} from "next/font/google";
 
 import { JS_COOKIE } from "@/lib/crawl-guard";
 import { AdSense } from "@/lib/integrations/adsense";
@@ -29,6 +40,62 @@ const inter = Inter({
   variable: "--font-inter",
   subsets: ["latin"],
 });
+
+/*
+ * The other fonts /admin/settings offers (DESIGN_CHOICES in
+ * lib/design-tokens.ts). Not preloaded: a browser downloads one only when it
+ * is the font in use, so a visitor pays nothing for the ones that are not.
+ */
+const redHatText = Red_Hat_Text({
+  variable: "--font-red-hat-text",
+  subsets: ["latin"],
+  preload: false,
+});
+const plusJakartaSans = Plus_Jakarta_Sans({
+  variable: "--font-plus-jakarta-sans",
+  subsets: ["latin"],
+  preload: false,
+});
+const spaceGrotesk = Space_Grotesk({
+  variable: "--font-space-grotesk",
+  subsets: ["latin"],
+  preload: false,
+});
+const instrumentSans = Instrument_Sans({
+  variable: "--font-instrument-sans",
+  subsets: ["latin"],
+  preload: false,
+});
+const dmSans = DM_Sans({
+  variable: "--font-dm-sans",
+  subsets: ["latin"],
+  preload: false,
+});
+const sourceCodePro = Source_Code_Pro({
+  variable: "--font-source-code-pro",
+  subsets: ["latin"],
+  preload: false,
+});
+const jetBrainsMono = JetBrains_Mono({
+  variable: "--font-jetbrains-mono",
+  subsets: ["latin"],
+  preload: false,
+});
+
+const fontVariables = [
+  geistSans,
+  geistMono,
+  inter,
+  redHatText,
+  plusJakartaSans,
+  spaceGrotesk,
+  instrumentSans,
+  dmSans,
+  sourceCodePro,
+  jetBrainsMono,
+]
+  .map((font) => font.variable)
+  .join(" ");
 
 export const metadata: Metadata = {
   // Absolute base for canonical and social-card URLs (VIB-165).
@@ -82,7 +149,7 @@ export default async function RootLayout({
     */
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} ${inter.variable}`}
+      className={fontVariables}
       /*
         The inline script below sets a class and colorScheme on this element
         before React hydrates, so the server-rendered markup and the DOM

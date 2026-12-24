@@ -30,7 +30,10 @@ export function ColourPanel({ draft, onChange }: DesignPanelProps) {
             className="border-border bg-secondary/40 data-open:border-primary overflow-hidden rounded-2xl border"
           >
             <Accordion.Header>
-              <Accordion.Trigger className="group hover:bg-secondary focus-visible:ring-ring/50 flex min-h-11 w-full items-center gap-2 rounded-2xl px-3 py-2 text-left outline-none focus-visible:ring-3 focus-visible:ring-inset">
+              <Accordion.Trigger
+                id={`design-${name}-trigger`}
+                className="group hover:bg-secondary focus-visible:ring-ring/50 flex min-h-11 w-full items-center gap-2 rounded-2xl px-3 py-2 text-left outline-none focus-visible:ring-3 focus-visible:ring-inset"
+              >
                 <span aria-hidden className="flex shrink-0 -space-x-1.5">
                   {colours.map((colour, index) => (
                     <span
@@ -52,7 +55,10 @@ export function ColourPanel({ draft, onChange }: DesignPanelProps) {
                 />
               </Accordion.Trigger>
             </Accordion.Header>
-            <Accordion.Panel className="border-t p-2 @2xl:p-3">
+            <Accordion.Panel
+              id={`design-${name}-panel`}
+              className="border-t p-2 @2xl:p-3"
+            >
               <div className="grid gap-3 @2xl:grid-cols-2">
                 {DESIGN_MODES.map((mode, index) => (
                   <ColourField

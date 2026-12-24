@@ -66,6 +66,15 @@ test("the first option of every choice is what globals.css ships", () => {
   }
 });
 
+test("every font on offer is loaded by the root layout", () => {
+  const layout = readFileSync(new URL("../app/layout.tsx", import.meta.url), "utf8");
+  for (const name of ["heading-font", "body-font", "mono-font"] as const) {
+    for (const { id } of DESIGN_CHOICES[name].options) {
+      assert.ok(layout.includes(`variable: "--font-${id}"`), id);
+    }
+  }
+});
+
 test("a choice is stored by id, and only a listed one that is not stock", () => {
   assert.deepEqual(
     parseDesignTokens({ choices: { "surface-radius": "sharp", "control-radius": "mixed" } }),

@@ -58,7 +58,7 @@ export function DesignPreview({ draft }: { draft: DesignState }) {
         style={
           { ...designPreviewVars(draft.tokens, mode), colorScheme: mode } as CSSProperties
         }
-        className="bg-background text-foreground border-border space-y-3 rounded-2xl border p-3"
+        className="bg-background text-foreground border-border space-y-3 font-sans rounded-2xl border p-3"
       >
         <div className="flex items-center justify-between gap-3 px-1">
           <div className="min-w-0">
@@ -82,7 +82,10 @@ export function DesignPreview({ draft }: { draft: DesignState }) {
           <p className="text-sm">
             Agentic coding tool that edits files, runs tests and opens PRs from your terminal.
           </p>
-          <div className="border-border flex items-center justify-between gap-2 border-t pt-3">
+          <code className="bg-muted block truncate rounded-lg px-3 py-2 font-mono text-xs">
+            npm i -g @anthropic-ai/claude-code
+          </code>
+          <div className="border-border flex flex-wrap items-center justify-between gap-2 border-t pt-3">
             <span className="flex gap-1.5">
               <Badge variant="highlight">Staff pick</Badge>
               <Badge variant="secondary">CLI</Badge>

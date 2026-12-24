@@ -106,6 +106,7 @@ function SaveStatus({ pending, unsaved }: { pending: boolean; unsaved: boolean }
 export function DesignWorkspace({ saved, action, history }: Props) {
   const [state, formAction, pending] = useActionState(action, {});
   const [draft, setDraft] = useState(saved);
+  const [category, setCategory] = useState(DESIGN_CATEGORIES[0].id);
 
   // A save or a restore from history changes what is stored; start again
   // from that rather than from what this page was opened with.
@@ -179,7 +180,10 @@ export function DesignWorkspace({ saved, action, history }: Props) {
                 ) : null}
               </div>
 
-              <Tabs.Root defaultValue={DESIGN_CATEGORIES[0].id} className="space-y-4">
+              {/* Ids are set by hand here and in the panels: the generated ones
+                  sometimes differ between the server and the browser, which
+                  breaks the link from a tab to its panel. */}
+              <Tabs.Root value={category} onValueChange={setCategory} className="space-y-4">
                 <Tabs.List
                   aria-label="Design categories"
                   className="flex flex-wrap gap-1.5 border-b pb-3"
@@ -187,6 +191,8 @@ export function DesignWorkspace({ saved, action, history }: Props) {
                   {DESIGN_CATEGORIES.map(({ id, label, icon: CategoryIcon, Panel }) => (
                     <Tabs.Tab
                       key={id}
+                      id={`design-tab-${id}`}
+                      aria-controls={id === category ? `design-panel-${id}` : undefined}
                       value={id}
                       disabled={!Panel}
                       className={(tab) =>
@@ -207,7 +213,12 @@ export function DesignWorkspace({ saved, action, history }: Props) {
                 </Tabs.List>
                 {DESIGN_CATEGORIES.map(({ id, Panel }) =>
                   Panel ? (
-                    <Tabs.Panel key={id} value={id} className="outline-none">
+                    <Tabs.Panel
+                      key={id}
+                      id={`design-panel-${id}`}
+                      value={id}
+                      className="outline-none"
+                    >
                       <Panel draft={draft} onChange={setDraft} />
                     </Tabs.Panel>
                   ) : null,
@@ -218,10 +229,7 @@ export function DesignWorkspace({ saved, action, history }: Props) {
             </form>
           </section>
 
-          {/* In its own div on purpose: it streams in from the server, and as a
-              direct sibling of the form it can leave the tabs with different
-              ids on the server and in the browser. */}
-          <div>{history}</div>
+          {history}
         </div>
 
         <aside

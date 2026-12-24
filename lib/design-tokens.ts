@@ -135,7 +135,40 @@ const controlRadius = (value: string) => ({
   "--chip-radius": value,
 });
 
+/** A font app/layout.tsx loads, as an option for one of the three roles. */
+const font = (property: string, id: string, label: string, hint: string) => ({
+  id,
+  label,
+  hint,
+  css: { [property]: `var(--font-${id})` },
+});
+
 export const DESIGN_CHOICES = {
+  "heading-font": {
+    label: "Headline font",
+    options: [
+      font("--heading-font", "geist-sans", "Geist", "Clean and technical"),
+      font("--heading-font", "red-hat-text", "Red Hat Text", "Friendly and open"),
+      font("--heading-font", "plus-jakarta-sans", "Plus Jakarta Sans", "Modern and geometric"),
+      font("--heading-font", "space-grotesk", "Space Grotesk", "Distinct tech character"),
+    ],
+  },
+  "body-font": {
+    label: "Body & label font",
+    options: [
+      font("--body-font", "inter", "Inter", "Classic interface font"),
+      font("--body-font", "instrument-sans", "Instrument Sans", "Crisp and slightly narrow"),
+      font("--body-font", "dm-sans", "DM Sans", "Round and geometric"),
+    ],
+  },
+  "mono-font": {
+    label: "Code font",
+    options: [
+      font("--mono-font", "geist-mono", "Geist Mono", "Matches Geist"),
+      font("--mono-font", "source-code-pro", "Source Code Pro", "Light and open"),
+      font("--mono-font", "jetbrains-mono", "JetBrains Mono", "Tall and sturdy"),
+    ],
+  },
   "surface-radius": {
     label: "Card & surface radius",
     options: [

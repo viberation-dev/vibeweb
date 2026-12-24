@@ -13,6 +13,7 @@ import type { DesignState } from "@/lib/design-tokens";
 
 import { ColourPanel } from "./ColourPanel";
 import { RadiusPanel } from "./RadiusPanel";
+import { TypographyPanel } from "./TypographyPanel";
 
 /** What every category panel gets: the unsaved design, and a way to change it. */
 export type DesignPanelProps = {
@@ -38,7 +39,7 @@ export type DesignCategory = {
  */
 export const DESIGN_CATEGORIES: readonly DesignCategory[] = [
   { id: "colours", label: "Colors", icon: IconPalette, Panel: ColourPanel },
-  { id: "typography", label: "Typography", icon: IconTypography },
+  { id: "typography", label: "Typography", icon: IconTypography, Panel: TypographyPanel },
   { id: "spacing", label: "Spacing", icon: IconSpacingHorizontal },
   { id: "radius", label: "Border radius", icon: IconBorderRadius, Panel: RadiusPanel },
   { id: "components", label: "Components", icon: IconComponents },

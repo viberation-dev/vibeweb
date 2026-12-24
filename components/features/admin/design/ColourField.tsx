@@ -22,10 +22,12 @@ import {
  * half-entered value never reaches the draft.
  */
 function HexInput({
+  id,
   label,
   colour,
   onChange,
 }: {
+  id: string;
   label: string;
   colour: string;
   onChange: (colour: string) => void;
@@ -34,6 +36,7 @@ function HexInput({
 
   return (
     <Input
+      id={id}
       aria-label={label}
       value={typed ?? colour}
       spellCheck={false}
@@ -87,7 +90,12 @@ export function ColourField({ mode, name, colour, fallback, onChange, onSetDefau
           className="border-border size-9 shrink-0 rounded-xl border"
           style={{ backgroundColor: colour }}
         />
-        <HexInput label={`${title}, hex`} colour={colour} onChange={onChange} />
+        <HexInput
+          id={`design-${mode}-${name}-hex`}
+          label={`${title}, hex`}
+          colour={colour}
+          onChange={onChange}
+        />
         <input
           type="color"
           aria-label={`${title}, colour picker`}

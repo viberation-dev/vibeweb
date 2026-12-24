@@ -131,6 +131,14 @@
   --chip-radius: 9999px; /* chips, tabs and pill buttons */
   --card-pad: 1.5rem; /* 24px */
   --card-gap: 1rem; /* 16px */
+  /* Display values: Design & Style sets them to none to hide the part. */
+  --card-bookmark: block;
+  --card-tags: flex;
+  /* The off-site link on a card, quiet until hovered. */
+  --outbound-soft: var(--secondary);
+  --outbound-soft-foreground: var(--foreground);
+  --outbound-soft-border: var(--border);
+  --outbound-soft-hover: var(--highlight);
   --heading-font: var(--font-geist-sans);
   --body-font: var(--font-inter);
   --mono-font: var(--font-geist-mono);

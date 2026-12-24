@@ -68,6 +68,9 @@ export function BookmarkButton({
     <form
       action={toggleBookmarkAction}
       onSubmit={given === undefined ? () => saved?.toggle(targetId) : undefined}
+      // Design & Style can hide it on cards. Where it is the only way to
+      // unsave, the page sets --card-bookmark back to block.
+      className={iconOnly ? "[display:var(--card-bookmark)]" : undefined}
     >
       <input type="hidden" name="target_type" value={targetType} />
       <input type="hidden" name="target_id" value={targetId} />

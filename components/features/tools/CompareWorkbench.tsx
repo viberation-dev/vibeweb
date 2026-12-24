@@ -916,7 +916,7 @@ function ColumnHead(props: HeadProps) {
       </div>
       <div className="flex flex-wrap items-center gap-1">
         {swap("px-1.5", <span className={slideLabel}>Swap</span>)}
-        <span className="[&_button]:border-border [&_button:not([aria-pressed=true])]:bg-card [&_button]:size-7 [&_button]:border">
+        <span className="[--card-bookmark:block] [&_button]:border-border [&_button:not([aria-pressed=true])]:bg-card [&_button]:size-7 [&_button]:border">
           <BookmarkButton
             targetType="tool"
             targetId={tool.id}

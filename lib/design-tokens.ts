@@ -208,6 +208,47 @@ export const DESIGN_CHOICES = {
       { id: "rounded", label: "Rounded", hint: "6px", css: controlRadius("0.375rem") },
     ],
   },
+  "card-bookmark": {
+    label: "Bookmark button",
+    options: [
+      { id: "shown", label: "Shown", hint: "Save from any card", css: { "--card-bookmark": "block" } },
+      { id: "hidden", label: "Hidden", hint: "Save from the item's page", css: { "--card-bookmark": "none" } },
+    ],
+  },
+  "card-tags": {
+    label: "Category tags",
+    options: [
+      { id: "shown", label: "Shown", hint: "Tags along the card's foot", css: { "--card-tags": "flex" } },
+      { id: "hidden", label: "Hidden", hint: "No tags on cards", css: { "--card-tags": "none" } },
+    ],
+  },
+  "visit-button": {
+    label: "Lime Visit button",
+    options: [
+      {
+        id: "quiet",
+        label: "Off",
+        hint: "Lime on hover only",
+        css: {
+          "--outbound-soft": "var(--secondary)",
+          "--outbound-soft-foreground": "var(--foreground)",
+          "--outbound-soft-border": "var(--border)",
+          "--outbound-soft-hover": "var(--highlight)",
+        },
+      },
+      {
+        id: "lime",
+        label: "On",
+        hint: "Always lime",
+        css: {
+          "--outbound-soft": "var(--highlight)",
+          "--outbound-soft-foreground": "var(--highlight-foreground)",
+          "--outbound-soft-border": "var(--highlight)",
+          "--outbound-soft-hover": "var(--highlight-hover)",
+        },
+      },
+    ],
+  },
 } as const satisfies Record<string, ChoiceSpec>;
 
 export type DesignChoiceName = keyof typeof DESIGN_CHOICES;

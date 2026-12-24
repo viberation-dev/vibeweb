@@ -12,6 +12,7 @@ import type { ComponentType } from "react";
 import type { DesignState } from "@/lib/design-tokens";
 
 import { ColourPanel } from "./ColourPanel";
+import { ComponentsPanel } from "./ComponentsPanel";
 import { RadiusPanel } from "./RadiusPanel";
 import { SpacingPanel } from "./SpacingPanel";
 import { TypographyPanel } from "./TypographyPanel";
@@ -43,6 +44,6 @@ export const DESIGN_CATEGORIES: readonly DesignCategory[] = [
   { id: "typography", label: "Typography", icon: IconTypography, Panel: TypographyPanel },
   { id: "spacing", label: "Spacing", icon: IconSpacingHorizontal, Panel: SpacingPanel },
   { id: "radius", label: "Border radius", icon: IconBorderRadius, Panel: RadiusPanel },
-  { id: "components", label: "Components", icon: IconComponents },
+  { id: "components", label: "Components", icon: IconComponents, Panel: ComponentsPanel },
   { id: "identity", label: "Identity", icon: IconBolt },
 ];

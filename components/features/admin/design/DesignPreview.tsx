@@ -77,7 +77,10 @@ export function DesignPreview({ draft }: { draft: DesignState }) {
               <p className="font-heading text-secondary-foreground font-semibold">Claude Code</p>
               <p className="text-muted-foreground text-xs">Coding agent · Paid</p>
             </div>
-            <IconBookmark aria-hidden className="text-muted-foreground size-5 shrink-0" />
+            <IconBookmark
+              aria-hidden
+              className="text-muted-foreground size-5 shrink-0 [display:var(--card-bookmark)]"
+            />
           </div>
           <p className="text-sm">
             Agentic coding tool that edits files, runs tests and opens PRs from your terminal.
@@ -86,17 +89,24 @@ export function DesignPreview({ draft }: { draft: DesignState }) {
             npm i -g @anthropic-ai/claude-code
           </code>
           <div className="border-border flex flex-wrap items-center justify-between gap-2 border-t pt-3">
-            <span className="flex gap-1.5">
+            <span className="gap-1.5 [display:var(--card-tags)]">
               <Badge variant="highlight">Staff pick</Badge>
               <Badge variant="secondary">CLI</Badge>
             </span>
-            <span className="flex items-center gap-1.5">
-              <span className={buttonVariants({ variant: "secondary", size: "xs" })}>
+            <span className="ml-auto flex items-center gap-1.5">
+              <span className={buttonVariants({ size: "xs", className: "rounded-chip" })}>
                 Details
               </span>
-              <span className="bg-primary text-primary-foreground inline-flex items-center gap-1 rounded-chip px-3 py-1 text-xs font-semibold">
+              {/* As on a directory card (ToolsDirectory). */}
+              <span
+                className={buttonVariants({
+                  variant: "outbound-soft",
+                  size: "xs",
+                  className: "rounded-chip",
+                })}
+              >
                 Visit
-                <IconArrowUpRight aria-hidden className="size-3.5" />
+                <IconArrowUpRight aria-hidden />
               </span>
             </span>
           </div>

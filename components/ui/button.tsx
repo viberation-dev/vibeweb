@@ -26,7 +26,7 @@ const buttonVariantsBase = cva(
            where a lime button on every one would shout (2026-12 redesign).
            Pass `rounded-chip` in className: the size sets the radius. */
         "outbound-soft":
-          "border-border bg-secondary text-foreground hover:border-highlight hover:bg-highlight hover:text-highlight-foreground",
+          "border-(--outbound-soft-border) bg-(--outbound-soft) text-(--outbound-soft-foreground) hover:border-(--outbound-soft-hover) hover:bg-(--outbound-soft-hover) hover:text-highlight-foreground",
         /* v3 pill CTA (VIB-98/VIB-99). Pair with the `pill` / `pill-sm` size
            and put a <ButtonIcon> first in the children for the inset badge. */
         pill: "bg-primary text-primary-foreground hover:bg-[var(--primary-hover)]",

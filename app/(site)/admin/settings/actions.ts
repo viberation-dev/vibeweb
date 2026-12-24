@@ -18,17 +18,20 @@ import {
   DESIGN_TOKENS_TAG,
   SEO_SETTINGS_TAG,
   getDesignHistoryEntry,
+  getSeoHistoryEntry,
   getSiteSettings,
   insertDesignHistory,
+  insertSeoHistory,
   updateSiteSettings,
   type SiteSettings,
 } from "@/lib/queries/settings";
 import { isSuperAdmin } from "@/lib/app-role";
 import { requireStaff } from "@/lib/staff";
-import { seoOverrides, type SeoSettings } from "@/lib/seo-settings";
+import { describeSeoChange, seoOverrides, type SeoSettings } from "@/lib/seo-settings";
 import {
   badgeSettingsSchema,
   designSettingsSchema,
+  readSeoSettings,
   seoSettingsSchema,
 } from "@/lib/validation/settings";
 
@@ -190,6 +193,41 @@ export async function saveAdSlotsAction(
 }
 
 /**
+ * Stores the SEO settings, drops what was cached from the old ones and adds
+ * a history row. A save that changes nothing writes nothing.
+ */
+async function storeSeo(
+  staff: Profile,
+  next: (client: Awaited<ReturnType<typeof createClient>>, brandName: string) => Promise<SeoSettings>,
+  prefix = "",
+) {
+  const client = await createClient();
+  const settings = await getSiteSettings(client);
+  const { name } = resolveBrand(parseDesignTokens(settings.design_tokens));
+  const after = await next(client, name);
+  const summary = describeSeoChange(readSeoSettings(settings.seo, name), after);
+  if (!summary) return;
+
+  const seo = seoOverrides(after, name);
+  await updateSiteSettings(client, { seo });
+
+  // Every page carries these in its head.
+  revalidateTag(SEO_SETTINGS_TAG);
+  revalidatePath("/", "layout");
+
+  try {
+    await insertSeoHistory(client, {
+      seo,
+      summary: prefix + summary,
+      actor_name: staff.username ?? staff.email ?? "Staff",
+    });
+  } catch (error) {
+    // The settings are already saved, so this must not read as a failed save.
+    console.error(error);
+  }
+}
+
+/**
  * Save the SEO & Indexing area. Takes the draft itself, not form fields:
  * the form is fully controlled, and a plain form post would reset it.
  */
@@ -203,18 +241,29 @@ export async function saveSeoAction(
   const parsed = seoSettingsSchema.safeParse(draft);
   if (!parsed.success) return { error: parsed.error.issues[0].message };
 
-  const client = await createClient();
-  const { name } = resolveBrand(parseDesignTokens((await getSiteSettings(client)).design_tokens));
   try {
-    await updateSiteSettings(client, { seo: seoOverrides(parsed.data, name) });
+    await storeSeo(staff, async () => parsed.data);
   } catch (error) {
     // An error page here would lose what was typed.
     console.error(error);
     return { error: "Could not save. Nothing was changed; try again." };
   }
-
-  // Every page carries these in its head.
-  revalidateTag(SEO_SETTINGS_TAG);
-  revalidatePath("/", "layout");
   return { saved: true };
+}
+
+/** Put the SEO settings back to how one history entry left them. */
+export async function restoreSeoAction(formData: FormData): Promise<void> {
+  const staff = await requireStaff("/admin/settings/seo");
+  if (!isSuperAdmin(staff.app_role)) throw new Error("Only a super admin can change site settings.");
+  const id = z.coerce.number().int().positive().parse(formData.get("id"));
+
+  await storeSeo(
+    staff,
+    async (client, brandName) => {
+      const entry = await getSeoHistoryEntry(client, id);
+      if (!entry) throw new Error("That history entry no longer exists.");
+      return readSeoSettings(entry.seo, brandName);
+    },
+    "Restored. ",
+  );
 }

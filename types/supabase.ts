@@ -131,6 +131,7 @@ export type Database = {
       }
       collections: {
         Row: {
+          category: string | null
           cover_image: string | null
           created_at: string
           description: string | null
@@ -141,6 +142,7 @@ export type Database = {
           title: string
         }
         Insert: {
+          category?: string | null
           cover_image?: string | null
           created_at?: string
           description?: string | null
@@ -151,6 +153,7 @@ export type Database = {
           title: string
         }
         Update: {
+          category?: string | null
           cover_image?: string | null
           created_at?: string
           description?: string | null
@@ -558,6 +561,33 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      seo_settings_history: {
+        Row: {
+          actor_name: string
+          created_at: string
+          created_by: string | null
+          id: number
+          seo: Json
+          summary: string
+        }
+        Insert: {
+          actor_name: string
+          created_at?: string
+          created_by?: string | null
+          id?: never
+          seo: Json
+          summary: string
+        }
+        Update: {
+          actor_name?: string
+          created_at?: string
+          created_by?: string | null
+          id?: never
+          seo?: Json
+          summary?: string
+        }
+        Relationships: []
       }
       site_settings: {
         Row: {

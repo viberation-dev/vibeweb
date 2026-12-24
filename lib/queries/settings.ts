@@ -172,5 +172,42 @@ export async function insertDesignHistory(
   }
 }
 
+export type SeoHistoryEntry = Tables<"seo_settings_history">;
+
+/** The most recent SEO changes, newest first. Super admin only, by RLS. */
+export async function listSeoHistory(client: Client, limit = 20): Promise<SeoHistoryEntry[]> {
+  const { data, error } = await client
+    .from("seo_settings_history")
+    .select("*")
+    .order("created_at", { ascending: false })
+    .limit(limit);
+
+  if (error) throw new Error(`listSeoHistory: ${error.message}`);
+  return data;
+}
+
+/** One SEO history row, for restoring. Null when it does not exist. */
+export async function getSeoHistoryEntry(
+  client: Client,
+  id: number,
+): Promise<SeoHistoryEntry | null> {
+  const { data, error } = await client
+    .from("seo_settings_history")
+    .select("*")
+    .eq("id", id)
+    .maybeSingle();
+
+  if (error) throw new Error(`getSeoHistoryEntry: ${error.message}`);
+  return data;
+}
+
+export async function insertSeoHistory(
+  client: Client,
+  entry: Pick<SeoHistoryEntry, "seo" | "actor_name" | "summary">,
+): Promise<void> {
+  const { error } = await client.from("seo_settings_history").insert(entry);
+  if (error) throw new Error(`insertSeoHistory: ${error.message}`);
+}
+
 /** getSiteSettings for public pages, cached; see publicCached. */
 export const getSiteSettingsCached = publicCached("getSiteSettings", getSiteSettings);

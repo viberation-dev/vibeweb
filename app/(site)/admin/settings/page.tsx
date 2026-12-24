@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
-import { DesignHistory } from "@/components/features/admin/design/DesignHistory";
 import { DesignWorkspace } from "@/components/features/admin/design/DesignWorkspace";
+import { SettingsHistory } from "@/components/features/admin/SettingsHistory";
 import { parseDesignTokens } from "@/lib/design-tokens";
 import { createClient } from "@/lib/integrations/supabase/server";
 import { getSiteSettings, listDesignHistory } from "@/lib/queries/settings";
@@ -32,7 +32,14 @@ export default async function DesignSettingsPage() {
         defaults: parseDesignTokens(settings.design_token_defaults),
       }}
       action={saveDesignAction}
-      history={<DesignHistory entries={history} restoreAction={restoreDesignAction} />}
+      history={
+        <SettingsHistory
+          title="Design history"
+          description="Every saved change to the design. Restore returns the site to how that change left it."
+          entries={history}
+          restoreAction={restoreDesignAction}
+        />
+      }
     />
   );
 }

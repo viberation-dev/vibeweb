@@ -33,7 +33,7 @@ export function defaultSeo(brandName: string): SeoSettings {
     description:
       "A curated AI tool library, role-aware guides, and a place to keep what works. Everything a vibe coder needs to ship something real.",
     robots: "index, follow",
-    xHandle: "",
+    xHandle: "@viberation",
     sitemap: true,
     llms: true,
     jsonLd: true,
@@ -53,7 +53,31 @@ export function seoOverrides(seo: SeoSettings, brandName: string): Partial<SeoSe
 export const sameSeo = (a: SeoSettings, b: SeoSettings) =>
   SEO_KEYS.every((key) => a[key] === b[key]);
 
+const SEO_LABELS: Record<keyof SeoSettings, string> = {
+  titleTemplate: "Title template",
+  description: "Default description",
+  robots: "Robots directive",
+  xHandle: "X handle",
+  sitemap: "sitemap.xml",
+  llms: "llms.txt",
+  jsonLd: "JSON-LD",
+};
+
+const seoText = (value: string | boolean) =>
+  typeof value === "boolean" ? (value ? "on" : "off") : value || "none";
+
+/** What a save changed, for the history. Empty when nothing did. */
+export function describeSeoChange(before: SeoSettings, after: SeoSettings): string {
+  return SEO_KEYS.filter((key) => before[key] !== after[key])
+    .map((key) => `${SEO_LABELS[key]}: ${seoText(before[key])} to ${seoText(after[key])}`)
+    .join("; ");
+}
+
 export const isIndexed = (robots: RobotsDirective) => robots === "index, follow";
+
+/** Asked before a save or a restore that takes the site out of search. */
+export const NOINDEX_WARNING =
+  "This asks Google and other search engines to remove the whole site from their results. Getting back in can take weeks. Continue?";
 
 /** A page title in the template, as Next.js fills it in. */
 export const fillTitle = (template: string, page: string) => template.split("%s").join(page);

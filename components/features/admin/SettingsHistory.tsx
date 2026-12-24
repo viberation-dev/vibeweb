@@ -1,11 +1,20 @@
 import { settingsCardClass } from "@/components/features/admin/settings-styles";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import type { DesignHistoryEntry } from "@/lib/queries/settings";
 import { cn } from "@/lib/utils";
 
+import { RestoreForm } from "./RestoreForm";
+
 type Props = {
-  entries: DesignHistoryEntry[];
+  title: string;
+  description: string;
+  entries: {
+    id: number;
+    summary: string;
+    actor_name: string;
+    created_at: string;
+    /** Asked before this one is restored, when it needs a second thought. */
+    warning?: string;
+  }[];
   restoreAction: (formData: FormData) => Promise<void>;
 };
 
@@ -16,22 +25,21 @@ const WHEN = new Intl.DateTimeFormat("en-GB", {
 });
 
 /**
- * The last design changes, newest first (VIB-247).
+ * The last changes to one settings area, newest first (VIB-247).
  *
- * Restore puts the colours and defaults back to how that save left them, and
+ * Restore puts the settings back to how that save left them, and
  * is recorded as a change of its own, so restoring is never a way to lose
  * history.
  */
-export function DesignHistory({ entries, restoreAction }: Props) {
+export function SettingsHistory({ title, description, entries, restoreAction }: Props) {
   return (
     <section className={cn(settingsCardClass, "space-y-4")}>
       <div>
         <h2 className="font-heading text-lg font-semibold tracking-tight">
-          Design history
+          {title}
         </h2>
         <p className="text-muted-foreground text-sm">
-          Every saved change to the design. Restore returns the site to how
-          that change left it.
+          {description}
         </p>
       </div>
 
@@ -55,17 +63,7 @@ export function DesignHistory({ entries, restoreAction }: Props) {
                   Current
                 </Badge>
               ) : (
-                <form action={restoreAction} className="shrink-0">
-                  <input type="hidden" name="id" value={entry.id} />
-                  <Button
-                    type="submit"
-                    variant="outline"
-                    size="xs"
-                    className="text-primary rounded-chip px-2.5"
-                  >
-                    Restore
-                  </Button>
-                </form>
+                <RestoreForm id={entry.id} warning={entry.warning} action={restoreAction} />
               )}
             </li>
           ))}

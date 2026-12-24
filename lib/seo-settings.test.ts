@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { SEO_LIMITS, defaultSeo, fillTitle, seoOverrides } from "./seo-settings.ts";
+import { SEO_LIMITS, defaultSeo, describeSeoChange, fillTitle, seoOverrides } from "./seo-settings.ts";
 import { readSeoSettings, seoSettingsSchema } from "./validation/settings.ts";
 
 const stock = defaultSeo("Viberation");
@@ -42,4 +42,17 @@ test("the form refuses what would break a page and tidies the rest", () => {
 
 test("a page name is filled in as it is", () => {
   assert.equal(fillTitle("%s · V", "$& tips"), "$& tips · V");
+});
+
+test("the history line names each change, and no change is no line", () => {
+  assert.equal(describeSeoChange(stock, { ...stock }), "");
+  assert.equal(
+    describeSeoChange(stock, { ...stock, xHandle: "", llms: false }),
+    "X handle: @viberation to none; llms.txt: on to off",
+  );
+});
+
+test("a handle that was removed stays removed", () => {
+  const none = seoOverrides({ ...stock, xHandle: "" }, "Viberation");
+  assert.equal(readSeoSettings(none, "Viberation").xHandle, "");
 });

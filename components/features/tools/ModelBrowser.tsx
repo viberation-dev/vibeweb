@@ -3,11 +3,12 @@
 import {
   IconChevronDown,
   IconHistory,
-  IconStarFilled,
+  IconStar,
 } from "@tabler/icons-react";
 import Link from "next/link";
 import { useState } from "react";
 
+import { choiceClass } from "@/components/features/resource/pill";
 import {
   MODEL_TIERS,
   MODEL_USE_CASES,
@@ -28,36 +29,107 @@ export type BrowserModel = {
   older: boolean;
 };
 
+type Shared = {
+  useCase: ModelUseCase;
+  recommendations: Record<ModelUseCase, string>;
+  basePath: string;
+};
+
+const modelLink = (basePath: string, modelId: string, task: ModelUseCase) =>
+  `${basePath}?model=${encodeURIComponent(modelId)}${task === "fullstack" ? "" : `&for=${task}`}`;
+
 /**
- * "What are you building right now?", the tier filter and the model cards
- * (2026-12 tool page redesign).
- *
- * Every task and card is a link, so a model keeps its shareable URL and the
- * inspector beside it renders on the server, as before (VIB-107). Only the
- * tier filter and the older-models fold are client state.
+ * "What are you building right now?" (2026-12 tool page redesign). Every
+ * task is a link, so a recommendation has a shareable URL and the inspector
+ * renders on the server (VIB-107).
  */
-export function ModelBrowser({
+export function TaskPicker({
+  modelCount,
+  maxContext,
+  useCase,
+  recommendations,
+  basePath,
+}: Shared & {
+  modelCount: number;
+  /** The lineup's biggest window, "2M". Null when OpenRouter does not say. */
+  maxContext: string | null;
+}) {
+  return (
+    <div className="bg-card border-border flex flex-col gap-gutter-sm rounded-2xl border p-[calc(var(--card-pad)/2)] md:p-card">
+      <div className="flex items-start justify-between gap-2 md:items-center">
+        <div>
+          <h2 className="font-heading text-lg font-semibold md:text-[1.375rem] md:leading-7">
+            What are you building<span className="hidden md:inline"> right now</span>?
+          </h2>
+          <p className="text-muted-foreground text-[0.8125rem] md:text-sm">
+            Pick a task to highlight the best-fit model
+            <span className="hidden md:inline"> with a recommendation badge</span>.
+          </p>
+        </div>
+        <span className="bg-primary/10 text-primary shrink-0 rounded-chip px-2 py-0.5 text-[0.6875rem] font-medium tabular-nums md:px-3 md:py-1">
+          {modelCount} {modelCount === 1 ? "model" : "models"}
+          <span className="hidden md:inline"> in family</span>
+        </span>
+      </div>
+      <ul className="grid grid-cols-2 gap-1 sm:grid-cols-4 sm:gap-2">
+        {MODEL_USE_CASES.map((task) => {
+          const on = task.id === useCase;
+          return (
+            <li key={task.id}>
+              <Link
+                href={modelLink(basePath, recommendations[task.id], task.id)}
+                scroll={false}
+                aria-current={on ? "true" : undefined}
+                className={cn(
+                  "block h-full rounded-xl border p-2 transition-colors md:p-3",
+                  on
+                    ? "bg-primary/10 border-primary"
+                    : "bg-secondary border-border hover:border-primary",
+                )}
+              >
+                <span
+                  className={cn(
+                    "block text-xs font-medium",
+                    on && "text-primary",
+                  )}
+                >
+                  {task.label}
+                </span>
+                <span className="text-muted-foreground block text-[0.8125rem] leading-[1.125rem]">
+                  {task.id === "refactor" && maxContext
+                    ? `${maxContext}-token reasoning`
+                    : task.hint}
+                </span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
+/**
+ * The family's model cards. Each is a link, as above; only the tier filter
+ * and the older-models fold are client state.
+ */
+export function ModelList({
   familyName,
   models,
   selectedId,
   useCase,
   recommendations,
   basePath,
-}: {
+}: Shared & {
   familyName: string;
   models: BrowserModel[];
   selectedId: string;
-  useCase: ModelUseCase;
-  recommendations: Record<ModelUseCase, string>;
-  basePath: string;
 }) {
   const [tier, setTier] = useState<ModelTier | "all">("all");
   const recommendedId = recommendations[useCase];
   const selectedIsOlder = models.some((m) => m.id === selectedId && m.older);
   const [olderOpen, setOlderOpen] = useState(selectedIsOlder);
 
-  const href = (modelId: string, task: ModelUseCase) =>
-    `${basePath}?model=${encodeURIComponent(modelId)}${task === "fullstack" ? "" : `&for=${task}`}`;
   const shown = tier === "all" ? models : models.filter((m) => m.tier === tier);
   const current = shown.filter((m) => !m.older);
   const older = shown.filter((m) => m.older);
@@ -70,39 +142,43 @@ export function ModelBrowser({
     return (
       <li key={m.id}>
         <Link
-          href={href(m.id, useCase)}
+          href={modelLink(basePath, m.id, useCase)}
           scroll={false}
           aria-current={active ? "true" : undefined}
           className={cn(
-            "flex h-full flex-col justify-between gap-2 rounded-xl border p-card-sm transition-colors",
+            "flex h-full flex-col justify-between gap-1 rounded-2xl border p-[calc(var(--card-pad)/2)] sm:gap-2 sm:p-card-sm transition-colors",
             active
-              ? "bg-primary/5 border-primary"
+              ? "bg-primary/[0.07] border-primary"
               : "bg-card border-border hover:border-primary",
           )}
         >
-          <span className="flex flex-col gap-1">
-            <span className="flex items-start justify-between gap-2">
-              <span className="font-heading font-semibold">{m.name}</span>
-              <span
-                className={cn(
-                  "shrink-0 rounded-sm px-2 py-0.5 text-[0.6875rem] font-medium",
-                  active
-                    ? "bg-primary text-primary-foreground"
-                    : "bg-secondary text-muted-foreground",
-                )}
-              >
-                {m.tier}
+          <span className="flex items-start justify-between gap-2">
+            {/* The badge sits beside the name on phones, under it from sm. */}
+            <span className="flex min-w-0 flex-wrap items-center gap-1 sm:flex-col sm:items-start">
+              <span className="font-heading leading-[1.375rem] font-semibold">
+                {m.name}
               </span>
+              {m.id === recommendedId ? (
+                <span className="bg-highlight text-highlight-foreground inline-flex w-fit items-center gap-1 rounded-sm px-1 py-0.5 text-[0.6875rem] leading-4 font-medium sm:px-2">
+                  <IconStar aria-hidden className="size-3" />
+                  <span className="sm:hidden">Pick</span>
+                  <span className="hidden sm:inline">Recommended</span>
+                </span>
+              ) : null}
             </span>
-            {m.id === recommendedId ? (
-              <span className="bg-highlight text-highlight-foreground inline-flex w-fit items-center gap-1 rounded-sm px-2 py-0.5 text-[0.6875rem] font-medium">
-                <IconStarFilled aria-hidden className="size-3" />
-                Recommended
-              </span>
-            ) : null}
+            <span
+              className={cn(
+                "shrink-0 rounded-sm px-2 py-0.5 text-[0.6875rem] leading-4 font-medium",
+                active
+                  ? "bg-primary text-primary-foreground"
+                  : "bg-secondary text-muted-foreground",
+              )}
+            >
+              {m.tier}
+            </span>
           </span>
-          <span className="text-muted-foreground text-sm">{m.best}</span>
-          <span className="border-border flex items-center justify-between gap-2 border-t pt-2 text-xs tabular-nums">
+          <span className="text-muted-foreground text-[0.8125rem] leading-[1.125rem]">{m.best}</span>
+          <span className="border-border flex items-center justify-between gap-2 border-t pt-1 text-[0.6875rem] leading-4 font-medium tabular-nums">
             <span>{m.context ?? ""}</span>
             <span>{m.price ?? ""}</span>
           </span>
@@ -112,63 +188,15 @@ export function ModelBrowser({
   };
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="bg-card border-border flex flex-col gap-gutter rounded-2xl border p-card-md md:p-card">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h2 className="font-heading text-xl font-semibold">
-              What are you building right now?
-            </h2>
-            <p className="text-muted-foreground text-sm">
-              Pick a task to highlight the best-fit model with a recommendation
-              badge.
-            </p>
-          </div>
-          <span className="bg-primary/10 text-primary rounded-chip px-3 py-1 text-xs font-medium tabular-nums">
-            {models.length} {models.length === 1 ? "model" : "models"} in family
-          </span>
-        </div>
-        <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-          {MODEL_USE_CASES.map((task) => {
-            const on = task.id === useCase;
-            return (
-              <li key={task.id}>
-                <Link
-                  href={href(recommendations[task.id], task.id)}
-                  scroll={false}
-                  aria-current={on ? "true" : undefined}
-                  className={cn(
-                    "block h-full rounded-xl border p-3 text-sm transition-colors",
-                    on
-                      ? "bg-primary/5 border-primary text-primary"
-                      : "bg-secondary border-border hover:border-primary",
-                  )}
-                >
-                  <span className="block font-medium">{task.label}</span>
-                  <span
-                    className={cn(
-                      "block",
-                      on ? "text-primary/80" : "text-muted-foreground",
-                    )}
-                  >
-                    {task.hint}
-                  </span>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      </div>
-
-      <div className="flex flex-col gap-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-col gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="font-heading text-lg font-semibold">
             All {familyName} models
           </h3>
           <div
             role="group"
             aria-label="Filter by tier"
-            className="flex flex-wrap gap-1.5"
+            className="flex flex-wrap gap-1"
           >
             {(["all", ...MODEL_TIERS] as const).map((t) => {
               const count = t === "all" ? models.length : counts.get(t);
@@ -179,12 +207,7 @@ export function ModelBrowser({
                   type="button"
                   aria-pressed={tier === t}
                   onClick={() => setTier(t)}
-                  className={cn(
-                    "rounded-chip border px-3 py-1 text-xs font-medium transition-colors",
-                    tier === t
-                      ? "bg-primary border-primary text-primary-foreground"
-                      : "bg-card border-border text-muted-foreground hover:text-foreground",
-                  )}
+                  className={cn(choiceClass(tier === t), "text-[0.6875rem]")}
                 >
                   {t === "all" ? `All (${count})` : t}
                 </button>
@@ -194,33 +217,36 @@ export function ModelBrowser({
         </div>
 
         {current.length ? (
-          <ul className="grid grid-cols-1 gap-gutter-sm sm:grid-cols-2">
+          <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-gutter-sm">
             {current.map(card)}
           </ul>
         ) : null}
 
         {older.length ? (
-          <div className="border-border flex flex-col gap-3 border-t pt-3">
+          <div className="border-border flex flex-col gap-2 border-t pt-2 sm:gap-3">
             <button
               type="button"
               aria-expanded={olderOpen}
               onClick={() => setOlderOpen(!olderOpen)}
-              className="bg-card border-border hover:border-primary flex w-full items-center justify-between rounded-xl border px-4 py-3 text-sm font-medium"
+              className="bg-card border-border hover:border-primary flex w-full items-center justify-between rounded-2xl border px-3 py-2 text-xs font-medium transition-colors sm:px-4 sm:py-3"
             >
               <span className="flex items-center gap-2">
-                <IconHistory aria-hidden className="size-4" />
+                <IconHistory
+                  aria-hidden
+                  className="text-muted-foreground size-4.5"
+                />
                 Older models ({older.length})
               </span>
               <IconChevronDown
                 aria-hidden
                 className={cn(
-                  "size-4 transition-transform",
+                  "text-muted-foreground size-4.5 transition-transform",
                   olderOpen && "rotate-180",
                 )}
               />
             </button>
             {olderOpen ? (
-              <ul className="grid grid-cols-1 gap-gutter-sm sm:grid-cols-2">
+              <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-gutter-sm">
                 {older.map(card)}
               </ul>
             ) : null}
@@ -233,6 +259,5 @@ export function ModelBrowser({
           </p>
         ) : null}
       </div>
-    </div>
   );
 }

@@ -182,7 +182,7 @@ export const DESIGN_CHOICES = {
       density("comfortable", "Comfortable", 24, 16),
       density("compact", "Compact", 12, 10),
       density("standard", "Standard", 16, 16),
-      density("relaxed", "Relaxed", 24, 20),
+      density("relaxed", "Relaxed", 32, 24),
     ],
   },
   "surface-radius": {

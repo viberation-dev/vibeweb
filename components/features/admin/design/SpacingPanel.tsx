@@ -27,10 +27,10 @@ export function SpacingPanel(props: DesignPanelProps) {
           <span
             aria-hidden
             className="border-primary bg-card flex h-14 w-20 flex-col rounded-md border-2"
-            // Half size, so the roomiest option still fits the drawing.
+            // Scaled down, so the roomiest option still fits the drawing.
             style={{
-              padding: `calc(${option["--card-pad"]} / 2)`,
-              gap: `calc(${option["--card-gap"]} / 2)`,
+              padding: `calc(${option["--card-pad"]} / 2.5)`,
+              gap: `calc(${option["--card-gap"]} / 2.5)`,
             }}
           >
             <span className="bg-primary/30 min-h-1 flex-1 rounded-xs" />

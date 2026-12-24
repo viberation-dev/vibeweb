@@ -131,6 +131,7 @@ export type Database = {
       }
       collections: {
         Row: {
+          category: string | null
           cover_image: string | null
           created_at: string
           description: string | null
@@ -141,6 +142,7 @@ export type Database = {
           title: string
         }
         Insert: {
+          category?: string | null
           cover_image?: string | null
           created_at?: string
           description?: string | null
@@ -151,6 +153,7 @@ export type Database = {
           title: string
         }
         Update: {
+          category?: string | null
           cover_image?: string | null
           created_at?: string
           description?: string | null

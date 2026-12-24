@@ -61,6 +61,12 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
     body: "Signed-in pages could scroll sideways on a narrow phone. The header now fits, and the search box has room to type in.",
   },
   {
+    date: "2026-12-24",
+    kind: "improved",
+    title: "More collections, easier to browse",
+    body: "Seven new stacks join the originals, from a solo SaaS launch kit to MCP servers. Filter by category or search by tool name, see what is inside each stack before you open it, compare its tools side by side, and save the ones you want to keep.",
+  },
+  {
     date: "2026-12-23",
     kind: "improved",
     title: "Guides that are easier to find your way around",
@@ -71,6 +77,12 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
     kind: "improved",
     title: "A clearer tool comparison",
     body: "Comparisons now group every fact under pricing, capabilities, developer experience and background, with a card for each tool on phones. A shared link also keeps your highlighted and differences-only view.",
+  },
+  {
+    date: "2026-12-23",
+    kind: "improved",
+    title: "Simpler filters on the tools directory",
+    body: "Switch between Category and Use case, then pick from one menu that shows how many tools each has. Prefer to see every option at once? Open the gear on the filter bar and choose Visible chips.",
   },
   {
     date: "2026-12-22",

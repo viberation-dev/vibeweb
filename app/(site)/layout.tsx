@@ -120,7 +120,7 @@ function VisitorHeader() {
         */}
         <nav
           aria-label="Primary"
-          className="mx-auto hidden items-center gap-7 lg:flex"
+          className="mx-auto hidden items-center gap-5 lg:flex xl:gap-7"
         >
           {TOP_NAV.map((item) => (
             <Link
@@ -139,10 +139,10 @@ function VisitorHeader() {
           {/*
             The reader's text size, beside the search box (VIB-200 item 5) —
             a preference about the reader, not about the article they are on.
-            Hidden on the narrowest widths, where the burger and the CTA have
-            already taken the row.
+            Hidden below xl: with the nav showing, it pushed the CTA past the
+            viewport from 1024px to about 1160px.
           */}
-          <TextSize className="hidden shrink-0 lg:inline-flex [body:has([data-own-text-size])_&]:hidden" />
+          <TextSize className="hidden shrink-0 xl:inline-flex [body:has([data-own-text-size])_&]:hidden" />
           {/*
             No theme switch here. Its three labelled buttons pushed the header
             past the viewport at every width below 1280px. ThemeRail owns it

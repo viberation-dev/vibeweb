@@ -74,7 +74,7 @@ export function ModelBrowser({
           scroll={false}
           aria-current={active ? "true" : undefined}
           className={cn(
-            "flex h-full flex-col justify-between gap-2 rounded-xl border p-4 transition-colors",
+            "flex h-full flex-col justify-between gap-2 rounded-xl border p-card-sm transition-colors",
             active
               ? "bg-primary/5 border-primary"
               : "bg-card border-border hover:border-primary",
@@ -113,7 +113,7 @@ export function ModelBrowser({
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="bg-card border-border flex flex-col gap-4 rounded-2xl border p-5 md:p-6">
+      <div className="bg-card border-border flex flex-col gap-gutter rounded-2xl border p-card-md md:p-card">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h2 className="font-heading text-xl font-semibold">
@@ -124,7 +124,7 @@ export function ModelBrowser({
               badge.
             </p>
           </div>
-          <span className="bg-primary/10 text-primary rounded-full px-3 py-1 text-xs font-medium tabular-nums">
+          <span className="bg-primary/10 text-primary rounded-chip px-3 py-1 text-xs font-medium tabular-nums">
             {models.length} {models.length === 1 ? "model" : "models"} in family
           </span>
         </div>
@@ -180,7 +180,7 @@ export function ModelBrowser({
                   aria-pressed={tier === t}
                   onClick={() => setTier(t)}
                   className={cn(
-                    "rounded-full border px-3 py-1 text-xs font-medium transition-colors",
+                    "rounded-chip border px-3 py-1 text-xs font-medium transition-colors",
                     tier === t
                       ? "bg-primary border-primary text-primary-foreground"
                       : "bg-card border-border text-muted-foreground hover:text-foreground",
@@ -194,7 +194,7 @@ export function ModelBrowser({
         </div>
 
         {current.length ? (
-          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <ul className="grid grid-cols-1 gap-gutter-sm sm:grid-cols-2">
             {current.map(card)}
           </ul>
         ) : null}
@@ -220,7 +220,7 @@ export function ModelBrowser({
               />
             </button>
             {olderOpen ? (
-              <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <ul className="grid grid-cols-1 gap-gutter-sm sm:grid-cols-2">
                 {older.map(card)}
               </ul>
             ) : null}

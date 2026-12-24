@@ -562,6 +562,33 @@ export type Database = {
           },
         ]
       }
+      seo_settings_history: {
+        Row: {
+          actor_name: string
+          created_at: string
+          created_by: string | null
+          id: number
+          seo: Json
+          summary: string
+        }
+        Insert: {
+          actor_name: string
+          created_at?: string
+          created_by?: string | null
+          id?: never
+          seo: Json
+          summary: string
+        }
+        Update: {
+          actor_name?: string
+          created_at?: string
+          created_by?: string | null
+          id?: never
+          seo?: Json
+          summary?: string
+        }
+        Relationships: []
+      }
       site_settings: {
         Row: {
           ad_slots: Json
@@ -570,6 +597,7 @@ export type Database = {
           design_token_defaults: Json
           design_tokens: Json
           id: boolean
+          seo: Json
           tool_badge_mode: string
           updated_at: string
         }
@@ -580,6 +608,7 @@ export type Database = {
           design_token_defaults?: Json
           design_tokens?: Json
           id?: boolean
+          seo?: Json
           tool_badge_mode?: string
           updated_at?: string
         }
@@ -590,6 +619,7 @@ export type Database = {
           design_token_defaults?: Json
           design_tokens?: Json
           id?: boolean
+          seo?: Json
           tool_badge_mode?: string
           updated_at?: string
         }

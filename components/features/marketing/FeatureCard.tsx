@@ -39,7 +39,7 @@ export function FeatureCard({
       <Link
         href={href}
         className={cn(
-          "motion-lift flex h-full flex-col rounded-[1.125rem] p-[clamp(1.5rem,2.4vw,2.125rem)]",
+          "motion-lift flex h-full flex-col rounded-panel p-[clamp(1.5rem,2.4vw,2.125rem)]",
           filled
             ? "bg-primary text-primary-foreground"
             : "bg-secondary text-foreground",

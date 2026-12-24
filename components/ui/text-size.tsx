@@ -76,8 +76,8 @@ export function TextSize({
       aria-label="Text size"
       className={cn(
         labelled
-          ? "border-border bg-card inline-flex items-center gap-0.5 rounded-full border p-0.5"
-          : "border-border bg-card inline-flex items-center gap-0.5 rounded-full border p-1",
+          ? "border-border bg-card inline-flex items-center gap-0.5 rounded-chip border p-0.5"
+          : "border-border bg-card inline-flex items-center gap-0.5 rounded-chip border p-1",
         className,
       )}
     >
@@ -88,7 +88,7 @@ export function TextSize({
           aria-pressed={size === option.key}
           onClick={() => choose(option.key)}
           className={cn(
-            "font-heading focus-visible:ring-ring rounded-full px-2.5 py-0.5 leading-snug focus-visible:ring-2 focus-visible:outline-none",
+            "font-heading focus-visible:ring-ring rounded-chip px-2.5 py-0.5 leading-snug focus-visible:ring-2 focus-visible:outline-none",
             labelled ? "px-2 text-[11px]" : option.type,
             size === option.key
               ? "bg-primary text-primary-foreground font-semibold"

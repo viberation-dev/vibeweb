@@ -127,7 +127,7 @@ export function CollectionsBrowser({
           <h2 id="all-collections" className="sr-only">
             {filtering ? "Matching collections" : "All collections"}
           </h2>
-          <ul className="grid gap-3 md:grid-cols-2 md:gap-6 lg:grid-cols-3">
+          <ul className="grid gap-gutter-sm md:grid-cols-2 md:gap-gutter-xl lg:grid-cols-3">
             {grid.map((item) => (
               <li key={item.id}>{item.card}</li>
             ))}
@@ -143,7 +143,7 @@ export function CollectionsBrowser({
             Try a different word, or go back to all collections.
           </p>
           <Button
-            className="rounded-full px-5"
+            className="rounded-chip px-5"
             onClick={() => {
               setCategory(null);
               setQuery("");

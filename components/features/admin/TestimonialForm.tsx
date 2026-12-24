@@ -133,7 +133,7 @@ export function TestimonialForm({ testimonial, action }: Props) {
         The field this table exists for. Required in the schema too, so a row
         cannot exist without it.
       */}
-      <div className="border-border space-y-2 rounded-lg border p-4">
+      <div className="border-border space-y-2 rounded-lg border p-card-sm">
         <Label htmlFor="consent_at">Consent given on</Label>
         <Input
           id="consent_at"

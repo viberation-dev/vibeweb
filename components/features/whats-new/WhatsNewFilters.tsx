@@ -47,8 +47,8 @@ function Row({
             aria-current={isSelected ? "page" : undefined}
             className={
               isSelected
-                ? "bg-primary text-primary-foreground rounded-full px-3 py-1.5 text-sm font-bold"
-                : "text-muted-foreground hover:text-foreground hover:bg-secondary rounded-full px-3 py-1.5 text-sm font-bold transition-colors"
+                ? "bg-primary text-primary-foreground rounded-chip px-3 py-1.5 text-sm font-bold"
+                : "text-muted-foreground hover:text-foreground hover:bg-secondary rounded-chip px-3 py-1.5 text-sm font-bold transition-colors"
             }
           >
             {option.label}

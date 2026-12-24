@@ -107,7 +107,7 @@ export default async function ComparePage({ params }: Props) {
         })}
       </p>
 
-      <div className="mt-8 grid gap-4 sm:grid-cols-2">
+      <div className="mt-8 grid gap-gutter sm:grid-cols-2">
         <Verdict tool={a} text={page.pick_a} />
         <Verdict tool={b} text={page.pick_b} />
       </div>
@@ -188,7 +188,7 @@ export default async function ComparePage({ params }: Props) {
             Prices per 1M tokens through the API, live from OpenRouter. Chat
             app subscriptions are in the table above.
           </p>
-          <div className="mt-3 grid gap-4 sm:grid-cols-2">
+          <div className="mt-3 grid gap-gutter sm:grid-cols-2">
             <ModelList tool={a} models={modelsA} />
             <ModelList tool={b} models={modelsB} />
           </div>
@@ -244,7 +244,7 @@ function Verdict({ tool, text }: { tool: Tool; text: string }) {
 
 function ModelList({ tool, models }: { tool: Tool; models: OpenRouterModel[] }) {
   return (
-    <section aria-label={`${tool.name} models`} className="rounded-xl border p-4">
+    <section aria-label={`${tool.name} models`} className="rounded-xl border p-card-sm">
       <h3 className="font-heading font-semibold">{tool.name}</h3>
       {models.length ? (
         <ul className="mt-2 divide-y">

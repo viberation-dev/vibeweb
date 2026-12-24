@@ -46,7 +46,7 @@ export function ArticleFooter({
         </div>
       ) : null}
 
-      <div className="bg-muted/50 dark:bg-muted flex items-center gap-3 rounded-xl border p-4">
+      <div className="bg-muted/50 dark:bg-muted flex items-center gap-3 rounded-xl border p-card-sm">
         <span
           aria-hidden
           className="bg-primary text-primary-foreground font-heading flex size-12 shrink-0 items-center justify-center rounded-full font-semibold"

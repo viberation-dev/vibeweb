@@ -49,7 +49,7 @@ export default async function WhatsNewPage({ searchParams }: Props) {
               <h2 className="font-heading text-muted-foreground text-sm font-bold tracking-widest uppercase">
                 {month}
               </h2>
-              <ul className="mt-4 grid gap-4 sm:grid-cols-2">
+              <ul className="mt-4 grid gap-gutter sm:grid-cols-2">
                 {group.map((item) => (
                   <li key={whatsNewKey(item)}>
                     <WhatsNewCard item={item} />

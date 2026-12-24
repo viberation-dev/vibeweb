@@ -36,7 +36,7 @@ export default async function AdminComparisonsPage() {
         </Link>
       </div>
 
-      <ul className="bg-secondary divide-border/60 divide-y overflow-hidden rounded-[1.125rem]">
+      <ul className="bg-secondary divide-border/60 divide-y overflow-hidden rounded-panel">
         {items.map((item) => (
           <li key={item.id} className="flex items-start justify-between gap-4 p-5">
             <div className="min-w-0">

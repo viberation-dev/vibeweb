@@ -3,8 +3,10 @@
 import { useActionState } from "react";
 
 import type { SettingsFormState } from "@/app/(site)/admin/settings/actions";
+import { settingsCardClass } from "@/components/features/admin/settings-styles";
 import { Button } from "@/components/ui/button";
 import { AD_SLOTS, parseAdSlots } from "@/lib/ad-slots";
+import { cn } from "@/lib/utils";
 
 type Props = {
   adSlots: unknown;
@@ -20,9 +22,9 @@ export function AdSlotsForm({ adSlots, action }: Props) {
   const stored = parseAdSlots(adSlots);
 
   return (
-    <form action={formAction} className="space-y-4 rounded-xl border p-5">
+    <form action={formAction} className={cn(settingsCardClass, "space-y-4")}>
       <div>
-        <h2 className="font-heading text-lg font-semibold">Ad slots</h2>
+        <h2 className="font-heading text-xl font-semibold tracking-tight">Ad slots</h2>
         <p className="text-muted-foreground text-sm">
           Ad units placed on the blog and tools pages. Untick one to hide it.
           Auto ads are managed in AdSense, not here.

@@ -11,7 +11,7 @@ import Link from "next/link";
 import { useEffect, useRef } from "react";
 
 import { SignOutButton } from "@/components/features/auth/SignOutButton";
-import { Logo } from "@/components/features/nav/Logo";
+import { BrandLink } from "@/components/features/nav/Logo";
 import { Avatar } from "@/components/features/profile/Avatar";
 import { ThemeToggle } from "@/components/features/nav/ThemeToggle";
 import { Badge } from "@/components/ui/badge";
@@ -66,10 +66,7 @@ export function SiteHeader({
        Below sm the row only fits a phone with tighter spacing, the mark in
        place of the wordmark, and no role badge or bell. */
     <div className="bg-background sticky top-0 z-50 flex h-14 items-center gap-4 border-b px-6 max-sm:gap-3 max-sm:px-4">
-      <Link href="/" aria-label="Viberation — home" className="shrink-0">
-        <Logo className="h-5 max-sm:hidden" />
-        <Logo variant="mark" className="h-5 sm:hidden" />
-      </Link>
+      <BrandLink size={20} markOnPhones />
 
       {/*
         Native <details> rather than a menu library: it opens on click and on

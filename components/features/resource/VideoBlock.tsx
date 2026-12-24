@@ -80,7 +80,7 @@ export function VideoBlock({ src, poster, alt, duration, captions, chapters, tra
         >
           <div className="flex items-center justify-between gap-2">
             {chapters && chapter >= 0 ? (
-              <span className={cn("inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-mono text-[11px] leading-4", glass)}>
+              <span className={cn("inline-flex items-center gap-1.5 rounded-chip px-3 py-1 font-mono text-[11px] leading-4", glass)}>
                 <span aria-hidden className="bg-highlight size-2 rounded-full" />
                 Chapter {chapter + 1} · {chapters[chapter].title}
               </span>
@@ -92,7 +92,7 @@ export function VideoBlock({ src, poster, alt, duration, captions, chapters, tra
               aria-pressed={muted}
               aria-label="Mute"
               onClick={() => setMuted(!muted)}
-              className={cn("pointer-events-auto inline-flex size-9 items-center justify-center rounded-full hover:bg-black", glass)}
+              className={cn("pointer-events-auto inline-flex size-9 items-center justify-center rounded-chip hover:bg-black", glass)}
             >
               {muted ? <IconVolumeOff aria-hidden className="size-[18px]" /> : <IconVolume aria-hidden className="size-[18px]" />}
             </button>
@@ -100,14 +100,14 @@ export function VideoBlock({ src, poster, alt, duration, captions, chapters, tra
 
           <div className="flex justify-center">
             {failed ? (
-              <p role="alert" className={cn("rounded-full px-4 py-2 text-sm", glass)}>
+              <p role="alert" className={cn("rounded-chip px-4 py-2 text-sm", glass)}>
                 This video could not be loaded.
               </p>
             ) : (
               <button
                 type="button"
                 onClick={toggle}
-                className="bg-primary text-primary-foreground pointer-events-auto inline-flex cursor-pointer items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition-colors hover:bg-[var(--primary-hover)] sm:px-6 sm:py-3"
+                className="bg-primary text-primary-foreground pointer-events-auto inline-flex cursor-pointer items-center gap-2 rounded-chip px-5 py-2.5 text-sm font-semibold transition-colors hover:bg-[var(--primary-hover)] sm:px-6 sm:py-3"
               >
                 {playing ? <IconPlayerPauseFilled aria-hidden className="size-5" /> : <IconPlayerPlayFilled aria-hidden className="size-5" />}
                 {playing ? "Pause" : "Play walkthrough"}

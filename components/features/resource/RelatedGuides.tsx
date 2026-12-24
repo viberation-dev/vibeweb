@@ -11,7 +11,7 @@ export function RelatedGuides({ items }: { items: RelatedItem[] }) {
   return (
     <section className="flex flex-col gap-3 border-t pt-4">
       <h2 className="text-muted-foreground text-xs leading-4 font-medium">Related guides</h2>
-      <ul className={`grid grid-cols-1 items-stretch gap-3 ${items.length % 3 ? "sm:grid-cols-2" : "sm:grid-cols-3"}`}>
+      <ul className={`grid grid-cols-1 items-stretch gap-gutter-sm ${items.length % 3 ? "sm:grid-cols-2" : "sm:grid-cols-3"}`}>
         {items.map((item) => {
           const body = (
             <>

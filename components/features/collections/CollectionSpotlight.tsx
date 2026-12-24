@@ -35,7 +35,7 @@ export function CollectionSpotlight({
   return (
     <section
       aria-labelledby="spotlight"
-      className="bg-card border-border grid items-center gap-4 rounded-2xl border p-4 md:p-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-8"
+      className="bg-card border-border grid items-center gap-4 rounded-2xl border p-card-sm md:p-card-lg lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-8"
     >
       <div className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center gap-2 text-xs">
@@ -74,7 +74,7 @@ export function CollectionSpotlight({
             <li key={tool.id}>
               <Link
                 href={`/tools/${tool.slug}`}
-                className="bg-secondary border-border hover:border-primary inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors"
+                className="bg-secondary border-border hover:border-primary inline-flex items-center gap-1.5 rounded-chip border px-3 py-1 text-xs font-medium transition-colors"
               >
                 <span className="text-primary flex size-4 items-center justify-center rounded-sm has-[img]:bg-white">
                   <ToolIcon tool={tool} className="size-3.5" />
@@ -84,14 +84,14 @@ export function CollectionSpotlight({
             </li>
           ))}
           {tools.length > CHIPS ? (
-            <li className="bg-secondary text-muted-foreground rounded-full px-3 py-1 text-xs tabular-nums">
+            <li className="bg-secondary text-muted-foreground rounded-chip px-3 py-1 text-xs tabular-nums">
               +{tools.length - CHIPS} more
             </li>
           ) : null}
         </ul>
       </div>
 
-      <div className="bg-secondary border-border flex flex-col gap-3 rounded-xl border p-4">
+      <div className="bg-secondary border-border flex flex-col gap-3 rounded-xl border p-card-sm">
         <dl className="flex flex-col gap-3 text-[0.8125rem]">
           <Row label="Free to start">
             {free} of {countLabel(tools.length, "tool")}
@@ -120,7 +120,7 @@ export function CollectionSpotlight({
               href={compare}
               className={buttonVariants({
                 variant: "outbound",
-                className: "h-10 rounded-full",
+                className: "h-10 rounded-chip",
               })}
             >
               Compare stack tools
@@ -131,7 +131,7 @@ export function CollectionSpotlight({
             href={href}
             className={buttonVariants({
               variant: "outline",
-              className: "bg-card rounded-full text-xs",
+              className: "bg-card rounded-chip text-xs",
             })}
           >
             Open the full stack

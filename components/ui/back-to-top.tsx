@@ -51,7 +51,7 @@ export function BackToTop({
         })
       }
       className={cn(
-        "border-border bg-card text-foreground hover:bg-primary hover:text-primary-foreground hover:border-primary focus-visible:ring-ring fixed right-5 bottom-5 z-50 flex size-11 items-center justify-center rounded-full border shadow-lg transition-all focus-visible:ring-3",
+        "border-border bg-card text-foreground hover:bg-primary hover:text-primary-foreground hover:border-primary focus-visible:ring-ring fixed right-5 bottom-5 z-50 flex size-11 items-center justify-center rounded-chip border shadow-lg transition-all focus-visible:ring-3",
         shown ? "opacity-100" : "pointer-events-none translate-y-2 opacity-0",
         className,
       )}

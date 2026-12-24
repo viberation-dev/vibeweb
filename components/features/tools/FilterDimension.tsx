@@ -88,7 +88,7 @@ export function FilterDimension({
       <div
         role="radiogroup"
         aria-label="Filter by"
-        className="border-border bg-card order-1 inline-flex items-center gap-1 rounded-full border p-0.5 md:p-1"
+        className="border-border bg-card order-1 inline-flex items-center gap-1 rounded-chip border p-0.5 md:p-1"
       >
         {DIMENSIONS.map(({ value, label }) => {
           const on = mode === value;
@@ -96,7 +96,7 @@ export function FilterDimension({
             <label
               key={value}
               className={cn(
-                "has-focus-visible:outline-ring inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium whitespace-nowrap transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-2",
+                "has-focus-visible:outline-ring inline-flex cursor-pointer items-center gap-1.5 rounded-chip px-3 py-1 text-xs font-medium whitespace-nowrap transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-2",
                 on
                   ? "bg-primary text-primary-foreground"
                   : "text-muted-foreground hover:text-foreground",
@@ -127,7 +127,7 @@ export function FilterDimension({
         name={MENU_NAME}
         className="relative order-3 w-full md:order-2 md:w-auto [[data-filter-chips]_&]:hidden"
       >
-        <summary className="border-border bg-card hover:border-primary flex cursor-pointer list-none items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors md:min-w-52 md:px-4 [&::-webkit-details-marker]:hidden">
+        <summary className="border-border bg-card hover:border-primary flex cursor-pointer list-none items-center gap-1.5 rounded-chip border px-3 py-1.5 text-xs font-medium transition-colors md:min-w-52 md:px-4 [&::-webkit-details-marker]:hidden">
           <Icon aria-hidden className="text-primary size-4 shrink-0" />
           <span className="flex-1 truncate">{current?.label ?? all}</span>
           <IconChevronDown
@@ -174,7 +174,7 @@ export function FilterDimension({
             href={item.href}
             aria-current={item.active ? "page" : undefined}
             className={cn(
-              "focus-visible:outline-ring rounded-full border px-3 py-1 text-xs font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2",
+              "focus-visible:outline-ring rounded-chip border px-3 py-1 text-xs font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2",
               item.active
                 ? "border-primary bg-primary text-primary-foreground"
                 : "border-border bg-card text-muted-foreground hover:border-primary hover:text-foreground",

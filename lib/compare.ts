@@ -80,6 +80,24 @@ export function compareMatrix(tools: ToolFacts[]): MatrixRow[] {
   ];
 }
 
+/** One Markdown table row. A `|` or line break in a value would add columns or rows. */
+export function markdownRow(cells: string[]): string {
+  const safe = cells.map((c) => c.replace(/\s+/g, " ").replace(/[\\|]/g, "\\$&"));
+  return `| ${safe.join(" | ")} |`;
+}
+
+/**
+ * The hidden rows in a comparison link, one `hide` each. Links shared before
+ * 2026-12-24 hold them all in one, split by `|`, which a label may contain.
+ */
+export function hiddenLabels(params: string[], labels: string[]): Set<string> {
+  return new Set(
+    params
+      .flatMap((p) => (labels.includes(p) ? [p] : p.split("|")))
+      .filter(Boolean),
+  );
+}
+
 export type MatrixGroup = { id: string; title: string; rows: MatrixRow[] };
 
 /**

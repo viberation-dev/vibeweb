@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { compareMatrix, groupRows } from "./compare.ts";
+import { compareMatrix, groupRows, hiddenLabels, markdownRow } from "./compare.ts";
 
 const cursor = {
   category: "ides" as const,
@@ -79,6 +79,20 @@ test("the stars row shows only when a tool has a count", () => {
   assert.ok(!labels.includes("GitHub stars"));
   const rows = compareMatrix([{ ...cursor, stars: "105.6K" }, devin]);
   assert.deepEqual(rows.find((r) => r.label === "GitHub stars")?.values, ["105.6K", "Not stated"]);
+});
+
+test("markdownRow keeps a value with pipes or line breaks in one cell", () => {
+  assert.equal(
+    markdownRow(["Plans", "Hobby | Pro", "a\nb", "C:\\x"]),
+    "| Plans | Hobby \\| Pro | a b | C:\\\\x |",
+  );
+});
+
+test("hiddenLabels reads one label per param, and the older joined form", () => {
+  const labels = ["Pricing", "Free tier", "Free | Pro"];
+  assert.deepEqual([...hiddenLabels(["Pricing", "Free | Pro"], labels)], ["Pricing", "Free | Pro"]);
+  assert.deepEqual([...hiddenLabels(["Pricing|Free tier"], labels)], ["Pricing", "Free tier"]);
+  assert.deepEqual([...hiddenLabels([], labels)], []);
 });
 
 test("groupRows orders listed rows and finds a home for unlisted ones", () => {

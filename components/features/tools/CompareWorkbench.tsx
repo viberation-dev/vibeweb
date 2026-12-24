@@ -35,7 +35,13 @@ import {
   CompareValue,
 } from "@/components/features/tools/CompareCells";
 import type { MatrixGroup, MatrixRow } from "@/lib/compare";
-import { COMPARE_MAX, GITHUB_STARS, NOT_STATED } from "@/lib/compare";
+import {
+  COMPARE_MAX,
+  GITHUB_STARS,
+  hiddenLabels,
+  markdownRow,
+  NOT_STATED,
+} from "@/lib/compare";
 import { cn } from "@/lib/utils";
 
 export type WorkbenchTool = {
@@ -74,7 +80,7 @@ const same = (row: MatrixRow) => row.values.every((v) => v === row.values[0]);
 function viewQuery(slugs: string[], view: View): string {
   const qs = new URLSearchParams({ tools: slugs.join(",") });
   if (slugs.includes(view.pin) && view.pin !== slugs[0]) qs.set("pin", view.pin);
-  if (view.hide.size) qs.set("hide", [...view.hide].join("|"));
+  for (const label of view.hide) qs.append("hide", label);
   if (view.highlight) qs.set("highlight", "1");
   if (view.diffOnly) qs.set("diff", "1");
   return qs.toString();
@@ -118,7 +124,10 @@ export function CompareWorkbench({
     const pin = params.get("pin");
     return {
       pin: pin && slugs.includes(pin) ? pin : slugs[0],
-      hide: new Set(params.get("hide")?.split("|").filter(Boolean)),
+      hide: hiddenLabels(
+        params.getAll("hide"),
+        groups.flatMap((g) => g.rows.map((r) => r.label)),
+      ),
       highlight: params.get("highlight") === "1",
       diffOnly: params.get("diff") === "1",
     };
@@ -207,10 +216,10 @@ export function CompareWorkbench({
       kind === "share"
         ? window.location.href
         : [
-            `| Criteria | ${tools.map((t) => t.name).join(" | ")} |`,
-            `| --- | ${tools.map(() => "---").join(" | ")} |`,
+            markdownRow(["Criteria", ...tools.map((t) => t.name)]),
+            markdownRow(["---", ...tools.map(() => "---")]),
             ...visibleGroups.flatMap((g) =>
-              g.rows.map((r) => `| ${r.label} | ${r.values.join(" | ")} |`),
+              g.rows.map((r) => markdownRow([r.label, ...r.values])),
             ),
           ].join("\n");
     try {
@@ -448,7 +457,7 @@ export function CompareWorkbench({
             <li
               key={v.label}
               className={cn(
-                "bg-card border-border flex items-center justify-between gap-3 rounded-2xl border px-3 py-2 md:px-4 md:py-3",
+                "bg-card border-border flex flex-col justify-center gap-x-3 rounded-2xl border px-3 py-2 md:px-4 md:py-3 lg:flex-row lg:items-center lg:justify-between",
                 n === 0 && "max-md:border-primary/50 max-md:bg-primary/5",
               )}
             >
@@ -460,13 +469,13 @@ export function CompareWorkbench({
                   <p className="text-muted-foreground text-[0.6875rem] font-medium md:tracking-wider md:uppercase">
                     {v.label}
                   </p>
-                  <p className="font-heading font-semibold">
+                  <p className="font-heading font-semibold wrap-anywhere">
                     {tool ? tool.name : "None of these"}
                   </p>
                 </div>
               </div>
               {tool && v.detail ? (
-                <p className="text-muted-foreground line-clamp-2 max-w-[45%] text-right text-[0.8125rem]">
+                <p className="text-muted-foreground line-clamp-2 text-[0.8125rem] max-lg:pl-10 md:max-lg:pl-12 lg:max-w-[45%] lg:text-right">
                   {v.detail}
                 </p>
               ) : null}
@@ -635,20 +644,23 @@ export function CompareWorkbench({
           {/* Phones: one card per tool */}
           <div className="flex flex-col gap-3 md:hidden">
             <div className="flex items-center justify-between gap-2">
-              <nav aria-label="Jump to tool" className="flex flex-wrap gap-1">
+              <nav
+                aria-label="Jump to tool"
+                className="flex min-w-0 flex-wrap gap-1"
+              >
                 {tools.map((t) => (
                   <a
                     key={t.slug}
                     href={`#card-${t.slug}`}
                     className={cn(
-                      "border-border bg-card inline-flex h-7 items-center gap-1 rounded-full border px-2 text-[0.6875rem] font-medium",
+                      "border-border bg-card inline-flex h-7 max-w-full items-center gap-1 rounded-full border px-2 text-[0.6875rem] font-medium",
                       t.slug === pin && "border-primary/40 bg-primary/10 text-primary",
                     )}
                   >
-                    <span className="flex size-3.5 items-center justify-center overflow-hidden *:size-3.5">
+                    <span className="flex size-3.5 shrink-0 items-center justify-center overflow-hidden *:size-3.5">
                       {t.icon}
                     </span>
-                    {t.name}
+                    <span className="truncate">{t.name}</span>
                   </a>
                 ))}
               </nav>
@@ -714,7 +726,9 @@ export function CompareWorkbench({
                                   label={r.label}
                                   className="size-3.5"
                                 />
-                                {r.label}
+                                <span className="min-w-0 wrap-anywhere">
+                                  {r.label}
+                                </span>
                               </dt>
                               <dd className="min-w-0 text-right text-[0.8125rem]">
                                 <CompareValue label={r.label} value={r.values[i]} />
@@ -792,9 +806,11 @@ export function CompareWorkbench({
                         className="bg-card border-border text-muted-foreground sticky left-0 z-10 border-r border-b px-4 py-3 text-xs font-medium"
                       >
                         <span className="flex items-center justify-between gap-1">
-                          <span className="inline-flex items-center gap-1.5">
+                          <span className="inline-flex min-w-0 items-center gap-1.5">
                             <CompareRowIcon label={r.label} />
-                            {r.label}
+                            <span className="min-w-0 wrap-anywhere">
+                              {r.label}
+                            </span>
                           </span>
                           <button
                             type="button"
@@ -850,7 +866,8 @@ function ToolTitle({ tool, pinned }: Pick<HeadProps, "tool" | "pinned">) {
         <div className="flex flex-wrap items-center gap-x-1.5">
           <Link
             href={`/tools/${tool.slug}`}
-            className="font-heading truncate text-base font-semibold hover:underline"
+            title={tool.name}
+            className="font-heading line-clamp-2 text-base leading-snug font-semibold wrap-anywhere hover:underline"
           >
             {tool.name}
           </Link>

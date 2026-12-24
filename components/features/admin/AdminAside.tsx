@@ -28,7 +28,7 @@ export function AdminAside({
   activity: ActivityItem[] | null;
 }) {
   return (
-    <aside className="bg-card flex flex-col gap-4 rounded-2xl border p-6 @5xl:sticky @5xl:top-24">
+    <aside className="bg-card flex flex-col gap-gutter rounded-2xl border p-card @5xl:sticky @5xl:top-24">
       <div className="flex items-center gap-3">
         <span
           aria-hidden

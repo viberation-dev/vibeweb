@@ -1,28 +1,22 @@
 import type { Metadata } from "next";
 
-import { AdSlotsForm } from "@/components/features/admin/AdSlotsForm";
-import { DesignHistory } from "@/components/features/admin/DesignHistory";
-import { SettingsForm } from "@/components/features/admin/SettingsForm";
+import { DesignWorkspace } from "@/components/features/admin/design/DesignWorkspace";
+import { SettingsHistory } from "@/components/features/admin/SettingsHistory";
+import { parseDesignTokens } from "@/lib/design-tokens";
 import { createClient } from "@/lib/integrations/supabase/server";
 import { getSiteSettings, listDesignHistory } from "@/lib/queries/settings";
 import { requireSuperAdmin } from "@/lib/staff";
 
-import {
-  restoreDesignAction,
-  saveAdSlotsAction,
-  saveSettingsAction,
-} from "./actions";
+import { restoreDesignAction, saveDesignAction } from "./actions";
 
-export const metadata: Metadata = { title: "Site settings" };
+export const metadata: Metadata = { title: "Design & Style" };
 
 /**
- * Site settings (VIB-187) — one screen, one row: card badges and the design
- * tokens with their history (VIB-246, VIB-247).
- *
- * It exists because the badge rules are an editorial decision that changes
- * with the traffic, and a decision that changes should not need a deploy.
+ * Site settings, Design & Style: the design tokens with their history
+ * (VIB-246, VIB-247). The other areas are routes beside this one; the list
+ * is in SettingsShell.
  */
-export default async function AdminSettingsPage() {
+export default async function DesignSettingsPage() {
   await requireSuperAdmin("/admin/settings");
 
   const client = await createClient();
@@ -32,20 +26,20 @@ export default async function AdminSettingsPage() {
   ]);
 
   return (
-    <main className="mx-auto w-full max-w-2xl space-y-6 px-[clamp(1.25rem,4vw,2.5rem)] py-10">
-      <div>
-        <h1 className="font-heading text-3xl font-bold tracking-[-0.04em]">
-          Site settings
-        </h1>
-        <p className="text-muted-foreground text-sm">
-          Card badges and site colours. Changes apply as soon as they are
-          saved.
-        </p>
-      </div>
-
-      <SettingsForm settings={settings} action={saveSettingsAction} />
-      <AdSlotsForm adSlots={settings.ad_slots} action={saveAdSlotsAction} />
-      <DesignHistory entries={history} restoreAction={restoreDesignAction} />
-    </main>
+    <DesignWorkspace
+      saved={{
+        tokens: parseDesignTokens(settings.design_tokens),
+        defaults: parseDesignTokens(settings.design_token_defaults),
+      }}
+      action={saveDesignAction}
+      history={
+        <SettingsHistory
+          title="Design history"
+          description="Every saved change to the design. Restore returns the site to how that change left it."
+          entries={history}
+          restoreAction={restoreDesignAction}
+        />
+      }
+    />
   );
 }

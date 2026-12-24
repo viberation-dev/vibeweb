@@ -179,7 +179,7 @@ export function MarketingHome({
 
       {/* ── Feature cards — exactly one filled ───────────────────────── */}
       <SectionTight>
-        <ul className="grid gap-5 md:grid-cols-3">
+        <ul className="grid gap-gutter-lg md:grid-cols-3">
           <FeatureCard
             tone="filled"
             icon={<IconLayoutGrid aria-hidden />}
@@ -234,7 +234,7 @@ export function MarketingHome({
           eyebrow="How it works"
           title="Idea in. Live project out."
         />
-        <ol className="bg-secondary grid gap-8 rounded-[1.125rem] p-8 md:grid-cols-3 md:gap-0 md:divide-x md:divide-muted-foreground/25 lg:p-11">
+        <ol className="bg-secondary grid gap-8 rounded-panel p-8 md:grid-cols-3 md:gap-0 md:divide-x md:divide-muted-foreground/25 lg:p-11">
           {STEPS.map((step, i) => (
             <li key={step.title} className="md:px-6">
               <span className="text-primary font-mono text-sm font-semibold">
@@ -261,7 +261,7 @@ export function MarketingHome({
           eyebrow="The difference"
           title="Same AI. Very different results."
         />
-        <div className="grid gap-5 md:grid-cols-2">
+        <div className="grid gap-gutter-lg md:grid-cols-2">
           <ContrastList
             heading="Without a map"
             items={CONTRAST.map((row) => row.without)}
@@ -351,12 +351,12 @@ export function MarketingHome({
             lede="Hand-picked tool sets for common builds. Start from one instead of from zero."
             action={{ label: "View all", href: "/collections" }}
           />
-          <ul className="grid gap-5 md:grid-cols-3">
+          <ul className="grid gap-gutter-lg md:grid-cols-3">
             {collections.map((collection, i) => (
               <li key={collection.id}>
                 <Link
                   href={`/collections/${collection.slug}`}
-                  className="motion-lift bg-secondary flex h-full flex-col overflow-hidden rounded-[1.125rem]"
+                  className="motion-lift bg-secondary flex h-full flex-col overflow-hidden rounded-panel"
                 >
                   {/*
                     v3 uses colour fields where a cover image would go. There
@@ -402,7 +402,7 @@ export function MarketingHome({
             title="Recently added and updated."
             action={{ label: "See everything new", href: "/new" }}
           />
-          <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid gap-gutter md:grid-cols-2 lg:grid-cols-3">
             {whatsNew.map((item) => (
               <li key={whatsNewKey(item)}>
                 <WhatsNewCard item={item} />
@@ -420,12 +420,12 @@ export function MarketingHome({
             title="Guides that don't skip steps."
             action={{ label: "All guides", href: "/learn" }}
           />
-          <ul className="grid gap-4 md:grid-cols-2">
+          <ul className="grid gap-gutter md:grid-cols-2">
             {latest.map((item) => (
               <li key={item.id}>
                 <Link
                   href={`/learn/${item.slug}`}
-                  className="motion-lift bg-secondary flex h-full items-start gap-5 rounded-[1.125rem] p-6"
+                  className="motion-lift bg-secondary flex h-full items-start gap-5 rounded-panel p-card"
                 >
                   <IconTile size="lg">
                     <IconBook2 aria-hidden className="size-6" />
@@ -474,11 +474,11 @@ export function MarketingHome({
           </h2>
 
           {testimonials.length ? (
-            <ul className="mt-10 grid gap-5 md:grid-cols-3">
+            <ul className="mt-10 grid gap-gutter-lg md:grid-cols-3">
               {testimonials.map((t) => (
                 <li
                   key={t.id}
-                  className="flex flex-col rounded-[1.125rem] border border-current/15 bg-current/5 p-6"
+                  className="flex flex-col rounded-panel border border-current/15 bg-current/5 p-card"
                 >
                   <blockquote className="text-[0.95rem] leading-relaxed">
                     &ldquo;{t.quote}&rdquo;
@@ -504,11 +504,11 @@ export function MarketingHome({
               third person — who the product is for, not who said what.
               Staff add real ones at /admin/testimonials (VIB-102).
             */
-            <ul className="mt-10 grid gap-5 md:grid-cols-3">
+            <ul className="mt-10 grid gap-gutter-lg md:grid-cols-3">
               {AUDIENCES.map((audience) => (
                 <li
                   key={audience.tier}
-                  className="rounded-[1.125rem] border border-current/15 bg-current/5 p-6"
+                  className="rounded-panel border border-current/15 bg-current/5 p-card"
                 >
                   <span className="text-xs font-bold tracking-widest uppercase opacity-70">
                     {audience.tier}
@@ -639,7 +639,7 @@ export function MarketingHome({
       {/* Native <details>: no JS, keyboard and screen-reader support for free. */}
       <Section>
         <SectionHead eyebrow="FAQ" title="Questions, answered." />
-        <div className="divide-y rounded-[1.125rem] border">
+        <div className="divide-y rounded-panel border">
           {FAQS.map((faq) => (
             <details key={faq.q} className="group px-6 py-5">
               <summary className="font-heading flex cursor-pointer list-none items-center justify-between gap-4 text-lg font-bold tracking-tight">
@@ -763,12 +763,12 @@ const AUDIENCES = [
 /** Three tool cards linking to their detail pages (App builders, Skills). */
 function ToolTiles({ tools, cta }: { tools: Tool[]; cta: string }) {
   return (
-    <ul className="grid gap-5 md:grid-cols-3">
+    <ul className="grid gap-gutter-lg md:grid-cols-3">
       {tools.map((tool) => (
         <li key={tool.id}>
           <Link
             href={`/tools/${tool.slug}`}
-            className="motion-lift bg-secondary flex h-full flex-col rounded-[1.125rem] p-6"
+            className="motion-lift bg-secondary flex h-full flex-col rounded-panel p-card"
           >
             <IconTile className="has-[img]:bg-white">
               <ToolIcon tool={tool} className="size-5" />
@@ -822,7 +822,7 @@ function ContrastList({
   const Icon = positive ? IconCheck : IconX;
   return (
     <div
-      className={`rounded-[1.125rem] p-8 ${positive ? "bg-primary text-primary-foreground" : "bg-secondary"}`}
+      className={`rounded-panel p-card-lg ${positive ? "bg-primary text-primary-foreground" : "bg-secondary"}`}
     >
       <h3 className="font-heading text-xl font-bold tracking-tight">
         {heading}

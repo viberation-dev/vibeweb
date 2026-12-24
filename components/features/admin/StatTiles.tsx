@@ -16,14 +16,14 @@ export type StatTile = {
 /** The numbers across the top of the dashboard. */
 export function StatTiles({ tiles }: { tiles: StatTile[] }) {
   return (
-    <ul className="grid grid-cols-2 gap-3 @4xl:grid-cols-4">
+    <ul className="grid grid-cols-2 gap-gutter-sm @4xl:grid-cols-4">
       {tiles.map(({ label, value, hint, icon, href }) => {
         const Icon = MODULE_ICONS[icon];
         return (
           <li key={label}>
             <Link
               href={href}
-              className="bg-card hover:border-primary focus-visible:ring-ring/50 flex h-full flex-col gap-1 rounded-2xl border p-4 transition-colors outline-none focus-visible:ring-3"
+              className="bg-card hover:border-primary focus-visible:ring-ring/50 flex h-full flex-col gap-1 rounded-2xl border p-card-sm transition-colors outline-none focus-visible:ring-3"
             >
               <span className="text-muted-foreground flex items-center justify-between gap-2 text-xs font-medium">
                 {label}

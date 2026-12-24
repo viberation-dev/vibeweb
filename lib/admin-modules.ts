@@ -84,7 +84,7 @@ const MODULES = [
   {
     id: "settings",
     title: "Site settings",
-    blurb: "Design tokens, card badges, thresholds and ad placements.",
+    blurb: "Site colours, card badges and ad slots.",
     category: "system",
     action: "Open settings",
     href: "/admin/settings",

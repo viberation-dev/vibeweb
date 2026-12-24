@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 
+import { getSeoSettings } from "@/lib/queries/settings";
 import { siteUrl } from "@/lib/site-url";
 
 /*
@@ -14,7 +15,7 @@ export const dynamic = "force-dynamic";
  * anything that is not the production deployment asks crawlers to stay out.
  * DEPLOY_ENV is the host-neutral flag; VERCEL_ENV covers Vercel until the move.
  */
-export default function robots(): MetadataRoute.Robots {
+export default async function robots(): Promise<MetadataRoute.Robots> {
   if ((process.env.DEPLOY_ENV ?? process.env.VERCEL_ENV) !== "production") {
     return { rules: { userAgent: "*", disallow: "/" } };
   }
@@ -34,6 +35,8 @@ export default function robots(): MetadataRoute.Robots {
       // previews use facebookexternalhit, which this leaves alone.
       { userAgent: "meta-externalagent", disallow: "/" },
     ],
-    sitemap: `${siteUrl}/sitemap.xml`,
+    // A site-wide noindex is a tag on the pages, not a rule here: a crawler
+    // that may not fetch a page never sees the tag.
+    ...((await getSeoSettings()).sitemap ? { sitemap: `${siteUrl}/sitemap.xml` } : {}),
   };
 }

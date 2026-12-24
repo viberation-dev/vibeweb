@@ -113,7 +113,7 @@ export default async function DocsPage() {
 
             {section.live ? (
               items.length ? (
-                <ul className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                <ul className="mt-6 grid gap-gutter md:grid-cols-2 lg:grid-cols-3">
                   {items.map((item) => (
                     <li key={item.id}>
                       <ResourceCard {...contentView(item)} />
@@ -130,7 +130,7 @@ export default async function DocsPage() {
         ))}
       </div>
 
-      <section className="bg-secondary mt-16 rounded-2xl p-8">
+      <section className="bg-secondary mt-16 rounded-2xl p-card-lg">
         <h2 className="font-heading text-lg font-bold tracking-tight">
           Still stuck?
         </h2>

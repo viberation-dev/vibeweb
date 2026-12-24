@@ -120,8 +120,8 @@ export default async function AdminPage() {
         </div>
       </div>
 
-      <div className="mx-auto grid max-w-7xl grid-cols-1 items-start gap-6 px-[clamp(1.25rem,4vw,2.5rem)] py-6 @5xl:grid-cols-[minmax(0,1fr)_20rem]">
-        <div className="@container flex min-w-0 flex-col gap-6">
+      <div className="mx-auto grid max-w-7xl grid-cols-1 items-start gap-gutter-xl px-[clamp(1.25rem,4vw,2.5rem)] py-6 @5xl:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="@container flex min-w-0 flex-col gap-gutter-xl">
           <ModuleGrid modules={modules} />
           <ReviewQueue review={overview.review} />
         </div>

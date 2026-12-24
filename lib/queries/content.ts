@@ -204,6 +204,24 @@ export async function getContentBySlug(
   return data;
 }
 
+/**
+ * Published rows by slug, for turning the links a guide ends on into cards
+ * with a pillar and a reading time. In no particular order; a slug that is
+ * missing or unpublished is simply absent.
+ */
+export async function getContentBySlugs(client: Client, slugs: string[]): Promise<Content[]> {
+  if (slugs.length === 0) return [];
+
+  const { data, error } = await client
+    .from("content")
+    .select("*")
+    .in("slug", slugs)
+    .eq("status", "published");
+
+  if (error) throw new Error(`getContentBySlugs: ${error.message}`, { cause: error });
+  return data;
+}
+
 /** Tags attached to one content row, alphabetical. */
 export async function getContentTags(
   client: Client,

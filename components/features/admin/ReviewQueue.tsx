@@ -13,7 +13,7 @@ export function ReviewQueue({ review }: { review: AdminOverview["review"] }) {
     <section
       id="review"
       aria-labelledby="review-heading"
-      className="bg-card scroll-mt-24 rounded-2xl border p-6"
+      className="bg-card scroll-mt-24 rounded-2xl border p-card"
     >
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>

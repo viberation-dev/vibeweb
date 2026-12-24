@@ -3,13 +3,13 @@
 import { useActionState } from "react";
 
 import type { SettingsFormState } from "@/app/(site)/admin/settings/actions";
-import { DesignTokenFields } from "@/components/features/admin/DesignTokenFields";
+import { settingsCardClass } from "@/components/features/admin/settings-styles";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { parseDesignTokens } from "@/lib/design-tokens";
 import type { SiteSettings } from "@/lib/queries/settings";
 import { BADGE_MODES } from "@/lib/tool-badges";
+import { cn } from "@/lib/utils";
 
 type Props = {
   settings: SiteSettings;
@@ -39,13 +39,20 @@ const MODE_COPY: Record<(typeof BADGE_MODES)[number], { label: string; help: str
   },
 };
 
-export function SettingsForm({ settings, action }: Props) {
+export function BadgesForm({ settings, action }: Props) {
   const [state, formAction, pending] = useActionState(action, {});
-  const tokens = parseDesignTokens(settings.design_tokens);
-  const defaults = parseDesignTokens(settings.design_token_defaults);
 
   return (
-    <form action={formAction} className="space-y-6">
+    <form action={formAction} className={cn(settingsCardClass, "space-y-6")}>
+      <div>
+        <h2 className="font-heading text-xl font-semibold tracking-tight">
+          Card badges
+        </h2>
+        <p className="text-muted-foreground text-sm">
+          How Staff pick, New and Popular badges appear across the directory.
+        </p>
+      </div>
+
       <div className="space-y-2">
         <Label htmlFor="tool_badge_mode">Where card badges come from</Label>
         <select
@@ -105,14 +112,6 @@ export function SettingsForm({ settings, action }: Props) {
         </div>
       </div>
 
-      <DesignTokenFields
-        // Remount when the saved values change, so a restore from history
-        // shows in the pickers instead of the state they were opened with.
-        key={JSON.stringify([tokens, defaults])}
-        tokens={tokens}
-        defaults={defaults}
-      />
-
       {state.error ? (
         <p role="alert" className="text-destructive text-sm">
           {state.error}
@@ -125,7 +124,7 @@ export function SettingsForm({ settings, action }: Props) {
       ) : null}
 
       <Button type="submit" disabled={pending}>
-        {pending ? "Saving…" : "Save settings"}
+        {pending ? "Saving…" : "Save badges"}
       </Button>
     </form>
   );

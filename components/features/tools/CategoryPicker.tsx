@@ -72,7 +72,7 @@ export function CategoryPicker() {
               type="button"
               onClick={() => dialog.current?.close()}
               aria-label="Close"
-              className="hover:bg-secondary rounded-full p-1.5"
+              className="hover:bg-secondary rounded-chip p-1.5"
             >
               <IconX aria-hidden className="size-5" />
             </button>
@@ -89,8 +89,8 @@ export function CategoryPicker() {
                   onClick={() => setGroup(index)}
                   className={
                     group === index
-                      ? "bg-secondary rounded-full px-4 py-2 font-bold"
-                      : "text-muted-foreground hover:text-foreground rounded-full px-4 py-2 transition-colors"
+                      ? "bg-secondary rounded-chip px-4 py-2 font-bold"
+                      : "text-muted-foreground hover:text-foreground rounded-chip px-4 py-2 transition-colors"
                   }
                 >
                   {g.label}

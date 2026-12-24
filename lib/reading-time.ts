@@ -25,6 +25,10 @@ function countWords(text: string): number {
   return trimmed ? trimmed.split(/\s+/).length : 0;
 }
 
+const MACHINE_KEYS = new Set([
+  "kind", "language", "key", "detect", "tone", "nav", "src", "poster", "captions", "slot", "when",
+]);
+
 /**
  * Walks an authored `blocks` value and totals every readable string.
  *
@@ -41,7 +45,7 @@ function countBlockWords(value: unknown): number {
     return Object.entries(value as Record<string, unknown>).reduce<number>(
       (total, [key, inner]) => {
         // `kind`, `language`, `key` and friends are machine fields, not prose.
-        if (key === "kind" || key === "language" || key === "key" || key === "detect") {
+        if (MACHINE_KEYS.has(key)) {
           return total;
         }
         return total + countBlockWords(inner);

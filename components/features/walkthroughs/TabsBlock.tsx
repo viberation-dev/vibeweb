@@ -59,9 +59,9 @@ export function TabsBlock({ label, detect, tabs }: Props) {
   }, [detect, label, tabs]);
 
   return (
-    <div className="rounded-lg border">
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b px-4 py-2">
-        <p className="text-sm font-medium">{label}</p>
+    <div className="bg-card overflow-hidden rounded-xl border">
+      <div className="bg-muted/50 dark:bg-muted flex flex-wrap items-center gap-x-3 gap-y-2 border-b px-4 py-2">
+        <p className="text-xs font-medium">{label}</p>
         <div role="tablist" aria-label={label} className="flex flex-wrap gap-2">
           {tabs.map((tab, i) => (
             <button
@@ -76,8 +76,8 @@ export function TabsBlock({ label, detect, tabs }: Props) {
                 if (detect !== "os") saveChoice(label, tab.key);
               }}
               className={cn(
-                "cursor-pointer rounded-full border px-3 py-1 text-sm transition-colors hover:bg-muted",
-                i === active && "border-transparent bg-primary text-primary-foreground hover:bg-primary",
+                "bg-card text-muted-foreground hover:text-foreground cursor-pointer rounded-chip border px-3 py-1 text-xs font-medium transition-colors",
+                i === active && "bg-primary text-primary-foreground hover:text-primary-foreground border-transparent",
               )}
             >
               {tab.title}
@@ -92,7 +92,7 @@ export function TabsBlock({ label, detect, tabs }: Props) {
           role="tabpanel"
           aria-labelledby={`${id}-tab-${tab.key}`}
           hidden={i !== active}
-          className="flex flex-col gap-4 p-4"
+          className="reading-type flex flex-col gap-3 p-4"
         >
           {tab.content}
         </div>

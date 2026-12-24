@@ -69,7 +69,7 @@ export function ModuleGrid({ modules }: { modules: ModuleCard[] }) {
       </div>
 
       {shown.length ? (
-        <ul className="grid gap-3 @2xl:grid-cols-2">
+        <ul className="grid gap-gutter-sm @2xl:grid-cols-2">
           {shown.map((module) => (
             <li key={module.id}>
               <ModuleCardView module={module} />
@@ -88,7 +88,7 @@ export function ModuleGrid({ modules }: { modules: ModuleCard[] }) {
 function ModuleCardView({ module }: { module: ModuleCard }) {
   const Icon = MODULE_ICONS[module.id];
   const category = ADMIN_CATEGORIES.find(({ id }) => id === module.category)?.label;
-  const frame = "bg-card flex h-full flex-col justify-between gap-3 rounded-2xl border p-6";
+  const frame = "bg-card flex h-full flex-col justify-between gap-gutter-sm rounded-2xl border p-card";
 
   const body = (
     <>

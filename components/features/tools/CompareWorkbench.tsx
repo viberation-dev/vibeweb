@@ -477,7 +477,7 @@ export function CompareWorkbench({
                 </div>
               </div>
               {tool && v.detail ? (
-                <p className="text-muted-foreground line-clamp-2 text-[0.8125rem] max-lg:pl-10 md:max-lg:pl-12 lg:max-w-[45%] lg:text-right">
+                <p className="text-muted-foreground line-clamp-2 text-[0.8125rem] max-lg:pl-10 md:max-lg:pl-12 lg:max-w-[45%] lg:min-w-22 lg:text-right">
                   {v.detail}
                 </p>
               ) : null}
@@ -869,7 +869,7 @@ function ToolTitle({ tool, pinned }: Pick<HeadProps, "tool" | "pinned">) {
           <Link
             href={`/tools/${tool.slug}`}
             title={tool.name}
-            className="font-heading line-clamp-2 text-base leading-snug font-semibold wrap-anywhere hover:underline"
+            className="font-heading text-base md:line-clamp-2 leading-snug font-semibold wrap-anywhere hover:underline"
           >
             {tool.name}
           </Link>

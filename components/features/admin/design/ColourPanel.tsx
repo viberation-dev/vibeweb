@@ -32,6 +32,7 @@ export function ColourPanel({ draft, onChange }: DesignPanelProps) {
             <Accordion.Header>
               <Accordion.Trigger
                 id={`design-${name}-trigger`}
+                aria-controls={`design-${name}-panel`}
                 className="group hover:bg-secondary focus-visible:ring-ring/50 flex min-h-11 w-full items-center gap-2 rounded-2xl px-3 py-2 text-left outline-none focus-visible:ring-3 focus-visible:ring-inset"
               >
                 <span aria-hidden className="flex shrink-0 -space-x-1.5">
@@ -57,6 +58,7 @@ export function ColourPanel({ draft, onChange }: DesignPanelProps) {
             </Accordion.Header>
             <Accordion.Panel
               id={`design-${name}-panel`}
+              aria-labelledby={`design-${name}-trigger`}
               className="border-t p-2 @2xl:p-3"
             >
               <div className="grid gap-3 @2xl:grid-cols-2">

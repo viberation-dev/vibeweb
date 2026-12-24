@@ -34,7 +34,7 @@ export function AuditBlock({ toggles, prompts }: BlockOf<"audit">) {
   const text = auditPrompt(prompts[active], ticked);
 
   return (
-    <div className="bg-card flex flex-col gap-4 rounded-xl border p-3 sm:p-6">
+    <div className="bg-card flex flex-col gap-gutter rounded-xl border p-3 sm:p-card">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b pb-3">
         <div role="group" aria-label="What your setup exposes" className="flex flex-wrap items-center gap-2">
           {toggles.map((toggle) => (

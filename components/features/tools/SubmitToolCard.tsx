@@ -38,7 +38,7 @@ export function SubmitToolCard({
     <>
       <article
         className={cn(
-          "bg-secondary border-border flex h-full flex-col justify-between gap-4 rounded-2xl border border-dashed p-6 sm:flex-row sm:items-center",
+          "bg-secondary border-border flex h-full flex-col justify-between gap-gutter rounded-2xl border border-dashed p-card sm:flex-row sm:items-center",
           className,
         )}
       >

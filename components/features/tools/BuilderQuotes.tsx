@@ -41,7 +41,7 @@ export function BuilderQuotes({ quotes }: { quotes: Testimonial[] }) {
         </Link>
       </div>
 
-      <ul className="grid items-stretch gap-6 md:grid-cols-3">
+      <ul className="grid items-stretch gap-gutter-xl md:grid-cols-3">
         {quotes.map((t) => {
           const level = ROLE_LEVELS.find((l) => l.value === t.role_level);
           const meta = [t.location, level && `${level.label} builder`]
@@ -50,7 +50,7 @@ export function BuilderQuotes({ quotes }: { quotes: Testimonial[] }) {
           return (
             <li
               key={t.id}
-              className="bg-card border-border flex flex-col justify-between gap-6 rounded-2xl border p-6"
+              className="bg-card border-border flex flex-col justify-between gap-gutter-xl rounded-2xl border p-card"
             >
               <blockquote className="text-[0.95rem] leading-relaxed text-pretty">
                 &ldquo;{t.quote}&rdquo;

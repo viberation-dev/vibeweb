@@ -58,6 +58,17 @@
   --radius-control: var(--control-radius);
   --radius-control-sm: calc(var(--control-radius) * 0.8);
   --radius-chip: var(--chip-radius);
+  /* Card padding (p-card) and the gaps in and between cards (gap-gutter).
+     The other sizes are ratios of the two, so /admin/settings can change the
+     density of every card at once. Use these on a card, never p-4 or p-6. */
+  --spacing-card: var(--card-pad);
+  --spacing-card-sm: calc(var(--card-pad) * 2 / 3);
+  --spacing-card-md: calc(var(--card-pad) * 5 / 6);
+  --spacing-card-lg: calc(var(--card-pad) * 4 / 3);
+  --spacing-gutter: var(--card-gap);
+  --spacing-gutter-sm: calc(var(--card-gap) * 3 / 4);
+  --spacing-gutter-lg: calc(var(--card-gap) * 5 / 4);
+  --spacing-gutter-xl: calc(var(--card-gap) * 3 / 2);
   /* Brand additions — Viberation Design System (Blue/Lime), not part of the
      stock shadcn palette. --highlight is a fill-only colour, never text
      (readme "Do"): lime paired with dark text, used for affiliate/outbound
@@ -118,6 +129,8 @@
   --radius: 0.75rem; /* 12px — every surface scales from it; a card is 1.8x */
   --control-radius: 0.75rem; /* buttons */
   --chip-radius: 9999px; /* chips, tabs and pill buttons */
+  --card-pad: 1.5rem; /* 24px */
+  --card-gap: 1rem; /* 16px */
   --heading-font: var(--font-geist-sans);
   --body-font: var(--font-inter);
   --mono-font: var(--font-geist-mono);

@@ -54,7 +54,7 @@ export function ToolLinks({
       </div>
 
       {official.length || runsIn.length ? (
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-gutter-xl lg:grid-cols-2">
           {official.length ? (
             <Panel
               icon={IconApps}
@@ -134,7 +134,7 @@ function Panel({
   children: React.ReactNode;
 }) {
   return (
-    <section className="bg-card border-border flex flex-col gap-4 rounded-2xl border p-5 md:p-6">
+    <section className="bg-card border-border flex flex-col gap-gutter rounded-2xl border p-card-md md:p-card">
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <span className="bg-primary/10 text-primary flex size-9 shrink-0 items-center justify-center rounded-lg">

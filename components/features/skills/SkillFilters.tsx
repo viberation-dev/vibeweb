@@ -38,7 +38,7 @@ export function SkillFilters({ filters, counts, creators, useCases }: Props) {
     <div className="space-y-6">
       {categories.length ? (
         <nav aria-label="Skill categories">
-          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid gap-gutter-sm sm:grid-cols-2 lg:grid-cols-3">
             {categories.map((category) => {
               const selected = filters.category === category.value;
               return (

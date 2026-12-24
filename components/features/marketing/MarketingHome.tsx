@@ -179,7 +179,7 @@ export function MarketingHome({
 
       {/* ── Feature cards — exactly one filled ───────────────────────── */}
       <SectionTight>
-        <ul className="grid gap-5 md:grid-cols-3">
+        <ul className="grid gap-gutter-lg md:grid-cols-3">
           <FeatureCard
             tone="filled"
             icon={<IconLayoutGrid aria-hidden />}
@@ -261,7 +261,7 @@ export function MarketingHome({
           eyebrow="The difference"
           title="Same AI. Very different results."
         />
-        <div className="grid gap-5 md:grid-cols-2">
+        <div className="grid gap-gutter-lg md:grid-cols-2">
           <ContrastList
             heading="Without a map"
             items={CONTRAST.map((row) => row.without)}
@@ -351,7 +351,7 @@ export function MarketingHome({
             lede="Hand-picked tool sets for common builds. Start from one instead of from zero."
             action={{ label: "View all", href: "/collections" }}
           />
-          <ul className="grid gap-5 md:grid-cols-3">
+          <ul className="grid gap-gutter-lg md:grid-cols-3">
             {collections.map((collection, i) => (
               <li key={collection.id}>
                 <Link
@@ -402,7 +402,7 @@ export function MarketingHome({
             title="Recently added and updated."
             action={{ label: "See everything new", href: "/new" }}
           />
-          <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid gap-gutter md:grid-cols-2 lg:grid-cols-3">
             {whatsNew.map((item) => (
               <li key={whatsNewKey(item)}>
                 <WhatsNewCard item={item} />
@@ -420,12 +420,12 @@ export function MarketingHome({
             title="Guides that don't skip steps."
             action={{ label: "All guides", href: "/learn" }}
           />
-          <ul className="grid gap-4 md:grid-cols-2">
+          <ul className="grid gap-gutter md:grid-cols-2">
             {latest.map((item) => (
               <li key={item.id}>
                 <Link
                   href={`/learn/${item.slug}`}
-                  className="motion-lift bg-secondary flex h-full items-start gap-5 rounded-panel p-6"
+                  className="motion-lift bg-secondary flex h-full items-start gap-5 rounded-panel p-card"
                 >
                   <IconTile size="lg">
                     <IconBook2 aria-hidden className="size-6" />
@@ -474,11 +474,11 @@ export function MarketingHome({
           </h2>
 
           {testimonials.length ? (
-            <ul className="mt-10 grid gap-5 md:grid-cols-3">
+            <ul className="mt-10 grid gap-gutter-lg md:grid-cols-3">
               {testimonials.map((t) => (
                 <li
                   key={t.id}
-                  className="flex flex-col rounded-panel border border-current/15 bg-current/5 p-6"
+                  className="flex flex-col rounded-panel border border-current/15 bg-current/5 p-card"
                 >
                   <blockquote className="text-[0.95rem] leading-relaxed">
                     &ldquo;{t.quote}&rdquo;
@@ -504,11 +504,11 @@ export function MarketingHome({
               third person — who the product is for, not who said what.
               Staff add real ones at /admin/testimonials (VIB-102).
             */
-            <ul className="mt-10 grid gap-5 md:grid-cols-3">
+            <ul className="mt-10 grid gap-gutter-lg md:grid-cols-3">
               {AUDIENCES.map((audience) => (
                 <li
                   key={audience.tier}
-                  className="rounded-panel border border-current/15 bg-current/5 p-6"
+                  className="rounded-panel border border-current/15 bg-current/5 p-card"
                 >
                   <span className="text-xs font-bold tracking-widest uppercase opacity-70">
                     {audience.tier}
@@ -763,12 +763,12 @@ const AUDIENCES = [
 /** Three tool cards linking to their detail pages (App builders, Skills). */
 function ToolTiles({ tools, cta }: { tools: Tool[]; cta: string }) {
   return (
-    <ul className="grid gap-5 md:grid-cols-3">
+    <ul className="grid gap-gutter-lg md:grid-cols-3">
       {tools.map((tool) => (
         <li key={tool.id}>
           <Link
             href={`/tools/${tool.slug}`}
-            className="motion-lift bg-secondary flex h-full flex-col rounded-panel p-6"
+            className="motion-lift bg-secondary flex h-full flex-col rounded-panel p-card"
           >
             <IconTile className="has-[img]:bg-white">
               <ToolIcon tool={tool} className="size-5" />
@@ -822,7 +822,7 @@ function ContrastList({
   const Icon = positive ? IconCheck : IconX;
   return (
     <div
-      className={`rounded-panel p-8 ${positive ? "bg-primary text-primary-foreground" : "bg-secondary"}`}
+      className={`rounded-panel p-card-lg ${positive ? "bg-primary text-primary-foreground" : "bg-secondary"}`}
     >
       <h3 className="font-heading text-xl font-bold tracking-tight">
         {heading}

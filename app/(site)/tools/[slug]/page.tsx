@@ -447,7 +447,7 @@ export default async function ToolPage({ params, searchParams }: Props) {
     ) : null;
 
   const keyInfo = (
-    <div className="bg-card border-border rounded-2xl border p-5 md:p-6">
+    <div className="bg-card border-border rounded-2xl border p-card-md md:p-card">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="font-heading text-xl font-semibold">Key info</h2>
         {outbound ? (
@@ -611,7 +611,7 @@ export default async function ToolPage({ params, searchParams }: Props) {
         ) : (
           <aside
             aria-label="Actions"
-            className="bg-card border-border flex flex-col gap-3 rounded-2xl border p-5 md:p-6"
+            className="bg-card border-border flex flex-col gap-gutter-sm rounded-2xl border p-card-md md:p-card"
           >
             <p className="font-heading text-lg font-semibold">{tool.name}</p>
             {tool.tagline ? (
@@ -644,7 +644,7 @@ export default async function ToolPage({ params, searchParams }: Props) {
   ) => (
     <Link
       href={href}
-      className="bg-card border-border hover:border-primary group flex items-center gap-3 rounded-xl border p-4 transition-colors"
+      className="bg-card border-border hover:border-primary group flex items-center gap-3 rounded-xl border p-card-sm transition-colors"
     >
       <span className="bg-primary/10 text-primary flex size-9 shrink-0 items-center justify-center rounded-lg [&_svg]:size-5">
         {icon}
@@ -725,7 +725,7 @@ export default async function ToolPage({ params, searchParams }: Props) {
                   <li key={other.id}>
                     <Link
                       href={`/tools/${other.slug}`}
-                      className="bg-card border-border hover:border-primary flex h-full items-start gap-3 rounded-xl border p-4 transition-colors"
+                      className="bg-card border-border hover:border-primary flex h-full items-start gap-3 rounded-xl border p-card-sm transition-colors"
                     >
                       <span className="bg-secondary text-primary flex size-9 shrink-0 items-center justify-center rounded-lg has-[img]:bg-white">
                         <ToolIcon tool={other} className="size-5" />
@@ -756,7 +756,7 @@ export default async function ToolPage({ params, searchParams }: Props) {
               {reading.length} {reading.length === 1 ? "article" : "articles"}
             </span>
           </div>
-          <ul className="grid gap-4 md:grid-cols-2">
+          <ul className="grid gap-gutter md:grid-cols-2">
             {reading.map((item) => (
               <li key={item.id}>
                 <ResourceCard {...contentView(item)} />
@@ -901,7 +901,7 @@ export default async function ToolPage({ params, searchParams }: Props) {
           </div>
 
           <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-[minmax(0,1fr)_400px]">
-            <div className="bg-card border-border flex flex-col justify-between gap-6 rounded-2xl border p-6 md:p-7">
+            <div className="bg-card border-border flex flex-col justify-between gap-gutter-xl rounded-2xl border p-card md:p-[calc(var(--card-pad)*7/6)]">
               <div className="flex flex-col gap-4">
                 <div className="flex flex-wrap items-center gap-1.5">
                   {madeBy ? (

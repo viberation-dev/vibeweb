@@ -53,7 +53,7 @@ export function CommentThread({
   return (
     <section
       id="comments"
-      className={cn("scroll-mt-24", card ? "bg-card rounded-xl border p-6" : "border-t pt-4")}
+      className={cn("scroll-mt-24", card ? "bg-card rounded-xl border p-card" : "border-t pt-4")}
     >
       <div className="flex items-center justify-between gap-2">
         <h2 className={cn("font-heading", card ? "text-lg font-bold" : "text-[22px] leading-7 font-semibold tracking-tight")}>

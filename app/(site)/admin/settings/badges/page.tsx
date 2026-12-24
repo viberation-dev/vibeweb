@@ -26,7 +26,7 @@ export default async function BadgeSettingsPage() {
       area="badges"
       description="Card badges and ad placements. Changes apply as soon as they are saved."
     >
-      <div className="grid items-start gap-6 @4xl:grid-cols-2">
+      <div className="grid items-start gap-gutter-xl @4xl:grid-cols-2">
         <BadgesForm settings={settings} action={saveBadgesAction} />
         <AdSlotsForm adSlots={settings.ad_slots} action={saveAdSlotsAction} />
       </div>

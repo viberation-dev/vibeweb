@@ -64,11 +64,11 @@ export function EcosystemGrid({
         </div>
       </div>
 
-      <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <ul className="grid grid-cols-1 gap-gutter md:grid-cols-2 lg:grid-cols-3">
         {shown.map((g) => (
           <li
             key={g.category}
-            className="bg-card border-border flex flex-col gap-3 rounded-2xl border p-5"
+            className="bg-card border-border flex flex-col gap-gutter-sm rounded-2xl border p-card-md"
           >
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2.5">

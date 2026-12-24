@@ -234,7 +234,7 @@ export default async function HomePage({ searchParams }: Props) {
       <section className="mt-6">
         <h2 className="sr-only">Hubs</h2>
         <ul
-          className={`grid gap-3 ${showRoadmap ? "sm:grid-cols-2 lg:grid-cols-5" : "sm:grid-cols-3"}`}
+          className={`grid gap-gutter-sm ${showRoadmap ? "sm:grid-cols-2 lg:grid-cols-5" : "sm:grid-cols-3"}`}
         >
           {HUBS.filter((hub) => showRoadmap || hub.href).map((hub) => (
             <li key={hub.title}>
@@ -246,14 +246,14 @@ export default async function HomePage({ searchParams }: Props) {
               {hub.href ? (
                 <Link
                   href={hub.href}
-                  className="bg-secondary hover:bg-primary/10 motion-lift block h-full rounded-panel p-5 transition-colors"
+                  className="bg-secondary hover:bg-primary/10 motion-lift block h-full rounded-panel p-card-md transition-colors"
                 >
                   <HubBody {...hub} showPill={showRoadmap} />
                 </Link>
               ) : (
                 <div
                   aria-disabled
-                  className="bg-secondary/50 text-muted-foreground/60 h-full rounded-panel p-5"
+                  className="bg-secondary/50 text-muted-foreground/60 h-full rounded-panel p-card-md"
                 >
                   <HubBody {...hub} showPill={showRoadmap} />
                 </div>
@@ -576,7 +576,7 @@ function FeedCard({
   meta: string | null;
 }) {
   return (
-    <div className="bg-secondary hover:bg-primary/10 focus-within:ring-ring relative rounded-panel p-5 transition-colors focus-within:ring-2">
+    <div className="bg-secondary hover:bg-primary/10 focus-within:ring-ring relative rounded-panel p-card-md transition-colors focus-within:ring-2">
       <p className="text-muted-foreground text-xs font-bold tracking-widest uppercase">
         {eyebrow}
       </p>

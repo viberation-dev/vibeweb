@@ -12,4 +12,4 @@ export const settingsChipSoonClass = "border-dashed bg-transparent";
 
 /** The card every settings section is drawn in. */
 export const settingsCardClass =
-  "bg-card border-border rounded-2xl border p-4 @2xl:p-6";
+  "bg-card border-border rounded-2xl border p-card-sm @2xl:p-card";

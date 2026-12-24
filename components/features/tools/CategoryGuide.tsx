@@ -100,7 +100,7 @@ export function CategoryGuide({
       </div>
       <p className="mt-2 max-w-[70ch]">{guide.intro}</p>
 
-      <ul className="mt-5 grid gap-5 md:grid-cols-3">
+      <ul className="mt-5 grid gap-gutter-lg md:grid-cols-3">
         {guide.kinds.map((kind) => (
           <li key={kind.name}>
             <h3 className="font-medium">{kind.name}</h3>

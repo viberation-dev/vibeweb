@@ -97,7 +97,7 @@ export function ResourceCard({
         // The 2026-12 listing redesign: a white card on the paper background,
         // outlined, and the outline darkens on hover rather than the fill
         // changing. The motion utilities still come in through className.
-        "bg-card border-border hover:border-muted-foreground/40 focus-within:ring-ring relative flex h-full flex-col gap-4 rounded-2xl border p-6 transition-colors focus-within:ring-2",
+        "bg-card border-border hover:border-muted-foreground/40 focus-within:ring-ring relative flex h-full flex-col gap-gutter rounded-2xl border p-card transition-colors focus-within:ring-2",
         className,
       )}
     >

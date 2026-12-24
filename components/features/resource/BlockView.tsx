@@ -96,7 +96,7 @@ export function BlockView({
       // The first paragraph is the point; the rest is detail, a step quieter.
       const [point, ...detail] = block.body.split(/\n{2,}/);
       return (
-        <aside className={cn("flex flex-col gap-1 rounded-xl border p-4", box)}>
+        <aside className={cn("flex flex-col gap-1 rounded-xl border p-card-sm", box)}>
           <p className={cn("flex items-center gap-1 text-[11px] leading-4 font-medium tracking-wide uppercase", tone)}>
             <Icon aria-hidden className="size-4" />
             {label}

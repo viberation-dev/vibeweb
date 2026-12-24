@@ -136,7 +136,7 @@ export function ToolQuickView({
               ) : null}
 
               {open.traction ? (
-                <div className="bg-secondary border-border flex items-center justify-between gap-3 rounded-xl border p-4">
+                <div className="bg-secondary border-border flex items-center justify-between gap-3 rounded-xl border p-card-sm">
                   <span className="flex items-center gap-2 text-sm font-medium">
                     <IconStar aria-hidden className="text-primary size-4" />
                     Traction

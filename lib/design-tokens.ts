@@ -11,7 +11,7 @@
  * it. The form, the validation, the history and the override all read this
  * file, so nothing else changes and no migration is needed.
  *
- * Settings that are a pick from a list rather than a colour (radius, fonts)
+ * Settings that are a pick from a list rather than a colour (density, radius, fonts)
  * live in DESIGN_CHOICES and work the same way: add an entry there and it is
  * stored, validated, painted and recorded.
  *
@@ -143,6 +143,13 @@ const font = (property: string, id: string, label: string, hint: string) => ({
   css: { [property]: `var(--font-${id})` },
 });
 
+const density = (id: string, label: string, pad: number, gap: number) => ({
+  id,
+  label,
+  hint: `${pad}px padding, ${gap}px gap`,
+  css: { "--card-pad": `${pad / 16}rem`, "--card-gap": `${gap / 16}rem` },
+});
+
 export const DESIGN_CHOICES = {
   "heading-font": {
     label: "Headline font",
@@ -167,6 +174,15 @@ export const DESIGN_CHOICES = {
       font("--mono-font", "geist-mono", "Geist Mono", "Matches Geist"),
       font("--mono-font", "source-code-pro", "Source Code Pro", "Light and open"),
       font("--mono-font", "jetbrains-mono", "JetBrains Mono", "Tall and sturdy"),
+    ],
+  },
+  density: {
+    label: "Layout density",
+    options: [
+      density("comfortable", "Comfortable", 24, 16),
+      density("compact", "Compact", 12, 10),
+      density("standard", "Standard", 16, 16),
+      density("relaxed", "Relaxed", 24, 20),
     ],
   },
   "surface-radius": {

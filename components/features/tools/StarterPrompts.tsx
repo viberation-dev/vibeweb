@@ -38,11 +38,11 @@ export function StarterPrompts({ prompts }: { prompts: readonly Prompt[] }) {
       <p className="text-muted-foreground text-sm">
         Copy one, fill in the brackets, and paste it into your tool.
       </p>
-      <ul className="grid grid-cols-1 items-stretch gap-4 md:grid-cols-2">
+      <ul className="grid grid-cols-1 items-stretch gap-gutter md:grid-cols-2">
         {prompts.map((prompt, i) => (
           <li
             key={prompt.id}
-            className="bg-card border-border flex h-full flex-col justify-between gap-3 rounded-2xl border p-5"
+            className="bg-card border-border flex h-full flex-col justify-between gap-gutter-sm rounded-2xl border p-card-md"
           >
             <div className="flex flex-col gap-2">
               <div className="flex items-center justify-between gap-2">

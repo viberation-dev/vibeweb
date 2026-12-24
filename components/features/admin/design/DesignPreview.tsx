@@ -68,7 +68,7 @@ export function DesignPreview({ draft }: { draft: DesignState }) {
           <Badge variant="highlight">New</Badge>
         </div>
 
-        <div className="bg-card text-card-foreground border-border space-y-3 rounded-2xl border p-4">
+        <div className="bg-card text-card-foreground border-border flex flex-col gap-gutter rounded-2xl border p-card">
           <div className="flex items-start gap-3">
             <span className="bg-secondary border-border text-primary flex size-10 shrink-0 items-center justify-center rounded-xl border">
               <IconSparkles aria-hidden className="size-5" />

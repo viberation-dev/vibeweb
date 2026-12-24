@@ -1,53 +1,123 @@
+"use client";
+
+import {
+  IconBolt,
+  IconSparkles,
+  IconTerminal2,
+  IconTopologyStar3,
+  type Icon,
+} from "@tabler/icons-react";
+import Link from "next/link";
+
 import { cn } from "@/lib/utils";
 
-type Props = {
-  /** `horizontal` is mark + wordmark; `mark` is the glyph alone. */
-  variant?: "horizontal" | "mark";
-  className?: string;
-};
+import { useBrand } from "./Brand";
 
 /*
- * Aspect ratios read from each file's own viewBox — "0 0 350 65" and
- * "6 6 82 54". Kept here so a caller sets height alone and the width
- * follows, rather than every call site guessing. The mark is 82×54, not
- * square, so assuming 1/1 squashes it.
+ * Aspect ratios read from each file's own viewBox: "0 0 350 65",
+ * "6 6 82 54" and "99 8 245 40". Kept here so a caller sets height alone and
+ * the width follows. The mark is 82x54, not square, so assuming 1/1 squashes
+ * it.
  */
 const ART = {
   horizontal: { src: "/brand/logo-horizontal.svg", ratio: "350 / 65" },
   mark: { src: "/brand/logo-mark.svg", ratio: "82 / 54" },
+  wordmark: { src: "/brand/logo-wordmark.svg", ratio: "245 / 40" },
 } as const;
 
+/** The other marks Design & Style offers, by option id. */
+const ICONS: Record<string, Icon> = {
+  bolt: IconBolt,
+  spark: IconSparkles,
+  hub: IconTopologyStar3,
+  terminal: IconTerminal2,
+};
+
 /**
- * The brand mark (VIB-75).
- *
- * Painted as a CSS mask over `currentColor` rather than an <img>. The SVGs
- * are monochrome and declare `fill="currentColor"`, but an <img> renders in
- * its own document and inherits nothing from this one — so it would come out
- * black, which is invisible on the dark ground VIB-73 just shipped. A mask
- * takes its colour from whatever the surrounding text is, in both modes,
- * with no second file and no JavaScript.
- *
- * Decorative here: every call site wraps this in a link that already carries
- * the accessible name, so announcing "Viberation" twice would be noise.
+ * One brand SVG, painted as a CSS mask over `currentColor` rather than an
+ * <img>: an <img> renders in its own document and inherits nothing from this
+ * one, so it would come out black, invisible on the dark ground (VIB-75).
  */
-export function Logo({ variant = "horizontal", className }: Props) {
-  const art = ART[variant];
+function Art({ art, height }: { art: keyof typeof ART; height: number }) {
+  const { src, ratio } = ART[art];
+  const mask = `url(${src}) center / contain no-repeat`;
+  return (
+    <span
+      className="block shrink-0 bg-current"
+      style={{ height, aspectRatio: ratio, mask, WebkitMask: mask }}
+    />
+  );
+}
+
+/** The mark alone: ours, or a chosen icon on a primary tile. */
+export function BrandMark({ mark, size }: { mark: string; size: number }) {
+  const MarkIcon = ICONS[mark];
+  if (!MarkIcon) return <Art art="mark" height={size} />;
+  return (
+    <span
+      className="bg-primary text-primary-foreground flex shrink-0 items-center justify-center rounded-[22%]"
+      style={{ width: size, height: size }}
+    >
+      <MarkIcon size={size * 0.7} />
+    </span>
+  );
+}
+
+type Props = {
+  /** `horizontal` is mark + name; `mark` is the glyph alone. */
+  variant?: "horizontal" | "mark";
+  /** Height in pixels. */
+  size: number;
+  className?: string;
+};
+
+/**
+ * The brand mark and name (VIB-75), as set in Design & Style.
+ *
+ * The drawn wordmark spells the stock name, so a changed name is set in the
+ * headline font instead.
+ *
+ * Decorative here: every call site carries the accessible name itself, so
+ * announcing it twice would be noise.
+ */
+export function Logo({ variant = "horizontal", size, className }: Props) {
+  const { name, mark, isStockName } = useBrand();
 
   return (
     <span
       aria-hidden
-      className={cn("block bg-current", className)}
-      style={{
-        aspectRatio: art.ratio,
-        maskImage: `url(${art.src})`,
-        maskRepeat: "no-repeat",
-        maskSize: "contain",
-        maskPosition: "center",
-        WebkitMaskImage: `url(${art.src})`,
-        WebkitMaskRepeat: "no-repeat",
-        WebkitMaskSize: "contain",
-        WebkitMaskPosition: "center",
-      }}
-    />
+      className={cn("flex items-center", className)}
+      style={{ height: size, gap: size * 0.35 }}
+    >
+      {variant === "mark" ? (
+        <BrandMark mark={mark} size={size} />
+      ) : isStockName && !ICONS[mark] ? (
+        <Art art="horizontal" height={size} />
+      ) : (
+        <>
+          <BrandMark mark={mark} size={size} />
+          {isStockName ? (
+            <Art art="wordmark" height={size * 0.6} />
+          ) : (
+            <span
+              className="font-heading max-w-32 truncate font-bold tracking-tight sm:max-w-64"
+              style={{ fontSize: size * 0.8, lineHeight: 1.25 }}
+            >
+              {name}
+            </span>
+          )}
+        </>
+      )}
+    </span>
+  );
+}
+
+/** The logo as the way home, named for screen readers. */
+export function BrandLink({ size, className }: { size: number; className?: string }) {
+  const { name } = useBrand();
+  return (
+    <Link href="/" aria-label={`${name} home`} className={cn("shrink-0", className)}>
+      <Logo size={size} />
+    </Link>
   );
 }

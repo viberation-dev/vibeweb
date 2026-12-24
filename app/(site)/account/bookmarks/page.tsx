@@ -27,7 +27,7 @@ import { cn } from "@/lib/utils";
 
 const chip = (active: boolean) =>
   cn(
-    "rounded-full px-3.5 py-1.5 text-xs font-bold transition-colors",
+    "rounded-chip px-3.5 py-1.5 text-xs font-bold transition-colors",
     active
       ? "bg-primary text-primary-foreground"
       : "bg-secondary text-muted-foreground hover:text-foreground hover:bg-primary/10",
@@ -143,7 +143,7 @@ export default async function BookmarksPage({ searchParams }: Props) {
               {/* Unfiled is the absence of a folder, so there is nothing to rename. */}
               {folder === UNFILED ? null : <RenameFolderForm folder={folder} />}
             </div>
-            <ul className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="mt-3 grid gap-gutter [--card-bookmark:block] sm:grid-cols-2 lg:grid-cols-3">
               {entries.map(({ bookmark, target }) => {
                 const modelName =
                   bookmark.model_id && models?.get(bookmark.model_id)?.name;

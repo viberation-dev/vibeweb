@@ -57,7 +57,7 @@ export function FilterDisplaySettings({ className }: { className?: string }) {
       <summary
         aria-label="Filter display settings"
         title="Filter display settings"
-        className="border-border bg-card text-muted-foreground hover:border-primary hover:text-primary flex size-8 cursor-pointer list-none items-center justify-center rounded-full border transition-colors md:size-9 [&::-webkit-details-marker]:hidden"
+        className="border-border bg-card text-muted-foreground hover:border-primary hover:text-primary flex size-8 cursor-pointer list-none items-center justify-center rounded-chip border transition-colors md:size-9 [&::-webkit-details-marker]:hidden"
       >
         <IconSettings aria-hidden className="size-4.5" />
       </summary>

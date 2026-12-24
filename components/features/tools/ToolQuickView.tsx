@@ -105,7 +105,7 @@ export function ToolQuickView({
                   type="button"
                   onClick={() => dialog.current?.close()}
                   aria-label="Close tool details"
-                  className="text-muted-foreground hover:bg-secondary hover:text-foreground rounded-full p-1.5"
+                  className="text-muted-foreground hover:bg-secondary hover:text-foreground rounded-chip p-1.5"
                 >
                   <IconX aria-hidden className="size-5" />
                 </button>
@@ -136,7 +136,7 @@ export function ToolQuickView({
               ) : null}
 
               {open.traction ? (
-                <div className="bg-secondary border-border flex items-center justify-between gap-3 rounded-xl border p-4">
+                <div className="bg-secondary border-border flex items-center justify-between gap-3 rounded-xl border p-card-sm">
                   <span className="flex items-center gap-2 text-sm font-medium">
                     <IconStar aria-hidden className="text-primary size-4" />
                     Traction
@@ -162,7 +162,7 @@ export function ToolQuickView({
                   target="_blank"
                   className={buttonVariants({
                     variant: "outbound",
-                    className: "rounded-full",
+                    className: "rounded-chip",
                   })}
                 >
                   Visit tool

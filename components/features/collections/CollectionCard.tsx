@@ -72,7 +72,7 @@ export function CollectionCard({ collection, eyebrow, entries }: Props) {
   const compare = compareHref(tools);
 
   return (
-    <article className="group bg-card border-border hover:border-primary focus-within:ring-ring relative flex h-full flex-col gap-4 rounded-2xl border p-4 transition-colors focus-within:ring-2 md:p-6">
+    <article className="group bg-card border-border hover:border-primary focus-within:ring-ring relative flex h-full flex-col gap-4 rounded-2xl border p-card-sm transition-colors focus-within:ring-2 md:p-card">
       <div className="flex flex-col gap-3">
         {eyebrow ? (
           <span className="text-muted-foreground text-xs font-bold tracking-widest uppercase">
@@ -157,7 +157,7 @@ export function CollectionCard({ collection, eyebrow, entries }: Props) {
         {/* Drawn as a button, but the title's link is what a click lands on. */}
         <span
           aria-hidden
-          className="border-border bg-secondary group-hover:border-highlight group-hover:bg-highlight group-hover:text-highlight-foreground inline-flex shrink-0 items-center gap-1 rounded-full border px-3 py-1 text-xs font-medium transition-colors"
+          className="border-border bg-secondary group-hover:border-highlight group-hover:bg-highlight group-hover:text-highlight-foreground inline-flex shrink-0 items-center gap-1 rounded-chip border px-3 py-1 text-xs font-medium transition-colors"
         >
           Open stack
           <IconArrowUpRight className="size-3.5" />

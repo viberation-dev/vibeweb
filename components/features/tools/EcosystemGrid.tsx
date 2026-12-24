@@ -20,7 +20,7 @@ export function EcosystemGrid({
     active === "all" ? groups : groups.filter((g) => g.category === active);
   const pill = (on: boolean) =>
     cn(
-      "rounded-full border px-3 py-1 text-xs font-medium transition-colors",
+      "rounded-chip border px-3 py-1 text-xs font-medium transition-colors",
       on
         ? "bg-primary border-primary text-primary-foreground"
         : "bg-card border-border text-muted-foreground hover:text-foreground",
@@ -64,11 +64,11 @@ export function EcosystemGrid({
         </div>
       </div>
 
-      <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <ul className="grid grid-cols-1 gap-gutter md:grid-cols-2 lg:grid-cols-3">
         {shown.map((g) => (
           <li
             key={g.category}
-            className="bg-card border-border flex flex-col gap-3 rounded-2xl border p-5"
+            className="bg-card border-border flex flex-col gap-gutter-sm rounded-2xl border p-card-md"
           >
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2.5">
@@ -87,7 +87,7 @@ export function EcosystemGrid({
                   <Link
                     href={`/tools/${link.tool.slug}`}
                     title={link.note ?? undefined}
-                    className="bg-secondary border-border hover:border-primary inline-flex max-w-full items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors"
+                    className="bg-secondary border-border hover:border-primary inline-flex max-w-full items-center gap-1.5 rounded-chip border px-3 py-1 text-xs font-medium transition-colors"
                   >
                     <ToolIcon
                       tool={link.tool}

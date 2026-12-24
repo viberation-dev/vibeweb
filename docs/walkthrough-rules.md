@@ -434,3 +434,28 @@ accessibility pass by hand, a proofread of the built pages).
 An AI tool asked about another company's website answers from memory and is
 often wrong. Any prompt that compares the reader with someone else works only
 from text the reader pastes in, and says so.
+
+## 8. Page layout
+
+### 8.1 Write the content the page expects
+
+Every walkthrough shares one page, and the page builds its layout from how the
+content is written. Nothing fails when a piece is missing; that part of the
+page is just plainer or absent, so check each row before publishing.
+
+| Part of the page | What the walkthrough needs |
+|---|---|
+| Text under the title | `wizards.description`, one sentence |
+| Step icon | `icon` on the step, one of `STEP_ICONS` in `lib/validation/walkthrough.ts`; without it, a plain grid |
+| File label beside the step title | `output` on the step: the file the reader leaves with. Leave it off when the step makes no file, or several with no main one |
+| Fold-out box | A text block whose first paragraph is a heading: 48 characters or fewer, no full stop |
+| Guide card | A callout with a links block straight after it. Its first sentence becomes the card's heading, so make that sentence short |
+| "After the AI answers" tab | A prompt with `followUp`, after the main prompt, with at most the "After the AI answers" text block between them |
+| Sidebar checklist | A checklist block; it always moves to the sidebar, so do not write "tick these off below" |
+
+**Why:** Ali, 2026-12-22, asked for the redesigned page to be the template for
+every walkthrough. The layout only carries over if the content is shaped for it.
+
+**Enforced by:** `walkthroughStepSchema` for `icon` and `output` (a name it does
+not know fails the page), and for the rest, reading the page at desktop and phone width, in light and dark,
+before publishing.

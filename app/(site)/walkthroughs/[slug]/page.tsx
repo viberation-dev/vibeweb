@@ -141,6 +141,7 @@ export default async function WalkthroughRunnerPage({
       key: s.key,
       title: s.title,
       intro: s.intro,
+      icon: s.icon,
       done: ids.filter((id) => checklistState[id]).length,
       total: ids.length,
     };
@@ -312,10 +313,10 @@ export default async function WalkthroughRunnerPage({
             </div>
             {isLastStep ? (
               <div className="flex flex-wrap gap-2">
-                <Link href="/tools" className={buttonVariants({ variant: "outline" })}>
+                <Link href="/tools" className={buttonVariants({ variant: "outline", size: "lg", className: "rounded-chip" })}>
                   Explore the directory
                 </Link>
-                <Link href="/collections" className={buttonVariants()}>
+                <Link href="/collections" className={buttonVariants({ size: "lg", className: "rounded-chip" })}>
                   Browse collections
                   <IconArrowRight aria-hidden />
                 </Link>

@@ -6,6 +6,7 @@ import {
 } from "@/lib/learn";
 import { countLabel } from "@/lib/plural";
 import { readingTimeLabel } from "@/lib/reading-time";
+import type { Collection } from "@/lib/queries/collections";
 import type { Content } from "@/lib/queries/content";
 import type { Tool } from "@/lib/queries/tools";
 import type { RoleLevel } from "@/lib/role-level";
@@ -56,6 +57,18 @@ export function toolView(tool: Tool, settings?: BadgeSettings): ResourceView {
     description: tool.tagline,
     badges: tool.pricing_tier ? [tool.pricing_tier] : undefined,
     flag: settings ? toolBadgeLabel(tool, settings) : undefined,
+  };
+}
+
+/** A saved collection. Listings of collections use CollectionCard instead. */
+export function collectionView(collection: Collection): ResourceView {
+  return {
+    targetType: "collection",
+    id: collection.id,
+    href: `/collections/${collection.slug}`,
+    title: collection.title,
+    eyebrow: "Collection",
+    description: collection.description,
   };
 }
 

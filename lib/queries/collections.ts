@@ -95,8 +95,48 @@ export async function getCollectionEntries(
     throw new Error(`getCollectionEntries(${collectionId}): ${error.message}`);
   }
 
-  const idsOf = (kind: CollectionItem["target_type"]) =>
-    items.filter((item) => item.target_type === kind).map((item) => item.target_id);
+  return resolveEntries(client, items);
+}
+
+/** `getCollectionEntries` for several collections at once, by collection id. */
+export async function getEntriesByCollection(
+  client: Client,
+  collectionIds: string[],
+): Promise<Map<string, CollectionEntry[]>> {
+  const byCollection = new Map<string, CollectionEntry[]>();
+  if (collectionIds.length === 0) {
+    return byCollection;
+  }
+
+  const { data: items, error } = await client
+    .from("collection_items")
+    .select("*")
+    .in("collection_id", collectionIds)
+    .order("sort_order", { ascending: true });
+
+  if (error) {
+    throw new Error(`getEntriesByCollection: ${error.message}`);
+  }
+
+  for (const entry of await resolveEntries(client, items)) {
+    const id = entry.item.collection_id;
+    byCollection.set(id, [...(byCollection.get(id) ?? []), entry]);
+  }
+  return byCollection;
+}
+
+/** Fetches what the items point at, keeping their order. */
+async function resolveEntries(
+  client: Client,
+  items: CollectionItem[],
+): Promise<CollectionEntry[]> {
+  const idsOf = (kind: CollectionItem["target_type"]) => [
+    ...new Set(
+      items
+        .filter((item) => item.target_type === kind)
+        .map((item) => item.target_id),
+    ),
+  ];
 
   const [tools, content] = await Promise.all([
     getToolsByIds(client, idsOf("tool")),

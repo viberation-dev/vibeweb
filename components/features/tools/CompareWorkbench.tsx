@@ -203,6 +203,8 @@ export function CompareWorkbench({
   };
 
   async function copy(kind: "copy" | "share") {
+    // The starting pair opens on a bare /compare, so name its tools first.
+    if (kind === "share") update({});
     const text =
       kind === "share"
         ? window.location.href

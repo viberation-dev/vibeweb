@@ -21,14 +21,14 @@ export function SavedFilterLink({ href, on }: { href: string; on: boolean }) {
       href={href}
       aria-label={on ? "Show all tools" : `Show saved tools (${count})`}
       className={cn(
-        "inline-flex h-10 shrink-0 items-center gap-1.5 rounded-chip border px-3.5 text-sm font-medium transition-colors",
+        "inline-flex h-10 shrink-0 items-center gap-1.5 rounded-chip border px-3 text-xs font-medium transition-colors md:h-8",
         on
           ? "border-primary bg-primary/10 text-primary"
           : "border-border bg-card text-muted-foreground hover:text-foreground",
       )}
     >
       <Icon aria-hidden className="size-4" />
-      <span className="max-sm:hidden">Saved</span>
+      <span className="max-md:hidden">Saved</span>
       <span className="text-primary tabular-nums">{count}</span>
     </Link>
   );

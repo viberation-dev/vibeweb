@@ -5,11 +5,14 @@ import { unstable_cache } from "next/cache";
 
 import {
   parseDesignTokens,
+  resolveBrand,
   type DesignState,
   type DesignTokens,
 } from "@/lib/design-tokens";
 import { createAnonClient } from "@/lib/integrations/supabase/anon";
+import type { SeoSettings } from "@/lib/seo-settings";
 import { DEFAULT_BADGE_SETTINGS } from "@/lib/tool-badges";
+import { readSeoSettings } from "@/lib/validation/settings";
 import type { Database, Tables } from "@/types/supabase";
 
 export type SiteSettings = Tables<"site_settings">;
@@ -37,6 +40,7 @@ export async function getSiteSettings(client: Client): Promise<SiteSettings> {
       design_tokens: {},
       design_token_defaults: {},
       ad_slots: {},
+      seo: {},
       ...DEFAULT_BADGE_SETTINGS,
     };
   }
@@ -96,6 +100,29 @@ export async function getDesignTokens(): Promise<DesignTokens> {
   } catch {
     return {};
   }
+}
+
+export const SEO_SETTINGS_TAG = "seo-settings";
+
+// Throws on a failed read for the same reason as cachedDesignTokens.
+const cachedSeo = unstable_cache(
+  async () => {
+    const { data, error } = await createAnonClient()
+      .from("site_settings")
+      .select("seo")
+      .maybeSingle();
+
+    if (error) throw new Error(`getSeoSettings: ${error.message}`);
+    return data?.seo ?? {};
+  },
+  [SEO_SETTINGS_TAG],
+  { tags: [SEO_SETTINGS_TAG], revalidate: 60 * 60 },
+);
+
+/** The SEO settings in force, cached like getDesignTokens. A failed read is the defaults. */
+export async function getSeoSettings(): Promise<SeoSettings> {
+  const [stored, tokens] = await Promise.all([cachedSeo().catch(() => ({})), getDesignTokens()]);
+  return readSeoSettings(stored, resolveBrand(tokens).name);
 }
 
 export type DesignHistoryEntry = Tables<"design_token_history">;

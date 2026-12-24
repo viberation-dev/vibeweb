@@ -15,13 +15,12 @@ import { cn } from "@/lib/utils";
 import {
   settingsChipActiveClass,
   settingsChipClass,
-  settingsChipSoonClass,
 } from "./settings-styles";
 
 /**
- * The areas of site settings. Each live one is a real route, so it has its
- * own URL, its own queries and its own save. To add an area, add its page
- * and give it an `href` here; without one it shows as "Soon".
+ * The areas of site settings. Each is a real route, so it has its own URL,
+ * its own queries and its own save. To add an area, add its page and list it
+ * here.
  */
 const SETTINGS_AREAS = [
   { id: "design", label: "Design & Style", icon: IconPalette, href: "/admin/settings" },
@@ -31,8 +30,8 @@ const SETTINGS_AREAS = [
     icon: IconAdjustments,
     href: "/admin/settings/badges",
   },
-  { id: "seo", label: "SEO & Indexing", icon: IconWorldSearch },
-] as const satisfies readonly { id: string; label: string; icon: Icon; href?: string }[];
+  { id: "seo", label: "SEO & Indexing", icon: IconWorldSearch, href: "/admin/settings/seo" },
+] as const satisfies readonly { id: string; label: string; icon: Icon; href: string }[];
 
 export type SettingsAreaId = (typeof SETTINGS_AREAS)[number]["id"];
 
@@ -89,15 +88,6 @@ export function SettingsShell({
           <nav aria-label="Settings areas" className="flex flex-wrap gap-2">
             {SETTINGS_AREAS.map((item) => {
               const AreaIcon = item.icon;
-              if (!("href" in item)) {
-                return (
-                  <span key={item.id} className={cn(settingsChipClass, settingsChipSoonClass)}>
-                    <AreaIcon aria-hidden />
-                    {item.label}
-                    <SoonLabel />
-                  </span>
-                );
-              }
               const active = item.id === area;
               return (
                 <Link

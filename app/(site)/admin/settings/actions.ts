@@ -8,6 +8,7 @@ import {
   designContrastProblem,
   designTokensFromForm,
   parseDesignTokens,
+  resolveBrand,
   type DesignState,
 } from "@/lib/design-tokens";
 import { adSlotsFromForm } from "@/lib/ad-slots";
@@ -15,6 +16,7 @@ import { createClient } from "@/lib/integrations/supabase/server";
 import type { Profile } from "@/lib/queries/profiles";
 import {
   DESIGN_TOKENS_TAG,
+  SEO_SETTINGS_TAG,
   getDesignHistoryEntry,
   getSiteSettings,
   insertDesignHistory,
@@ -23,7 +25,12 @@ import {
 } from "@/lib/queries/settings";
 import { isSuperAdmin } from "@/lib/app-role";
 import { requireStaff } from "@/lib/staff";
-import { badgeSettingsSchema, designSettingsSchema } from "@/lib/validation/settings";
+import { seoOverrides, type SeoSettings } from "@/lib/seo-settings";
+import {
+  badgeSettingsSchema,
+  designSettingsSchema,
+  seoSettingsSchema,
+} from "@/lib/validation/settings";
 
 export type SettingsFormState = { error?: string; saved?: boolean };
 
@@ -179,5 +186,35 @@ export async function saveAdSlotsAction(
 
   revalidatePath("/blog", "layout");
   revalidatePath("/tools", "layout");
+  return { saved: true };
+}
+
+/**
+ * Save the SEO & Indexing area. Takes the draft itself, not form fields:
+ * the form is fully controlled, and a plain form post would reset it.
+ */
+export async function saveSeoAction(
+  _previous: SettingsFormState,
+  draft: SeoSettings,
+): Promise<SettingsFormState> {
+  const staff = await requireStaff("/admin/settings/seo");
+  if (!isSuperAdmin(staff.app_role)) return { error: "Only a super admin can change site settings." };
+
+  const parsed = seoSettingsSchema.safeParse(draft);
+  if (!parsed.success) return { error: parsed.error.issues[0].message };
+
+  const client = await createClient();
+  const { name } = resolveBrand(parseDesignTokens((await getSiteSettings(client)).design_tokens));
+  try {
+    await updateSiteSettings(client, { seo: seoOverrides(parsed.data, name) });
+  } catch (error) {
+    // An error page here would lose what was typed.
+    console.error(error);
+    return { error: "Could not save. Nothing was changed; try again." };
+  }
+
+  // Every page carries these in its head.
+  revalidateTag(SEO_SETTINGS_TAG);
+  revalidatePath("/", "layout");
   return { saved: true };
 }

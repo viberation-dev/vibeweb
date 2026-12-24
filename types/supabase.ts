@@ -567,6 +567,7 @@ export type Database = {
           design_token_defaults: Json
           design_tokens: Json
           id: boolean
+          seo: Json
           tool_badge_mode: string
           updated_at: string
         }
@@ -577,6 +578,7 @@ export type Database = {
           design_token_defaults?: Json
           design_tokens?: Json
           id?: boolean
+          seo?: Json
           tool_badge_mode?: string
           updated_at?: string
         }
@@ -587,6 +589,7 @@ export type Database = {
           design_token_defaults?: Json
           design_tokens?: Json
           id?: boolean
+          seo?: Json
           tool_badge_mode?: string
           updated_at?: string
         }

@@ -18,7 +18,8 @@ import { AdSense } from "@/lib/integrations/adsense";
 import { JsonLd } from "@/components/features/seo/JsonLd";
 import { designTokensCss, resolveBrand } from "@/lib/design-tokens";
 import { UmamiAnalytics } from "@/lib/integrations/umami";
-import { getDesignTokens } from "@/lib/queries/settings";
+import { getDesignTokens, getSeoSettings } from "@/lib/queries/settings";
+import { isIndexed } from "@/lib/seo-settings";
 import { siteUrl } from "@/lib/site-url";
 import { BrandProvider } from "@/components/features/nav/Brand";
 import { siteLd } from "@/lib/structured-data";
@@ -109,24 +110,29 @@ const metadata: Metadata = {
    * they list.
    */
   alternates: { canonical: "./" },
-  twitter: { card: "summary_large_image" },
-  description:
-    "A curated AI tool library, role-aware guides, and a place to keep what works. Everything a vibe coder needs to ship something real.",
 };
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { name } = resolveBrand(await getDesignTokens());
+  const [design, seo] = await Promise.all([getDesignTokens(), getSeoSettings()]);
+  const { name } = resolveBrand(design);
   return {
     ...metadata,
+    description: seo.description,
+    twitter: {
+      card: "summary_large_image",
+      ...(seo.xHandle ? { site: seo.xHandle } : {}),
+    },
+    // Absent means "index, follow". A page that sets its own noindex keeps it.
+    ...(isIndexed(seo.robots) ? {} : { robots: seo.robots }),
     // The image itself comes from app/opengraph-image.png (VIB-166).
     openGraph: { siteName: name, type: "website" },
     /*
      * Every page sets just its own name; the suffix is applied here (VIB-119).
      * It used to be hand-written on all 41 of them, with an em dash Ali does
      * not want in visitor-facing copy, browser tabs and search results
-     * included.
+     * included. The wording is a setting (SEO & Indexing).
      */
-    title: { default: name, template: `%s · ${name}` },
+    title: { default: name, template: seo.titleTemplate },
   };
 }
 

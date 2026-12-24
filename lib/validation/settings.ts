@@ -10,6 +10,13 @@ import {
   designContrastProblem,
   parseDesignTokens,
 } from "../design-tokens.ts";
+import {
+  ROBOTS_OPTIONS,
+  SEO_LIMITS,
+  defaultSeo,
+  type RobotsDirective,
+  type SeoSettings,
+} from "../seo-settings.ts";
 import { BADGE_MODES } from "../tool-badges.ts";
 
 const designModeSchema = z
@@ -83,3 +90,52 @@ export const designSettingsSchema = z.object({
   // saved, and that save goes through the check above.
   design_token_defaults: designShape,
 });
+
+/** Server-side validation for the SEO & Indexing form. */
+export const seoSettingsSchema = z.object({
+  titleTemplate: z
+    .string()
+    .trim()
+    .max(
+      SEO_LIMITS.titleTemplate,
+      `The title template can be ${SEO_LIMITS.titleTemplate} characters at most.`,
+    )
+    .refine(
+      (value) => value.split("%s").length === 2,
+      "The title template needs %s once, where the page name goes.",
+    ),
+  description: z
+    .string()
+    .transform((value) => value.replace(/\s+/g, " ").trim())
+    .pipe(
+      z
+        .string()
+        .min(1, "The default description cannot be empty.")
+        .max(
+          SEO_LIMITS.description,
+          `The default description can be ${SEO_LIMITS.description} characters at most.`,
+        ),
+    ),
+  robots: z.enum(ROBOTS_OPTIONS.map((option) => option.id) as [RobotsDirective, ...RobotsDirective[]]),
+  xHandle: z
+    .string()
+    .trim()
+    .regex(/^@?\w{1,15}$|^$/, "An X handle is up to 15 letters, numbers or underscores.")
+    .transform((value) => (value && !value.startsWith("@") ? `@${value}` : value)),
+  sitemap: z.boolean(),
+  llms: z.boolean(),
+  jsonLd: z.boolean(),
+}) satisfies z.ZodType<SeoSettings, unknown>;
+
+/**
+ * The settings in force from whatever the column holds. Each field stands
+ * alone, so one bad value falls back to its default and the rest survive.
+ */
+export function readSeoSettings(value: unknown, brandName: string): SeoSettings {
+  const stored = (value && typeof value === "object" ? value : {}) as Record<string, unknown>;
+  const valid = Object.entries(seoSettingsSchema.shape).flatMap(([key, field]) => {
+    const parsed = field.safeParse(stored[key]);
+    return parsed.success ? [[key, parsed.data]] : [];
+  });
+  return { ...defaultSeo(brandName), ...Object.fromEntries(valid) };
+}

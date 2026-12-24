@@ -3,15 +3,13 @@
 import { Tabs } from "@base-ui/react/tabs";
 import {
   IconCheck,
-  IconCircleCheck,
-  IconCircleDot,
   IconDeviceFloppy,
-  IconLoader2,
   IconRestore,
 } from "@tabler/icons-react";
 import { useActionState, useState, type ReactNode } from "react";
 
 import type { SettingsFormState } from "@/app/(site)/admin/settings/actions";
+import { SaveStatus } from "@/components/features/admin/SaveStatus";
 import { SettingsShell, SoonLabel } from "@/components/features/admin/SettingsShell";
 import {
   settingsCardClass,
@@ -78,32 +76,6 @@ function DraftFields({ draft }: { draft: DesignState }) {
       ]),
     ])
     .map(([field, value]) => <input key={field} type="hidden" name={field} value={value} />);
-}
-
-function SaveStatus({ pending, unsaved }: { pending: boolean; unsaved: boolean }) {
-  return (
-    <span
-      role="status"
-      className="bg-card text-muted-foreground inline-flex h-7 items-center gap-1.5 rounded-chip border px-3 text-xs font-medium [&_svg]:size-4"
-    >
-      {pending ? (
-        <>
-          <IconLoader2 aria-hidden className="animate-spin motion-reduce:animate-none" />
-          Saving…
-        </>
-      ) : unsaved ? (
-        <>
-          <IconCircleDot aria-hidden className="text-primary" />
-          Unsaved changes
-        </>
-      ) : (
-        <>
-          <IconCircleCheck aria-hidden className="text-success" />
-          All changes saved
-        </>
-      )}
-    </span>
-  );
 }
 
 /**

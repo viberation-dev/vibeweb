@@ -20,6 +20,11 @@ export const ROLE_LEVELS = [
   { value: "expert", label: "Expert" },
 ] as const satisfies ReadonlyArray<{ value: RoleLevel; label: string }>;
 
+/** A tier's label; no tier means the piece is for everyone. */
+export function roleLevelLabel(level: RoleLevel | null): string {
+  return ROLE_LEVELS.find((l) => l.value === level)?.label ?? "Everyone";
+}
+
 /** Narrows an untrusted string to a real tier, or undefined. */
 export function toRoleLevel(value: string | undefined): RoleLevel | undefined {
   return ROLE_LEVELS.some((l) => l.value === value) ? (value as RoleLevel) : undefined;

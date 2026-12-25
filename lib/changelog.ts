@@ -61,6 +61,12 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
     body: "On a phone, the header no longer runs off the right edge of the screen when you are signed in. Search is now an icon that opens the search page.",
   },
   {
+    date: "2026-12-25",
+    kind: "improved",
+    title: "A Learn page you can search and filter instantly",
+    body: "Search every guide, cheatsheet and course from the top of Learn, and narrow them by format, topic and level without a page reload. Each card now says in one line what you will get from it, how long it takes and who it is for.",
+  },
+  {
     date: "2026-12-24",
     kind: "improved",
     title: "More collections, easier to browse",

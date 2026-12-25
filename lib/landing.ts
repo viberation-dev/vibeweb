@@ -25,7 +25,15 @@ export const LANDING_GROUPS: ReadonlyArray<{
     heading: string;
     /** Tool slugs. One that no longer exists is left out. */
     tools: readonly string[];
-    banner: { eyebrow: string; title: string; blurb: string; cta: string; href: string };
+    banner: {
+      eyebrow: string;
+      title: string;
+      blurb: string;
+      cta: string;
+      href: string;
+      /** What happens after the click, in three moves. */
+      points: ReadonlyArray<{ title: string; text: string }>;
+    };
   };
 }> = [
   {
@@ -41,6 +49,20 @@ export const LANDING_GROUPS: ReadonlyArray<{
         blurb: "Add a skill and it stops guessing how you like things done.",
         cta: "Browse skills",
         href: "/skills",
+        points: [
+          {
+            title: "Pick a skill",
+            text: "Find one for the job you repeat most, like planning, debugging or design.",
+          },
+          {
+            title: "Check it first",
+            text: "Its page shows what it does, where it comes from and any security checks.",
+          },
+          {
+            title: "Add it and ask",
+            text: "Copy the install line for your agent, then ask for the work as usual.",
+          },
+        ],
       },
     },
   },
@@ -64,6 +86,20 @@ export const LANDING_GROUPS: ReadonlyArray<{
         blurb: "From a one-line idea to a link you can send, one step at a time.",
         cta: "Start step 1",
         href: FIRST_WALKTHROUGH,
+        points: [
+          {
+            title: "Shape the idea",
+            text: "Make it small enough to finish, then get your tools and folder ready.",
+          },
+          {
+            title: "Build it with AI",
+            text: "Paste each prompt, then use the checklist to see that it worked.",
+          },
+          {
+            title: "Put it online",
+            text: "Back it up on GitHub, pick a host and share your link.",
+          },
+        ],
       },
     },
   },
@@ -80,6 +116,20 @@ export const LANDING_GROUPS: ReadonlyArray<{
         blurb: "Plan it, lock it down, and show real data on your live site.",
         cta: "Start step 1",
         href: "/walkthroughs/add-a-database-with-supabase",
+        points: [
+          {
+            title: "Plan what to save",
+            text: "Decide what your app needs to remember before you touch a database.",
+          },
+          {
+            title: "Create and lock it",
+            text: "Set up a free project and a table, with its access rules in place.",
+          },
+          {
+            title: "Connect your site",
+            text: "Show saved data on a page, let visitors add to it, then go live.",
+          },
+        ],
       },
     },
   },

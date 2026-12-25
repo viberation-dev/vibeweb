@@ -4,7 +4,6 @@ import {
   IconArrowsLeftRight,
   IconBook2,
   IconCheck,
-  IconChevronDown,
   IconCircleCheck,
   IconCompass,
   IconLayoutGrid,
@@ -15,6 +14,7 @@ import Link from "next/link";
 
 import { CollectionIcon } from "@/components/features/collections/CollectionIcon";
 import { CategoryFilter } from "@/components/features/marketing/CategoryFilter";
+import { FaqList } from "@/components/features/marketing/FaqList";
 import { Workbench } from "@/components/features/marketing/Workbench";
 import { CategoryIcon } from "@/components/features/tools/CategoryIcon";
 import { PricingBadge } from "@/components/features/tools/PricingBadge";
@@ -677,28 +677,7 @@ export function MarketingHome({
           <h2 className="font-heading text-[1.375rem] leading-7 font-semibold tracking-tight">
             Questions, answered.
           </h2>
-          {/* Native <details>, no JS. The shared name lets only one be open at a time. */}
-          <div className="bg-card border-border divide-border divide-y overflow-hidden rounded-2xl border">
-            {FAQS.map((faq, i) => (
-              <details
-                key={faq.q}
-                name="faq"
-                open={i === 0}
-                className="group open:bg-primary/8 transition-colors"
-              >
-                <summary className="font-heading group-open:text-primary-ink hover:text-primary-ink focus-visible:outline-ring flex cursor-pointer list-none items-center justify-between gap-3 px-card-sm py-4 font-semibold transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 md:px-card [&::-webkit-details-marker]:hidden">
-                  {faq.q}
-                  <IconChevronDown
-                    aria-hidden
-                    className="text-muted-foreground group-open:text-primary-ink size-5 shrink-0 transition-transform group-open:rotate-180"
-                  />
-                </summary>
-                <p className="text-muted-foreground px-card-sm pb-4 text-sm leading-relaxed md:px-card">
-                  {faq.a}
-                </p>
-              </details>
-            ))}
-          </div>
+          <FaqList items={FAQS} />
         </div>
       </section>
 
@@ -891,22 +870,40 @@ function Spotlight({
         </ul>
       </div>
       <div
-        className={`${INK} border-border flex max-h-64 flex-1 flex-col justify-between gap-4 rounded-xl p-card-sm sm:flex-row sm:items-center md:p-card dark:border`}
+        className={`${INK} border-border flex flex-1 flex-col gap-4 rounded-xl p-card-sm md:p-card dark:border`}
       >
-        <div className="flex flex-col gap-1">
-          <p className={`${EYEBROW} text-highlight`}>{banner.eyebrow}</p>
-          <h4 className={H3}>{banner.title}</h4>
-          <p className="text-[0.8125rem] leading-[1.125rem] opacity-80">
-            {banner.blurb}
-          </p>
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+          <div className="flex flex-col gap-1">
+            <p className={`${EYEBROW} text-highlight`}>{banner.eyebrow}</p>
+            <h4 className={H3}>{banner.title}</h4>
+            <p className="text-[0.8125rem] leading-[1.125rem] opacity-80">
+              {banner.blurb}
+            </p>
+          </div>
+          <Link
+            href={banner.href}
+            className="bg-highlight text-highlight-foreground hover:bg-highlight-hover inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-chip px-4 text-xs font-medium transition-colors"
+          >
+            {banner.cta}
+            <IconArrowRight aria-hidden className="size-4" />
+          </Link>
         </div>
-        <Link
-          href={banner.href}
-          className="bg-highlight text-highlight-foreground hover:bg-highlight-hover inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-chip px-4 text-xs font-medium transition-colors"
-        >
-          {banner.cta}
-          <IconArrowRight aria-hidden className="size-4" />
-        </Link>
+        <ol className="grid flex-1 gap-gutter-sm sm:grid-cols-3">
+          {banner.points.map((point, i) => (
+            <li
+              key={point.title}
+              className="flex flex-col gap-1.5 rounded-lg border border-current/15 bg-current/5 p-3 md:p-4"
+            >
+              <span className="text-highlight font-mono text-[0.6875rem] leading-4">
+                {String(i + 1).padStart(2, "0")}
+              </span>
+              <span className="font-heading font-semibold">{point.title}</span>
+              <span className="text-[0.8125rem] leading-[1.125rem] opacity-80">
+                {point.text}
+              </span>
+            </li>
+          ))}
+        </ol>
       </div>
     </>
   );

@@ -8,6 +8,7 @@ import {
   type SubmitToolState,
 } from "@/app/(site)/tools/actions";
 import { buttonVariants } from "@/components/ui/button";
+import { keepTyped } from "@/lib/keep-typed";
 import { cn } from "@/lib/utils";
 import { SUGGESTION_PRICING } from "@/lib/validation/tool-suggestion";
 
@@ -112,7 +113,11 @@ export function SubmitToolCard({
               </button>
             </div>
           ) : (
-            <form action={formAction} className="flex flex-col gap-4">
+            <form
+              action={formAction}
+              onSubmit={keepTyped(formAction)}
+              className="flex flex-col gap-4"
+            >
               <label className="flex flex-col gap-1.5">
                 <span className={label}>Tool name</span>
                 <input

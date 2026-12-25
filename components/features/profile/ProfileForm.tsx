@@ -7,6 +7,7 @@ import type { ProfileFormState } from "@/app/(site)/account/settings/actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { keepTyped } from "@/lib/keep-typed";
 import type { Profile } from "@/lib/queries/profiles";
 
 type Props = {
@@ -64,7 +65,7 @@ export function ProfileForm({ profile, displayName, action }: Props) {
   const [name, setName] = useState(displayName ?? "");
 
   return (
-    <form action={formAction} className="space-y-6">
+    <form action={formAction} onSubmit={keepTyped(formAction)} className="space-y-6">
       <div className="space-y-2">
         <Label htmlFor="display_name">Name</Label>
         <Input

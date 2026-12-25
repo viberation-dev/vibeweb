@@ -9,6 +9,7 @@ import { Button, ButtonIcon, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { Testimonial } from "@/lib/queries/testimonials";
+import { keepTyped } from "@/lib/keep-typed";
 
 type Props = {
   /** Null when creating. Its presence is what makes this an edit form. */
@@ -43,7 +44,7 @@ export function TestimonialForm({ testimonial, action }: Props) {
   const [state, formAction, pending] = useActionState(action, {});
 
   return (
-    <form action={formAction} className="space-y-6">
+    <form action={formAction} onSubmit={keepTyped(formAction)} className="space-y-6">
       <div className="space-y-2">
         <Label htmlFor="quote">Quote</Label>
         <textarea

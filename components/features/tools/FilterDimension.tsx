@@ -146,7 +146,7 @@ export function FilterDimension({
                   className={cn(
                     "flex items-center gap-2 rounded-lg px-3 py-1.5 text-xs font-medium",
                     item.active
-                      ? "bg-primary/10 text-primary"
+                      ? "bg-primary/10 text-primary-ink"
                       : "hover:bg-secondary",
                   )}
                 >

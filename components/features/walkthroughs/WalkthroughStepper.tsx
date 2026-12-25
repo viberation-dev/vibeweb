@@ -227,7 +227,7 @@ export function WalkthroughStepper({ slug, steps, currentIndex, progress }: Prop
                             current
                               ? "bg-primary text-primary-foreground"
                               : complete
-                                ? "bg-success/15 text-success"
+                                ? "bg-success/15 text-success-ink"
                                 : "bg-muted text-muted-foreground",
                           )}
                         >
@@ -242,7 +242,7 @@ export function WalkthroughStepper({ slug, steps, currentIndex, progress }: Prop
                               "rounded-chip px-2 py-0.5 text-xs font-medium tabular-nums",
                               current ? "inline-flex" : "hidden md:inline-flex",
                               complete
-                                ? "bg-success/15 text-success"
+                                ? "bg-success/15 text-success-ink"
                                 : current
                                   ? "bg-secondary text-secondary-foreground"
                                   : "bg-muted text-muted-foreground",
@@ -285,7 +285,7 @@ export function WalkthroughStepper({ slug, steps, currentIndex, progress }: Prop
                             <span
                               className={cn(
                                 "rounded-chip px-2 py-0.5 text-xs font-medium tabular-nums",
-                                complete ? "bg-success/15 text-success" : "bg-muted text-muted-foreground",
+                                complete ? "bg-success/15 text-success-ink" : "bg-muted text-muted-foreground",
                               )}
                             >
                               {step.done}/{step.total}

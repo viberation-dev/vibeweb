@@ -44,7 +44,7 @@ export function StarterPrompts({ prompts }: { prompts: readonly Prompt[] }) {
             <div className="flex flex-col gap-2">
               <div className="flex items-center justify-between gap-2">
                 {prompt.use_case_category ? (
-                  <span className="bg-primary/10 text-primary rounded-sm px-2 py-0.5 text-[0.6875rem] leading-4 font-medium capitalize">
+                  <span className="bg-primary/10 text-primary-ink rounded-sm px-2 py-0.5 text-[0.6875rem] leading-4 font-medium capitalize">
                     {prompt.use_case_category}
                   </span>
                 ) : (

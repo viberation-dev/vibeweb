@@ -551,7 +551,7 @@ export default async function ToolPage({ params, searchParams }: Props) {
                   <Link
                     key={tag.id}
                     href={toolsHref({ use: tag.slug })}
-                    className="bg-primary/10 text-primary hover:bg-primary/15 rounded-chip px-2.5 py-0.5 text-xs font-medium"
+                    className="bg-primary/10 text-primary-ink hover:bg-primary/15 rounded-chip px-2.5 py-0.5 text-xs font-medium"
                   >
                     {tag.name}
                   </Link>
@@ -966,7 +966,7 @@ export default async function ToolPage({ params, searchParams }: Props) {
               <div className="flex flex-col gap-3">
                 <div className="flex flex-wrap items-center gap-1">
                   {madeBy ? (
-                    <span className={`${chip} bg-primary/10 text-primary`}>
+                    <span className={`${chip} bg-primary/10 text-primary-ink`}>
                       {madeBy}
                     </span>
                   ) : null}

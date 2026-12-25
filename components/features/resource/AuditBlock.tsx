@@ -11,8 +11,8 @@ import { cn } from "@/lib/utils";
 import type { BlockOf } from "@/lib/validation/blocks";
 
 function exposure(risks: number) {
-  if (risks >= 2) return { text: `High exposure (${risks} risks)`, tone: "bg-destructive/10 text-destructive" };
-  if (risks === 1) return { text: "Elevated exposure (1 risk)", tone: "bg-primary/10 text-primary" };
+  if (risks >= 2) return { text: `High exposure (${risks} risks)`, tone: "bg-destructive/10 text-destructive-ink" };
+  if (risks === 1) return { text: "Elevated exposure (1 risk)", tone: "bg-primary/10 text-primary-ink" };
   return { text: "Low exposure (isolated)", tone: "bg-success/10 text-success" };
 }
 

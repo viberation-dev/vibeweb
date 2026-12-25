@@ -412,8 +412,8 @@ export default async function WalkthroughRunnerPage({
 // Text is mixed 15% towards the foreground: the plain colour on its own tint falls under 4.5:1.
 function pricingTone(tier: string): string {
   const t = tier.toLowerCase();
-  if (t.includes("open")) return "bg-primary/10 text-[color-mix(in_oklab,var(--primary)_85%,var(--foreground))]";
-  if (t.includes("freemium")) return "bg-success/15 text-[color-mix(in_oklab,var(--success)_85%,var(--foreground))]";
+  if (t.includes("open")) return "bg-primary/10 text-primary-ink";
+  if (t.includes("freemium")) return "bg-success/15 text-success-ink";
   if (t.includes("free")) return "bg-teal-500/15 text-teal-800 dark:text-teal-300";
   if (t.includes("paid")) return "bg-amber-500/15 text-amber-800 dark:text-amber-300";
   return "bg-muted text-muted-foreground";

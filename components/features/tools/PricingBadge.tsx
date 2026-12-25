@@ -14,9 +14,9 @@ export function PricingBadge({ tier }: { tier: string }) {
       className={cn(
         "inline-flex shrink-0 items-center rounded-md px-2 py-0.5 text-[0.6875rem] font-medium whitespace-nowrap",
         tier === "Free" || tier === "Open source"
-          ? "bg-success/15 text-[color-mix(in_oklab,var(--success)_85%,var(--foreground))]"
+          ? "bg-success/15 text-success-ink"
           : tier === "Freemium"
-            ? "bg-primary/10 text-[color-mix(in_oklab,var(--primary)_85%,var(--foreground))]"
+            ? "bg-primary/10 text-primary-ink"
             : "bg-muted text-muted-foreground",
       )}
     >

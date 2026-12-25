@@ -55,7 +55,7 @@ const CALLOUT = {
   warning: {
     label: "Careful",
     icon: IconAlertTriangle,
-    tone: "border-destructive/30 bg-destructive/5 text-[color-mix(in_oklab,var(--destructive)_85%,var(--foreground))]",
+    tone: "border-destructive/30 bg-destructive/5 text-destructive-ink",
   },
 } as const;
 

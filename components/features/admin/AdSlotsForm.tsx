@@ -6,6 +6,7 @@ import type { SettingsFormState } from "@/app/(site)/admin/settings/actions";
 import { settingsCardClass } from "@/components/features/admin/settings-styles";
 import { Button } from "@/components/ui/button";
 import { AD_SLOTS, parseAdSlots } from "@/lib/ad-slots";
+import { keepTyped } from "@/lib/keep-typed";
 import { cn } from "@/lib/utils";
 
 type Props = {
@@ -22,7 +23,11 @@ export function AdSlotsForm({ adSlots, action }: Props) {
   const stored = parseAdSlots(adSlots);
 
   return (
-    <form action={formAction} className={cn(settingsCardClass, "space-y-4")}>
+    <form
+      action={formAction}
+      onSubmit={keepTyped(formAction)}
+      className={cn(settingsCardClass, "space-y-4")}
+    >
       <div>
         <h2 className="font-heading text-xl font-semibold tracking-tight">Ad slots</h2>
         <p className="text-muted-foreground text-sm">

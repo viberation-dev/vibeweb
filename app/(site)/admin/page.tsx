@@ -99,7 +99,7 @@ export default async function AdminPage() {
                   href="/admin/settings"
                   className={buttonVariants({
                     variant: "outline",
-                    className: "rounded-full px-4",
+                    className: "px-4",
                   })}
                 >
                   <IconPalette aria-hidden />
@@ -108,7 +108,7 @@ export default async function AdminPage() {
               ) : null}
               <Link
                 href="/admin/tools/new"
-                className={buttonVariants({ className: "rounded-full px-4" })}
+                className={buttonVariants({ className: "px-4" })}
               >
                 <IconPlus aria-hidden />
                 Add new tool

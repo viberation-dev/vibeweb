@@ -64,13 +64,13 @@ export function FolderForm({ bookmarkId, folderName, folders }: Props) {
  */
 export function RenameFolderForm({ folder }: { folder: string }) {
   return (
-    <details className="group">
-      <summary className="text-muted-foreground hover:text-foreground focus-visible:outline-ring w-fit cursor-pointer list-none rounded-sm text-sm underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 [&::-webkit-details-marker]:hidden">
+    <details className="group open:flex open:items-center open:gap-2">
+      <summary className="text-muted-foreground hover:text-foreground focus-visible:outline-ring w-fit shrink-0 cursor-pointer list-none group-open:order-last rounded-sm text-sm underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 [&::-webkit-details-marker]:hidden">
         <span className="group-open:hidden">Rename</span>
         <span className="hidden group-open:inline">Cancel</span>
         <span className="sr-only"> folder {folder}</span>
       </summary>
-      <form action={renameBookmarkFolderAction} className="mt-2 flex items-center gap-2">
+      <form action={renameBookmarkFolderAction} className="flex items-center gap-2">
         <input type="hidden" name="from" value={folder} />
         <label className="sr-only" htmlFor={`rename-${folder}`}>
           New name for {folder}

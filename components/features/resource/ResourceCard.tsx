@@ -192,7 +192,7 @@ export function ResourceCard({
             "border-border relative z-10 mt-auto items-center justify-between gap-2 border-t pt-3",
             // Tags alone: hiding them (Design & Style) hides the ruled bar too.
             // A form gets its own full-width row: beside the tags it did not fit.
-            action ? "flex has-[form]:flex-wrap" : "[display:var(--card-tags)]",
+            action ? "flex has-[form]:flex-wrap has-[form]:gap-y-3" : "[display:var(--card-tags)]",
           )}
         >
           {badges?.length ? (

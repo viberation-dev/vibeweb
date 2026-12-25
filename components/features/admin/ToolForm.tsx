@@ -1,10 +1,11 @@
 "use client";
 
+import { IconCheck } from "@tabler/icons-react";
 import Link from "next/link";
 import { useActionState } from "react";
 
 import type { ToolFormState } from "@/app/(site)/admin/tools/actions";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button, ButtonIcon, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { Tag } from "@/lib/queries/tags";
@@ -30,7 +31,7 @@ type Props = {
 
 /** Native selects, same as ProfileForm: keyboard and screen-reader behaviour for free. */
 const selectClass =
-  "border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full rounded-md border px-3 py-1 text-sm outline-none focus-visible:ring-3";
+  "border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full rounded-md border px-3 py-1 text-base md:text-sm outline-none placeholder:text-muted-foreground focus-visible:ring-3";
 
 export function ToolForm({ tool, action, useCases, selectedUseCases }: Props) {
   const [state, formAction, pending] = useActionState(action, {});
@@ -126,7 +127,7 @@ export function ToolForm({ tool, action, useCases, selectedUseCases }: Props) {
                 defaultChecked={
                   tool?.platform?.includes(platform.value) ?? false
                 }
-                className="border-input size-4 rounded border"
+                className="border-input size-4 shrink-0 rounded border"
               />
               {platform.label}
             </label>
@@ -148,7 +149,7 @@ export function ToolForm({ tool, action, useCases, selectedUseCases }: Props) {
                 name="use_case"
                 value={useCase.id}
                 defaultChecked={selectedUseCases.includes(useCase.id)}
-                className="border-input size-4 rounded border"
+                className="border-input size-4 shrink-0 rounded border"
               />
               {useCase.name}
             </label>
@@ -241,7 +242,7 @@ export function ToolForm({ tool, action, useCases, selectedUseCases }: Props) {
           placeholder={
             "anthropic/claude-sonnet-5 = Daily full-stack coding and agent loops"
           }
-          className={`${selectClass} h-auto font-mono text-sm leading-relaxed`}
+          className={`${selectClass} h-auto font-mono leading-relaxed`}
         />
         <p className="text-muted-foreground text-sm">
           Models only. One line per model: its OpenRouter ID, an equals sign,
@@ -317,7 +318,7 @@ export function ToolForm({ tool, action, useCases, selectedUseCases }: Props) {
                 defaultChecked={
                   tool?.skill_agents_excluded?.includes(agent.id) ?? false
                 }
-                className="border-input size-4 rounded border"
+                className="border-input size-4 shrink-0 rounded border"
               />
               {agent.label}
             </label>
@@ -335,7 +336,7 @@ export function ToolForm({ tool, action, useCases, selectedUseCases }: Props) {
           name="is_affiliate"
           type="checkbox"
           defaultChecked={tool?.is_affiliate ?? false}
-          className="border-input mt-0.5 size-4 rounded border"
+          className="border-input mt-0.5 size-4 shrink-0 rounded border"
         />
         <div className="space-y-1">
           <Label htmlFor="is_affiliate">Affiliate link</Label>
@@ -352,7 +353,7 @@ export function ToolForm({ tool, action, useCases, selectedUseCases }: Props) {
           name="editor_pick"
           type="checkbox"
           defaultChecked={tool?.editor_pick ?? false}
-          className="border-input mt-0.5 size-4 rounded border"
+          className="border-input mt-0.5 size-4 shrink-0 rounded border"
         />
         <div className="space-y-1">
           <Label htmlFor="editor_pick">Editor&apos;s pick</Label>
@@ -400,7 +401,7 @@ export function ToolForm({ tool, action, useCases, selectedUseCases }: Props) {
               id="announce_revision"
               name="announce_revision"
               type="checkbox"
-              className="border-input mt-0.5 size-4 rounded border"
+              className="border-input mt-0.5 size-4 shrink-0 rounded border"
             />
             <div className="space-y-1">
               <Label htmlFor="announce_revision">Announce this change</Label>
@@ -436,13 +437,13 @@ export function ToolForm({ tool, action, useCases, selectedUseCases }: Props) {
                 id="clear_announcement"
                 name="clear_announcement"
                 type="checkbox"
-                className="border-input mt-0.5 size-4 rounded border"
+                className="border-input mt-0.5 size-4 shrink-0 rounded border"
               />
-              <div className="space-y-1">
+              <div className="min-w-0 space-y-1">
                 <Label htmlFor="clear_announcement">
                   Clear the announcement
                 </Label>
-                <p className="text-muted-foreground text-sm">
+                <p className="text-muted-foreground text-sm break-words">
                   Takes it out of What&rsquo;s new. Announced{" "}
                   {dateLabel(tool.revised_at)}: &ldquo;{tool.revision_note}
                   &rdquo;.
@@ -459,8 +460,11 @@ export function ToolForm({ tool, action, useCases, selectedUseCases }: Props) {
         </p>
       ) : null}
 
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <Button type="submit" variant="pill" size="pill-sm" disabled={pending}>
+          <ButtonIcon size="sm">
+            <IconCheck />
+          </ButtonIcon>
           {pending ? "Saving…" : tool ? "Save changes" : "Create tool"}
         </Button>
         <Link

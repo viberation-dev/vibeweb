@@ -1,10 +1,11 @@
 "use client";
 
+import { IconCheck } from "@tabler/icons-react";
 import Link from "next/link";
 import { useActionState } from "react";
 
 import type { ComparisonFormState } from "@/app/(site)/admin/comparisons/actions";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button, ButtonIcon, buttonVariants } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import type { Comparison } from "@/lib/queries/comparisons";
 import { TOOL_CATEGORIES } from "@/lib/tool-categories";
@@ -24,7 +25,7 @@ type Props = {
 
 /** Native controls, same as the other staff editors. */
 const fieldClass =
-  "border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 w-full rounded-md border px-3 py-1 text-sm outline-none focus-visible:ring-3";
+  "border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 w-full rounded-md border px-3 py-1 text-base md:text-sm outline-none focus-visible:ring-3";
 
 function ToolSelect({ name, value, tools }: { name: string; value?: string; tools: ToolOption[] }) {
   const byName = [...tools].sort((x, y) => x.name.localeCompare(y.name));
@@ -131,7 +132,7 @@ export function ComparisonForm({ comparison, tools, action }: Props) {
           name="published"
           type="checkbox"
           defaultChecked={comparison?.published ?? false}
-          className="size-4"
+          className="size-4 shrink-0"
         />
         Published: visible at /compare and on both tool pages
       </label>
@@ -142,8 +143,11 @@ export function ComparisonForm({ comparison, tools, action }: Props) {
         </p>
       ) : null}
 
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <Button type="submit" variant="pill" size="pill-sm" disabled={pending}>
+          <ButtonIcon size="sm">
+            <IconCheck />
+          </ButtonIcon>
           {pending ? "Saving…" : comparison ? "Save changes" : "Add comparison"}
         </Button>
         <Link href="/admin/comparisons" className={buttonVariants({ variant: "ghost" })}>

@@ -1,14 +1,8 @@
 "use client";
 
 import {
-  IconAdjustments,
-  IconArrowsLeftRight,
-  IconBook2,
   IconBookmark,
   IconDashboard,
-  IconMessageCircle,
-  IconQuote,
-  IconStack2,
   IconBooks,
   IconBrain,
   IconChevronDown,
@@ -30,8 +24,10 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useRef, useState } from "react";
 
+import { MODULE_ICONS } from "@/components/features/admin/module-icons";
 import { CATEGORY_ICONS } from "@/components/features/tools/CategoryIcon";
 import { Badge } from "@/components/ui/badge";
+import { ADMIN_MODULES } from "@/lib/admin-modules";
 import { learnHref } from "@/lib/learn";
 import {
   isActiveNavItem,
@@ -68,12 +64,9 @@ const ICONS: Record<string, Icon> = {
   "/collections": IconFolders,
   "/skills": IconSparkles,
   "/admin": IconDashboard,
-  "/admin/content": IconBook2,
-  "/admin/tools": IconStack2,
-  "/admin/testimonials": IconQuote,
-  "/admin/comments": IconMessageCircle,
-  "/admin/comparisons": IconArrowsLeftRight,
-  "/admin/settings": IconAdjustments,
+  ...Object.fromEntries(
+    ADMIN_MODULES.flatMap(({ id, href }) => (href ? [[href, MODULE_ICONS[id]]] : [])),
+  ),
 };
 
 const MODE_LABELS: Record<SidebarMode, string> = {

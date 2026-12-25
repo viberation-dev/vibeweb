@@ -1,108 +1,136 @@
-import {
-  IconAdjustments,
-  IconArrowsLeftRight,
-  IconBook2,
-  IconMessageCircle,
-  IconQuote,
-  IconStack2,
-} from "@tabler/icons-react";
+import { IconArrowLeft, IconPalette, IconPlus } from "@tabler/icons-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { IconTile } from "@/components/ui/icon-tile";
-import { Panel } from "@/components/ui/panel";
-import { SectionHead } from "@/components/ui/section-head";
-import { isSuperAdmin } from "@/lib/app-role";
+import { AdminAside } from "@/components/features/admin/AdminAside";
+import { ModuleGrid, type ModuleCard } from "@/components/features/admin/ModuleGrid";
+import { ReviewQueue } from "@/components/features/admin/ReviewQueue";
+import { StatTiles, type StatTile } from "@/components/features/admin/StatTiles";
+import { buttonVariants } from "@/components/ui/button";
+import { adminModulesFor } from "@/lib/admin-modules";
+import { isSuperAdmin, staffLabel } from "@/lib/app-role";
+import { createClient } from "@/lib/integrations/supabase/server";
+import { countLabel } from "@/lib/plural";
+import { getAdminOverview } from "@/lib/queries/admin-overview";
 import { requireStaff } from "@/lib/staff";
 
 export const metadata: Metadata = { title: "Staff" };
 
-const EDITORS = [
-  {
-    href: "/admin/content",
-    icon: IconBook2,
-    title: "Learn content",
-    blurb: "Articles, guides, cheatsheets and the help pages behind /docs.",
-  },
-  {
-    href: "/admin/tools",
-    icon: IconStack2,
-    title: "Tools",
-    blurb: "Every directory entry, its category, links and affiliate flag.",
-  },
-  {
-    href: "/admin/testimonials",
-    icon: IconQuote,
-    title: "Testimonials",
-    blurb: "Real quotes from real people, or the homepage shows none.",
-  },
-  {
-    href: "/admin/comments",
-    icon: IconMessageCircle,
-    title: "Comments",
-    blurb: "What readers are saying, and the one control that hides a comment.",
-  },
-  {
-    href: "/admin/settings",
-    icon: IconAdjustments,
-    title: "Site settings",
-    blurb: "Site colours, card badges and ad slots.",
-  },
-  {
-    href: "/admin/comparisons",
-    icon: IconArrowsLeftRight,
-    title: "Comparisons",
-    blurb: "Curated A vs B pages: the intro and the verdict for each pair.",
-  },
-] as const;
+/** "2 drafts", or nothing when the read failed. */
+const draftsHint = (drafts: number | null) =>
+  drafts === null ? undefined : countLabel(drafts, "draft");
 
 /**
- * The staff area — VIB-53's gate, with VIB-59's two editors behind it,
- * restyled to the design system under VIB-127.
+ * The staff dashboard: numbers, sections, the review list and recent edits.
  *
- * Three editors and nothing else, deliberately: tags, collections,
- * walkthroughs and role changes stay in the Supabase dashboard (or VIB-58's
- * RPC) until one of them becomes a weekly job the way tools and articles
- * are. Testimonials joined them in VIB-102 — they are visitor-facing claims
- * about real people, which is not work to do in a database client.
- * Comparisons joined in VIB-184, for the same reason: the verdicts are
- * published opinion.
+ * The section cards come from lib/admin-modules.ts, which also builds the tab
+ * bar and the sidebar. Widths are container queries, not viewport ones,
+ * because the sidebar takes a varying share of the window.
  */
 export default async function AdminPage() {
   const profile = await requireStaff("/admin");
+  const superAdmin = isSuperAdmin(profile.app_role);
+  const overview = await getAdminOverview(await createClient(), superAdmin);
+
+  const modules: ModuleCard[] = adminModulesFor(superAdmin).map((module) => {
+    const count = overview.counts[module.id];
+    return {
+      ...module,
+      countLabel: module.noun && count != null ? countLabel(count, ...module.noun) : undefined,
+    };
+  });
+
+  const tiles: StatTile[] = [
+    {
+      label: "Tools",
+      value: overview.counts.tools ?? null,
+      hint: overview.toolsThisMonth === null ? undefined : `${overview.toolsThisMonth} in 30 days`,
+      icon: "tools",
+      href: "/admin/tools",
+    },
+    {
+      label: "Learn content",
+      value: overview.counts.content ?? null,
+      hint: draftsHint(overview.contentDrafts),
+      icon: "content",
+      href: "/admin/content",
+    },
+    {
+      label: "Comparisons",
+      value: overview.counts.comparisons ?? null,
+      hint: draftsHint(overview.comparisonDrafts),
+      icon: "comparisons",
+      href: "/admin/comparisons",
+    },
+    {
+      label: "To review",
+      value: overview.review?.open ?? null,
+      icon: "comments",
+      href: "#review",
+    },
+  ];
 
   return (
-    <main className="mx-auto w-full max-w-4xl px-[clamp(1.25rem,4vw,2.5rem)] py-10">
-      <SectionHead
-        level="h1"
-        eyebrow="Staff"
-        title="What needs editing?"
-        lede={`Signed in as ${profile.email} (${profile.app_role}).`}
-        className="mb-8"
-      />
+    <main className="@container w-full">
+      <div className="bg-secondary border-b">
+        <div className="mx-auto flex max-w-7xl flex-col gap-6 px-[clamp(1.25rem,4vw,2.5rem)] py-6">
+          <Link
+            href="/tools"
+            className="text-muted-foreground hover:text-primary inline-flex w-fit items-center gap-1 text-xs font-medium"
+          >
+            <IconArrowLeft aria-hidden className="size-4" />
+            Back to directory
+          </Link>
 
-      <ul className="grid gap-gutter-lg sm:grid-cols-3">
-        {EDITORS.filter(
-          ({ href }) =>
-            href !== "/admin/settings" || isSuperAdmin(profile.app_role),
-        ).map(({ href, icon: Icon, title, blurb }) => (
-          <li key={href}>
-            <Link href={href} className="block h-full">
-              <Panel className="motion-lift hover:bg-primary/10 h-full transition-colors">
-                <IconTile>
-                  <Icon aria-hidden className="size-5" />
-                </IconTile>
-                <h2 className="font-heading mt-5 text-lg font-bold tracking-tight">
-                  {title}
-                </h2>
-                <p className="text-muted-foreground mt-2 text-sm leading-relaxed">
-                  {blurb}
-                </p>
-              </Panel>
-            </Link>
-          </li>
-        ))}
-      </ul>
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <h1 className="font-heading text-3xl font-bold tracking-[-0.04em] @3xl:text-4xl">
+                What needs editing?
+              </h1>
+              <p className="text-muted-foreground mt-1.5 max-w-2xl text-pretty">
+                {superAdmin
+                  ? "Tools, learn content, comparisons, testimonials, comments and site settings, in one place."
+                  : "Tools, learn content, comparisons, testimonials and comments, in one place."}
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {superAdmin ? (
+                <Link
+                  href="/admin/settings"
+                  className={buttonVariants({
+                    variant: "outline",
+                    className: "px-4",
+                  })}
+                >
+                  <IconPalette aria-hidden />
+                  Design &amp; style
+                </Link>
+              ) : null}
+              <Link
+                href="/admin/tools/new"
+                className={buttonVariants({ className: "px-4" })}
+              >
+                <IconPlus aria-hidden />
+                Add new tool
+              </Link>
+            </div>
+          </div>
+
+          <StatTiles tiles={tiles} />
+        </div>
+      </div>
+
+      <div className="mx-auto grid max-w-7xl grid-cols-1 items-start gap-gutter-xl px-[clamp(1.25rem,4vw,2.5rem)] py-6 @5xl:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="@container flex min-w-0 flex-col gap-gutter-xl">
+          <ModuleGrid modules={modules} />
+          <ReviewQueue review={overview.review} />
+        </div>
+        <AdminAside
+          name={profile.email ?? profile.username ?? "Staff"}
+          roleLabel={staffLabel(profile.app_role) ?? ""}
+          activity={overview.activity}
+        />
+      </div>
     </main>
   );
 }

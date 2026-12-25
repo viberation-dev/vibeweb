@@ -3,6 +3,7 @@
  * and node --test resolves ESM by real filename. The same reason
  * lib/role-level.ts and lib/search-query.ts stay alias-free.
  */
+import { ADMIN_MODULES } from "./admin-modules.ts";
 import { CONTENT_PILLARS, learnHref } from "./learn.ts";
 import { CATEGORY_GROUPS, toolCategoryLabel } from "./tool-categories.ts";
 import { toolsHref } from "./tools-url.ts";
@@ -117,16 +118,11 @@ export const SIDEBAR_GROUPS: ReadonlyArray<{ label?: string; items: readonly Nav
 
 /**
  * The staff editors. One list for the admin tab bar and the sidebar's Admin
- * group, so the two never disagree.
+ * group, built from the module registry the dashboard also uses.
  */
 export const ADMIN_NAV: readonly NavItem[] = [
   { href: "/admin", label: "Dashboard" },
-  { href: "/admin/content", label: "Learn content" },
-  { href: "/admin/tools", label: "Tools" },
-  { href: "/admin/testimonials", label: "Testimonials" },
-  { href: "/admin/comments", label: "Comments" },
-  { href: "/admin/comparisons", label: "Comparisons" },
-  { href: "/admin/settings", label: "Site settings" },
+  ...ADMIN_MODULES.flatMap(({ href, title }) => (href ? [{ href, label: title }] : [])),
 ];
 
 /**

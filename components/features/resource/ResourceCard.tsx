@@ -51,6 +51,13 @@ export type ResourceCardProps = {
   subtitle?: ReactNode;
   /** The top-right control: an icon-only bookmark toggle. */
   corner?: ReactNode;
+  /** A full-width row above the title: the Learn card's type and length. */
+  top?: ReactNode;
+  /**
+   * Plain footer text, in place of badges and actions. Nothing in it is
+   * clickable, so it stays under the card's link.
+   */
+  note?: ReactNode;
   /** Controls on the footer's right — Visit, Details, a folder picker. */
   action?: ReactNode;
   /**
@@ -86,6 +93,8 @@ export function ResourceCard({
   meta,
   subtitle,
   corner,
+  top,
+  note,
   action,
   className,
 }: ResourceCardProps) {
@@ -102,6 +111,7 @@ export function ResourceCard({
       )}
     >
       <div className="flex flex-col gap-3">
+        {top}
         {eyebrow && !inlineEyebrow ? (
           <span className="text-muted-foreground text-xs font-bold tracking-widest uppercase">
             {eyebrow}
@@ -125,7 +135,7 @@ export function ResourceCard({
                 */}
                 <Link
                   href={href}
-                  className="hover:text-primary line-clamp-2 outline-none after:absolute after:inset-0"
+                  className="hover:text-primary line-clamp-2 text-balance outline-none after:absolute after:inset-0"
                 >
                   {title}
                 </Link>
@@ -167,7 +177,11 @@ export function ResourceCard({
         ) : null}
       </div>
 
-      {badges?.length || action ? (
+      {note ? (
+        <footer className="border-border mt-auto flex items-center justify-between gap-2 border-t pt-3">
+          {note}
+        </footer>
+      ) : badges?.length || action ? (
         /*
           z-10 lifts the footer above the link's covering ::after — without it
           the card-wide click target would swallow every control in here.

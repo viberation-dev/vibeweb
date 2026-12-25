@@ -16,7 +16,7 @@ import {
   resolveAnnouncement,
 } from "./announce.ts";
 import { safeOutboundUrl } from "../outbound.ts";
-import { SKILLS_SH_SOURCE } from "../skill-facts.ts";
+import { GITHUB_REPO, SKILLS_SH_SOURCE } from "../skill-facts.ts";
 import { SKILL_AGENT_IDS, SKILL_CATEGORY_VALUES } from "../skill-taxonomy.ts";
 import { TOOL_BADGES } from "../tool-badges.ts";
 import { PRICING_TIERS } from "../tool-facts.ts";
@@ -161,6 +161,15 @@ export const toolEditorSchema = z
       .refine((value) => value === "" || SKILLS_SH_SOURCE.test(value), {
         message:
           "skills.sh sources look like owner/repo/skill, e.g. anthropics/skills/frontend-design, or owner/repo for a pack.",
+      })
+      .transform((value) => (value === "" ? null : value)),
+    /** The tool's own repository, for its live star count. Case kept. */
+    github_repo: z
+      .string()
+      .nullish()
+      .transform((value) => (value ?? "").trim())
+      .refine((value) => value === "" || GITHUB_REPO.test(value), {
+        message: "GitHub repositories look like owner/repo, e.g. cline/cline.",
       })
       .transform((value) => (value === "" ? null : value)),
     /** Skill hub category (VIB-132). Empty is unfiled. */

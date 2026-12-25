@@ -9,6 +9,8 @@ import { COMPARE_MAX, compareMatrix, groupRows } from "@/lib/compare";
 import { createClient } from "@/lib/integrations/supabase/server";
 import { outboundRel, safeOutboundUrl } from "@/lib/outbound";
 import { listPublishedComparisons } from "@/lib/queries/comparisons";
+import { getToolStars } from "@/lib/skill-live";
+import { isOpenSource } from "@/lib/tool-facts";
 import {
   getToolTagsByIds,
   getToolsBySlugs,
@@ -73,14 +75,16 @@ export default async function CompareIndexPage({ searchParams }: Props) {
     supabase,
     workbench ? picked.map((t) => t.id) : [],
   );
-  const groups = groupRows(
-    compareMatrix(
-      picked.map((t) => ({
-        ...t,
-        tag_slugs: (tags.get(t.id) ?? []).map((tag) => tag.slug),
-      })),
-    ),
+  const facts = await Promise.all(
+    (workbench ? picked : []).map(async (t) => {
+      const tag_slugs = (tags.get(t.id) ?? []).map((tag) => tag.slug);
+      const stars = isOpenSource(t.pricing_tier, tag_slugs)
+        ? await getToolStars(t)
+        : null;
+      return { ...t, tag_slugs, stars };
+    }),
   );
+  const groups = groupRows(compareMatrix(facts));
 
   return (
     <main className="mx-auto w-full max-w-7xl p-6 md:py-8">

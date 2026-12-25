@@ -269,6 +269,23 @@ export function ToolForm({ tool, action, useCases, selectedUseCases }: Props) {
       </div>
 
       <div className="space-y-2">
+        <Label htmlFor="github_repo">GitHub repository</Label>
+        <Input
+          id="github_repo"
+          name="github_repo"
+          defaultValue={tool?.github_repo ?? ""}
+          placeholder="cline/cline"
+          spellCheck={false}
+          autoCapitalize="none"
+        />
+        <p className="text-muted-foreground text-sm">
+          Open-source tools only, as <code>owner/repo</code>, for the live star
+          count on comparisons. Blank if the outbound link is already the
+          repository.
+        </p>
+      </div>
+
+      <div className="space-y-2">
         <Label htmlFor="skill_category">Skill category</Label>
         <select
           id="skill_category"

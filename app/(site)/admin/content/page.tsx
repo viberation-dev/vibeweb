@@ -1,8 +1,9 @@
+import { IconPlus } from "@tabler/icons-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
 import { Badge } from "@/components/ui/badge";
-import { buttonVariants } from "@/components/ui/button";
+import { ButtonIcon, buttonVariants } from "@/components/ui/button";
 import { createClient } from "@/lib/integrations/supabase/server";
 import { contentHref, contentPillarLabel, contentTypeLabel } from "@/lib/learn";
 import { listAllContent } from "@/lib/queries/content";
@@ -19,7 +20,7 @@ export default async function AdminContentPage() {
 
   return (
     <main className="mx-auto w-full max-w-4xl space-y-6 px-[clamp(1.25rem,4vw,2.5rem)] py-10">
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <h1 className="font-heading text-3xl font-bold tracking-[-0.04em]">
             Learn content
@@ -33,6 +34,9 @@ export default async function AdminContentPage() {
           href="/admin/content/new"
           className={buttonVariants({ variant: "pill", size: "pill-sm" })}
         >
+          <ButtonIcon size="sm">
+            <IconPlus />
+          </ButtonIcon>
           New article
         </Link>
       </div>

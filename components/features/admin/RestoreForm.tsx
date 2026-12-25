@@ -23,7 +23,7 @@ export function RestoreForm({ id, warning, action }: Props) {
         type="submit"
         variant="outline"
         size="xs"
-        className="text-primary rounded-chip px-2.5"
+        className="rounded-chip px-2.5"
       >
         Restore
       </Button>

@@ -3,12 +3,9 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { publicCached } from "@/lib/queries/public-cache";
 
 import {
-  DEFAULT_LEARN_SORT,
   LEARN_TYPE_VALUES,
-  learnSortOrder,
   type ContentPillar,
   type ContentType,
-  type LearnSort,
 } from "@/lib/learn";
 import { roleLevelFilter, type RoleLevel } from "@/lib/role-level";
 import type { Database, Enums, Tables, TablesInsert } from "@/types/supabase";
@@ -32,8 +29,8 @@ export type ContentFilters = {
   pillar?: ContentPillar;
   /** Tag *slug*, not id — it is what appears in the URL. */
   tag?: string;
-  /** Ordering. Omitted means the default, newest first. */
-  sort?: LearnSort;
+  /** Ordering. Omitted means newest first. */
+  sort?: "latest" | "title";
   /** 1-based. Values past the end return an empty page, not an error. */
   page?: number;
   pageSize?: number;
@@ -66,14 +63,14 @@ export async function listContent(
   const page = Math.max(1, filters.page ?? 1);
   const from = (page - 1) * pageSize;
 
-  const order = learnSortOrder(filters.sort ?? DEFAULT_LEARN_SORT);
+  const byTitle = filters.sort === "title";
 
   let query = client
     .from("content")
     // count: "exact" rides along on the same request, so the pager costs no
     // extra round trip.
     .select("*", { count: "exact" })
-    .order(order.column, { ascending: order.ascending })
+    .order(byTitle ? "title" : "created_at", { ascending: byTitle })
     // created_at ties on anything seeded in one statement, and Postgres gives
     // no stable order for ties — rows would repeat or vanish across pages.
     // Breaking the tie on the unique slug pins them.
@@ -410,41 +407,6 @@ export async function updateContent(
 }
 
 /**
- * How many published pieces sit in each pillar (VIB-95).
- *
- * The Learn hub shows all six pillars whether or not they have anything in
- * them — a count of 0 reads as "nothing here yet", where a missing chip reads
- * as a broken taxonomy. That only works if the counts are real.
- *
- * ponytail: counts in JS over one narrow select, because PostgREST has no
- * GROUP BY. Fine at 13 rows and fine at a few hundred; if Learn ever holds
- * thousands, this becomes an RPC doing `group by pillar` in Postgres.
- */
-export async function countContentByPillar(
-  client: Client,
-  types: ContentType[],
-): Promise<Map<ContentPillar, number>> {
-  const { data, error } = await client
-    .from("content")
-    .select("pillar")
-    .eq("status", "published")
-    .in("type", types)
-    .not("pillar", "is", null);
-
-  if (error) {
-    throw new Error(`countContentByPillar: ${error.message}`);
-  }
-
-  const counts = new Map<ContentPillar, number>();
-  for (const row of data) {
-    if (row.pillar) {
-      counts.set(row.pillar, (counts.get(row.pillar) ?? 0) + 1);
-    }
-  }
-  return counts;
-}
-
-/**
  * Published content ordered for the What's new stream (VIB-230).
  *
  * The `status` filter is the actual guard, not a backstop: unpublishing a row
@@ -476,14 +438,3 @@ export async function listContentSurfaced(client: Client, limit: number): Promis
 
 /** listContent for public listings, cached; see publicCached. */
 export const listContentCached = publicCached("listContent", listContent);
-
-const pillarCountEntries = publicCached("contentByPillar", async (client, types: ContentType[]) => [
-  ...(await countContentByPillar(client, types)),
-]);
-
-/** countContentByPillar for public listings, cached; see publicCached. */
-export async function countContentByPillarCached(
-  types: ContentType[],
-): Promise<Map<ContentPillar, number>> {
-  return new Map(await pillarCountEntries(types));
-}

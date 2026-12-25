@@ -131,6 +131,7 @@ export type Database = {
       }
       collections: {
         Row: {
+          category: string | null
           cover_image: string | null
           created_at: string
           description: string | null
@@ -141,6 +142,7 @@ export type Database = {
           title: string
         }
         Insert: {
+          category?: string | null
           cover_image?: string | null
           created_at?: string
           description?: string | null
@@ -151,6 +153,7 @@ export type Database = {
           title: string
         }
         Update: {
+          category?: string | null
           cover_image?: string | null
           created_at?: string
           description?: string | null
@@ -559,6 +562,33 @@ export type Database = {
           },
         ]
       }
+      seo_settings_history: {
+        Row: {
+          actor_name: string
+          created_at: string
+          created_by: string | null
+          id: number
+          seo: Json
+          summary: string
+        }
+        Insert: {
+          actor_name: string
+          created_at?: string
+          created_by?: string | null
+          id?: never
+          seo: Json
+          summary: string
+        }
+        Update: {
+          actor_name?: string
+          created_at?: string
+          created_by?: string | null
+          id?: never
+          seo?: Json
+          summary?: string
+        }
+        Relationships: []
+      }
       site_settings: {
         Row: {
           ad_slots: Json
@@ -567,6 +597,7 @@ export type Database = {
           design_token_defaults: Json
           design_tokens: Json
           id: boolean
+          seo: Json
           tool_badge_mode: string
           updated_at: string
         }
@@ -577,6 +608,7 @@ export type Database = {
           design_token_defaults?: Json
           design_tokens?: Json
           id?: boolean
+          seo?: Json
           tool_badge_mode?: string
           updated_at?: string
         }
@@ -587,6 +619,7 @@ export type Database = {
           design_token_defaults?: Json
           design_tokens?: Json
           id?: boolean
+          seo?: Json
           tool_badge_mode?: string
           updated_at?: string
         }
@@ -823,6 +856,7 @@ export type Database = {
           created_at: string
           description: string | null
           editor_pick: boolean
+          github_repo: string | null
           id: string
           is_affiliate: boolean
           key_facts: Json
@@ -854,6 +888,7 @@ export type Database = {
           created_at?: string
           description?: string | null
           editor_pick?: boolean
+          github_repo?: string | null
           id?: string
           is_affiliate?: boolean
           key_facts?: Json
@@ -885,6 +920,7 @@ export type Database = {
           created_at?: string
           description?: string | null
           editor_pick?: boolean
+          github_repo?: string | null
           id?: string
           is_affiliate?: boolean
           key_facts?: Json

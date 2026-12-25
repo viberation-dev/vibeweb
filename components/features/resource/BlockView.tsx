@@ -28,7 +28,7 @@ const CALLOUTS = {
     label: "Careful",
     icon: IconAlertTriangle,
     box: "border-destructive/30 bg-destructive/5 dark:bg-destructive/10",
-    tone: "text-destructive",
+    tone: "text-destructive-ink",
   },
 } as const;
 
@@ -96,7 +96,7 @@ export function BlockView({
       // The first paragraph is the point; the rest is detail, a step quieter.
       const [point, ...detail] = block.body.split(/\n{2,}/);
       return (
-        <aside className={cn("flex flex-col gap-1 rounded-xl border p-4", box)}>
+        <aside className={cn("flex flex-col gap-1 rounded-xl border p-card-sm", box)}>
           <p className={cn("flex items-center gap-1 text-[11px] leading-4 font-medium tracking-wide uppercase", tone)}>
             <Icon aria-hidden className="size-4" />
             {label}
@@ -131,7 +131,7 @@ export function BlockView({
             <p className="text-muted-foreground min-w-0 font-mono text-[11px] leading-4">
               {block.title ? `${block.language} · ${block.title}` : block.language}
             </p>
-            <CopyButton text={block.code} className="h-6 rounded-full px-3 text-[11px]" />
+            <CopyButton text={block.code} className="h-6 rounded-chip px-3 text-[11px]" />
           </div>
           <pre className="article-code overflow-x-auto p-3">
             <code>{block.code}</code>

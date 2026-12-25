@@ -441,6 +441,7 @@ export type ToolWrite = Pick<
   | "openrouter_id"
   | "model_best_for"
   | "skills_sh_source"
+  | "github_repo"
   | "skill_category"
   | "skill_agents_excluded"
 > &
@@ -506,6 +507,39 @@ export async function listToolsSurfaced(
     throw new Error(`listToolsSurfaced: ${error.message}`, { cause: error });
   return data ?? [];
 }
+
+/**
+ * How many tools sit under each category and use case, for the directory's
+ * filter menu. Whole-directory counts, whatever else is filtered, so one
+ * cached entry serves every page. Keyed by category value and tag slug.
+ */
+export async function countToolsByFilter(client: Client): Promise<{
+  total: number;
+  categories: Record<string, number>;
+  useCases: Record<string, number>;
+}> {
+  const { data, error } = await client
+    .from("tools")
+    .select("category, tool_tags(tags!inner(slug, kind))")
+    .eq("tool_tags.tags.kind", "use_case");
+
+  if (error) throw new Error(`countToolsByFilter: ${error.message}`);
+
+  const categories: Record<string, number> = {};
+  const useCases: Record<string, number> = {};
+  for (const { category, tool_tags } of data) {
+    categories[category] = (categories[category] ?? 0) + 1;
+    for (const { tags } of tool_tags) {
+      useCases[tags.slug] = (useCases[tags.slug] ?? 0) + 1;
+    }
+  }
+  return { total: data.length, categories, useCases };
+}
+
+export const countToolsByFilterCached = publicCached(
+  "countToolsByFilter",
+  countToolsByFilter,
+);
 
 /** listTools for the public directory, cached; see publicCached. */
 export const listToolsCached = publicCached("listTools", listTools);

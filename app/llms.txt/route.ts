@@ -3,7 +3,9 @@ import { unstable_cache } from "next/cache";
 import { createAnonClient } from "@/lib/integrations/supabase/anon";
 import { contentHref, LEARN_TYPE_VALUES } from "@/lib/learn";
 import { listPublishedComparisons } from "@/lib/queries/comparisons";
+import { resolveBrand } from "@/lib/design-tokens";
 import { listAllContent } from "@/lib/queries/content";
+import { getDesignTokens, getSeoSettings } from "@/lib/queries/settings";
 import { listAllTools } from "@/lib/queries/tools";
 import { listWalkthroughs } from "@/lib/queries/walkthroughs";
 import { siteUrl } from "@/lib/site-url";
@@ -20,6 +22,7 @@ const link = (title: string, path: string, note?: string | null) =>
   `- [${title}](${siteUrl}${path})${note ? `: ${note.replace(/\s+/g, " ")}` : ""}`;
 
 export async function GET() {
+  if (!(await getSeoSettings()).llms) return new Response("Not found", { status: 404 });
   return new Response(await cachedText(), {
     headers: { "Content-Type": "text/plain; charset=utf-8" },
   });
@@ -45,7 +48,7 @@ async function buildText(): Promise<string> {
       .map((c) => link(c.title, contentHref(c.type, c.slug)));
 
   return [
-    "# Viberation",
+    `# ${resolveBrand(await getDesignTokens()).name}`,
     "",
     "> A curated AI tool library, role-aware guides, and step-by-step walkthroughs for vibe coders: people building real software with AI tools.",
     "",

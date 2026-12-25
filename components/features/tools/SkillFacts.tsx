@@ -53,8 +53,11 @@ export function SkillFacts({ facts, slug, agentsExcluded }: Props) {
         : null;
 
   return (
-    <section aria-labelledby="skill-facts">
-      <h2 id="skill-facts" className="font-heading mt-8 text-lg font-medium">
+    <section
+      aria-labelledby="skill-facts"
+      className="bg-card border-border min-w-0 rounded-2xl border p-card-sm md:p-card"
+    >
+      <h2 id="skill-facts" className="font-heading text-lg font-semibold">
         {/* No skills.sh source means no command to offer, so no "Install" promise either. */}
         {command ? (isPack ? "Install this skill pack" : "Install this skill") : "At a glance"}
       </h2>

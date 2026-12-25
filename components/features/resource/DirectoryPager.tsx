@@ -6,14 +6,14 @@ type Props = {
   page: number;
   pageCount: number;
   total: number;
-  /** Builds the URL for a page number — `toolsHref`, `learnHref`, etc. */
+  /** Builds the URL for a page number — `toolsHref`, etc. */
   href: (page: number) => string;
   /** Plural noun for the count, e.g. "tools", "articles". */
   itemLabel: string;
 };
 
 const step =
-  "rounded-lg border px-3 py-1.5 text-sm transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
+  "rounded-control border px-3 py-1.5 text-sm transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 
 /**
  * Prev / next pager for any paginated listing.

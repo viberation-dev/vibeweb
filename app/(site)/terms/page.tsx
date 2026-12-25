@@ -59,7 +59,7 @@ export default function TermsPage() {
       {/* Linked directly from the footer and from every affiliate tool page, hence the id. */}
       <section
         id="affiliate-disclosure"
-        className="scroll-mt-6 space-y-3 rounded-lg border p-5"
+        className="scroll-mt-6 space-y-3 rounded-lg border p-card-md"
       >
         <h2 className="text-xl font-semibold">1. Affiliate disclosure</h2>
         <p className="text-muted-foreground">

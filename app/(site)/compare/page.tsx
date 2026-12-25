@@ -9,11 +9,16 @@ import { COMPARE_MAX, compareMatrix, groupRows } from "@/lib/compare";
 import { createClient } from "@/lib/integrations/supabase/server";
 import { outboundRel, safeOutboundUrl } from "@/lib/outbound";
 import { listPublishedComparisons } from "@/lib/queries/comparisons";
+import { getToolStars } from "@/lib/skill-live";
+import { isOpenSource } from "@/lib/tool-facts";
 import {
   getToolTagsByIds,
   getToolsBySlugs,
   listToolOptions,
 } from "@/lib/queries/tools";
+
+/** The published comparison whose tools fill the matrix when none are named. */
+const STARTER = "cursor-vs-devin-desktop";
 
 type Props = { searchParams: Promise<{ tools?: string | string[] }> };
 
@@ -31,9 +36,12 @@ export async function generateMetadata({
 }
 
 /**
- * Every published comparison (VIB-184), and above them the comparison
- * workbench for the tools picked in the directory's compare dock
- * (`?tools=a,b`, up to four).
+ * The comparison workbench, and below it every published comparison (VIB-184).
+ *
+ * The workbench shows the tools picked in the directory's compare dock
+ * (`?tools=a,b`, up to four). Without at least two it opens on a starting
+ * pair, so the directory's Compare matrix button lands in a matrix to swap
+ * and add to rather than a page that sends the reader back to pick cards.
  */
 export default async function CompareIndexPage({ searchParams }: Props) {
   const { tools: raw } = await searchParams;
@@ -50,23 +58,33 @@ export default async function CompareIndexPage({ searchParams }: Props) {
   const [items, found, options] = await Promise.all([
     listPublishedComparisons(supabase),
     getToolsBySlugs(supabase, slugs),
-    slugs.length >= 2 ? listToolOptions(supabase) : [],
+    listToolOptions(supabase),
   ]);
+  const inOrder = (order: string[], tools: typeof found) =>
+    order.flatMap((slug) => tools.filter((t) => t.slug === slug));
+
   // In the order the reader picked them.
-  const picked = slugs.flatMap((slug) => found.filter((t) => t.slug === slug));
+  let picked = inOrder(slugs, found);
+  const starter = items.find((c) => c.slug === STARTER) ?? items[0];
+  if (picked.length < 2 && starter) {
+    const pair = [starter.tool_a.slug, starter.tool_b.slug];
+    picked = inOrder(pair, await getToolsBySlugs(supabase, pair));
+  }
   const workbench = picked.length >= 2;
   const tags = await getToolTagsByIds(
     supabase,
     workbench ? picked.map((t) => t.id) : [],
   );
-  const groups = groupRows(
-    compareMatrix(
-      picked.map((t) => ({
-        ...t,
-        tag_slugs: (tags.get(t.id) ?? []).map((tag) => tag.slug),
-      })),
-    ),
+  const facts = await Promise.all(
+    (workbench ? picked : []).map(async (t) => {
+      const tag_slugs = (tags.get(t.id) ?? []).map((tag) => tag.slug);
+      const stars = isOpenSource(t.pricing_tier, tag_slugs)
+        ? await getToolStars(t)
+        : null;
+      return { ...t, tag_slugs, stars };
+    }),
   );
+  const groups = groupRows(compareMatrix(facts));
 
   return (
     <main className="mx-auto w-full max-w-7xl p-6 md:py-8">
@@ -132,7 +150,7 @@ export default async function CompareIndexPage({ searchParams }: Props) {
         </p>
 
         {items.length ? (
-          <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="mt-8 grid gap-gutter sm:grid-cols-2 lg:grid-cols-3">
             {items.map((item) => (
               <li key={item.id}>
                 <ResourceCard

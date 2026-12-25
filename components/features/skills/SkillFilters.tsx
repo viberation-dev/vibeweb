@@ -38,7 +38,7 @@ export function SkillFilters({ filters, counts, creators, useCases }: Props) {
     <div className="space-y-6">
       {categories.length ? (
         <nav aria-label="Skill categories">
-          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid gap-gutter-sm sm:grid-cols-2 lg:grid-cols-3">
             {categories.map((category) => {
               const selected = filters.category === category.value;
               return (
@@ -80,7 +80,7 @@ export function SkillFilters({ filters, counts, creators, useCases }: Props) {
                     aria-current={selected ? "page" : undefined}
                     scroll={false}
                     className={cn(
-                      "inline-flex rounded-full border px-3 py-1 text-sm transition-colors",
+                      "inline-flex rounded-chip border px-3 py-1 text-sm transition-colors",
                       selected
                         ? "border-primary bg-primary/10 text-foreground font-medium"
                         : "text-muted-foreground hover:bg-muted/40 hover:text-foreground",
@@ -108,7 +108,7 @@ export function SkillFilters({ filters, counts, creators, useCases }: Props) {
                     aria-current={selected ? "page" : undefined}
                     scroll={false}
                     className={cn(
-                      "inline-flex rounded-full border px-3 py-1 text-sm transition-colors",
+                      "inline-flex rounded-chip border px-3 py-1 text-sm transition-colors",
                       selected
                         ? "border-primary bg-primary/10 text-foreground font-medium"
                         : "text-muted-foreground hover:bg-muted/40 hover:text-foreground",

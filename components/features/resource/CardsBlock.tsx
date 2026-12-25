@@ -9,7 +9,7 @@ export function CardsBlock({ cards }: BlockOf<"cards">) {
   return (
     <ul
       className={cn(
-        "grid grid-cols-1 items-stretch gap-3",
+        "grid grid-cols-1 items-stretch gap-gutter-sm",
         cards.length % 3 === 0 ? "md:grid-cols-3" : "md:grid-cols-2",
       )}
     >
@@ -17,7 +17,7 @@ export function CardsBlock({ cards }: BlockOf<"cards">) {
         <li
           key={card.title}
           className={cn(
-            "flex h-full flex-col gap-2 rounded-xl border p-4",
+            "flex h-full flex-col gap-2 rounded-xl border p-card-sm",
             card.highlight ? "border-primary/30 bg-primary/5 dark:bg-primary/10" : "bg-card",
           )}
         >

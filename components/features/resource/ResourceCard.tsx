@@ -51,6 +51,13 @@ export type ResourceCardProps = {
   subtitle?: ReactNode;
   /** The top-right control: an icon-only bookmark toggle. */
   corner?: ReactNode;
+  /** A full-width row above the title: the Learn card's type and length. */
+  top?: ReactNode;
+  /**
+   * Plain footer text, in place of badges and actions. Nothing in it is
+   * clickable, so it stays under the card's link.
+   */
+  note?: ReactNode;
   /** Controls on the footer's right — Visit, Details, a folder picker. */
   action?: ReactNode;
   /**
@@ -86,6 +93,8 @@ export function ResourceCard({
   meta,
   subtitle,
   corner,
+  top,
+  note,
   action,
   className,
 }: ResourceCardProps) {
@@ -97,11 +106,12 @@ export function ResourceCard({
         // The 2026-12 listing redesign: a white card on the paper background,
         // outlined, and the outline darkens on hover rather than the fill
         // changing. The motion utilities still come in through className.
-        "bg-card border-border hover:border-muted-foreground/40 focus-within:ring-ring relative flex h-full flex-col gap-4 rounded-2xl border p-6 transition-colors focus-within:ring-2",
+        "bg-card border-border hover:border-muted-foreground/40 focus-within:ring-ring relative flex h-full flex-col gap-gutter rounded-2xl border p-card transition-colors focus-within:ring-2",
         className,
       )}
     >
       <div className="flex flex-col gap-3">
+        {top}
         {eyebrow && !inlineEyebrow ? (
           <span className="text-muted-foreground text-xs font-bold tracking-widest uppercase">
             {eyebrow}
@@ -125,7 +135,7 @@ export function ResourceCard({
                 */}
                 <Link
                   href={href}
-                  className="hover:text-primary line-clamp-2 outline-none after:absolute after:inset-0"
+                  className="hover:text-primary line-clamp-2 text-balance outline-none after:absolute after:inset-0"
                 >
                   {title}
                 </Link>
@@ -167,25 +177,40 @@ export function ResourceCard({
         ) : null}
       </div>
 
-      {badges?.length || action ? (
+      {note ? (
+        <footer className="border-border mt-auto flex items-center justify-between gap-2 border-t pt-3">
+          {note}
+        </footer>
+      ) : badges?.length || action ? (
         /*
           z-10 lifts the footer above the link's covering ::after — without it
           the card-wide click target would swallow every control in here.
           mt-auto keeps it on the bottom edge however tall the card grows.
         */
-        <footer className="border-border relative z-10 mt-auto flex items-center justify-between gap-2 border-t pt-3">
-          <div className="flex min-w-0 flex-wrap items-center gap-1">
-            {badges?.map((badge) => (
-              <span
-                key={badge}
-                className="bg-secondary text-muted-foreground rounded-md px-2 py-0.5 text-xs font-medium first-letter:uppercase"
-              >
-                {badge}
-              </span>
-            ))}
-          </div>
+        <footer
+          className={cn(
+            "border-border relative z-10 mt-auto items-center justify-between gap-2 border-t pt-3",
+            // Tags alone: hiding them (Design & Style) hides the ruled bar too.
+            // A form gets its own full-width row: beside the tags it did not fit.
+            action ? "flex has-[form]:flex-wrap" : "[display:var(--card-tags)]",
+          )}
+        >
+          {badges?.length ? (
+            <div className="min-w-0 flex-wrap items-center gap-1 [display:var(--card-tags)]">
+              {badges.map((badge) => (
+                <span
+                  key={badge}
+                  className="bg-secondary text-muted-foreground rounded-md px-2 py-0.5 text-xs font-medium first-letter:uppercase"
+                >
+                  {badge}
+                </span>
+              ))}
+            </div>
+          ) : null}
           {action ? (
-            <div className="flex shrink-0 items-center gap-2">{action}</div>
+            <div className="ml-auto flex shrink-0 items-center gap-2 has-[form]:w-full">
+              {action}
+            </div>
           ) : null}
         </footer>
       ) : null}

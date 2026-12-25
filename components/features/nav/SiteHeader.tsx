@@ -11,7 +11,7 @@ import Link from "next/link";
 import { useEffect, useRef } from "react";
 
 import { SignOutButton } from "@/components/features/auth/SignOutButton";
-import { Logo } from "@/components/features/nav/Logo";
+import { BrandLink } from "@/components/features/nav/Logo";
 import { Avatar } from "@/components/features/profile/Avatar";
 import { ThemeToggle } from "@/components/features/nav/ThemeToggle";
 import { Badge } from "@/components/ui/badge";
@@ -62,11 +62,14 @@ export function SiteHeader({
   }, []);
 
   return (
-    /* Sticky at a fixed h-14: the sidebar rail docks under it at top-14 (VIB-174). */
-    <div className="bg-background sticky top-0 z-50 flex h-14 items-center gap-4 border-b px-6">
-      <Link href="/" aria-label="Viberation — home" className="shrink-0">
-        <Logo className="h-5" />
-      </Link>
+    /*
+      Sticky at a fixed h-14: the sidebar rail docks under it at top-14 (VIB-174).
+      Below 640px the full row does not fit, so the logo drops to its mark, the
+      search box to an icon and the role badge to its shield. It has to hold
+      at 320px with the badge showing.
+    */
+    <div className="bg-background sticky top-0 z-50 flex h-14 items-center gap-3 border-b px-4 sm:gap-4 sm:px-6">
+      <BrandLink size={20} markOnPhones />
 
       {/*
         Native <details> rather than a menu library: it opens on click and on
@@ -96,11 +99,20 @@ export function SiteHeader({
         </div>
       </details>
 
+      {/* The search page has its own full-width box, so phones go straight there. */}
+      <Link
+        href="/search"
+        aria-label="Search"
+        className="text-muted-foreground hover:text-foreground -m-2 ml-auto p-2 sm:hidden"
+      >
+        <IconSearch className="size-4" />
+      </Link>
+
       <form
         method="get"
         action="/search"
         role="search"
-        className="flex flex-1 items-center"
+        className="hidden flex-1 items-center sm:flex"
       >
         <label htmlFor="search-header" className="sr-only">
           Search tools and guides
@@ -136,10 +148,11 @@ export function SiteHeader({
         <Badge
           variant="highlight"
           render={<Link href="/admin" title="Staff dashboard" />}
-          className="shrink-0"
+          className="shrink-0 max-md:px-1.5"
         >
           <IconShieldCheck aria-hidden data-icon="inline-start" />
-          {staffLabel}
+          {/* The label returns at 768px: at 640px it squeezes the bell to nothing. */}
+          <span className="max-md:sr-only">{staffLabel}</span>
         </Badge>
       )}
 

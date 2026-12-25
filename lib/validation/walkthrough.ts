@@ -81,11 +81,30 @@ export const walkthroughBlockSchema = z.discriminatedUnion("kind", [
   tabsBlock.extend({ when }),
 ]);
 
+/**
+ * What a step's card can show. Named for the meaning, not the glyph: the
+ * stepper maps each name to its Tabler icon, and the typecheck fails there if
+ * a name is added here without one.
+ */
+export const STEP_ICONS = [
+  "search", "idea", "brief", "sitemap", "document", "palette", "pointer",
+  "form", "settings", "stack", "github", "table", "database", "plug", "code",
+  "review", "globe", "rocket",
+] as const;
+export type StepIcon = (typeof STEP_ICONS)[number];
+
 export const walkthroughStepSchema = z.object({
   /** Stable slug for the step, used in the runner's URL. */
   key: z.string().min(1).regex(/^[a-z0-9-]+$/),
   title: z.string().min(1),
   intro: z.string().optional(),
+  /** The step card's icon. Absent shows a plain grid. */
+  icon: z.enum(STEP_ICONS).optional(),
+  /** The file this step leaves the reader with, shown beside its title. */
+  output: z
+    .string()
+    .regex(/^[\w./-]+$/, "output is one file name or path, without spaces.")
+    .optional(),
   when,
   blocks: z.array(walkthroughBlockSchema).min(1),
 });

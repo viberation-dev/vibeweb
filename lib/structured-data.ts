@@ -61,12 +61,13 @@ export function softwareApplicationLd(tool: Tool) {
   };
 }
 
-export const siteLd = [
+/** The site itself, under the brand name in force (Design & Style). */
+export const siteLd = (name: string) => [
   {
     "@context": "https://schema.org",
     "@type": "Organization",
     "@id": `${siteUrl}/#organization`,
-    name: "Viberation",
+    name,
     url: siteUrl,
     logo: `${siteUrl}/opengraph-image`,
   },
@@ -74,7 +75,7 @@ export const siteLd = [
     "@context": "https://schema.org",
     "@type": "WebSite",
     "@id": `${siteUrl}/#website`,
-    name: "Viberation",
+    name,
     url: siteUrl,
     publisher: { "@id": `${siteUrl}/#organization` },
   },

@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
+    "postinstall": "node scripts/patch-react-hydration.mjs",
     "test": "node --experimental-strip-types --test \"**/*.test.ts\"",
     "dev:login": "node scripts/dev-login-link.mjs"
   },

@@ -76,7 +76,7 @@ export function TabsBlock({ label, detect, tabs }: Props) {
                 if (detect !== "os") saveChoice(label, tab.key);
               }}
               className={cn(
-                "bg-card text-muted-foreground hover:text-foreground cursor-pointer rounded-full border px-3 py-1 text-xs font-medium transition-colors",
+                "bg-card text-muted-foreground hover:text-foreground cursor-pointer rounded-chip border px-3 py-1 text-xs font-medium transition-colors",
                 i === active && "bg-primary text-primary-foreground hover:text-primary-foreground border-transparent",
               )}
             >

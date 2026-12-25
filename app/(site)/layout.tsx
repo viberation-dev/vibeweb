@@ -3,7 +3,8 @@ import Link from "next/link";
 
 import { HamburgerMenu } from "@/components/features/nav/HamburgerMenu";
 import { MenuDismiss } from "@/components/features/nav/MenuDismiss";
-import { Logo } from "@/components/features/nav/Logo";
+import { BrandName, BrandTagline } from "@/components/features/nav/Brand";
+import { BrandLink, Logo } from "@/components/features/nav/Logo";
 import { SiteChrome } from "@/components/features/nav/SiteChrome";
 import { SocialRail } from "@/components/features/nav/SocialRail";
 import { ThemeRail } from "@/components/features/nav/ThemeRail";
@@ -108,9 +109,7 @@ function VisitorHeader() {
         <MenuDismiss />
 
         {/* Wordmark at 26px — 30% up from the shipped 20px (VIB-101). */}
-        <Link href="/" aria-label="Viberation — home" className="shrink-0">
-          <Logo className="h-6.5" />
-        </Link>
+        <BrandLink size={26} />
 
         {/*
           v3 draws chevrons on these, implying dropdowns. There are no
@@ -120,7 +119,7 @@ function VisitorHeader() {
         */}
         <nav
           aria-label="Primary"
-          className="mx-auto hidden items-center gap-7 lg:flex"
+          className="mx-auto hidden items-center gap-5 lg:flex xl:gap-7"
         >
           {TOP_NAV.map((item) => (
             <Link
@@ -139,10 +138,10 @@ function VisitorHeader() {
           {/*
             The reader's text size, beside the search box (VIB-200 item 5) —
             a preference about the reader, not about the article they are on.
-            Hidden on the narrowest widths, where the burger and the CTA have
-            already taken the row.
+            Hidden below xl: with the nav showing, it pushed the CTA past the
+            viewport from 1024px to about 1160px.
           */}
-          <TextSize className="hidden shrink-0 lg:inline-flex [body:has([data-own-text-size])_&]:hidden" />
+          <TextSize className="hidden shrink-0 xl:inline-flex [body:has([data-own-text-size])_&]:hidden" />
           {/*
             No theme switch here. Its three labelled buttons pushed the header
             past the viewport at every width below 1280px. ThemeRail owns it
@@ -217,10 +216,9 @@ function VisitorFooter({ hasAffiliateLinks }: { hasAffiliateLinks: boolean }) {
       <div className="mx-auto max-w-7xl px-6 py-12">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr]">
           <div>
-            <Logo className="h-5" />
+            <Logo size={20} />
             <p className="text-muted-foreground mt-4 max-w-[34ch] text-sm">
-              Tools and learning for the next generation of AI builders.
-              Independent, solo-run, and honest about affiliate links.
+              <BrandTagline /> Independent, solo-run, and honest about affiliate links.
             </p>
           </div>
           {FOOTER_COLUMNS.map((column) => (
@@ -242,7 +240,7 @@ function VisitorFooter({ hasAffiliateLinks }: { hasAffiliateLinks: boolean }) {
         </div>
 
         <div className="text-muted-foreground mt-10 flex flex-wrap items-center gap-x-6 gap-y-2 border-t pt-6 text-sm">
-          <span>&copy; {new Date().getFullYear()} Viberation</span>
+          <span>&copy; {new Date().getFullYear()} <BrandName /></span>
           {/*
             Only claimed when it is true. No tool carries an affiliate link
             today (VIB-100): the programmes require a live site with content
@@ -286,8 +284,8 @@ function AppFooter() {
     <footer className="border-t px-6 py-6">
       <div className="text-muted-foreground flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
         <span className="flex items-center gap-2">
-          <Logo variant="mark" className="h-4" />
-          &copy; {new Date().getFullYear()} Viberation
+          <Logo variant="mark" size={16} />
+          <span>&copy; {new Date().getFullYear()} <BrandName /></span>
         </span>
         <Link href="/privacy" className="hover:text-foreground">
           Privacy

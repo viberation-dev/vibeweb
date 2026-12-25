@@ -1,6 +1,7 @@
 import { AdSlot } from "@/components/features/ads/AdSlot";
 import { Fragment, Suspense } from "react";
 import {
+  IconArrowsLeftRight,
   IconArrowUpRight,
   IconSearch,
   IconSearchOff,
@@ -45,6 +46,7 @@ import { listPublishedTestimonialsCached } from "@/lib/queries/testimonials";
 import { toolBadgeLabel } from "@/lib/tool-badges";
 import { listCategoryTagsCached, listUseCasesCached } from "@/lib/queries/tags";
 import {
+  countToolsByFilterCached,
   getToolTagsByIdsCached,
   listTools,
   listToolsCached,
@@ -159,7 +161,7 @@ export async function ToolsDirectory({ params }: { params: ToolsParams }) {
   const showPicks =
     !!category && !tag && !use && !q && !pricing && !saved && page === 1;
 
-  const [result, tags, useCases, picks, quotes] = await Promise.all([
+  const [result, tags, useCases, counts, picks, quotes] = await Promise.all([
     listing(
       browsing
         ? // ponytail: fetches every tool to fill the rows and count each
@@ -170,6 +172,7 @@ export async function ToolsDirectory({ params }: { params: ToolsParams }) {
     ),
     listCategoryTagsCached(category),
     listUseCasesCached(),
+    countToolsByFilterCached(),
     showPicks
       ? listToolsCached({
           category,
@@ -308,7 +311,7 @@ export async function ToolsDirectory({ params }: { params: ToolsParams }) {
             className={buttonVariants({
               variant: "outbound-soft",
               size: "sm",
-              className: "rounded-full px-3",
+              className: "rounded-chip px-3",
             })}
           >
             Visit
@@ -394,17 +397,25 @@ export async function ToolsDirectory({ params }: { params: ToolsParams }) {
             filters as you type; the GET form is the no-JavaScript fallback,
             and its hidden inputs carry the active filters through.
           */}
-              <div className="flex w-full items-center gap-2 md:w-auto">
+              <div className="flex w-full shrink-0 flex-wrap items-center gap-2 md:w-96 md:justify-end">
+                {/* On a phone Compare sits in the filter bar instead. */}
+                <Link
+                  href="/compare"
+                  className="border-border bg-primary/10 text-primary-ink hover:border-primary inline-flex h-8 items-center gap-1.5 rounded-chip border px-3 text-xs font-medium transition-colors max-md:hidden"
+                >
+                  <IconArrowsLeftRight aria-hidden className="size-3.5" />
+                  Compare matrix
+                </Link>
                 <form
                   method="get"
                   action="/tools"
                   role="search"
-                  className="min-w-0 flex-1 md:w-96 md:flex-none"
+                  className="min-w-0 flex-1 md:order-last md:basis-full"
                 >
                   <label htmlFor="filter-tools" className="sr-only">
                     Search tools
                   </label>
-                  <div className="bg-card border-border focus-within:border-primary focus-within:ring-primary/15 flex items-center gap-2 rounded-full border px-3 py-2 transition-colors focus-within:ring-2">
+                  <div className="bg-card border-border focus-within:border-primary focus-within:ring-primary/15 flex items-center gap-2 rounded-chip border px-3 py-2 transition-colors focus-within:ring-2">
                     <IconSearch
                       aria-hidden
                       className="text-muted-foreground size-4.5 shrink-0"
@@ -474,6 +485,7 @@ export async function ToolsDirectory({ params }: { params: ToolsParams }) {
               tag={tag}
               use={use}
               useCases={useCases}
+              counts={counts}
               sort={sort}
               q={q}
               pricing={pricing}
@@ -503,7 +515,7 @@ export async function ToolsDirectory({ params }: { params: ToolsParams }) {
                 <p className="text-muted-foreground mt-1 text-sm">
                   Where we would start in {toolCategoryLabel(category)}.
                 </p>
-                <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                <ul className="mt-4 grid gap-gutter sm:grid-cols-2 lg:grid-cols-3">
                   {picks.map((tool) => (
                     <li key={tool.id}>{card(tool)}</li>
                   ))}
@@ -553,7 +565,7 @@ export async function ToolsDirectory({ params }: { params: ToolsParams }) {
                                 →
                               </Link>
                             </div>
-                            <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                            <ul className="mt-4 grid gap-gutter sm:grid-cols-2 lg:grid-cols-3">
                               {row.tools.map((tool) => (
                                 <li key={tool.id}>{card(tool)}</li>
                               ))}
@@ -572,7 +584,7 @@ export async function ToolsDirectory({ params }: { params: ToolsParams }) {
               </div>
             ) : tools.length ? (
               <>
-                <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                <ul className="grid gap-gutter-xl sm:grid-cols-2 lg:grid-cols-3">
                   {tools.map((tool) => (
                     <li key={tool.id}>{card(tool)}</li>
                   ))}
@@ -602,7 +614,7 @@ export async function ToolsDirectory({ params }: { params: ToolsParams }) {
                 />
               </>
             ) : (
-              <div className="bg-card border-border flex flex-col items-center gap-3 rounded-2xl border p-8 text-center">
+              <div className="bg-card border-border flex flex-col items-center gap-gutter-sm rounded-2xl border p-card-lg text-center">
                 <span className="bg-secondary text-muted-foreground flex size-12 items-center justify-center rounded-full">
                   <IconSearchOff aria-hidden className="size-6" />
                 </span>
@@ -614,7 +626,7 @@ export async function ToolsDirectory({ params }: { params: ToolsParams }) {
                 </p>
                 <Link
                   href={empty.cta.href}
-                  className={buttonVariants({ className: "rounded-full px-5" })}
+                  className={buttonVariants({ className: "rounded-chip px-5" })}
                 >
                   {empty.cta.label}
                 </Link>

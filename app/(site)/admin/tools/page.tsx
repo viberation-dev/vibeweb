@@ -37,7 +37,7 @@ export default async function AdminToolsPage() {
         </Link>
       </div>
 
-      <ul className="bg-secondary divide-border/60 divide-y overflow-hidden rounded-[1.125rem]">
+      <ul className="bg-secondary divide-border/60 divide-y overflow-hidden rounded-panel">
         {tools.map((tool) => (
           <li
             key={tool.id}

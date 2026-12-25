@@ -487,12 +487,13 @@ join content     k on k.slug = m.content_slug;
 -- ---------------------------------------------------------------------------
 -- Flagship wizard: Ship your first web project (VIB-43)
 --
--- Four steps, Idea to Launch. `steps` is jsonb because migration 04 keeps the
--- lean MVP shape; lib/validation/wizard.ts is what actually enforces it, so
+-- Six steps, Idea to Launch, matching the live site on 2026-12-25. `steps` is
+-- jsonb because migration 04 keeps the lean MVP shape;
+-- lib/validation/wizard.ts is what actually enforces it, so
 -- edits here must keep every task id unique across the whole wizard —
 -- checklist_state is one flat object keyed by those ids.
 
-insert into wizards (title, slug, kind, reusable, role_level, status, steps) values
+insert into wizards (title, slug, kind, reusable, role_level, status, description, steps) values
 (
   'Ship your first web project',
   'ship-your-first-web-project',
@@ -500,11 +501,13 @@ insert into wizards (title, slug, kind, reusable, role_level, status, steps) val
   false,
   'beginner',
   'published',
+  'Go from an empty folder to a live link, with no deployment experience needed.',
   '[
     {
       "key": "idea",
       "title": "Idea",
       "intro": "Your first project should be small enough to finish. Then make it a bit smaller.",
+      "icon": "idea",
       "blocks": [
         {
           "kind": "text",
@@ -527,17 +530,53 @@ insert into wizards (title, slug, kind, reusable, role_level, status, steps) val
           "prompts": [
             {
               "title": "Check my idea",
-              "prompt": "I want to build this as my first web project: [describe it in one sentence].\n\nBefore we write any code, answer three questions:\n1. Is this one screen or several? If several, what is the smallest one-screen version?\n2. Does it need to save any data? If so, what?\n3. What one thing would turn this from an evening job into a week-long job?\n\nBe honest. I would rather cut it down now than give up on Thursday."
+              "prompt": "I want to build this as my first web project: [describe it in one sentence].\n\nBefore we write any code, answer three questions:\n1. Is this one screen or several? If several, what is the smallest one-screen version?\n2. Does it need to save any data? If so, what?\n3. What one thing would turn this from an evening job into a week-long job?\n\nBe honest. I would rather cut it down now than give up on Thursday.",
+              "description": "Use this if you already have an idea. It tells you whether it is small enough for a first project."
             },
             {
               "title": "Shrink my idea",
-              "prompt": "Here is my idea for a first web project: [describe it, as long or messy as you like].\n\nIt is probably too big. Help me shrink it:\n1. Rewrite it as one sentence with no \"and\" in it.\n2. List what I should leave out of the first version.\n3. Describe the finished single screen in plain words.\n\nKeep it simple. I am a beginner and I want to finish something this week."
+              "prompt": "Here is my idea for a first web project: [describe it, as long or messy as you like].\n\nIt is probably too big. Help me shrink it:\n1. Rewrite it as one sentence with no \"and\" in it.\n2. List what I should leave out of the first version.\n3. Describe the finished single screen in plain words.\n\nKeep it simple. I am a beginner and I want to finish something this week.",
+              "description": "Use this if your idea feels big, or you cannot say it in one sentence. It returns a smaller version."
             },
             {
               "title": "I have no idea yet",
-              "prompt": "I want to build my first web project, but I do not have an idea yet.\n\nThings I care about: [a hobby, your job, something that annoys you].\n\nSuggest five tiny project ideas based on those. Each one must:\n- fit on one screen\n- be describable in one sentence without the word \"and\"\n- be buildable by a beginner with AI in one evening\n\nThen tell me which one you would pick, and why."
+              "prompt": "I want to build my first web project, but I do not have an idea yet.\n\nThings I care about: [a hobby, your job, something that annoys you].\n\nSuggest five tiny project ideas based on those. Each one must:\n- fit on one screen\n- be describable in one sentence without the word \"and\"\n- be buildable by a beginner with AI in one evening\n\nThen tell me which one you would pick, and why.",
+              "description": "Use this if you have nothing in mind. It suggests ideas from the things you care about."
+            }
+          ],
+          "placeholders": [
+            {
+              "label": "Things I care about",
+              "tip": "Two or three things from your own life. Ordinary is good: the best first projects fix a small problem you actually have.",
+              "token": "[a hobby, your job, something that annoys you]",
+              "options": [
+                "Running with my local club, and how long it takes us to agree on a route.",
+                "I work in a cafe and we still write the rota on paper.",
+                "Houseplants. I never remember which ones I have watered."
+              ]
+            },
+            {
+              "tip": "One sentence: who it is for and the one thing it does.",
+              "token": "[describe it in one sentence]",
+              "options": [
+                "A page where my running club votes on next Sunday''s route.",
+                "A calculator that splits a restaurant bill between friends.",
+                "A one-page site for my sister''s cake business."
+              ]
+            },
+            {
+              "tip": "Write it the way you would say it to a friend. Do not tidy it up; shrinking it is the prompt''s job.",
+              "token": "[describe it, as long or messy as you like]",
+              "options": [
+                "My running club argues every week about where to run. I want something where I put in three routes, people tap the one they want, and it shows the winner. Maybe a map later, maybe sign-ups, maybe the weather too."
+              ]
             }
           ]
+        },
+        {
+          "kind": "callout",
+          "tone": "tip",
+          "body": "After the AI answers\n\nYou need one thing from this step: your idea as a single sentence. Write it down and go to the next step. If your AI tool offers extra features, a roadmap or a list of technologies, you can leave all of it. The next steps make those choices for you."
         },
         {
           "kind": "callout",
@@ -562,11 +601,13 @@ insert into wizards (title, slug, kind, reusable, role_level, status, steps) val
             },
             {
               "id": "idea-scope",
-              "label": "Cut it down to one screen"
+              "label": "Cut it down to one screen",
+              "help": "Everything your idea does happens on a single page, with no menu and no second page to click through to."
             },
             {
               "id": "idea-done",
-              "label": "Decided what done looks like, so I know when to stop"
+              "label": "Decided what done looks like, so I know when to stop",
+              "help": "One sentence you can check, such as: three routes show, I can tap one, and the count goes up. When that is true, you are finished."
             }
           ]
         }
@@ -576,6 +617,7 @@ insert into wizards (title, slug, kind, reusable, role_level, status, steps) val
       "key": "setup",
       "title": "Setup",
       "intro": "Three free installs and one folder. Do this once, and every project after this starts in minutes.",
+      "icon": "settings",
       "blocks": [
         {
           "kind": "text",
@@ -620,9 +662,9 @@ insert into wizards (title, slug, kind, reusable, role_level, status, steps) val
                 },
                 {
                   "kind": "code",
-                  "language": "bash",
                   "code": "node -v\nnpm -v\ngit --version",
-                  "expected": "Three lines, each with a version number. Any numbers are fine. An error such as not recognized or command not found means that install did not finish, or the terminal was already open before you installed it. Close it, open a new one and try again."
+                  "expected": "Three lines, each with a version number. Any numbers are fine. An error such as not recognized or command not found means that install did not finish, or the terminal was already open before you installed it. Close it, open a new one and try again.",
+                  "language": "bash"
                 },
                 {
                   "kind": "callout",
@@ -662,9 +704,9 @@ insert into wizards (title, slug, kind, reusable, role_level, status, steps) val
                 },
                 {
                   "kind": "code",
-                  "language": "bash",
                   "code": "node -v\nnpm -v\ngit --version",
-                  "expected": "Three lines, each with a version number. Any numbers are fine. An error such as not recognized or command not found means that install did not finish, or the terminal was already open before you installed it. Close it, open a new one and try again."
+                  "expected": "Three lines, each with a version number. Any numbers are fine. An error such as not recognized or command not found means that install did not finish, or the terminal was already open before you installed it. Close it, open a new one and try again.",
+                  "language": "bash"
                 }
               ]
             },
@@ -699,9 +741,9 @@ insert into wizards (title, slug, kind, reusable, role_level, status, steps) val
                 },
                 {
                   "kind": "code",
-                  "language": "bash",
                   "code": "node -v\nnpm -v\ngit --version",
-                  "expected": "Three lines, each with a version number. Any numbers are fine. An error such as not recognized or command not found means that install did not finish, or the terminal was already open before you installed it. Close it, open a new one and try again."
+                  "expected": "Three lines, each with a version number. Any numbers are fine. An error such as not recognized or command not found means that install did not finish, or the terminal was already open before you installed it. Close it, open a new one and try again.",
+                  "language": "bash"
                 }
               ]
             }
@@ -714,9 +756,9 @@ insert into wizards (title, slug, kind, reusable, role_level, status, steps) val
         },
         {
           "kind": "code",
-          "language": "bash",
           "code": "git config --global user.name \"Your Name\"\ngit config --global user.email \"you@example.com\"",
-          "expected": "Nothing at all. No message means it worked."
+          "expected": "Nothing at all. No message means it worked.",
+          "language": "bash"
         },
         {
           "kind": "text",
@@ -724,9 +766,9 @@ insert into wizards (title, slug, kind, reusable, role_level, status, steps) val
         },
         {
           "kind": "code",
-          "language": "bash",
           "code": "cd ~\nmkdir projects\ncd projects",
-          "expected": "On Windows, a short table naming the new folder. On Mac and Linux, nothing. Either way, the line before your cursor now ends in projects. Next time, open a terminal and run cd ~/projects to get back here."
+          "expected": "On Windows, a short table naming the new folder. On Mac and Linux, nothing. Either way, the line before your cursor now ends in projects. Next time, open a terminal and run cd ~/projects to get back here.",
+          "language": "bash"
         },
         {
           "kind": "callout",
@@ -740,15 +782,81 @@ insert into wizards (title, slug, kind, reusable, role_level, status, steps) val
           "prompts": [
             {
               "title": "Fix an install",
-              "prompt": "I am setting up my computer for web development for the first time.\n\nMy computer: [Windows, Mac or Linux]\nWhat I was installing: [Node.js or Git]\nThe command I ran: [paste it]\nWhat I saw: [paste the full message]\n\nExplain what went wrong in plain words, then give me the exact steps to fix it, one at a time."
+              "prompt": "I am setting up my computer for web development for the first time.\n\nMy computer: [Windows, Mac or Linux]\nWhat I was installing: [Node.js or Git]\nThe command I ran: [paste it]\nWhat I saw: [paste the full message]\n\nExplain what went wrong in plain words, then give me the exact steps to fix it, one at a time.",
+              "description": "Use this when Node.js or Git will not install, or will not run afterwards."
             },
             {
               "title": "Explain the terminal",
-              "prompt": "I am a complete beginner and I just opened a terminal for the first time. My computer: [Windows, Mac or Linux].\n\nExplain, in plain words:\n1. What the text before my cursor means\n2. How to see which folder I am in, move into a folder, and go back up one\n3. How to stop a command that keeps running\n\nGive me the exact command for my system each time, and keep it short."
+              "prompt": "I am a complete beginner and I just opened a terminal for the first time. My computer: [Windows, Mac or Linux].\n\nExplain, in plain words:\n1. What the text before my cursor means\n2. How to see which folder I am in, move into a folder, and go back up one\n3. How to stop a command that keeps running\n\nGive me the exact command for my system each time, and keep it short.",
+              "description": "Optional. Use this if the terminal is new to you and you want to know what you are looking at."
             },
             {
               "title": "Check my setup",
-              "prompt": "I want to check my computer is ready to build a Next.js project. My computer: [Windows, Mac or Linux].\n\nHere is what these commands printed:\nnode -v: [paste]\nnpm -v: [paste]\ngit --version: [paste]\n\nTell me whether these versions are recent enough for the latest Next.js, and exactly what to update if not."
+              "prompt": "I want to check my computer is ready to build a Next.js project. My computer: [Windows, Mac or Linux].\n\nHere is what these commands printed:\nnode -v: [paste]\nnpm -v: [paste]\ngit --version: [paste]\n\nTell me whether these versions are recent enough for the latest Next.js, and exactly what to update if not.",
+              "description": "Use this at the end of the step, to confirm everything is installed before you go on."
+            }
+          ],
+          "placeholders": [
+            {
+              "tip": "The system your computer runs. A PC is usually Windows; an Apple computer is a Mac.",
+              "token": "[Windows, Mac or Linux]",
+              "options": [
+                "Windows",
+                "Mac",
+                "Linux"
+              ]
+            },
+            {
+              "label": "What I was installing",
+              "tip": "Whichever of the two you were installing when it went wrong.",
+              "token": "[Node.js or Git]",
+              "options": [
+                "Node.js",
+                "Git"
+              ]
+            },
+            {
+              "label": "The command I ran",
+              "tip": "The exact line you typed into the terminal, copied rather than retyped.",
+              "token": "[paste it]",
+              "options": [
+                "node -v",
+                "winget install OpenJS.NodeJS.LTS"
+              ]
+            },
+            {
+              "label": "What I saw",
+              "tip": "Everything the terminal printed after your command, first line to last. Do not trim it; the useful part is often in the middle.",
+              "token": "[paste the full message]",
+              "options": [
+                "''node'' is not recognized as an internal or external command,\noperable program or batch file.",
+                "zsh: command not found: node"
+              ]
+            },
+            {
+              "label": "node -v",
+              "tip": "Type node -v, press Enter, and paste the line it prints.",
+              "token": "[paste]",
+              "options": [
+                "v22.11.0",
+                "command not found: node"
+              ]
+            },
+            {
+              "label": "npm -v",
+              "tip": "Type npm -v, press Enter, and paste the line it prints.",
+              "token": "[paste]",
+              "options": [
+                "10.9.0"
+              ]
+            },
+            {
+              "label": "git --version",
+              "tip": "Type git --version, press Enter, and paste the line it prints.",
+              "token": "[paste]",
+              "options": [
+                "git version 2.47.0"
+              ]
             }
           ]
         },
@@ -779,6 +887,7 @@ insert into wizards (title, slug, kind, reusable, role_level, status, steps) val
       "key": "stack",
       "title": "Stack",
       "intro": "Choose tools that stay out of your way. Nothing here is forever.",
+      "icon": "stack",
       "blocks": [
         {
           "kind": "text",
@@ -786,15 +895,15 @@ insert into wizards (title, slug, kind, reusable, role_level, status, steps) val
         },
         {
           "kind": "code",
-          "language": "bash",
           "code": "npx create-next-app@latest my-project",
-          "expected": "npm asks Ok to proceed? Press y. Then one question: Would you like to use the recommended Next.js defaults? Pick Yes, use recommended defaults. That gives you TypeScript, Tailwind and the App Router in one go. Installing takes a minute or two and ends with Success! Created my-project."
+          "expected": "npm asks Ok to proceed? Press y. Then one question: Would you like to use the recommended Next.js defaults? Pick Yes, use recommended defaults. That gives you TypeScript, Tailwind and the App Router in one go. Installing takes a minute or two and ends with Success! Created my-project.",
+          "language": "bash"
         },
         {
           "kind": "code",
-          "language": "bash",
           "code": "cd my-project\nnpm run dev",
-          "expected": "A few lines, including Local: http://localhost:3000. Open that address in your browser. The first load takes a few seconds while it builds, then you see the Next.js starter page. To stop the server later, press Ctrl+C."
+          "expected": "A few lines, including Local: http://localhost:3000. Open that address in your browser. The first load takes a few seconds while it builds, then you see the Next.js starter page. To stop the server later, press Ctrl+C.",
+          "language": "bash"
         },
         {
           "kind": "callout",
@@ -808,15 +917,54 @@ insert into wizards (title, slug, kind, reusable, role_level, status, steps) val
           "prompts": [
             {
               "title": "Fix an error",
-              "prompt": "I am setting up my first Next.js project and something went wrong.\n\nThe command I ran: [paste the command]\nWhat I saw: [paste the full error message]\nMy computer: [Windows, Mac or Linux]\n\nExplain in plain words what the error means, then give me the exact steps to fix it, one at a time. Assume I am a beginner."
+              "prompt": "I am setting up my first Next.js project and something went wrong.\n\nThe command I ran: [paste the command]\nWhat I saw: [paste the full error message]\nMy computer: [Windows, Mac or Linux]\n\nExplain in plain words what the error means, then give me the exact steps to fix it, one at a time. Assume I am a beginner.",
+              "description": "Use this when a command or a page shows an error. Paste the message exactly: the AI needs it word for word."
             },
             {
               "title": "Explain the files",
-              "prompt": "I just created a Next.js project with create-next-app. I am a beginner.\n\nExplain, in plain words:\n1. Which files and folders I actually need to care about right now\n2. Which ones I can safely ignore for my first project\n3. Which file to edit to change the text on the home page\n\nKeep it short. I do not need the history of JavaScript."
+              "prompt": "I just created a Next.js project with create-next-app. I am a beginner.\n\nExplain, in plain words:\n1. Which files and folders I actually need to care about right now\n2. Which ones I can safely ignore for my first project\n3. Which file to edit to change the text on the home page\n\nKeep it short. I do not need the history of JavaScript.",
+              "description": "Optional. Use this if you want to know what the files in your new project are for."
             },
             {
               "title": "Build my first screen",
-              "prompt": "I have a fresh Next.js project with Tailwind. My project idea is: [your one-sentence idea].\n\nWrite the code for app/page.tsx so it shows a simple first version of that one screen.\n- Use made-up example data, no database\n- Keep it all in one file\n- Add short comments so I can follow what each part does\n\nThen tell me how to check it works at localhost:3000."
+              "prompt": "I have a fresh Next.js project with Tailwind. My project idea is: [your one-sentence idea].\n\nWrite the code for app/page.tsx so it shows a simple first version of that one screen.\n- Use made-up example data, no database\n- Keep it all in one file\n- Add short comments so I can follow what each part does\n\nThen tell me how to check it works at localhost:3000.",
+              "description": "Use this once the starter page is running, to replace it with the first version of your own idea."
+            }
+          ],
+          "placeholders": [
+            {
+              "tip": "The system your computer runs. A PC is usually Windows; an Apple computer is a Mac.",
+              "token": "[Windows, Mac or Linux]",
+              "options": [
+                "Windows",
+                "Mac",
+                "Linux"
+              ]
+            },
+            {
+              "tip": "What you decided to build in step 1, in one plain sentence: who it is for and the one thing it does.",
+              "token": "[your one-sentence idea]",
+              "options": [
+                "A page where my running club votes on next Sunday''s route.",
+                "A calculator that splits a restaurant bill between friends.",
+                "A one-page site for my sister''s cake business."
+              ]
+            },
+            {
+              "label": "The command I ran",
+              "tip": "The exact line you typed, copied from the terminal.",
+              "token": "[paste the command]",
+              "options": [
+                "npx create-next-app@latest route-picker"
+              ]
+            },
+            {
+              "label": "What I saw",
+              "tip": "Everything it printed, top to bottom. Error text looks like noise, but it is what the AI needs most.",
+              "token": "[paste the full error message]",
+              "options": [
+                "npm error code EACCES\nnpm error syscall mkdir\nnpm error path /usr/local/lib/node_modules\nnpm error errno -13"
+              ]
             }
           ]
         },
@@ -843,6 +991,7 @@ insert into wizards (title, slug, kind, reusable, role_level, status, steps) val
       "key": "github",
       "title": "GitHub",
       "intro": "Put your code online, so it is backed up and ready to deploy.",
+      "icon": "github",
       "blocks": [
         {
           "kind": "text",
@@ -854,9 +1003,9 @@ insert into wizards (title, slug, kind, reusable, role_level, status, steps) val
         },
         {
           "kind": "code",
-          "language": "bash",
           "code": "git add -A\ngit commit -m \"my first changes\"",
-          "expected": "A short summary of the files you changed, and a commit ID. If git says nothing to commit, you have not changed anything yet, which is fine. If git asks who you are, set your name and email with git config, then run the commit again."
+          "expected": "A short summary of the files you changed, and a commit ID. If git says nothing to commit, you have not changed anything yet, which is fine. If git asks who you are, set your name and email with git config, then run the commit again.",
+          "language": "bash"
         },
         {
           "kind": "text",
@@ -885,9 +1034,9 @@ insert into wizards (title, slug, kind, reusable, role_level, status, steps) val
         },
         {
           "kind": "code",
-          "language": "bash",
           "code": "git remote add origin https://github.com/YOUR-USERNAME/my-project.git\ngit branch -M main\ngit push -u origin main",
-          "expected": "The first time, you are asked to sign in (see below). Then a few lines counting and writing objects, ending with branch main set up to track origin/main. Refresh your repository page on GitHub and your files are there."
+          "expected": "The first time, you are asked to sign in (see below). Then a few lines counting and writing objects, ending with branch main set up to track origin/main. Refresh your repository page on GitHub and your files are there.",
+          "language": "bash"
         },
         {
           "kind": "tabs",
@@ -922,9 +1071,9 @@ insert into wizards (title, slug, kind, reusable, role_level, status, steps) val
                 },
                 {
                   "kind": "code",
-                  "language": "bash",
                   "code": "gh auth login",
-                  "expected": "A few questions. Choose GitHub.com, then HTTPS, then Yes to authenticate Git, then Login with a web browser. It shows a one-time code: copy it, press Enter, paste it into the page that opens and approve. The terminal ends with Logged in as your username."
+                  "expected": "A few questions. Choose GitHub.com, then HTTPS, then Yes to authenticate Git, then Login with a web browser. It shows a one-time code: copy it, press Enter, paste it into the page that opens and approve. The terminal ends with Logged in as your username.",
+                  "language": "bash"
                 },
                 {
                   "kind": "text",
@@ -951,9 +1100,9 @@ insert into wizards (title, slug, kind, reusable, role_level, status, steps) val
                 },
                 {
                   "kind": "code",
-                  "language": "bash",
                   "code": "gh auth login",
-                  "expected": "A few questions. Choose GitHub.com, then HTTPS, then Yes to authenticate Git, then Login with a web browser. It shows a one-time code: copy it, press Enter, paste it into the page that opens and approve. The terminal ends with Logged in as your username."
+                  "expected": "A few questions. Choose GitHub.com, then HTTPS, then Yes to authenticate Git, then Login with a web browser. It shows a one-time code: copy it, press Enter, paste it into the page that opens and approve. The terminal ends with Logged in as your username.",
+                  "language": "bash"
                 },
                 {
                   "kind": "text",
@@ -976,15 +1125,62 @@ insert into wizards (title, slug, kind, reusable, role_level, status, steps) val
           "prompts": [
             {
               "title": "Fix a GitHub error",
-              "prompt": "I am trying to put my first project on GitHub and got stuck.\n\nWhat I ran: [paste the commands]\nWhat I saw: [paste the full message]\n\nExplain what went wrong in plain words and give me the exact commands to fix it, one step at a time. I am a beginner, so do not skip steps."
+              "prompt": "I am trying to put my first project on GitHub and got stuck.\n\nWhat I ran: [paste the commands]\nWhat I saw: [paste the full message]\n\nExplain what went wrong in plain words and give me the exact commands to fix it, one step at a time. I am a beginner, so do not skip steps.",
+              "description": "Use this when a git command fails or GitHub refuses your push."
             },
             {
               "title": "Undo a mistake",
-              "prompt": "I made a mistake with git and I am worried about losing work. I am a beginner.\n\nMy computer: [Windows, Mac or Linux]\nWhat I did: [describe it]\nWhat git status shows: [paste the output of git status]\n\nTell me, one step at a time, how to get back to a safe state without deleting anything. Explain what each command does before I run it."
+              "prompt": "I made a mistake with git and I am worried about losing work. I am a beginner.\n\nMy computer: [Windows, Mac or Linux]\nWhat I did: [describe it]\nWhat git status shows: [paste the output of git status]\n\nTell me, one step at a time, how to get back to a safe state without deleting anything. Explain what each command does before I run it.",
+              "description": "Use this when you think you have lost or broken something with git. Run it before you try anything else."
             },
             {
               "title": "Explain git",
-              "prompt": "I just pushed my first project to GitHub, but I do not really understand git yet.\n\nExplain in plain words, as if to a friend:\n1. What a commit, a branch and a push are\n2. The three commands I will use every day, and when to use each\n3. What to do before I try something risky, so I can undo it"
+              "prompt": "I just pushed my first project to GitHub, but I do not really understand git yet.\n\nExplain in plain words, as if to a friend:\n1. What a commit, a branch and a push are\n2. The three commands I will use every day, and when to use each\n3. What to do before I try something risky, so I can undo it",
+              "description": "Optional. Use this once your code is on GitHub, if you want to understand what the commands did."
+            }
+          ],
+          "placeholders": [
+            {
+              "tip": "The system your computer runs. A PC is usually Windows; an Apple computer is a Mac.",
+              "token": "[Windows, Mac or Linux]",
+              "options": [
+                "Windows",
+                "Mac",
+                "Linux"
+              ]
+            },
+            {
+              "label": "What I did",
+              "tip": "The steps you took, in order, in your own words.",
+              "token": "[describe it]",
+              "options": [
+                "I made a new repository on GitHub called route-picker, then ran the commands GitHub showed me.",
+                "I pressed Publish in GitHub Desktop and picked my account."
+              ]
+            },
+            {
+              "label": "What I ran",
+              "tip": "The commands you typed, in the order you ran them.",
+              "token": "[paste the commands]",
+              "options": [
+                "git remote add origin https://github.com/sam-okafor/route-picker.git\ngit push -u origin main"
+              ]
+            },
+            {
+              "label": "What I saw",
+              "tip": "Everything the terminal printed back, first line to last.",
+              "token": "[paste the full message]",
+              "options": [
+                "remote: Permission to sam-okafor/route-picker.git denied.\nfatal: unable to access ''https://github.com/sam-okafor/route-picker.git/'': The requested URL returned error: 403"
+              ]
+            },
+            {
+              "label": "What git status shows",
+              "tip": "Type git status, press Enter, and paste everything it prints.",
+              "token": "[paste the output of git status]",
+              "options": [
+                "On branch main\nYour branch is up to date with ''origin/main''.\n\nnothing to commit, working tree clean"
+              ]
             }
           ]
         },
@@ -1011,6 +1207,7 @@ insert into wizards (title, slug, kind, reusable, role_level, status, steps) val
       "key": "deploy",
       "title": "Deploy",
       "intro": "Put it online today, while there is nothing to break. Pick one host and follow its steps.",
+      "icon": "globe",
       "blocks": [
         {
           "kind": "text",
@@ -1105,15 +1302,55 @@ insert into wizards (title, slug, kind, reusable, role_level, status, steps) val
           "prompts": [
             {
               "title": "Fix a failed deploy",
-              "prompt": "My deploy failed. This is my first time deploying anything.\n\nMy host: [Vercel, Netlify or Cloudflare]\nHere is the build log: [paste the red part of the log]\n\nTell me:\n1. What actually broke, in one or two plain sentences\n2. Which file to change, and what to change it to\n3. How to check the fix works on my computer before I push again"
+              "prompt": "My deploy failed. This is my first time deploying anything.\n\nMy host: [Vercel, Netlify or Cloudflare]\nHere is the build log: [paste the red part of the log]\n\nTell me:\n1. What actually broke, in one or two plain sentences\n2. Which file to change, and what to change it to\n3. How to check the fix works on my computer before I push again",
+              "description": "Use this when your host says the build failed."
             },
             {
               "title": "Help me choose a host",
-              "prompt": "I am deploying my first Next.js project and cannot decide between Vercel, Netlify and Cloudflare.\n\nWhat I am building: [your one-sentence idea]\nCould it ever make money: [yes or no]\n\nCompare them in a short table: what the free plan covers, how easy Next.js setup is, and anything that might surprise a beginner later. Then recommend one and say why."
+              "prompt": "I am deploying my first Next.js project and cannot decide between Vercel, Netlify and Cloudflare.\n\nWhat I am building: [your one-sentence idea]\nCould it ever make money: [yes or no]\n\nCompare them in a short table: what the free plan covers, how easy Next.js setup is, and anything that might surprise a beginner later. Then recommend one and say why.",
+              "description": "Use this before you deploy, if you cannot choose between the three hosts."
             },
             {
               "title": "Explain what just happened",
-              "prompt": "I pushed my project to GitHub and [Vercel, Netlify or Cloudflare] put it online. It works, but I am not sure how.\n\nExplain in plain words, as if to a friend:\n1. What GitHub and my host each did\n2. What happens now when I change a file and push again\n3. One mistake beginners often make with this setup, and how to avoid it"
+              "prompt": "I pushed my project to GitHub and [Vercel, Netlify or Cloudflare] put it online. It works, but I am not sure how.\n\nExplain in plain words, as if to a friend:\n1. What GitHub and my host each did\n2. What happens now when I change a file and push again\n3. One mistake beginners often make with this setup, and how to avoid it",
+              "description": "Optional. Use this once your site is live, if you want to understand how it got there."
+            }
+          ],
+          "placeholders": [
+            {
+              "tip": "What you decided to build in step 1, in one plain sentence: who it is for and the one thing it does.",
+              "token": "[your one-sentence idea]",
+              "options": [
+                "A page where my running club votes on next Sunday''s route.",
+                "A calculator that splits a restaurant bill between friends.",
+                "A one-page site for my sister''s cake business."
+              ]
+            },
+            {
+              "tip": "The host you chose. Name whichever one you signed up to.",
+              "token": "[Vercel, Netlify or Cloudflare]",
+              "options": [
+                "Vercel",
+                "Netlify",
+                "Cloudflare"
+              ]
+            },
+            {
+              "label": "Here is the build log",
+              "tip": "On your host''s failed build page, copy the lines in red plus a few lines above them.",
+              "token": "[paste the red part of the log]",
+              "options": [
+                "./app/page.tsx:12:7\nType error: Property ''routes'' does not exist on type ''{}''.\n\nError: Command \"npm run build\" exited with 1"
+              ]
+            },
+            {
+              "label": "Could it ever make money",
+              "tip": "Answer honestly. Some hosts do not allow commercial projects on their free plan, so it changes the advice.",
+              "token": "[yes or no]",
+              "options": [
+                "no",
+                "yes"
+              ]
             }
           ]
         },
@@ -1136,6 +1373,7 @@ insert into wizards (title, slug, kind, reusable, role_level, status, steps) val
       "key": "launch",
       "title": "Launch",
       "intro": "The last mile: make it yours, then show one person.",
+      "icon": "rocket",
       "blocks": [
         {
           "kind": "text",
@@ -1148,15 +1386,45 @@ insert into wizards (title, slug, kind, reusable, role_level, status, steps) val
           "prompts": [
             {
               "title": "Review it like a stranger",
-              "prompt": "Here is my first web project: [paste your link].\n\nLook at it the way a stranger would and tell me:\n1. Within five seconds, is it obvious what this does?\n2. Is anything visibly broken or half-finished?\n3. What is the one fix worth doing in under thirty minutes?\n\nDo not suggest new features. I am trying to finish, not start again."
+              "prompt": "Here is my first web project: [paste your link].\n\nLook at it the way a stranger would and tell me:\n1. Within five seconds, is it obvious what this does?\n2. Is anything visibly broken or half-finished?\n3. What is the one fix worth doing in under thirty minutes?\n\nDo not suggest new features. I am trying to finish, not start again.",
+              "description": "Start here. It looks at your live site the way a first-time visitor would and names the one fix worth making."
             },
             {
               "title": "Pre-launch checklist",
-              "prompt": "I am about to share my first web project: [paste your link]. It is built with Next.js and hosted on [Vercel, Netlify or Cloudflare].\n\nGive me a short pre-launch checklist, ten items at most, covering:\n- the page title and the preview that shows when someone shares the link\n- how it looks on a phone\n- leftover starter text or placeholder content\n\nFor each item, tell me exactly where to look and how to fix it."
+              "prompt": "I am about to share my first web project: [paste your link]. It is built with Next.js and hosted on [Vercel, Netlify or Cloudflare].\n\nGive me a short pre-launch checklist, ten items at most, covering:\n- the page title and the preview that shows when someone shares the link\n- how it looks on a phone\n- leftover starter text or placeholder content\n\nFor each item, tell me exactly where to look and how to fix it.",
+              "description": "Use this for a list of small things to check before you share the link."
             },
             {
               "title": "Write my share message",
-              "prompt": "I just finished my first web project: [paste your link]. It does this: [your one-sentence idea].\n\nWrite three short messages I could use to share it:\n1. One for a friend on WhatsApp\n2. One for LinkedIn or X\n3. One asking someone for honest feedback\n\nKeep them short and friendly. No hype, and no rocket emojis."
+              "prompt": "I just finished my first web project: [paste your link]. It does this: [your one-sentence idea].\n\nWrite three short messages I could use to share it:\n1. One for a friend on WhatsApp\n2. One for LinkedIn or X\n3. One asking someone for honest feedback\n\nKeep them short and friendly. No hype, and no rocket emojis.",
+              "description": "Run this last, when you are ready to send the link to someone."
+            }
+          ],
+          "placeholders": [
+            {
+              "tip": "What you decided to build in step 1, in one plain sentence: who it is for and the one thing it does.",
+              "token": "[your one-sentence idea]",
+              "options": [
+                "A page where my running club votes on next Sunday''s route.",
+                "A calculator that splits a restaurant bill between friends.",
+                "A one-page site for my sister''s cake business."
+              ]
+            },
+            {
+              "tip": "The host you chose. Name whichever one you signed up to.",
+              "token": "[Vercel, Netlify or Cloudflare]",
+              "options": [
+                "Vercel",
+                "Netlify",
+                "Cloudflare"
+              ]
+            },
+            {
+              "tip": "The live address your host gave you, starting with https://.",
+              "token": "[paste your link]",
+              "options": [
+                "https://route-picker.vercel.app"
+              ]
             }
           ]
         },
@@ -1191,12 +1459,13 @@ insert into wizards (title, slug, kind, reusable, role_level, status, steps) val
   ]'::jsonb
 )
 on conflict (slug) do update set
-  title      = excluded.title,
-  kind       = excluded.kind,
-  role_level = excluded.role_level,
-  status     = excluded.status,
-  steps      = excluded.steps,
-  updated_at = now();
+  title       = excluded.title,
+  kind        = excluded.kind,
+  role_level  = excluded.role_level,
+  status      = excluded.status,
+  description = excluded.description,
+  steps       = excluded.steps,
+  updated_at  = now();
 
 -- Recommended tools panel (VIB-46). Resolved by slug so a tool that was never
 -- seeded is simply skipped rather than failing the file.
@@ -4256,9 +4525,9 @@ from (values
 ) as v(slug, facts)
 where t.slug = v.slug;
 
--- Walkthrough: Add a database with Supabase (VIB-163). Same content as
--- migration 20260916190000.
-insert into wizards (title, slug, kind, reusable, role_level, status, steps) values
+-- Walkthrough: Add a database with Supabase (VIB-163), matching the live site
+-- on 2026-12-25.
+insert into wizards (title, slug, kind, reusable, role_level, status, description, steps) values
 (
   'Add a database with Supabase',
   'add-a-database-with-supabase',
@@ -4266,15 +4535,636 @@ insert into wizards (title, slug, kind, reusable, role_level, status, steps) val
   false,
   'beginner',
   'published',
-  '[{"key": "plan", "title": "Plan", "intro": "Decide what to save before you touch a database. Five minutes here saves an evening later.", "blocks": [{"kind": "text", "body": "So far your project forgets everything the moment someone closes the page. A database is where it remembers things: messages, scores, sign-ups, packing lists.\n\nThink of it as a spreadsheet that lives online. Each table is a sheet, each row is one thing (one message), and each column is a detail about it (the text, when it was sent)."}, {"kind": "text", "body": "This walkthrough builds a guestbook: a page where visitors leave a short message and everyone can read them. It is small on purpose. Once it works, you swap in your own idea using the same steps.\n\nYou will use Supabase, which gives you a real Postgres database with a free plan, and works well with Next.js."}, {"kind": "callout", "tone": "info", "body": "Start from a working project. If you have not deployed a Next.js site yet, do Ship your first web project first. This walkthrough adds to that project."}, {"kind": "links", "links": [{"label": "Ship your first web project", "href": "/walkthroughs/ship-your-first-web-project"}, {"label": "Supabase in the directory", "href": "/tools/supabase"}]}, {"kind": "callout", "tone": "warning", "body": "The one idea to get right: your database will be reachable from the internet, and your website holds a key that anyone can find. What stops strangers reading or deleting everything is Row Level Security, a set of rules on each table. You will switch it on in step 3. Never skip it."}, {"kind": "prompt", "label": "Pick a prompt to plan your own data", "prompt": "I am a beginner building my first app with a database (Supabase, which is Postgres).\n\nMy app idea: [your one-sentence idea]\n\nDesign the smallest set of tables it needs:\n1. Each table, with its columns and what type each one is\n2. Who should be able to read, add, change and delete rows in each table\n3. Anything I should leave out of the first version\n\nKeep it to as few tables as possible, and explain your choices in plain words.", "prompts": [{"title": "Design my tables", "prompt": "I am a beginner building my first app with a database (Supabase, which is Postgres).\n\nMy app idea: [your one-sentence idea]\n\nDesign the smallest set of tables it needs:\n1. Each table, with its columns and what type each one is\n2. Who should be able to read, add, change and delete rows in each table\n3. Anything I should leave out of the first version\n\nKeep it to as few tables as possible, and explain your choices in plain words."}, {"title": "Do I need a database?", "prompt": "I am building a small web project and I am not sure it needs a database.\n\nWhat it does: [describe it]\nWhat it needs to remember: [for example messages, scores, nothing]\n\nTell me honestly whether I need a database, or whether a file, the browser or a form service would do. If I do need one, say what the simplest version looks like."}, {"title": "Explain Row Level Security", "prompt": "I am a beginner using Supabase. Explain Row Level Security in plain words, as if to a friend:\n1. What problem it solves, with a real example of what goes wrong without it\n2. What a policy is, using a guestbook where anyone can read and post messages\n3. What would change if only signed-in people could post\n\nNo jargon without explaining it."}]}, {"kind": "checklist", "tasks": [{"id": "db-plan-idea", "label": "Understood what a table, a row and a column are"}, {"id": "db-plan-rls", "label": "Know why Row Level Security matters before I start"}]}]}, {"key": "project", "title": "Project", "intro": "Create your free Supabase project. Mostly clicking, and one password to keep safe.", "blocks": [{"kind": "text", "body": "1. Go to supabase.com and click Start your project. Sign in with GitHub, the account you already made.\n\n2. Click New project. If it asks for an organisation first, create one with your name. The free plan is fine.\n\n3. Fill in the form:\n- Project name: my-project\n- Database password: click Generate a password, then copy it into a password manager. You will rarely need it, but you cannot see it again.\n- Region: pick the one closest to the people who will use your site.\n\n4. Click Create new project and wait a minute or two while it sets up."}, {"kind": "links", "links": [{"label": "Open Supabase", "href": "https://supabase.com/dashboard"}]}, {"kind": "callout", "tone": "tip", "body": "Free projects pause after about a week with no activity. If your site suddenly cannot load its data, open your Supabase dashboard and click Restore project. Nothing is lost."}, {"kind": "prompt", "label": "Stuck? Pick a prompt and ask your AI tool", "prompt": "I am creating a Supabase project for a small website.\n\nWhere most of my visitors are: [country or city]\nWhere my site is hosted: [Vercel, Netlify or Cloudflare]\n\nWhich Supabase region should I pick, and does it matter much for a small project? Keep it short.", "prompts": [{"title": "Which region?", "prompt": "I am creating a Supabase project for a small website.\n\nWhere most of my visitors are: [country or city]\nWhere my site is hosted: [Vercel, Netlify or Cloudflare]\n\nWhich Supabase region should I pick, and does it matter much for a small project? Keep it short."}, {"title": "Fix a problem", "prompt": "I am creating my first Supabase project and got stuck.\n\nWhat I clicked: [describe it]\nWhat I saw: [paste the message or describe the screen]\n\nExplain what is going on in plain words and tell me what to do next, one step at a time."}]}, {"kind": "checklist", "tasks": [{"id": "db-project-created", "label": "Created a Supabase project"}, {"id": "db-project-password", "label": "Saved the database password somewhere safe"}]}]}, {"key": "table", "title": "Table", "intro": "Make the table and lock it down, in one paste.", "blocks": [{"kind": "text", "body": "You could click a table together in the Table Editor, but pasting one script is faster and gets the security right first time.\n\n1. In your project, open SQL Editor from the left sidebar.\n2. Click New query (or the + button), paste the script below, and click Run."}, {"kind": "code", "language": "sql", "code": "create table public.notes (\n  id bigint generated always as identity primary key,\n  message text not null check (char_length(message) between 1 and 280),\n  created_at timestamptz not null default now()\n);\n\n-- Let the website read and add notes. Nothing else.\ngrant select, insert on public.notes to anon;\n\n-- Row Level Security: block everything, then allow only what the policies say.\nalter table public.notes enable row level security;\n\ncreate policy \"Anyone can read notes\"\n  on public.notes for select to anon\n  using (true);\n\ncreate policy \"Anyone can add a note\"\n  on public.notes for insert to anon\n  with check (true);", "expected": "Success. No rows returned. That is good news: the script creates things rather than reading rows, so there is nothing to show."}, {"kind": "callout", "tone": "info", "body": "What the script does, in plain words:\n- create table makes a notes table. Each note has an ID, a message of 1 to 280 characters, and the time it was posted.\n- grant lets your website (the anon role, meaning visitors who are not signed in) read and add notes. It cannot change or delete them.\n- enable row level security blocks everything by default.\n- The two policies then allow exactly two things: anyone can read notes, and anyone can add one."}, {"kind": "text", "body": "3. Check it worked. Open Table Editor from the sidebar and click notes. Click Insert, then Insert row, type a message such as hello from the dashboard, and save. You now have one row."}, {"kind": "callout", "tone": "warning", "body": "Anyone who visits your site can post a note, so expect the odd silly message. That is fine for learning. Before you share it widely, ask your AI tool to help you add sign-in, so only signed-in people can post."}, {"kind": "prompt", "label": "Pick a prompt and ask your AI tool", "prompt": "I followed a Supabase guide that created this table and its security rules:\n\n[paste the SQL script from this step]\n\nRewrite it for my app instead. My idea: [your one-sentence idea].\n\nKeep the same pattern: explicit grants to anon only for what visitors truly need, row level security enabled, and one policy per action. Explain each policy in one plain sentence.", "prompts": [{"title": "Make it my own table", "prompt": "I followed a Supabase guide that created this table and its security rules:\n\n[paste the SQL script from this step]\n\nRewrite it for my app instead. My idea: [your one-sentence idea].\n\nKeep the same pattern: explicit grants to anon only for what visitors truly need, row level security enabled, and one policy per action. Explain each policy in one plain sentence."}, {"title": "Explain this SQL", "prompt": "I am a beginner and I just ran this in the Supabase SQL Editor:\n\n[paste the SQL script]\n\nExplain it line by line in plain words. Then tell me what a stranger on the internet could and could not do to this table."}, {"title": "Fix an SQL error", "prompt": "I ran a script in the Supabase SQL Editor and got an error.\n\nThe script: [paste it]\nThe error: [paste the full message]\n\nExplain what went wrong in plain words and give me a corrected script I can paste and run."}]}, {"kind": "checklist", "tasks": [{"id": "db-table-created", "label": "Ran the script and saw Success"}, {"id": "db-table-row", "label": "Added a test row in the Table Editor"}]}]}, {"key": "connect", "title": "Connect", "intro": "Show your notes on a page, and let visitors add their own.", "blocks": [{"kind": "text", "body": "1. Install the Supabase library. In your terminal, from your project folder (cd ~/projects/my-project):"}, {"kind": "code", "language": "bash", "code": "npm install @supabase/supabase-js", "expected": "A line like added 10 packages. Warnings about funding can be ignored."}, {"kind": "text", "body": "2. Get your project address and key. In Supabase, click the Connect button at the top of your project, choose App Frameworks and Next.js, and find the two values under .env.local: the project URL and the publishable key (it starts with sb_publishable_)."}, {"kind": "text", "body": "3. Save them in your project. In your code editor, create a new file called .env.local in the top folder of your project, next to package.json. Paste this in and replace the two placeholders with your values:"}, {"kind": "code", "language": "env", "code": "NEXT_PUBLIC_SUPABASE_URL=paste-your-project-url-here\nNEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=paste-your-publishable-key-here", "expected": "Nothing to run. Save the file."}, {"kind": "callout", "tone": "info", "body": "Files starting with .env are already listed in your project''s .gitignore, so this one never goes to GitHub. The publishable key is designed to be seen by browsers, which is exactly why Row Level Security matters. Supabase also gives you a secret key: never put that one in your website, a file starting NEXT_PUBLIC, or any code you push."}, {"kind": "text", "body": "4. Create the connection. Make a new folder called lib in the top folder of your project, and inside it a file called supabase.ts:"}, {"kind": "code", "language": "ts", "code": "import { createClient } from \"@supabase/supabase-js\";\n\n// One connection to your database, shared by every page.\nexport const supabase = createClient(\n  process.env.NEXT_PUBLIC_SUPABASE_URL!,\n  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,\n);"}, {"kind": "text", "body": "5. Create the page. Inside the app folder, make a folder called guestbook, and inside it a file called page.tsx:"}, {"kind": "code", "language": "tsx", "code": "import { revalidatePath } from \"next/cache\";\n\nimport { supabase } from \"@/lib/supabase\";\n\n// Read fresh notes on every visit, instead of once at build time.\nexport const dynamic = \"force-dynamic\";\n\nasync function addNote(formData: FormData) {\n  \"use server\";\n  const message = String(formData.get(\"message\") ?? \"\").trim();\n  if (!message) return;\n  await supabase.from(\"notes\").insert({ message });\n  revalidatePath(\"/guestbook\");\n}\n\nexport default async function GuestbookPage() {\n  const { data: notes, error } = await supabase\n    .from(\"notes\")\n    .select(\"id, message\")\n    .order(\"created_at\", { ascending: false });\n\n  return (\n    <main className=\"mx-auto max-w-xl p-8\">\n      <h1 className=\"text-2xl font-bold\">Guestbook</h1>\n\n      <form action={addNote} className=\"mt-6 flex gap-2\">\n        <input\n          name=\"message\"\n          required\n          maxLength={280}\n          placeholder=\"Say hello\"\n          className=\"flex-1 rounded border px-3 py-2\"\n        />\n        <button className=\"rounded bg-black px-4 py-2 text-white\">Post</button>\n      </form>\n\n      {error ? <p className=\"mt-6 text-red-600\">{error.message}</p> : null}\n\n      <ul className=\"mt-6 space-y-2\">\n        {notes?.map((note) => (\n          <li key={note.id} className=\"rounded border p-3\">\n            {note.message}\n          </li>\n        ))}\n      </ul>\n    </main>\n  );\n}"}, {"kind": "text", "body": "6. Try it. If npm run dev is already running, stop it with Ctrl+C and start it again, so it reads your new .env.local file. Then open http://localhost:3000/guestbook."}, {"kind": "code", "language": "bash", "code": "npm run dev", "expected": "Your guestbook page, showing the test note you added in the dashboard. Post a message and it appears at the top of the list. Refresh the notes table in Supabase and it is there too."}, {"kind": "prompt", "label": "Stuck? Pick a prompt and ask your AI tool", "prompt": "I am connecting my Next.js app to Supabase for the first time and something is wrong.\n\nWhat I expected: [for example my notes showing on /guestbook]\nWhat happened: [paste the error from the page or the terminal]\n\nMy lib/supabase.ts:\n[paste it]\n\nMy app/guestbook/page.tsx:\n[paste it]\n\nDo not ask me to paste my keys. Explain what went wrong in plain words and tell me exactly what to change.", "prompts": [{"title": "Fix an error", "prompt": "I am connecting my Next.js app to Supabase for the first time and something is wrong.\n\nWhat I expected: [for example my notes showing on /guestbook]\nWhat happened: [paste the error from the page or the terminal]\n\nMy lib/supabase.ts:\n[paste it]\n\nMy app/guestbook/page.tsx:\n[paste it]\n\nDo not ask me to paste my keys. Explain what went wrong in plain words and tell me exactly what to change."}, {"title": "Adapt it to my idea", "prompt": "I have a working Next.js guestbook that reads and adds rows in a Supabase table called notes. Here is the page:\n\n[paste app/guestbook/page.tsx]\n\nChange it for my own idea: [your one-sentence idea]. My table is: [paste your create table SQL].\n\nKeep the same simple pattern: one page, a server action to add rows, and the Supabase client from lib/supabase.ts. Explain what you changed."}, {"title": "Explain the code", "prompt": "I am a beginner. Explain this Next.js page in plain words, section by section:\n\n[paste app/guestbook/page.tsx]\n\nIn particular: what \"use server\" means, where the database is read, where a new note is saved, and why the page shows the new note straight away."}]}, {"kind": "checklist", "tasks": [{"id": "db-connect-env", "label": "Saved my URL and publishable key in .env.local"}, {"id": "db-connect-page", "label": "Saw my notes on localhost:3000/guestbook"}, {"id": "db-connect-post", "label": "Posted a note from the page and found it in Supabase"}]}]}, {"key": "live", "title": "Go live", "intro": "Give your host the same two values, then push.", "blocks": [{"kind": "text", "body": ".env.local only exists on your computer, so your live site does not know your Supabase address yet. Add the same two variables to your host, with exactly the same names: NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY."}, {"kind": "tabs", "label": "Your host", "tabs": [{"key": "vercel", "title": "Vercel", "blocks": [{"kind": "text", "body": "1. Open your project on vercel.com, then Settings, then Environment Variables.\n2. Add each variable: paste the name as the Key and your value as the Value. Leave all environments selected, and click Save.\n3. Push your code (below). Vercel builds it with the new variables. If you added them after your last push, open Deployments, click the three dots on the latest one and choose Redeploy."}]}, {"key": "netlify", "title": "Netlify", "blocks": [{"kind": "text", "body": "1. Open your project on app.netlify.com, then Project configuration, then Environment variables.\n2. Click Add a variable, then Add a single variable. Paste the name as the Key and your value as the Value, and create it. Repeat for the second one.\n3. Push your code (below). If you added the variables after your last push, open Deploys and choose Trigger deploy, then Deploy project."}]}, {"key": "cloudflare", "title": "Cloudflare", "blocks": [{"kind": "text", "body": "1. Open Workers & Pages on dash.cloudflare.com and click your project.\n2. Open Settings. Next.js reads these values while it builds, so add both as build variables, under Build, then Variables and secrets.\n3. Push your code (below), which starts a new build with them."}, {"kind": "callout", "tone": "info", "body": "Cloudflare moves its settings around from time to time. If the build variables are hard to find, search the Cloudflare docs for Workers Builds build variables."}]}]}, {"kind": "text", "body": "Now save and push your code. From your project folder:"}, {"kind": "code", "language": "bash", "code": "git add -A\ngit commit -m \"add guestbook with Supabase\"\ngit push", "expected": "A few lines ending with main -> main. Your host starts a new build within a minute. When it finishes, open your live link with /guestbook on the end."}, {"kind": "callout", "tone": "tip", "body": "Page loads but no notes, and no error? The variables are probably missing or misspelled on the host. Check both names letter by letter, then redeploy."}, {"kind": "prompt", "label": "Pick a prompt and ask your AI tool", "prompt": "My Next.js guestbook works on localhost but not on my live site.\n\nMy host: [Vercel, Netlify or Cloudflare]\nWhat I see on the live site: [describe it or paste the error]\nThe build log, if it failed: [paste the red part]\n\nI added NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY on the host. Do not ask for their values. Tell me the most likely causes, most likely first, and how to check each one.", "prompts": [{"title": "Fix the live site", "prompt": "My Next.js guestbook works on localhost but not on my live site.\n\nMy host: [Vercel, Netlify or Cloudflare]\nWhat I see on the live site: [describe it or paste the error]\nThe build log, if it failed: [paste the red part]\n\nI added NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY on the host. Do not ask for their values. Tell me the most likely causes, most likely first, and how to check each one."}, {"title": "Add sign-in next", "prompt": "My Next.js app has a Supabase notes table where anyone can read and post, protected by Row Level Security. Here is my SQL:\n\n[paste your table script]\n\nI want only signed-in people to post, and each note to remember who wrote it. Using Supabase Auth, give me:\n1. The SQL changes, including new policies\n2. The simplest sign-in I can add to a Next.js app\n3. How to test that a signed-out visitor can no longer post\n\nExplain each step in plain words. I am a beginner."}, {"title": "Check my security", "prompt": "Please review the security of my Supabase table like a careful friend would.\n\n[paste your table script, grants and policies]\n\nTell me what a stranger could read, add, change or delete, anything that looks risky, and the exact SQL to fix it."}]}, {"kind": "checklist", "tasks": [{"id": "db-live-vars", "label": "Added both variables on my host"}, {"id": "db-live-pushed", "label": "Pushed and saw the guestbook on my live site"}, {"id": "db-live-shared", "label": "Posted a note on the live site and found it in Supabase"}]}]}]'::jsonb
+  'Give your project a real database with Supabase, so what people save is still there tomorrow.',
+  '[
+    {
+      "key": "plan",
+      "title": "Plan",
+      "intro": "Decide what to save before you touch a database. Five minutes here saves an evening later.",
+      "icon": "idea",
+      "blocks": [
+        {
+          "kind": "text",
+          "body": "So far your project forgets everything the moment someone closes the page. A database is where it remembers things: messages, scores, sign-ups, packing lists.\n\nThink of it as a spreadsheet that lives online. Each table is a sheet, each row is one thing (one message), and each column is a detail about it (the text, when it was sent)."
+        },
+        {
+          "kind": "text",
+          "body": "This walkthrough builds a guestbook: a page where visitors leave a short message and everyone can read them. It is small on purpose. Once it works, you swap in your own idea using the same steps.\n\nYou will use Supabase, which gives you a real Postgres database with a free plan, and works well with Next.js."
+        },
+        {
+          "kind": "callout",
+          "tone": "info",
+          "body": "Start from a working project. If you have not deployed a Next.js site yet, do Ship your first web project first. This walkthrough adds to that project."
+        },
+        {
+          "kind": "links",
+          "links": [
+            {
+              "label": "Ship your first web project",
+              "href": "/walkthroughs/ship-your-first-web-project"
+            },
+            {
+              "label": "Supabase in the directory",
+              "href": "/tools/supabase"
+            }
+          ]
+        },
+        {
+          "kind": "callout",
+          "tone": "warning",
+          "body": "The one idea to get right: your database will be reachable from the internet, and your website holds a key that anyone can find. What stops strangers reading or deleting everything is Row Level Security, a set of rules on each table. You will switch it on in step 3. Never skip it."
+        },
+        {
+          "kind": "prompt",
+          "label": "Pick a prompt to plan your own data",
+          "prompt": "I am a beginner building my first app with a database (Supabase, which is Postgres).\n\nMy app idea: [your one-sentence idea]\n\nDesign the smallest set of tables it needs:\n1. Each table, with its columns and what type each one is\n2. Who should be able to read, add, change and delete rows in each table\n3. Anything I should leave out of the first version\n\nKeep it to as few tables as possible, and explain your choices in plain words.",
+          "prompts": [
+            {
+              "title": "Design my tables",
+              "prompt": "I am a beginner building my first app with a database (Supabase, which is Postgres).\n\nMy app idea: [your one-sentence idea]\n\nDesign the smallest set of tables it needs:\n1. Each table, with its columns and what type each one is\n2. Who should be able to read, add, change and delete rows in each table\n3. Anything I should leave out of the first version\n\nKeep it to as few tables as possible, and explain your choices in plain words.",
+              "description": "Use this if you know your project needs a database. It returns the tables to create."
+            },
+            {
+              "title": "Do I need a database?",
+              "prompt": "I am building a small web project and I am not sure it needs a database.\n\nWhat it does: [describe it]\nWhat it needs to remember: [for example messages, scores, nothing]\n\nTell me honestly whether I need a database, or whether a file, the browser or a form service would do. If I do need one, say what the simplest version looks like.",
+              "description": "Use this first if you are not sure. It may tell you that you do not need one."
+            },
+            {
+              "title": "Explain Row Level Security",
+              "prompt": "I am a beginner using Supabase. Explain Row Level Security in plain words, as if to a friend:\n1. What problem it solves, with a real example of what goes wrong without it\n2. What a policy is, using a guestbook where anyone can read and post messages\n3. What would change if only signed-in people could post\n\nNo jargon without explaining it.",
+              "description": "Optional, but worth five minutes. It explains the one idea that keeps your data safe."
+            }
+          ],
+          "placeholders": [
+            {
+              "tip": "What your project is, in one plain sentence: who it is for and the one thing it does.",
+              "token": "[your one-sentence idea]",
+              "options": [
+                "A page where my running club votes on next Sunday''s route.",
+                "A calculator that splits a restaurant bill between friends.",
+                "A one-page site for my sister''s cake business."
+              ]
+            },
+            {
+              "label": "What it does",
+              "tip": "What your project does today, in a sentence or two.",
+              "token": "[describe it]",
+              "options": [
+                "It shows three running routes and lets my club vote on one.",
+                "It is a one-page site for my sister''s cake business, with photos and prices."
+              ]
+            },
+            {
+              "label": "What it needs to remember",
+              "tip": "Anything that should still be there after the page is closed and opened again. If you cannot think of anything, say so; that is a real answer.",
+              "token": "[for example messages, scores, nothing]",
+              "options": [
+                "Each person''s vote, so the total survives a refresh.",
+                "Messages people leave in a guestbook.",
+                "Nothing that I can think of."
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "callout",
+          "tone": "tip",
+          "body": "After the AI answers\n\nYou need one thing from this step: whether you need a database, and if you do, a short list of what it has to remember. Write that down and go to the next step. If your AI tool offers to write the code or a full set of tables now, leave it. Step 3 gives you the script."
+        },
+        {
+          "kind": "checklist",
+          "tasks": [
+            {
+              "id": "db-plan-idea",
+              "label": "Understood what a table, a row and a column are",
+              "help": "You can say it in your own words: a table is like one sheet in a spreadsheet, a row is one entry, a column is one kind of detail about each entry."
+            },
+            {
+              "id": "db-plan-rls",
+              "label": "Know why Row Level Security matters before I start",
+              "help": "You can say what goes wrong without it: anyone who has your site''s public key could read or change every row."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "project",
+      "title": "Project",
+      "intro": "Create your free Supabase project. Mostly clicking, and one password to keep safe.",
+      "icon": "settings",
+      "blocks": [
+        {
+          "kind": "text",
+          "body": "1. Go to supabase.com and click Start your project. Sign in with GitHub, the account you already made.\n\n2. Click New project. If it asks for an organisation first, create one with your name. The free plan is fine.\n\n3. Fill in the form:\n- Project name: my-project\n- Database password: click Generate a password, then copy it into a password manager. You will rarely need it, but you cannot see it again.\n- Region: pick the one closest to the people who will use your site.\n\n4. Click Create new project and wait a minute or two while it sets up."
+        },
+        {
+          "kind": "links",
+          "links": [
+            {
+              "label": "Open Supabase",
+              "href": "https://supabase.com/dashboard"
+            }
+          ]
+        },
+        {
+          "kind": "callout",
+          "tone": "tip",
+          "body": "Free projects pause after about a week with no activity. If your site suddenly cannot load its data, open your Supabase dashboard and click Restore project. Nothing is lost."
+        },
+        {
+          "kind": "prompt",
+          "label": "Stuck? Pick a prompt and ask your AI tool",
+          "prompt": "I am creating a Supabase project for a small website.\n\nWhere most of my visitors are: [country or city]\nWhere my site is hosted: [Vercel, Netlify or Cloudflare]\n\nWhich Supabase region should I pick, and does it matter much for a small project? Keep it short.",
+          "prompts": [
+            {
+              "title": "Which region?",
+              "prompt": "I am creating a Supabase project for a small website.\n\nWhere most of my visitors are: [country or city]\nWhere my site is hosted: [Vercel, Netlify or Cloudflare]\n\nWhich Supabase region should I pick, and does it matter much for a small project? Keep it short.",
+              "description": "Use this if you do not know which region to pick when creating the project."
+            },
+            {
+              "title": "Fix a problem",
+              "prompt": "I am creating my first Supabase project and got stuck.\n\nWhat I clicked: [describe it]\nWhat I saw: [paste the message or describe the screen]\n\nExplain what is going on in plain words and tell me what to do next, one step at a time.",
+              "description": "Use this when creating the project goes wrong."
+            }
+          ],
+          "placeholders": [
+            {
+              "tip": "Where your site is hosted. Name whichever one you deployed to.",
+              "token": "[Vercel, Netlify or Cloudflare]",
+              "options": [
+                "Vercel",
+                "Netlify",
+                "Cloudflare"
+              ]
+            },
+            {
+              "label": "Where most of my visitors are",
+              "tip": "Roughly where the people using your site live. It decides which region to pick, and closer is faster.",
+              "token": "[country or city]",
+              "options": [
+                "Leeds, UK",
+                "Lahore, Pakistan",
+                "Mostly the United States"
+              ]
+            },
+            {
+              "label": "What I clicked",
+              "tip": "The buttons you pressed, in order.",
+              "token": "[describe it]",
+              "options": [
+                "New project, then I typed a name and a database password and pressed Create new project."
+              ]
+            },
+            {
+              "label": "What I saw",
+              "tip": "Copy the message if there is one. If there is not, say what the screen shows.",
+              "token": "[paste the message or describe the screen]",
+              "options": [
+                "A red box that says I have reached the limit of free projects.",
+                "The page has said Setting up project for ten minutes."
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "checklist",
+          "tasks": [
+            {
+              "id": "db-project-created",
+              "label": "Created a Supabase project"
+            },
+            {
+              "id": "db-project-password",
+              "label": "Saved the database password somewhere safe"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "table",
+      "title": "Table",
+      "intro": "Make the table and lock it down, in one paste.",
+      "icon": "table",
+      "blocks": [
+        {
+          "kind": "text",
+          "body": "You could click a table together in the Table Editor, but pasting one script is faster and gets the security right first time.\n\n1. In your project, open SQL Editor from the left sidebar.\n2. Click New query (or the + button), paste the script below, and click Run."
+        },
+        {
+          "kind": "code",
+          "code": "create table public.notes (\n  id bigint generated always as identity primary key,\n  message text not null check (char_length(message) between 1 and 280),\n  created_at timestamptz not null default now()\n);\n\n-- Let the website read and add notes. Nothing else.\ngrant select, insert on public.notes to anon;\n\n-- Row Level Security: block everything, then allow only what the policies say.\nalter table public.notes enable row level security;\n\ncreate policy \"Anyone can read notes\"\n  on public.notes for select to anon\n  using (true);\n\ncreate policy \"Anyone can add a note\"\n  on public.notes for insert to anon\n  with check (true);",
+          "expected": "Success. No rows returned. That is good news: the script creates things rather than reading rows, so there is nothing to show.",
+          "language": "sql"
+        },
+        {
+          "kind": "callout",
+          "tone": "info",
+          "body": "What the script does, in plain words:\n- create table makes a notes table. Each note has an ID, a message of 1 to 280 characters, and the time it was posted.\n- grant lets your website (the anon role, meaning visitors who are not signed in) read and add notes. It cannot change or delete them.\n- enable row level security blocks everything by default.\n- The two policies then allow exactly two things: anyone can read notes, and anyone can add one."
+        },
+        {
+          "kind": "text",
+          "body": "3. Check it worked. Open Table Editor from the sidebar and click notes. Click Insert, then Insert row, type a message such as hello from the dashboard, and save. You now have one row."
+        },
+        {
+          "kind": "callout",
+          "tone": "warning",
+          "body": "Anyone who visits your site can post a note, so expect the odd silly message. That is fine for learning. Before you share it widely, ask your AI tool to help you add sign-in, so only signed-in people can post."
+        },
+        {
+          "kind": "prompt",
+          "label": "Pick a prompt and ask your AI tool",
+          "prompt": "I followed a Supabase guide that created this table and its security rules:\n\n[paste the SQL script from this step]\n\nRewrite it for my app instead. My idea: [your one-sentence idea].\n\nKeep the same pattern: explicit grants to anon only for what visitors truly need, row level security enabled, and one policy per action. Explain each policy in one plain sentence.",
+          "prompts": [
+            {
+              "title": "Make it my own table",
+              "prompt": "I followed a Supabase guide that created this table and its security rules:\n\n[paste the SQL script from this step]\n\nRewrite it for my app instead. My idea: [your one-sentence idea].\n\nKeep the same pattern: explicit grants to anon only for what visitors truly need, row level security enabled, and one policy per action. Explain each policy in one plain sentence.",
+              "description": "Use this once the example works, to change the table to fit your own idea."
+            },
+            {
+              "title": "Explain this SQL",
+              "prompt": "I am a beginner and I just ran this in the Supabase SQL Editor:\n\n[paste the SQL script]\n\nExplain it line by line in plain words. Then tell me what a stranger on the internet could and could not do to this table.",
+              "description": "Optional. Use this if you want the script explained line by line."
+            },
+            {
+              "title": "Fix an SQL error",
+              "prompt": "I ran a script in the Supabase SQL Editor and got an error.\n\nThe script: [paste it]\nThe error: [paste the full message]\n\nExplain what went wrong in plain words and give me a corrected script I can paste and run.",
+              "description": "Use this when the SQL Editor shows an error. Paste the script and the message exactly."
+            }
+          ],
+          "placeholders": [
+            {
+              "tip": "What your project is, in one plain sentence: who it is for and the one thing it does.",
+              "token": "[your one-sentence idea]",
+              "options": [
+                "A page where my running club votes on next Sunday''s route.",
+                "A calculator that splits a restaurant bill between friends.",
+                "A one-page site for my sister''s cake business."
+              ]
+            },
+            {
+              "label": "The script",
+              "tip": "The whole SQL script you ran, copied from the SQL Editor.",
+              "token": "[paste it]",
+              "options": [
+                "create table notes (\n  id bigint generated always as identity primary key,\n  body text not null,\n  created_at timestamptz default now()\n);"
+              ]
+            },
+            {
+              "label": "The error",
+              "tip": "The whole error from the bottom of the SQL Editor, including the code at the start.",
+              "token": "[paste the full message]",
+              "options": [
+                "ERROR: 42P07: relation \"notes\" already exists"
+              ]
+            },
+            {
+              "tip": "The script this step gave you, copied in full.",
+              "token": "[paste the SQL script from this step]",
+              "options": [
+                "(the whole script from this step, from create table to the last policy)"
+              ]
+            },
+            {
+              "tip": "The script you just ran, copied in full from the SQL Editor.",
+              "token": "[paste the SQL script]",
+              "options": [
+                "(the whole script from this step, from create table to the last policy)"
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "checklist",
+          "tasks": [
+            {
+              "id": "db-table-created",
+              "label": "Ran the script and saw Success"
+            },
+            {
+              "id": "db-table-row",
+              "label": "Added a test row in the Table Editor"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "connect",
+      "title": "Connect",
+      "intro": "Show your notes on a page, and let visitors add their own.",
+      "icon": "plug",
+      "output": "app/guestbook/page.tsx",
+      "blocks": [
+        {
+          "kind": "text",
+          "body": "1. Install the Supabase library. In your terminal, from your project folder (cd ~/projects/my-project):"
+        },
+        {
+          "kind": "code",
+          "code": "npm install @supabase/supabase-js",
+          "expected": "A line like added 10 packages. Warnings about funding can be ignored.",
+          "language": "bash"
+        },
+        {
+          "kind": "text",
+          "body": "2. Get your project address and key. In Supabase, click the Connect button at the top of your project, choose App Frameworks and Next.js, and find the two values under .env.local: the project URL and the publishable key (it starts with sb_publishable_)."
+        },
+        {
+          "kind": "text",
+          "body": "3. Save them in your project. In your code editor, create a new file called .env.local in the top folder of your project, next to package.json. Paste this in and replace the two placeholders with your values:"
+        },
+        {
+          "kind": "code",
+          "code": "NEXT_PUBLIC_SUPABASE_URL=paste-your-project-url-here\nNEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=paste-your-publishable-key-here",
+          "expected": "Nothing to run. Save the file.",
+          "language": "env"
+        },
+        {
+          "kind": "callout",
+          "tone": "info",
+          "body": "Files starting with .env are already listed in your project''s .gitignore, so this one never goes to GitHub. The publishable key is designed to be seen by browsers, which is exactly why Row Level Security matters. Supabase also gives you a secret key: never put that one in your website, a file starting NEXT_PUBLIC, or any code you push."
+        },
+        {
+          "kind": "text",
+          "body": "4. Create the connection. Make a new folder called lib in the top folder of your project, and inside it a file called supabase.ts:"
+        },
+        {
+          "kind": "code",
+          "code": "import { createClient } from \"@supabase/supabase-js\";\n\n// One connection to your database, shared by every page.\nexport const supabase = createClient(\n  process.env.NEXT_PUBLIC_SUPABASE_URL!,\n  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,\n);",
+          "language": "ts"
+        },
+        {
+          "kind": "text",
+          "body": "5. Create the page. Inside the app folder, make a folder called guestbook, and inside it a file called page.tsx:"
+        },
+        {
+          "kind": "code",
+          "code": "import { revalidatePath } from \"next/cache\";\n\nimport { supabase } from \"@/lib/supabase\";\n\n// Read fresh notes on every visit, instead of once at build time.\nexport const dynamic = \"force-dynamic\";\n\nasync function addNote(formData: FormData) {\n  \"use server\";\n  const message = String(formData.get(\"message\") ?? \"\").trim();\n  if (!message) return;\n  await supabase.from(\"notes\").insert({ message });\n  revalidatePath(\"/guestbook\");\n}\n\nexport default async function GuestbookPage() {\n  const { data: notes, error } = await supabase\n    .from(\"notes\")\n    .select(\"id, message\")\n    .order(\"created_at\", { ascending: false });\n\n  return (\n    <main className=\"mx-auto max-w-xl p-8\">\n      <h1 className=\"text-2xl font-bold\">Guestbook</h1>\n\n      <form action={addNote} className=\"mt-6 flex gap-2\">\n        <input\n          name=\"message\"\n          required\n          maxLength={280}\n          placeholder=\"Say hello\"\n          className=\"flex-1 rounded border px-3 py-2\"\n        />\n        <button className=\"rounded bg-black px-4 py-2 text-white\">Post</button>\n      </form>\n\n      {error ? <p className=\"mt-6 text-red-600\">{error.message}</p> : null}\n\n      <ul className=\"mt-6 space-y-2\">\n        {notes?.map((note) => (\n          <li key={note.id} className=\"rounded border p-3\">\n            {note.message}\n          </li>\n        ))}\n      </ul>\n    </main>\n  );\n}",
+          "language": "tsx"
+        },
+        {
+          "kind": "text",
+          "body": "6. Try it. If npm run dev is already running, stop it with Ctrl+C and start it again, so it reads your new .env.local file. Then open http://localhost:3000/guestbook."
+        },
+        {
+          "kind": "code",
+          "code": "npm run dev",
+          "expected": "Your guestbook page, showing the test note you added in the dashboard. Post a message and it appears at the top of the list. Refresh the notes table in Supabase and it is there too.",
+          "language": "bash"
+        },
+        {
+          "kind": "prompt",
+          "label": "Stuck? Pick a prompt and ask your AI tool",
+          "prompt": "I am connecting my Next.js app to Supabase for the first time and something is wrong.\n\nWhat I expected: [for example my notes showing on /guestbook]\nWhat happened: [paste the error from the page or the terminal]\n\nMy lib/supabase.ts:\n[paste it]\n\nMy app/guestbook/page.tsx:\n[paste it]\n\nDo not ask me to paste my keys. Explain what went wrong in plain words and tell me exactly what to change.",
+          "prompts": [
+            {
+              "title": "Fix an error",
+              "prompt": "I am connecting my Next.js app to Supabase for the first time and something is wrong.\n\nWhat I expected: [for example my notes showing on /guestbook]\nWhat happened: [paste the error from the page or the terminal]\n\nMy lib/supabase.ts:\n[paste it]\n\nMy app/guestbook/page.tsx:\n[paste it]\n\nDo not ask me to paste my keys. Explain what went wrong in plain words and tell me exactly what to change.",
+              "description": "Use this when a command or a page shows an error. Paste the message exactly: the AI needs it word for word."
+            },
+            {
+              "title": "Adapt it to my idea",
+              "prompt": "I have a working Next.js guestbook that reads and adds rows in a Supabase table called notes. Here is the page:\n\n[paste app/guestbook/page.tsx]\n\nChange it for my own idea: [your one-sentence idea]. My table is: [paste your create table SQL].\n\nKeep the same simple pattern: one page, a server action to add rows, and the Supabase client from lib/supabase.ts. Explain what you changed.",
+              "description": "Use this once the guestbook works, to turn the page into your own."
+            },
+            {
+              "title": "Explain the code",
+              "prompt": "I am a beginner. Explain this Next.js page in plain words, section by section:\n\n[paste app/guestbook/page.tsx]\n\nIn particular: what \"use server\" means, where the database is read, where a new note is saved, and why the page shows the new note straight away.",
+              "description": "Optional. Use this if you want the page explained section by section."
+            }
+          ],
+          "placeholders": [
+            {
+              "tip": "What your project is, in one plain sentence: who it is for and the one thing it does.",
+              "token": "[your one-sentence idea]",
+              "options": [
+                "A page where my running club votes on next Sunday''s route.",
+                "A calculator that splits a restaurant bill between friends.",
+                "A one-page site for my sister''s cake business."
+              ]
+            },
+            {
+              "label": "What I expected",
+              "tip": "What you thought would happen when you opened the page.",
+              "token": "[for example my notes showing on /guestbook]",
+              "options": [
+                "My notes showing on /guestbook.",
+                "A new note appearing in the list after I press Add."
+              ]
+            },
+            {
+              "label": "What happened",
+              "tip": "The error text from the browser page, or from the terminal running your project. If there is no error at all, say that.",
+              "token": "[paste the error from the page or the terminal]",
+              "options": [
+                "The page says: permission denied for table notes",
+                "Nothing. The list is empty and there is no error anywhere."
+              ]
+            },
+            {
+              "tip": "Open app/guestbook/page.tsx in your editor, select everything, and paste the whole file.",
+              "token": "[paste it]",
+              "options": [
+                "(the whole file, from the first import line to the last closing bracket)"
+              ]
+            },
+            {
+              "tip": "Open app/guestbook/page.tsx in your editor, select everything, and paste the whole file.",
+              "token": "[paste app/guestbook/page.tsx]",
+              "options": [
+                "(the whole file, from the first import line to the last closing bracket)"
+              ]
+            },
+            {
+              "tip": "The create table statement you ran in step 3. It is still in the SQL Editor''s history.",
+              "token": "[paste your create table SQL]",
+              "options": [
+                "create table notes (\n  id bigint generated always as identity primary key,\n  body text not null,\n  created_at timestamptz default now()\n);"
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "checklist",
+          "tasks": [
+            {
+              "id": "db-connect-env",
+              "label": "Saved my URL and publishable key in .env.local"
+            },
+            {
+              "id": "db-connect-page",
+              "label": "Saw my notes on localhost:3000/guestbook"
+            },
+            {
+              "id": "db-connect-post",
+              "label": "Posted a note from the page and found it in Supabase"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "live",
+      "title": "Go live",
+      "intro": "Give your host the same two values, then push.",
+      "icon": "rocket",
+      "blocks": [
+        {
+          "kind": "text",
+          "body": ".env.local only exists on your computer, so your live site does not know your Supabase address yet. Add the same two variables to your host, with exactly the same names: NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY."
+        },
+        {
+          "kind": "tabs",
+          "label": "Your host",
+          "tabs": [
+            {
+              "key": "vercel",
+              "title": "Vercel",
+              "blocks": [
+                {
+                  "kind": "text",
+                  "body": "1. Open your project on vercel.com, then Settings, then Environment Variables.\n2. Add each variable: paste the name as the Key and your value as the Value. Leave all environments selected, and click Save.\n3. Push your code (below). Vercel builds it with the new variables. If you added them after your last push, open Deployments, click the three dots on the latest one and choose Redeploy."
+                }
+              ]
+            },
+            {
+              "key": "netlify",
+              "title": "Netlify",
+              "blocks": [
+                {
+                  "kind": "text",
+                  "body": "1. Open your project on app.netlify.com, then Project configuration, then Environment variables.\n2. Click Add a variable, then Add a single variable. Paste the name as the Key and your value as the Value, and create it. Repeat for the second one.\n3. Push your code (below). If you added the variables after your last push, open Deploys and choose Trigger deploy, then Deploy project."
+                }
+              ]
+            },
+            {
+              "key": "cloudflare",
+              "title": "Cloudflare",
+              "blocks": [
+                {
+                  "kind": "text",
+                  "body": "1. Open Workers & Pages on dash.cloudflare.com and click your project.\n2. Open Settings. Next.js reads these values while it builds, so add both as build variables, under Build, then Variables and secrets.\n3. Push your code (below), which starts a new build with them."
+                },
+                {
+                  "kind": "callout",
+                  "tone": "info",
+                  "body": "Cloudflare moves its settings around from time to time. If the build variables are hard to find, search the Cloudflare docs for Workers Builds build variables."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "text",
+          "body": "Now save and push your code. From your project folder:"
+        },
+        {
+          "kind": "code",
+          "code": "git add -A\ngit commit -m \"add guestbook with Supabase\"\ngit push",
+          "expected": "A few lines ending with main -> main. Your host starts a new build within a minute. When it finishes, open your live link with /guestbook on the end.",
+          "language": "bash"
+        },
+        {
+          "kind": "callout",
+          "tone": "tip",
+          "body": "Page loads but no notes, and no error? The variables are probably missing or misspelled on the host. Check both names letter by letter, then redeploy."
+        },
+        {
+          "kind": "prompt",
+          "label": "Pick a prompt and ask your AI tool",
+          "prompt": "My Next.js guestbook works on localhost but not on my live site.\n\nMy host: [Vercel, Netlify or Cloudflare]\nWhat I see on the live site: [describe it or paste the error]\nThe build log, if it failed: [paste the red part]\n\nI added NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY on the host. Do not ask for their values. Tell me the most likely causes, most likely first, and how to check each one.",
+          "prompts": [
+            {
+              "title": "Fix the live site",
+              "prompt": "My Next.js guestbook works on localhost but not on my live site.\n\nMy host: [Vercel, Netlify or Cloudflare]\nWhat I see on the live site: [describe it or paste the error]\nThe build log, if it failed: [paste the red part]\n\nI added NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY on the host. Do not ask for their values. Tell me the most likely causes, most likely first, and how to check each one.",
+              "description": "Use this when it works on your computer but not on your live site."
+            },
+            {
+              "title": "Add sign-in next",
+              "prompt": "My Next.js app has a Supabase notes table where anyone can read and post, protected by Row Level Security. Here is my SQL:\n\n[paste your table script]\n\nI want only signed-in people to post, and each note to remember who wrote it. Using Supabase Auth, give me:\n1. The SQL changes, including new policies\n2. The simplest sign-in I can add to a Next.js app\n3. How to test that a signed-out visitor can no longer post\n\nExplain each step in plain words. I am a beginner.",
+              "description": "Optional, for afterwards. It explains what would change if only signed-in people could post."
+            },
+            {
+              "title": "Check my security",
+              "prompt": "Please review the security of my Supabase table like a careful friend would.\n\n[paste your table script, grants and policies]\n\nTell me what a stranger could read, add, change or delete, anything that looks risky, and the exact SQL to fix it.",
+              "description": "Run this before you share the link. It reviews your table''s security rules."
+            }
+          ],
+          "placeholders": [
+            {
+              "tip": "Where your site is hosted. Name whichever one you deployed to.",
+              "token": "[Vercel, Netlify or Cloudflare]",
+              "options": [
+                "Vercel",
+                "Netlify",
+                "Cloudflare"
+              ]
+            },
+            {
+              "label": "What I see on the live site",
+              "tip": "What the live site shows now, or the error text if there is one.",
+              "token": "[describe it or paste the error]",
+              "options": [
+                "The guestbook loads but the list is empty, although it works on my computer.",
+                "Application error: a server-side exception has occurred."
+              ]
+            },
+            {
+              "label": "The build log, if it failed",
+              "tip": "On your host''s failed build page, copy the lines in red. If the build passed, say so.",
+              "token": "[paste the red part]",
+              "options": [
+                "Error: supabaseUrl is required.",
+                "It did not fail."
+              ]
+            },
+            {
+              "tip": "Everything you ran in the SQL Editor for this table: the create table, every grant, and every create policy.",
+              "token": "[paste your table script, grants and policies]",
+              "options": [
+                "(your create table script, then each grant line and each create policy statement)"
+              ]
+            },
+            {
+              "tip": "The SQL you ran to create the table and its security rules.",
+              "token": "[paste your table script]",
+              "options": [
+                "(your create table script, then each grant line and each create policy statement)"
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "checklist",
+          "tasks": [
+            {
+              "id": "db-live-vars",
+              "label": "Added both variables on my host"
+            },
+            {
+              "id": "db-live-pushed",
+              "label": "Pushed and saw the guestbook on my live site"
+            },
+            {
+              "id": "db-live-shared",
+              "label": "Posted a note on the live site and found it in Supabase"
+            }
+          ]
+        }
+      ]
+    }
+  ]'::jsonb
 )
 on conflict (slug) do update set
-  title      = excluded.title,
-  kind       = excluded.kind,
-  role_level = excluded.role_level,
-  status     = excluded.status,
-  steps      = excluded.steps,
-  updated_at = now();
+  title       = excluded.title,
+  kind        = excluded.kind,
+  role_level  = excluded.role_level,
+  status      = excluded.status,
+  description = excluded.description,
+  steps       = excluded.steps,
+  updated_at  = now();
 
 insert into wizard_recommended_tools (wizard_id, tool_id)
 select w.id, t.id

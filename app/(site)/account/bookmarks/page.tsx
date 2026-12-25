@@ -87,7 +87,7 @@ export default async function BookmarksPage({ searchParams }: Props) {
         lede={
           bookmarks.length
             ? "Everything you have saved. Type a folder name on a card to file it."
-            : "Nothing saved yet."
+            : undefined
         }
         className="mb-7"
       />

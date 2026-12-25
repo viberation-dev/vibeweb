@@ -113,11 +113,21 @@ export function Logo({ variant = "horizontal", size, className }: Props) {
 }
 
 /** The logo as the way home, named for screen readers. */
-export function BrandLink({ size, className }: { size: number; className?: string }) {
+export function BrandLink({
+  size,
+  className,
+  markOnPhones = false,
+}: {
+  size: number;
+  className?: string;
+  /** Drops the name below 640px, for headers with no room for it. */
+  markOnPhones?: boolean;
+}) {
   const { name } = useBrand();
   return (
     <Link href="/" aria-label={`${name} home`} className={cn("shrink-0", className)}>
-      <Logo size={size} />
+      {markOnPhones && <Logo variant="mark" size={size} className="sm:hidden" />}
+      <Logo size={size} className={markOnPhones ? "max-sm:hidden" : undefined} />
     </Link>
   );
 }

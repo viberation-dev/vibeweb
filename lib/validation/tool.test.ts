@@ -170,6 +170,15 @@ test("skills.sh source is optional, keeps its case, and is shaped when given", (
   }
 });
 
+test("GitHub repository is optional and only ever owner/repo", () => {
+  const parse = (github_repo: string) => toolEditorSchema.safeParse({ ...valid, github_repo });
+  assert.equal(toolEditorSchema.parse(valid).github_repo, null);
+  assert.equal(parse(" Aider-AI/aider ").data?.github_repo, "Aider-AI/aider");
+  for (const repo of ["cline", "../x", "a/b/c", "https://github.com/cline/cline"]) {
+    assert.equal(parse(repo).success, false, `expected ${repo} to be rejected`);
+  }
+});
+
 test("skill category and excluded agents are optional and closed", () => {
   const plain = toolEditorSchema.parse(valid);
   assert.equal(plain.skill_category, null);

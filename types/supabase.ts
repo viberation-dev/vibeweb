@@ -856,6 +856,7 @@ export type Database = {
           created_at: string
           description: string | null
           editor_pick: boolean
+          github_repo: string | null
           id: string
           is_affiliate: boolean
           key_facts: Json
@@ -887,6 +888,7 @@ export type Database = {
           created_at?: string
           description?: string | null
           editor_pick?: boolean
+          github_repo?: string | null
           id?: string
           is_affiliate?: boolean
           key_facts?: Json
@@ -918,6 +920,7 @@ export type Database = {
           created_at?: string
           description?: string | null
           editor_pick?: boolean
+          github_repo?: string | null
           id?: string
           is_affiliate?: boolean
           key_facts?: Json

@@ -49,6 +49,7 @@ export async function saveToolAction(
     openrouter_id: formData.get("openrouter_id"),
     model_best_for: formData.get("model_best_for"),
     skills_sh_source: formData.get("skills_sh_source"),
+    github_repo: formData.get("github_repo"),
     skill_category: formData.get("skill_category"),
     skill_agents_excluded: formData.getAll("skill_agents_excluded"),
     announce_revision: formData.get("announce_revision"),

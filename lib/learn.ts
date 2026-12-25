@@ -1,4 +1,4 @@
-import type { LevelParam } from "@/lib/role-level";
+import type { LevelParam, RoleLevel } from "@/lib/role-level";
 import type { Enums } from "@/types/supabase";
 
 export type ContentType = Enums<"content_type">;
@@ -73,9 +73,9 @@ const TYPE_LABELS: Record<ContentType, string> = {
  */
 export const LEARN_TYPES = [
   { value: "guide", label: "Guides" },
-  { value: "article", label: "Articles" },
   { value: "cheatsheet", label: "Cheatsheets" },
   { value: "course_link", label: "Courses" },
+  { value: "article", label: "Articles" },
   { value: "help_article", label: "Help" },
 ] as const satisfies ReadonlyArray<{ value: ContentType; label: string }>;
 
@@ -99,24 +99,20 @@ export function contentTypeLabel(value: ContentType): string {
 /**
  * Builds `/learn?...` URLs.
  *
- * One place that knows the hub's query-string shape, shared by the filter
- * chips and the pager. Empty params are dropped and `page` is omitted at
- * page 1, so the canonical URL for the unfiltered first page stays `/learn`.
+ * One place that knows the hub's query-string shape, shared by its filters,
+ * the sidebar and the article pages. Empty params are dropped, so the
+ * canonical URL for the unfiltered hub stays `/learn`.
  */
 export function learnHref(params: {
   type?: string;
   pillar?: string;
   level?: LevelParam;
-  sort?: LearnSort;
-  page?: number;
 }): string {
   const search = new URLSearchParams();
 
   if (params.type) search.set("type", params.type);
   if (params.pillar) search.set("pillar", params.pillar);
   if (params.level) search.set("level", params.level);
-  if (params.sort) search.set("sort", params.sort);
-  if (params.page && params.page > 1) search.set("page", String(params.page));
 
   const query = search.toString();
   return query ? `/learn?${query}` : "/learn";
@@ -171,45 +167,35 @@ function firstTextBlockBody(blocks: unknown): string | null {
 }
 
 /**
- * Sort options for the Learn index.
+ * Whether a piece survives the hub's chips, menus and search box.
  *
- * `column` and `ascending` are fed straight to the query's .order(), so
- * adding an option here is the whole change — the query layer never learns a
- * new branch. Same shape as TOOL_SORTS, for the same reason.
+ * A piece with no level is for everyone, so a level filter never hides it:
+ * the same rule as roleLevelFilter.
  */
-export const LEARN_SORTS = [
-  { value: "latest", label: "Latest", column: "created_at", ascending: false },
-  {
-    value: "popular",
-    label: "Most read",
-    column: "view_count",
-    ascending: false,
+export function matchesLearnFilters(
+  item: {
+    type: ContentType;
+    pillar: ContentPillar | null;
+    level: RoleLevel | null;
+    text: string;
   },
-  { value: "title", label: "A–Z", column: "title", ascending: true },
-] as const satisfies ReadonlyArray<{
-  value: string;
-  label: string;
-  column: "created_at" | "title" | "view_count";
-  ascending: boolean;
-}>;
-
-export type LearnSort = (typeof LEARN_SORTS)[number]["value"];
-
-/** The sort applied when the URL says nothing. */
-export const DEFAULT_LEARN_SORT: LearnSort = "latest";
-
-/** Narrows an untrusted `?sort=` value to a real option, or undefined. */
-export function toLearnSort(value: string | undefined): LearnSort | undefined {
-  return LEARN_SORTS.some((s) => s.value === value)
-    ? (value as LearnSort)
-    : undefined;
+  filters: {
+    type?: ContentType;
+    pillar?: ContentPillar;
+    level?: RoleLevel;
+    query: string;
+  },
+): boolean {
+  if (filters.type && item.type !== filters.type) return false;
+  if (filters.pillar && item.pillar !== filters.pillar) return false;
+  if (filters.level && item.level && item.level !== filters.level) return false;
+  const text = item.text.toLowerCase();
+  // Every word, in any order: "safe skills" finds "Installing skills safely".
+  return filters.query
+    .toLowerCase()
+    .split(/\s+/)
+    .every((word) => text.includes(word));
 }
-
-export function learnSortOrder(sort: LearnSort) {
-  // The `satisfies` above guarantees a match, so this cannot be undefined.
-  return LEARN_SORTS.find((s) => s.value === sort)!;
-}
-
 
 /**
  * Every content type, in the editor's display order (VIB-59).

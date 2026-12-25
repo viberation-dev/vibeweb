@@ -6,7 +6,7 @@ type Props = {
   page: number;
   pageCount: number;
   total: number;
-  /** Builds the URL for a page number — `toolsHref`, `learnHref`, etc. */
+  /** Builds the URL for a page number — `toolsHref`, etc. */
   href: (page: number) => string;
   /** Plural noun for the count, e.g. "tools", "articles". */
   itemLabel: string;

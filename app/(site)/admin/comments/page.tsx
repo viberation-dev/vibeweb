@@ -66,7 +66,7 @@ export default async function AdminCommentsPage() {
                     </Badge>
                   ) : null}
                 </p>
-                <p className="mt-1 text-sm whitespace-pre-line">{comment.body}</p>
+                <p className="mt-1 text-sm break-words whitespace-pre-line">{comment.body}</p>
                 <p className="text-muted-foreground mt-1.5 text-xs">
                   <time dateTime={comment.createdAt}>
                     {dateFormat.format(new Date(comment.createdAt))}
@@ -84,11 +84,7 @@ export default async function AdminCommentsPage() {
                   name="intent"
                   value={comment.hiddenAt ? "restore" : "hide"}
                 />
-                <Button
-                  type="submit"
-                  size="sm"
-                  variant={comment.hiddenAt ? "secondary" : "outline"}
-                >
+                <Button type="submit" size="sm" variant="outline">
                   {comment.hiddenAt ? "Restore" : "Hide"}
                 </Button>
               </form>

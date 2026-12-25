@@ -41,7 +41,7 @@ export default async function EditComparisonPage({
           Edit comparison
         </h1>
         {comparison.published ? (
-          <Link href={`/compare/${comparison.slug}`} className="text-sm hover:underline">
+          <Link href={`/compare/${comparison.slug}`} className="shrink-0 text-sm hover:underline">
             View page
           </Link>
         ) : null}

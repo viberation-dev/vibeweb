@@ -1,10 +1,11 @@
 "use client";
 
+import { IconCheck } from "@tabler/icons-react";
 import Link from "next/link";
 import { useActionState, useState } from "react";
 
 import type { ContentFormState } from "@/app/(site)/admin/content/actions";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button, ButtonIcon, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PEOPLE } from "@/lib/byline";
@@ -47,7 +48,7 @@ const CONTRIBUTORS = [
 
 /** Native selects, same as ProfileForm: keyboard and screen-reader behaviour for free. */
 const selectClass =
-  "border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full rounded-md border px-3 py-1 text-sm outline-none focus-visible:ring-3";
+  "border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full rounded-md border px-3 py-1 text-base md:text-sm outline-none focus-visible:ring-3";
 
 export function ContentForm({ content, action }: Props) {
   const [state, formAction, pending] = useActionState(action, {});
@@ -217,7 +218,7 @@ export function ContentForm({ content, action }: Props) {
               id="announce_revision"
               name="announce_revision"
               type="checkbox"
-              className="border-input mt-0.5 size-4 rounded border"
+              className="border-input mt-0.5 size-4 shrink-0 rounded border"
             />
             <div className="space-y-1">
               <Label htmlFor="announce_revision">Announce this change</Label>
@@ -253,13 +254,13 @@ export function ContentForm({ content, action }: Props) {
                 id="clear_announcement"
                 name="clear_announcement"
                 type="checkbox"
-                className="border-input mt-0.5 size-4 rounded border"
+                className="border-input mt-0.5 size-4 shrink-0 rounded border"
               />
-              <div className="space-y-1">
+              <div className="min-w-0 space-y-1">
                 <Label htmlFor="clear_announcement">
                   Clear the announcement
                 </Label>
-                <p className="text-muted-foreground text-sm">
+                <p className="text-muted-foreground text-sm break-words">
                   Takes it out of What&rsquo;s new. Announced{" "}
                   {dateLabel(content.revised_at)}: &ldquo;{content.revision_note}
                   &rdquo;.
@@ -276,8 +277,11 @@ export function ContentForm({ content, action }: Props) {
         </p>
       ) : null}
 
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <Button type="submit" variant="pill" size="pill-sm" disabled={pending}>
+          <ButtonIcon size="sm">
+            <IconCheck />
+          </ButtonIcon>
           {pending ? "Saving…" : content ? "Save changes" : "Create article"}
         </Button>
         <Link

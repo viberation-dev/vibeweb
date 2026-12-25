@@ -172,7 +172,7 @@ function Comment({
           call the guide bodies make, and it matters more here — this is text
           from the public.
         */}
-        <p className="mt-1.5 leading-relaxed whitespace-pre-line">{comment.body}</p>
+        <p className="mt-1.5 leading-relaxed break-words whitespace-pre-line">{comment.body}</p>
 
         <div className="mt-2 flex flex-wrap items-center gap-1">
           <form action={toggleCommentAppreciationAction}>

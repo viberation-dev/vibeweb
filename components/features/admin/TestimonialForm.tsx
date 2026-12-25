@@ -1,10 +1,11 @@
 "use client";
 
+import { IconCheck } from "@tabler/icons-react";
 import Link from "next/link";
 import { useActionState } from "react";
 
 import type { TestimonialFormState } from "@/app/(site)/admin/testimonials/actions";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button, ButtonIcon, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { Testimonial } from "@/lib/queries/testimonials";
@@ -27,7 +28,7 @@ const ROLE_LEVELS = [
 
 /** Native selects, same as ContentForm: keyboard and screen-reader behaviour for free. */
 const selectClass =
-  "border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full rounded-md border px-3 py-1 text-sm outline-none focus-visible:ring-3";
+  "border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full rounded-md border px-3 py-1 text-base md:text-sm outline-none focus-visible:ring-3";
 
 /** `consent_at` is a timestamptz; the date input wants YYYY-MM-DD. */
 function toDateInput(value: string | null): string {
@@ -175,7 +176,7 @@ export function TestimonialForm({ testimonial, action }: Props) {
               name="published"
               type="checkbox"
               defaultChecked={testimonial?.published ?? false}
-              className="size-4"
+              className="size-4 shrink-0"
             />
             Published — publicly visible on the homepage
           </label>
@@ -191,8 +192,11 @@ export function TestimonialForm({ testimonial, action }: Props) {
         </p>
       ) : null}
 
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <Button type="submit" variant="pill" size="pill-sm" disabled={pending}>
+          <ButtonIcon size="sm">
+            <IconCheck />
+          </ButtonIcon>
           {pending
             ? "Saving…"
             : testimonial

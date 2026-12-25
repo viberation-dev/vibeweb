@@ -677,15 +677,20 @@ export function MarketingHome({
           <h2 className="font-heading text-[1.375rem] leading-7 font-semibold tracking-tight">
             Questions, answered.
           </h2>
-          {/* Native <details>: no JS, keyboard and screen-reader support for free. */}
-          <div className="bg-card border-border divide-border divide-y rounded-2xl border">
+          {/* Native <details>, no JS. The shared name lets only one be open at a time. */}
+          <div className="bg-card border-border divide-border divide-y overflow-hidden rounded-2xl border">
             {FAQS.map((faq, i) => (
-              <details key={faq.q} open={i === 0} className="group">
-                <summary className="font-heading flex cursor-pointer list-none items-center justify-between gap-3 px-card-sm py-4 font-semibold md:px-card [&::-webkit-details-marker]:hidden">
+              <details
+                key={faq.q}
+                name="faq"
+                open={i === 0}
+                className="group open:bg-primary/8 transition-colors"
+              >
+                <summary className="font-heading group-open:text-primary-ink hover:text-primary-ink focus-visible:outline-ring flex cursor-pointer list-none items-center justify-between gap-3 px-card-sm py-4 font-semibold transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 md:px-card [&::-webkit-details-marker]:hidden">
                   {faq.q}
                   <IconChevronDown
                     aria-hidden
-                    className="text-muted-foreground size-5 shrink-0 transition-transform group-open:rotate-180"
+                    className="text-muted-foreground group-open:text-primary-ink size-5 shrink-0 transition-transform group-open:rotate-180"
                   />
                 </summary>
                 <p className="text-muted-foreground px-card-sm pb-4 text-sm leading-relaxed md:px-card">

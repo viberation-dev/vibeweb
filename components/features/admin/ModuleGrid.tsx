@@ -45,7 +45,7 @@ export function ModuleGrid({ modules }: { modules: ModuleCard[] }) {
             placeholder="Search sections..."
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            className="h-9 rounded-full pl-10"
+            className="h-9 rounded-chip pl-10"
           />
         </div>
         <div role="group" aria-label="Filter by category" className="flex flex-wrap gap-1.5">
@@ -56,7 +56,7 @@ export function ModuleGrid({ modules }: { modules: ModuleCard[] }) {
               aria-pressed={category === id}
               onClick={() => setCategory(id)}
               className={cn(
-                "focus-visible:ring-ring/50 h-8 rounded-full border px-3 text-xs font-medium transition-colors outline-none focus-visible:ring-3",
+                "focus-visible:ring-ring/50 h-8 rounded-chip border px-3 text-xs font-medium transition-colors outline-none focus-visible:ring-3",
                 category === id
                   ? "bg-primary border-primary text-primary-foreground"
                   : "bg-card text-muted-foreground hover:text-foreground",

@@ -20,7 +20,7 @@ export function FolderForm({ bookmarkId, folderName, folders }: Props) {
   const listId = `folders-${bookmarkId}`;
 
   return (
-    <form action={setBookmarkFolderAction} className="flex items-center gap-2">
+    <form action={setBookmarkFolderAction} className="flex w-full items-center gap-2">
       <input type="hidden" name="bookmark_id" value={bookmarkId} />
       <label className="sr-only" htmlFor={`folder-${bookmarkId}`}>
         Folder
@@ -38,7 +38,7 @@ export function FolderForm({ bookmarkId, folderName, folders }: Props) {
          */
         placeholder="Add to folder…"
         maxLength={60}
-        className="h-8 max-w-48"
+        className="h-8"
       />
       <datalist id={listId}>
         {folders.map((folder) => (

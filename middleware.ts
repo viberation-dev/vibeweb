@@ -6,6 +6,11 @@ import {
 } from "@/lib/integrations/supabase/middleware";
 import { crawlTrimmed, JS_COOKIE } from "@/lib/crawl-guard";
 
+/*
+ * Next 16 calls this file proxy.ts and warns about the old name at build. Do
+ * not rename it yet: proxy.ts runs on Node, which Netlify can fail to package
+ * (opennextjs/opennextjs-netlify#3575). middleware.ts stays on the edge.
+ */
 export async function middleware(request: NextRequest) {
   // See lib/crawl-guard: filter combinations only for real browsers.
   if (!request.cookies.has(JS_COOKIE) && !hasAuthCookie(request)) {

@@ -401,7 +401,7 @@ export async function ToolsDirectory({ params }: { params: ToolsParams }) {
                 {/* On a phone Compare sits in the filter bar instead. */}
                 <Link
                   href="/compare"
-                  className="border-border bg-primary/10 text-primary hover:border-primary inline-flex h-8 items-center gap-1.5 rounded-chip border px-3 text-xs font-medium transition-colors max-md:hidden"
+                  className="border-border bg-primary/10 text-primary-ink hover:border-primary inline-flex h-8 items-center gap-1.5 rounded-chip border px-3 text-xs font-medium transition-colors max-md:hidden"
                 >
                   <IconArrowsLeftRight aria-hidden className="size-3.5" />
                   Compare matrix

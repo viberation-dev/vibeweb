@@ -51,7 +51,7 @@ export function ToolLinks({
             well with it.
           </p>
         </div>
-        <span className="bg-primary/10 text-primary rounded-chip px-3 py-1 text-[0.6875rem] font-medium tabular-nums">
+        <span className="bg-primary/10 text-primary-ink rounded-chip px-3 py-1 text-[0.6875rem] font-medium tabular-nums">
           {total} ecosystem {total === 1 ? "integration" : "integrations"}
         </span>
       </div>
@@ -163,7 +163,7 @@ function Panel({
               "flex size-9 shrink-0 items-center justify-center rounded-lg",
               solid
                 ? "bg-primary text-primary-foreground"
-                : "bg-primary/10 text-primary",
+                : "bg-primary/10 text-primary-ink",
             )}
           >
             <Icon aria-hidden className="size-5" />

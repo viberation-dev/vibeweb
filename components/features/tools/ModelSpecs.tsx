@@ -124,7 +124,7 @@ export function ModelSpecs({
     >
       <div className="flex flex-col gap-1">
         <div className="flex flex-wrap items-center gap-1">
-          <span className="bg-primary/10 text-primary rounded-sm px-2 py-0.5 text-[0.6875rem] leading-4 font-medium">
+          <span className="bg-primary/10 text-primary-ink rounded-sm px-2 py-0.5 text-[0.6875rem] leading-4 font-medium">
             {tier}
           </span>
           {recommended ? (
@@ -160,7 +160,7 @@ export function ModelSpecs({
             {canDo.map((c) => (
               <li
                 key={c.label}
-                className="bg-success/15 text-success rounded-sm px-2 py-0.5 text-[0.6875rem] leading-4 font-medium"
+                className="bg-success/15 text-success-ink rounded-sm px-2 py-0.5 text-[0.6875rem] leading-4 font-medium"
               >
                 {c.label}
               </li>

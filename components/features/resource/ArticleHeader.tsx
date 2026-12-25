@@ -169,7 +169,7 @@ export function ArticleBadge({ tinted = false, children }: { tinted?: boolean; c
       className={cn(
         "inline-flex items-center rounded-chip border px-3 py-0.5 text-[11px] leading-4 font-medium",
         tinted
-          ? "bg-primary/10 text-primary border-transparent"
+          ? "bg-primary/10 text-primary-ink border-transparent"
           : "bg-muted/50 dark:bg-muted text-muted-foreground",
       )}
     >

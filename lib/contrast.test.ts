@@ -15,7 +15,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { contrastRatio, mixOklab } from "./color-contrast.ts";
+import { contrastRatio, hexToRgb, mixOklab, rgbToHex } from "./color-contrast.ts";
 
 const css = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
 
@@ -58,7 +58,31 @@ function mixPercent(selector: string, token: string, source: string): number {
 
 const AA_NORMAL = 4.5;
 
+/** What `bg-<colour>/<alpha>` paints over an opaque ground. */
+function tint(colour: string, ground: string, alpha: number): string {
+  const under = hexToRgb(ground);
+  return rgbToHex(
+    hexToRgb(colour).map((v, i) => v * alpha + under[i] * (1 - alpha)) as [number, number, number],
+  );
+}
+
 for (const mode of [":root", ".dark"] as const) {
+  test(`${mode}: the ink colours clear AA on their own tint`, () => {
+    const p = palette(mode);
+    for (const [name, alpha] of [
+      ["primary", 0.15],
+      ["success", 0.15],
+      ["destructive", 0.1],
+    ] as const) {
+      const ratio = mixPercent("@theme inline", `--color-${name}-ink`, `--${name}`);
+      const ink = mixOklab(p[`--${name}`], p["--foreground"], ratio);
+      for (const ground of ["--background", "--card", "--secondary"]) {
+        const r = contrastRatio(ink, tint(p[`--${name}`], p[ground], alpha));
+        assert.ok(r >= AA_NORMAL, `${name}-ink on its tint over ${ground} is ${r.toFixed(2)}:1`);
+      }
+    }
+  });
+
   test(`${mode}: --primary clears AA as small text on every ground`, () => {
     const p = palette(mode);
     for (const ground of [

@@ -76,6 +76,15 @@
      themes/modes so "Beginner" reads the same everywhere. */
   --color-highlight: var(--highlight);
   --color-success: var(--success);
+  /* Text on its own tint (bg-primary/10 text-primary-ink). The plain colour
+     falls under 4.5:1 there in one theme or the other. */
+  --color-primary-ink: color-mix(in oklab, var(--primary) 85%, var(--foreground));
+  --color-success-ink: color-mix(in oklab, var(--success) 85%, var(--foreground));
+  --color-destructive-ink: color-mix(
+    in oklab,
+    var(--destructive) 85%,
+    var(--foreground)
+  );
   --color-highlight-hover: var(--highlight-hover);
   --color-highlight-foreground: var(--highlight-foreground);
   --color-difficulty-beginner: var(--difficulty-beginner);

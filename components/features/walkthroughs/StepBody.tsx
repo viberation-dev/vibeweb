@@ -55,7 +55,7 @@ const CALLOUT = {
   warning: {
     label: "Careful",
     icon: IconAlertTriangle,
-    tone: "border-destructive/30 bg-destructive/5 text-destructive",
+    tone: "border-destructive/30 bg-destructive/5 text-destructive-ink",
   },
 } as const;
 
@@ -201,7 +201,7 @@ export function StepBody({ step, blocks, index, count, walkthroughSlug, checklis
         {s === 0 ? (
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <span className="bg-secondary text-secondary-foreground rounded-md px-2 py-0.5 text-xs font-medium">
+              <span className="bg-secondary text-secondary-foreground shrink-0 rounded-md px-2 py-0.5 text-xs font-medium whitespace-nowrap">
                 Step {index + 1} of {count}
               </span>
               <h2 className="font-heading text-2xl font-semibold">{step.title}</h2>

@@ -656,7 +656,7 @@ export function CompareWorkbench({
                     href={`#card-${t.slug}`}
                     className={cn(
                       "border-border bg-card inline-flex h-7 max-w-full items-center gap-1 rounded-chip border px-2 text-[0.6875rem] font-medium",
-                      t.slug === pin && "border-primary/40 bg-primary/10 text-primary",
+                      t.slug === pin && "border-primary/40 bg-primary/10 text-primary-ink",
                     )}
                   >
                     <span className="flex size-3.5 shrink-0 items-center justify-center overflow-hidden *:size-3.5">
@@ -874,7 +874,7 @@ function ToolTitle({ tool, pinned }: Pick<HeadProps, "tool" | "pinned">) {
             {tool.name}
           </Link>
           {pinned ? (
-            <span className="bg-primary/10 text-primary shrink-0 rounded-md px-1.5 py-0.5 text-[0.6875rem] font-medium">
+            <span className="bg-primary/10 text-primary-ink shrink-0 rounded-md px-1.5 py-0.5 text-[0.6875rem] font-medium">
               Top pick
             </span>
           ) : null}

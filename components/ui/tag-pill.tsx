@@ -12,7 +12,7 @@ export function TagPill({
     <span
       className={cn(
         // First letter only: `capitalize` turned "Next.js" into "Next.Js".
-        "bg-primary/10 text-primary inline-block rounded-chip px-3 py-1 text-xs font-bold first-letter:uppercase",
+        "bg-primary/10 text-primary-ink inline-block rounded-chip px-3 py-1 text-xs font-bold first-letter:uppercase",
         className,
       )}
     >

@@ -66,7 +66,7 @@ export function TaskPicker({
             <span className="hidden md:inline"> with a recommendation badge</span>.
           </p>
         </div>
-        <span className="bg-primary/10 text-primary shrink-0 rounded-chip px-2 py-0.5 text-[0.6875rem] font-medium tabular-nums md:px-3 md:py-1">
+        <span className="bg-primary/10 text-primary-ink shrink-0 rounded-chip px-2 py-0.5 text-[0.6875rem] font-medium tabular-nums md:px-3 md:py-1">
           {modelCount} {modelCount === 1 ? "model" : "models"}
           <span className="hidden md:inline"> in family</span>
         </span>

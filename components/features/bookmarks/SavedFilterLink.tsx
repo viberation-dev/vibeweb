@@ -23,7 +23,7 @@ export function SavedFilterLink({ href, on }: { href: string; on: boolean }) {
       className={cn(
         "inline-flex h-10 shrink-0 items-center gap-1.5 rounded-chip border px-3 text-xs font-medium transition-colors md:h-8",
         on
-          ? "border-primary bg-primary/10 text-primary"
+          ? "border-primary bg-primary/10 text-primary-ink"
           : "border-border bg-card text-muted-foreground hover:text-foreground",
       )}
     >

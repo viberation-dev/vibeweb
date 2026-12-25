@@ -71,7 +71,7 @@ export function AdminAside({
 
       <div className="border-t pt-4">
         <h2 className="mb-2 text-xs font-medium">On the live site</h2>
-        <ul className="grid grid-cols-2 gap-1.5 text-xs">
+        <ul className="grid gap-1.5 text-xs @min-[22rem]:grid-cols-2">
           {DESTINATIONS.map((item) => {
             const content = (
               <>

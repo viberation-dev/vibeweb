@@ -20,14 +20,14 @@ type Props = {
 };
 
 const ROLE_LEVELS = [
-  { value: "beginner", label: "Beginner — new to building with AI tools" },
-  { value: "intermediate", label: "Intermediate — shipping projects already" },
+  { value: "beginner", label: "Beginner — new to this" },
+  { value: "intermediate", label: "Intermediate — I ship projects" },
   { value: "expert", label: "Expert — deep in the stack" },
 ] as const;
 
 const LAYOUT_MODES = [
   { value: "essentials", label: "Essentials — just what I need" },
-  { value: "advanced", label: "Advanced — show me everything" },
+  { value: "advanced", label: "Advanced — show it all" },
 ] as const;
 
 /**
@@ -40,7 +40,7 @@ function Select(props: ComponentProps<"select">) {
     <div className="relative">
       <select
         {...props}
-        className="border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full appearance-none rounded-md border py-1 pr-10 pl-3 text-sm outline-none focus-visible:ring-3"
+        className="border-input bg-card focus-visible:border-ring focus-visible:ring-ring/50 dark:bg-input/30 h-11 w-full appearance-none rounded-xl border text-ellipsis py-1 pr-10 pl-3.5 text-base md:text-sm outline-none focus-visible:ring-3"
       />
       <IconChevronDown
         aria-hidden

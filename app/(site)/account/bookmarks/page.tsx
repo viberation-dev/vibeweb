@@ -136,7 +136,7 @@ export default async function BookmarksPage({ searchParams }: Props) {
               right edge of the page, where it read as unrelated to the
               heading it renames. It belongs next to the folder name.
             */}
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex flex-wrap items-baseline gap-3">
               <h2 className="font-heading text-lg font-bold tracking-tight">
                 {folder}
               </h2>

@@ -57,6 +57,12 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
   {
     date: "2026-12-25",
     kind: "fixed",
+    title: "Filing bookmarks into folders fits the card",
+    body: "On your bookmarks page, the Move button no longer sticks out of the card, and the folder box has a row to itself.",
+  },
+  {
+    date: "2026-12-25",
+    kind: "fixed",
     title: "The signed-in header fits on phones",
     body: "On a phone, the header no longer runs off the right edge of the screen when you are signed in. Search is now an icon that opens the search page.",
   },

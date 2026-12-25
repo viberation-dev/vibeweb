@@ -191,21 +191,26 @@ export function ResourceCard({
           className={cn(
             "border-border relative z-10 mt-auto items-center justify-between gap-2 border-t pt-3",
             // Tags alone: hiding them (Design & Style) hides the ruled bar too.
-            action ? "flex" : "[display:var(--card-tags)]",
+            // A form gets its own full-width row: beside the tags it did not fit.
+            action ? "flex has-[form]:flex-wrap" : "[display:var(--card-tags)]",
           )}
         >
-          <div className="min-w-0 flex-wrap items-center gap-1 [display:var(--card-tags)]">
-            {badges?.map((badge) => (
-              <span
-                key={badge}
-                className="bg-secondary text-muted-foreground rounded-md px-2 py-0.5 text-xs font-medium first-letter:uppercase"
-              >
-                {badge}
-              </span>
-            ))}
-          </div>
+          {badges?.length ? (
+            <div className="min-w-0 flex-wrap items-center gap-1 [display:var(--card-tags)]">
+              {badges.map((badge) => (
+                <span
+                  key={badge}
+                  className="bg-secondary text-muted-foreground rounded-md px-2 py-0.5 text-xs font-medium first-letter:uppercase"
+                >
+                  {badge}
+                </span>
+              ))}
+            </div>
+          ) : null}
           {action ? (
-            <div className="ml-auto flex shrink-0 items-center gap-2">{action}</div>
+            <div className="ml-auto flex shrink-0 items-center gap-2 has-[form]:w-full">
+              {action}
+            </div>
           ) : null}
         </footer>
       ) : null}

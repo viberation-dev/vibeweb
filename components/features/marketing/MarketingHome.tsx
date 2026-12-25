@@ -338,7 +338,7 @@ export function MarketingHome({
                     <li key={skill.id}>
                       <Link
                         href={`/tools/${skill.slug}`}
-                        className="group bg-primary-foreground/10 hover:bg-primary-foreground/15 flex items-center justify-between gap-2 rounded-xl px-4 py-3 transition-colors"
+                        className="group bg-primary-foreground/10 hover:bg-primary-foreground/15 dark:bg-white/15 dark:hover:bg-white/25 flex items-center justify-between gap-2 rounded-xl px-4 py-3 transition-colors"
                       >
                         <span className="min-w-0">
                           <span className="font-heading block font-semibold">
@@ -609,7 +609,7 @@ export function MarketingHome({
                       {track.tags.map((tag) => (
                         <li
                           key={tag}
-                          className="bg-primary-foreground/10 rounded-chip px-3 py-1 font-mono text-[0.6875rem] leading-4"
+                          className="bg-primary-foreground/10 dark:bg-white/15 rounded-chip px-3 py-1 font-mono text-[0.6875rem] leading-4"
                         >
                           {tag}
                         </li>
@@ -809,7 +809,7 @@ function Tile({
       href={href}
       className={cn(
         "group border-border hover:border-primary flex h-full flex-col gap-1.5 rounded-xl border p-3 transition-colors md:p-4",
-        accent ? "bg-highlight/25 hover:bg-highlight/45" : "bg-card",
+        accent ? "bg-highlight/25 hover:bg-highlight/45 dark:border-highlight/30 dark:bg-highlight/8 dark:hover:bg-highlight/15" : "bg-card",
       )}
     >
       <span className="text-primary flex h-5 items-center justify-between">

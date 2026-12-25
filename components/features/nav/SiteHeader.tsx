@@ -69,7 +69,9 @@ export function SiteHeader({
       at 320px with the badge showing.
     */
     <div className="bg-background sticky top-0 z-50 flex h-14 items-center gap-3 border-b px-4 sm:gap-4 sm:px-6">
-      <BrandLink size={20} markOnPhones />
+      {/* Tablets have room for the stock logo's 108px and no more: a longer
+          custom brand name is cut short there rather than widening the page. */}
+      <BrandLink size={20} markOnPhones className="sm:max-lg:max-w-27" />
 
       {/*
         Native <details> rather than a menu library: it opens on click and on

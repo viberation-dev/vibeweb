@@ -33,6 +33,12 @@ begin
     ('add-a-database-with-supabase', 'connect', 'plug', 'app/guestbook/page.tsx'),
     ('add-a-database-with-supabase', 'live', 'rocket', null);
 
+  -- On a fresh database seed.sql, which runs after the migrations, creates this
+  -- walkthrough, so there is nothing to check or change yet.
+  delete from step_meta
+  where slug = 'ship-your-first-web-project'
+    and not exists (select 1 from wizards where slug = 'ship-your-first-web-project');
+
   -- Every step is listed, and every listed step exists.
   select count(*) into expected from step_meta;
   select count(*) into changed

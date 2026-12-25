@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { walkthroughBlockSchema } from "./walkthrough.ts";
+import { walkthroughBlockSchema, walkthroughStepSchema } from "./walkthrough.ts";
 
 const links = (href: string) => ({ kind: "links", links: [{ label: "Go", href }] });
 
@@ -26,4 +26,15 @@ test("tabs cannot hold a checklist", () => {
     ],
   };
   assert.equal(walkthroughBlockSchema.safeParse(block).success, false);
+});
+
+test("a step's icon and output are optional, and checked when present", () => {
+  const step = (extra: object) =>
+    walkthroughStepSchema.safeParse({
+      key: "a", title: "A", blocks: [{ kind: "text", body: "A" }], ...extra,
+    }).success;
+  assert.ok(step({}));
+  assert.ok(step({ icon: "brief", output: "app/guestbook/page.tsx" }));
+  assert.equal(step({ icon: "briefcase" }), false);
+  assert.equal(step({ output: "the brief" }), false);
 });

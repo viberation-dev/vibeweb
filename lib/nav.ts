@@ -78,7 +78,7 @@ export const SIDEBAR_GROUPS: ReadonlyArray<{ label?: string; items: readonly Nav
     /*
      * The mockup's `PILLARS · 6` group (VIB-95). The count is the size of the
      * taxonomy, not of what is published in it — two pillars are empty, and
-     * the hub's chips are where that shows, with a 0 beside the label.
+     * the hub says so when you open one.
      *
      * These replace the earlier "Walkthroughs → ?type=guide" stand-in, which
      * pointed the mockup's pillar label at the closest content type because

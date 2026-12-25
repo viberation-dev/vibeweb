@@ -39,7 +39,7 @@ export function CollectionSpotlight({
     >
       <div className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center gap-2 text-xs">
-          <span className="bg-primary/10 text-primary inline-flex items-center gap-1 rounded-md px-2 py-0.5 font-medium">
+          <span className="bg-primary/10 text-primary-ink inline-flex items-center gap-1 rounded-md px-2 py-0.5 font-medium">
             <IconStar aria-hidden className="size-3.5" />
             Featured stack
           </span>

@@ -279,7 +279,7 @@ export function DirectoryFilters({
 
         <Link
           href="/compare"
-          className="border-border bg-primary/10 text-primary order-6 ml-auto inline-flex items-center gap-1 rounded-chip border px-3 py-1 text-xs font-medium md:hidden"
+          className="border-border bg-primary/10 text-primary-ink order-6 ml-auto inline-flex items-center gap-1 rounded-chip border px-3 py-1 text-xs font-medium md:hidden"
         >
           <IconArrowsLeftRight aria-hidden className="size-3.5" />
           Compare
@@ -306,7 +306,7 @@ export function DirectoryFilters({
               <li key={f.key}>
                 <Link
                   href={f.href}
-                  className="bg-primary/10 text-primary hover:bg-primary/15 inline-flex items-center gap-1 rounded-chip px-3 py-0.5 text-xs font-medium"
+                  className="bg-primary/10 text-primary-ink hover:bg-primary/15 inline-flex items-center gap-1 rounded-chip px-3 py-0.5 text-xs font-medium"
                 >
                   {f.label}
                   <IconX aria-hidden className="size-3.5" />

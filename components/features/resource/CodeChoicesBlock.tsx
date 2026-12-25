@@ -49,7 +49,7 @@ export function CodeChoicesBlock({ label, choices }: BlockOf<"code_choices">) {
           <p
             className={cn(
               "article-small border-t px-3 py-2",
-              choice.tone === "bad" ? "bg-destructive/10 text-destructive" : "bg-success/10 text-success",
+              choice.tone === "bad" ? "bg-destructive/10 text-destructive-ink" : "bg-success/10 text-success",
             )}
           >
             <InlineCode text={choice.body} />

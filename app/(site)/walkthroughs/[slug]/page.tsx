@@ -141,6 +141,7 @@ export default async function WalkthroughRunnerPage({
       key: s.key,
       title: s.title,
       intro: s.intro,
+      icon: s.icon,
       done: ids.filter((id) => checklistState[id]).length,
       total: ids.length,
     };
@@ -312,10 +313,10 @@ export default async function WalkthroughRunnerPage({
             </div>
             {isLastStep ? (
               <div className="flex flex-wrap gap-2">
-                <Link href="/tools" className={buttonVariants({ variant: "outline" })}>
+                <Link href="/tools" className={buttonVariants({ variant: "outline", size: "lg", className: "rounded-chip" })}>
                   Explore the directory
                 </Link>
-                <Link href="/collections" className={buttonVariants()}>
+                <Link href="/collections" className={buttonVariants({ size: "lg", className: "rounded-chip" })}>
                   Browse collections
                   <IconArrowRight aria-hidden />
                 </Link>
@@ -408,11 +409,12 @@ export default async function WalkthroughRunnerPage({
 }
 
 /** Each pricing tier gets its own colour, so the sidebar reads at a glance. */
+// Text is mixed 15% towards the foreground: the plain colour on its own tint falls under 4.5:1.
 function pricingTone(tier: string): string {
   const t = tier.toLowerCase();
-  if (t.includes("open")) return "bg-primary/10 text-primary";
-  if (t.includes("freemium")) return "bg-success/15 text-success";
-  if (t.includes("free")) return "bg-teal-500/15 text-teal-700 dark:text-teal-300";
-  if (t.includes("paid")) return "bg-amber-500/15 text-amber-700 dark:text-amber-300";
+  if (t.includes("open")) return "bg-primary/10 text-primary-ink";
+  if (t.includes("freemium")) return "bg-success/15 text-success-ink";
+  if (t.includes("free")) return "bg-teal-500/15 text-teal-800 dark:text-teal-300";
+  if (t.includes("paid")) return "bg-amber-500/15 text-amber-800 dark:text-amber-300";
   return "bg-muted text-muted-foreground";
 }

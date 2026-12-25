@@ -89,13 +89,13 @@ export function costTier(inputPerMillion: number): CostTier {
 export function capabilities(parameters: readonly string[]) {
   const has = new Set(parameters);
   return [
-    { label: "Use tools (agents)", supported: has.has("tools") },
+    { label: "Agent Tools", supported: has.has("tools") },
     {
-      label: "Structured output",
+      label: "Structured JSON",
       supported: has.has("structured_outputs") || has.has("response_format"),
     },
     {
-      label: "Thinking mode",
+      label: "Thinking Mode",
       supported: has.has("reasoning") || has.has("include_reasoning"),
     },
   ];
@@ -253,18 +253,18 @@ export function modelTier(inputPerMillion: number | null): ModelTier {
 
 /** The one-line "best for" a model card shows, by tier. */
 export const TIER_BEST_FOR: Record<ModelTier, string> = {
-  Economy: "High-volume scripts and classification",
-  Fast: "Low-latency UI and autocomplete",
-  "Mid-range": "Daily coding and agent loops",
-  Frontier: "Deep refactoring and long-horizon work",
+  Economy: "High-volume scripts & classification",
+  Fast: "Low-latency UI & autocomplete",
+  "Mid-range": "Daily coding & agent loops",
+  Frontier: "Deep refactoring & long-horizon work",
 };
 
 /** The tasks "What are you building right now?" offers. */
 export const MODEL_USE_CASES = [
-  { id: "fullstack", label: "Full-stack app", hint: "Daily coding and UI" },
+  { id: "fullstack", label: "Full-stack app", hint: "Daily coding & UI" },
   { id: "refactor", label: "Deep refactor", hint: "The biggest context" },
   { id: "scripts", label: "Fast scripts", hint: "Lowest token cost" },
-  { id: "vision", label: "Vision and docs", hint: "PDFs and screenshots" },
+  { id: "vision", label: "Vision & docs", hint: "PDFs & screenshots" },
 ] as const;
 export type ModelUseCase = (typeof MODEL_USE_CASES)[number]["id"];
 

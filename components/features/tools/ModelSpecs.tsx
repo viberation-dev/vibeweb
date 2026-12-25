@@ -1,4 +1,4 @@
-import { IconChevronDown, IconStarFilled } from "@tabler/icons-react";
+import { IconChevronDown, IconStar } from "@tabler/icons-react";
 
 import { Fact } from "@/components/features/tools/Fact";
 import { Badge } from "@/components/ui/badge";
@@ -103,7 +103,7 @@ export function ModelSpecs({
   if (model.contextLength) {
     rows.push([
       "Context window",
-      `${formatTokens(model.contextLength)} tokens (${contextInPages(model.contextLength)})`,
+      `${formatTokens(model.contextLength)} tokens (${contextInPages(model.contextLength).replace("about ", "~")})`,
     ]);
   }
   if (reads.length) rows.push(["Modalities", reads.join(" · ")]);
@@ -116,52 +116,51 @@ export function ModelSpecs({
     ]);
   }
   if (model.created) rows.push(["Released", formatReleased(model.created)]);
-  if (goodAt.length) rows.push(["Good at", goodAt.join(" · ")]);
 
   return (
     <section
       aria-labelledby="model-inspector"
-      className="bg-card border-border flex flex-col gap-gutter-lg rounded-2xl border p-card-md md:p-card"
+      className="bg-card border-border flex flex-col gap-gutter-sm rounded-2xl border p-card-sm md:gap-gutter md:p-card"
     >
-      <div className="flex flex-col gap-2">
-        <div className="flex flex-wrap items-center gap-1.5">
-          <span className="bg-primary/10 text-primary rounded-sm px-2 py-0.5 text-xs font-medium">
+      <div className="flex flex-col gap-1">
+        <div className="flex flex-wrap items-center gap-1">
+          <span className="bg-primary/10 text-primary-ink rounded-sm px-2 py-0.5 text-[0.6875rem] leading-4 font-medium">
             {tier}
           </span>
           {recommended ? (
-            <span className="bg-highlight text-highlight-foreground inline-flex items-center gap-1 rounded-sm px-2 py-0.5 text-xs font-medium">
-              <IconStarFilled aria-hidden className="size-3" />
+            <span className="bg-highlight text-highlight-foreground inline-flex items-center gap-1 rounded-sm px-2 py-0.5 text-[0.6875rem] leading-4 font-medium">
+              <IconStar aria-hidden className="size-3" />
               Recommended
             </span>
           ) : null}
         </div>
-        <h2 id="model-inspector" className="font-heading text-xl font-semibold">
+        <h2 id="model-inspector" className="font-heading mt-1 text-[1.375rem] leading-7 font-semibold">
           {modelDisplayName(model.name)}
         </h2>
-        <p className="text-muted-foreground text-sm">
+        <p className="text-muted-foreground text-[0.8125rem] leading-[1.125rem]">
           Best for {bestFor.charAt(0).toLowerCase() + bestFor.slice(1)}
         </p>
       </div>
 
-      <dl className="bg-secondary border-border flex flex-col gap-2.5 rounded-xl border p-card-sm text-sm">
+      <dl className="bg-secondary border-border flex flex-col gap-1 rounded-xl border p-[calc(var(--card-pad)/2)] text-[0.8125rem] leading-[1.125rem] md:gap-2">
         {rows.map(([label, value]) => (
-          <div key={label} className="flex items-start justify-between gap-3">
+          <div key={label} className="flex items-center justify-between gap-2">
             <dt className="text-muted-foreground shrink-0">{label}</dt>
-            <dd className="text-right font-medium">{value}</dd>
+            <dd className="text-right text-[0.6875rem] font-medium tabular-nums md:text-xs">{value}</dd>
           </div>
         ))}
       </dl>
 
       {canDo.length ? (
-        <div className="flex flex-col gap-2">
-          <span className="text-muted-foreground text-xs font-medium">
+        <div className="flex flex-col gap-1">
+          <span className="text-muted-foreground sr-only text-[0.6875rem] font-medium md:not-sr-only">
             Capabilities
           </span>
-          <ul className="flex flex-wrap gap-1.5">
+          <ul className="flex flex-wrap gap-1">
             {canDo.map((c) => (
               <li
                 key={c.label}
-                className="bg-success/15 text-success rounded-sm px-2 py-0.5 text-xs font-medium"
+                className="bg-success/15 text-success-ink rounded-sm px-2 py-0.5 text-[0.6875rem] leading-4 font-medium"
               >
                 {c.label}
               </li>
@@ -170,21 +169,21 @@ export function ModelSpecs({
         </div>
       ) : null}
 
-      <details className="group border-border rounded-xl border">
-        <summary className="hover:bg-muted/40 flex cursor-pointer list-none items-center justify-between gap-2 rounded-lg px-4 py-3 text-sm font-medium [&::-webkit-details-marker]:hidden">
+      <details className="group bg-secondary border-border rounded-xl border">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-2 rounded-xl px-3 py-2 text-xs font-medium [&::-webkit-details-marker]:hidden">
           Advanced details
           <IconChevronDown
             aria-hidden
-            className="text-muted-foreground size-4 transition-transform group-open:rotate-180"
+            className="text-muted-foreground size-4.5 transition-transform group-open:rotate-180"
           />
         </summary>
 
-        <div className="space-y-6 border-t px-4 py-4">
+        <div className="border-border space-y-5 border-t px-3 pt-1 pb-3">
           <dl>
             <Fact
               label="API model ID"
               value={
-                <code className="bg-muted rounded px-1.5 py-0.5 text-xs">
+                <code className="bg-card border-border rounded-sm border px-1 py-0.5 text-[0.6875rem] break-all">
                   {model.id}
                 </code>
               }
@@ -193,7 +192,7 @@ export function ModelSpecs({
               <Fact
                 label="Free version"
                 value={
-                  <code className="bg-muted rounded px-1.5 py-0.5 text-xs">
+                  <code className="bg-card border-border rounded-sm border px-1 py-0.5 text-[0.6875rem] break-all">
                     {model.id}:free
                   </code>
                 }
@@ -230,6 +229,9 @@ export function ModelSpecs({
             ) : null}
             {model.tokenizer ? (
               <Fact label="Tokenizer" value={model.tokenizer} />
+            ) : null}
+            {goodAt.length ? (
+              <Fact label="Good at" value={goodAt.join(" · ")} />
             ) : null}
             {BENCHMARKS.map(({ key, label }) => {
               const score = model.benchmarks?.[key];
@@ -339,32 +341,32 @@ export function ModelSpecs({
               <ul className="mt-2 flex flex-wrap gap-1.5">
                 {model.parameters.map((parameter) => (
                   <li key={parameter}>
-                    <Badge variant="secondary" className="font-mono">
+                    <code className="bg-card border-border rounded-sm border px-1.5 py-0.5 text-[0.6875rem]">
                       {parameter}
-                    </Badge>
+                    </code>
                   </li>
                 ))}
               </ul>
             </div>
           ) : null}
+
+          <p className="text-muted-foreground text-xs">
+            Live from{" "}
+            <a
+              href={`https://openrouter.ai/${model.id}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline underline-offset-4"
+            >
+              OpenRouter
+            </a>
+            , refreshed hourly.
+            {model.benchmarks ? " Scores from Artificial Analysis." : ""}
+          </p>
         </div>
       </details>
 
       {actions}
-
-      <p className="text-muted-foreground text-xs">
-        Live from{" "}
-        <a
-          href={`https://openrouter.ai/${model.id}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="underline underline-offset-4"
-        >
-          OpenRouter
-        </a>
-        , refreshed hourly.
-        {model.benchmarks ? " Scores from Artificial Analysis." : ""}
-      </p>
     </section>
   );
 }

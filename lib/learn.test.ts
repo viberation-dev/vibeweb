@@ -7,9 +7,9 @@ import {
   contentTypeLabel,
   learnHref,
   LEARN_TYPE_VALUES,
+  matchesLearnFilters,
   toContentPillar,
   toContentType,
-  toLearnSort,
 } from "./learn.ts";
 
 const CHEATSHEET_BODY = `git status                 what is actually changed right now
@@ -94,10 +94,9 @@ test("untrusted params narrow to real values", () => {
   assert.equal(toContentType(undefined), undefined);
 });
 
-test("hrefs drop empty params and omit page 1", () => {
+test("hrefs drop empty params", () => {
   assert.equal(learnHref({}), "/learn");
-  assert.equal(learnHref({ page: 1 }), "/learn");
-  assert.equal(learnHref({ type: "guide", page: 3 }), "/learn?type=guide&page=3");
+  assert.equal(learnHref({ type: "guide" }), "/learn?type=guide");
   assert.equal(learnHref({ level: "all" }), "/learn?level=all");
 });
 
@@ -106,26 +105,33 @@ test("every content type has a display label", () => {
   assert.equal(contentTypeLabel("role_guide"), "Role guide");
 });
 
-test("sort is narrowed to a real option", () => {
-  assert.equal(toLearnSort("title"), "title");
-  assert.equal(toLearnSort("created_at desc; drop table content"), undefined);
-  assert.equal(toLearnSort(undefined), undefined);
-});
+test("the hub filters combine, and never hide a piece written for everyone", () => {
+  const item = {
+    type: "guide",
+    pillar: "context_engineering",
+    level: "intermediate",
+    text: "Installing skills safely",
+  } as const;
+  const matches = (filters: object, piece: object = {}) =>
+    matchesLearnFilters({ ...item, ...piece }, { query: "", ...filters });
 
-test("the default sort stays out of the URL", () => {
-  // ?sort=latest would mean exactly what no param already means, and split
-  // the canonical /learn URL in two.
-  assert.equal(learnHref({ sort: "title" }), "/learn?sort=title");
-  assert.equal(learnHref({ type: "guide", sort: "title" }), "/learn?type=guide&sort=title");
+  assert.ok(matches({}));
+  assert.ok(matches({ type: "guide", pillar: "context_engineering", level: "intermediate" }));
+  assert.ok(!matches({ type: "article" }));
+  assert.ok(!matches({ pillar: "fundamentals" }));
+  assert.ok(!matches({ level: "beginner" }));
+  assert.ok(matches({ level: "beginner" }, { level: null }));
+  assert.ok(matches({ query: "  SAFELY skills " }));
+  assert.ok(!matches({ query: "skills python" }));
 });
 
 test("learnHref carries the pillar and drops it when cleared", () => {
   // The chip row builds every other control's URL, so a filter that vanished
-  // when you changed the sort would be a filter you cannot combine.
+  // when you changed the level would be a filter you cannot combine.
   assert.equal(learnHref({ pillar: "prompt_engineering" }), "/learn?pillar=prompt_engineering");
   assert.equal(
-    learnHref({ type: "guide", pillar: "fundamentals", sort: "popular" }),
-    "/learn?type=guide&pillar=fundamentals&sort=popular",
+    learnHref({ type: "guide", pillar: "fundamentals", level: "expert" }),
+    "/learn?type=guide&pillar=fundamentals&level=expert",
   );
   assert.equal(learnHref({ pillar: undefined }), "/learn");
 });

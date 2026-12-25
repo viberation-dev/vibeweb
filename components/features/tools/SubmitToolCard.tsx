@@ -96,7 +96,7 @@ export function SubmitToolCard({
             <div className="flex flex-col gap-4">
               <p
                 role="status"
-                className="bg-success/15 text-success flex items-center gap-2 rounded-xl p-3 text-sm font-medium"
+                className="bg-success/15 text-success-ink flex items-center gap-2 rounded-xl p-3 text-sm font-medium"
               >
                 <IconCircleCheck aria-hidden className="size-5 shrink-0" />
                 Thanks, {state.sent} is on its way to us for review.

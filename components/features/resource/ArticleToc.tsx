@@ -58,7 +58,7 @@ export function ArticleToc({ entries, compact = false }: { entries: OutlineEntry
                 compact ? "py-1" : "py-1.5",
                 entry.level === 3 && "pl-5",
                 entry.id === activeId
-                  ? "bg-primary/5 text-primary dark:bg-primary/10"
+                  ? "bg-primary/5 text-primary-ink dark:bg-primary/10"
                   : "text-muted-foreground hover:text-foreground",
               )}
             >

@@ -69,7 +69,7 @@ export function WalkthroughBlockView({
                   <span
                     aria-hidden
                     className={cn(
-                      "flex size-4 shrink-0 items-center justify-center rounded-sm border text-[10px]",
+                      "flex size-4 shrink-0 items-center justify-center rounded-[4px] border text-[10px]",
                       done &&
                         "border-transparent bg-primary text-primary-foreground",
                     )}
@@ -97,7 +97,7 @@ export function WalkthroughBlockView({
               <div className="bg-muted/40 dark:bg-muted flex items-start gap-2 rounded-lg border p-3">
                 <span
                   aria-hidden
-                  className="flex size-4 shrink-0 items-center justify-center rounded-sm border text-[10px]"
+                  className="flex size-4 shrink-0 items-center justify-center rounded-[4px] border text-[10px]"
                 />
                 <span>
                   <span className="block text-xs leading-4 font-medium">{task.label}</span>

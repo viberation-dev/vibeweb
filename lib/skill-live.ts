@@ -9,6 +9,7 @@ import {
 import { listTools, type Tool } from "@/lib/queries/tools";
 import {
   bySkillPopularity,
+  formatCount,
   installCommand,
   parseSkillSource,
   skillLine,
@@ -17,6 +18,7 @@ import {
   type SkillAudit,
   type SkillDetail,
   type SkillSource,
+  toolRepo,
 } from "@/lib/skill-facts";
 
 /*
@@ -44,6 +46,23 @@ export async function getSkillCardFacts(
   ]);
   return { installs, stars: facts?.stars ?? null };
 }
+
+/** "105.6K", or null when the repository or its count is not known. */
+export async function getToolStars(
+  tool: Pick<Tool, "github_repo" | "skills_sh_source" | "outbound_url">,
+): Promise<string | null> {
+  const repo = toolRepo(tool);
+  const stars = repo ? await cachedStars(repo.owner, repo.repo) : null;
+  return stars === null ? null : formatCount(stars);
+}
+
+/** Remembers a miss too, for the reason cachedCardFacts below gives. */
+const cachedStars = unstable_cache(
+  async (owner: string, repo: string) =>
+    (await getRepoFacts(owner, repo))?.stars ?? null,
+  ["tool-stars"],
+  { revalidate: 15 * 60 },
+);
 
 /*
  * Every card's facts for a set of rows, cached as one entry (VIB-180).

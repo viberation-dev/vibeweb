@@ -58,7 +58,7 @@ export function BuilderQuotes({ quotes }: { quotes: Testimonial[] }) {
               <div className="flex items-center gap-3">
                 <span
                   aria-hidden
-                  className="bg-primary/10 text-primary flex size-9 shrink-0 items-center justify-center rounded-full font-mono text-xs"
+                  className="bg-primary/10 text-primary-ink flex size-9 shrink-0 items-center justify-center rounded-full font-mono text-xs"
                 >
                   {initialsFrom(t.author_name, t.initials)}
                 </span>

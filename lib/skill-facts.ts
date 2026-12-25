@@ -64,6 +64,25 @@ export function githubRepoFromUrl(url: string | null | undefined): { owner: stri
   return segment.test(owner) && segment.test(name) ? { owner, repo: name } : null;
 }
 
+/** `owner/repo`: the same rule as the `tools_github_repo_shape` CHECK. */
+export const GITHUB_REPO = /^[A-Za-z0-9][A-Za-z0-9._-]*\/[A-Za-z0-9][A-Za-z0-9._-]*$/;
+
+/**
+ * Any tool's repository: the one staff entered, else its skills.sh source,
+ * else its link when that is the repository itself.
+ */
+export function toolRepo(tool: {
+  github_repo?: string | null;
+  skills_sh_source: string | null;
+  outbound_url: string | null;
+}): { owner: string; repo: string } | null {
+  if (tool.github_repo && GITHUB_REPO.test(tool.github_repo)) {
+    const [owner, repo] = tool.github_repo.split("/");
+    return { owner, repo };
+  }
+  return skillRepo(parseSkillSource(tool.skills_sh_source), tool.outbound_url);
+}
+
 /** The repo a skill's GitHub facts come from: its skills.sh source, else its link. */
 export function skillRepo(
   source: SkillSource | null,

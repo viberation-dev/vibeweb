@@ -28,7 +28,7 @@ const CALLOUTS = {
     label: "Careful",
     icon: IconAlertTriangle,
     box: "border-destructive/30 bg-destructive/5 dark:bg-destructive/10",
-    tone: "text-destructive",
+    tone: "text-destructive-ink",
   },
 } as const;
 

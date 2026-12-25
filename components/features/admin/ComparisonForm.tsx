@@ -8,7 +8,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import type { Comparison } from "@/lib/queries/comparisons";
 import { TOOL_CATEGORIES } from "@/lib/tool-categories";
-import { keepTyped } from "@/components/features/admin/keep-typed";
+import { keepTyped } from "@/lib/keep-typed";
 
 export type ToolOption = { id: string; name: string; category: string };
 

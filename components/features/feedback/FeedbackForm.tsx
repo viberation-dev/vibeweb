@@ -1,7 +1,7 @@
 "use client";
 
 import { IconArrowUpRight } from "@tabler/icons-react";
-import { useActionState } from "react";
+import { useActionState, useEffect, useRef } from "react";
 
 import {
   submitFeedbackAction,
@@ -10,6 +10,7 @@ import {
 import { ButtonIcon, buttonVariants } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { KIND_LABELS } from "@/lib/emails/feedback";
+import { keepTyped } from "@/lib/keep-typed";
 import { FEEDBACK_KINDS } from "@/lib/validation/feedback";
 
 /** Native select and textarea, same as ContentForm: keyboard and screen-reader behaviour for free. */
@@ -22,8 +23,19 @@ export function FeedbackForm() {
     {},
   );
 
+  // keepTyped skips React's own reset, so empty the form once it has been sent.
+  const form = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    if (state.notice) form.current?.reset();
+  }, [state]);
+
   return (
-    <form action={formAction} className="mt-8 space-y-5">
+    <form
+      ref={form}
+      action={formAction}
+      onSubmit={keepTyped(formAction)}
+      className="mt-8 space-y-5"
+    >
       <div className="space-y-2">
         <Label htmlFor="kind">What kind of feedback is this?</Label>
         <select id="kind" name="kind" required defaultValue="" className={fieldClass}>

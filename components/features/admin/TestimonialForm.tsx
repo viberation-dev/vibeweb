@@ -8,7 +8,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { Testimonial } from "@/lib/queries/testimonials";
-import { keepTyped } from "@/components/features/admin/keep-typed";
+import { keepTyped } from "@/lib/keep-typed";
 
 type Props = {
   /** Null when creating. Its presence is what makes this an edit form. */

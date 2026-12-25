@@ -11,7 +11,7 @@ import { PEOPLE } from "@/lib/byline";
 import { contentTypeLabel, CONTENT_PILLARS, CONTENT_TYPES } from "@/lib/learn";
 import type { Content } from "@/lib/queries/content";
 import { dateLabel } from "@/lib/whats-new";
-import { keepTyped } from "@/components/features/admin/keep-typed";
+import { keepTyped } from "@/lib/keep-typed";
 
 type Props = {
   /** Null when creating. Its presence is what makes this an edit form. */

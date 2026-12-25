@@ -17,7 +17,7 @@ import { TOOL_CATEGORIES } from "@/lib/tool-categories";
 import { PRICING_TIERS } from "@/lib/tool-facts";
 import { TOOL_PLATFORMS } from "@/lib/tool-platforms";
 import { ROLE_LEVELS } from "@/lib/role-level";
-import { keepTyped } from "@/components/features/admin/keep-typed";
+import { keepTyped } from "@/lib/keep-typed";
 
 type Props = {
   /** Null when creating. Its presence is what makes this an edit form. */

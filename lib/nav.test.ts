@@ -69,11 +69,11 @@ test("the Directory label states its own count, and means it", () => {
 });
 
 test("the logged-out top nav stays flat and short", () => {
-  // Handoff §2: four items including search, no sidebar. Walkthroughs belongs to
+  // Handoff §2: one flat row, no sidebar. Walkthroughs belongs to
   // the signed-in sidebar's Learn group, not here.
   assert.deepEqual(
     TOP_NAV.map((item) => item.label),
-    ["Explore", "Skills", "Learn", "Collections"],
+    ["Explore", "Skills", "Learn", "Collections", "Compare"],
   );
 });
 

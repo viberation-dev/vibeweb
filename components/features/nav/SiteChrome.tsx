@@ -48,7 +48,6 @@ function readCookie(name: string): string | undefined {
 export function SiteChrome({
   children,
   visitorHeader,
-  visitorRails,
   socialRail,
   visitorFooter,
   appFooter,
@@ -56,7 +55,6 @@ export function SiteChrome({
 }: {
   children: React.ReactNode;
   visitorHeader: React.ReactNode;
-  visitorRails: React.ReactNode;
   socialRail: React.ReactNode;
   visitorFooter: React.ReactNode;
   appFooter: React.ReactNode;
@@ -149,11 +147,7 @@ export function SiteChrome({
               newHrefs={newWalkthrough ? ["/walkthroughs"] : []}
             />
           </Suspense>
-        ) : (
-          <div data-visitor-chrome className="contents">
-            {visitorRails}
-          </div>
-        )}
+        ) : null}
         <div className={member ? "min-w-0 flex-1" : undefined}>{children}</div>
         {socialRail}
       </div>

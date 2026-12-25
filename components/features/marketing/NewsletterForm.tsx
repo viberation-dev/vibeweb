@@ -1,13 +1,13 @@
 "use client";
 
-import { IconArrowUpRight } from "@tabler/icons-react";
 import { useActionState } from "react";
 
 import { subscribeAction, type NewsletterFormState } from "@/app/(site)/actions";
-import { ButtonIcon, buttonVariants } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
 
-/** The mockup's closing capture (screen 1). Rendered only when VIB-91's flag is on. */
+/**
+ * The visitor footer's email capture. Rendered only when VIB-91's flag is on.
+ * Drawn for the footer's dark ground, so everything is built on currentColor.
+ */
 export function NewsletterForm() {
   const [state, formAction, pending] = useActionState<NewsletterFormState, FormData>(
     subscribeAction,
@@ -15,34 +15,25 @@ export function NewsletterForm() {
   );
 
   return (
-    <form action={formAction} className="mx-auto mt-8 max-w-2xl">
-      {/*
-        v3's pill field: 56px tall to match the pill button beside it, so the
-        pair reads as one control rather than two stacked shapes.
-      */}
-      <div className="flex flex-col justify-center gap-3 sm:flex-row">
-        <div className="text-left sm:min-w-[340px]">
-          <Label htmlFor="newsletter-email" className="sr-only">
-            Email address
-          </Label>
-          <input
-            id="newsletter-email"
-            name="email"
-            type="email"
-            autoComplete="email"
-            placeholder="you@example.com"
-            required
-            className="border-input bg-card placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 h-14 w-full rounded-chip border px-6 text-[0.9375rem] outline-none focus-visible:ring-3"
-          />
-        </div>
+    <form action={formAction} className="flex flex-col gap-2">
+      <label htmlFor="newsletter-email" className="text-sm font-semibold">
+        New guides and tools, by email
+      </label>
+      <div className="focus-within:border-highlight focus-within:ring-highlight/40 flex items-center gap-1 rounded-chip border border-current/30 bg-current/10 p-1 pl-4 transition-colors focus-within:ring-3">
+        <input
+          id="newsletter-email"
+          name="email"
+          type="email"
+          autoComplete="email"
+          placeholder="you@example.com"
+          required
+          className="h-9 w-full min-w-0 bg-transparent text-base outline-none placeholder:text-current/65 sm:text-sm"
+        />
         <button
           type="submit"
           disabled={pending}
-          className={buttonVariants({ variant: "pill", size: "pill" })}
+          className="bg-highlight text-highlight-foreground hover:bg-highlight-hover focus-visible:outline-highlight h-9 shrink-0 cursor-pointer rounded-chip px-4 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60"
         >
-          <ButtonIcon>
-            <IconArrowUpRight />
-          </ButtonIcon>
           {pending ? "Subscribing…" : "Subscribe"}
         </button>
       </div>
@@ -58,25 +49,17 @@ export function NewsletterForm() {
       </div>
 
       {state.error ? (
-        <p role="alert" className="text-destructive mt-3 text-sm">
+        <p role="alert" className="text-highlight text-sm font-medium">
           {state.error}
         </p>
       ) : null}
-
       {state.notice ? (
-        <p role="status" className="mt-3 text-sm">
+        <p role="status" className="text-highlight text-sm font-medium">
           {state.notice}
         </p>
       ) : null}
 
-      {/*
-        One line, not two sentences stacked: the promise and the escape hatch
-        belong together, and "no account required" already sits below in the
-        section itself.
-      */}
-      <p className="text-muted-foreground mt-5 text-sm">
-        One email a week · Unsubscribe any time, every email carries the link
-      </p>
+      <p className="text-xs opacity-75">Unsubscribe any time, from any email.</p>
     </form>
   );
 }

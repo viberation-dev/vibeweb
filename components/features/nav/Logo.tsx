@@ -131,3 +131,24 @@ export function BrandLink({
     </Link>
   );
 }
+
+/** The brand set as wide as the visitor footer, as its closing ornament. */
+export function FooterWordmark() {
+  const { name, mark } = useBrand();
+  return (
+    // A long custom name is clipped rather than widening the page.
+    <div
+      aria-hidden
+      className="flex items-center gap-[0.18em] overflow-hidden border-t border-current/15 pt-8 text-[clamp(2.25rem,10.5vw,8.25rem)] leading-none select-none"
+    >
+      <span className="bg-highlight text-highlight-foreground flex size-[0.8em] shrink-0 items-center justify-center rounded-full">
+        <span className="flex size-10 scale-[0.5] items-center justify-center sm:scale-75 md:scale-100">
+          <BrandMark mark={mark} size={36} />
+        </span>
+      </span>
+      <span className="font-heading font-bold tracking-tighter whitespace-nowrap uppercase">
+        {name}
+      </span>
+    </div>
+  );
+}

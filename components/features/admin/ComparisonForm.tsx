@@ -8,6 +8,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import type { Comparison } from "@/lib/queries/comparisons";
 import { TOOL_CATEGORIES } from "@/lib/tool-categories";
+import { keepTyped } from "@/components/features/admin/keep-typed";
 
 export type ToolOption = { id: string; name: string; category: string };
 
@@ -67,7 +68,7 @@ export function ComparisonForm({ comparison, tools, action }: Props) {
   const [state, formAction, pending] = useActionState(action, {});
 
   return (
-    <form action={formAction} className="space-y-6">
+    <form action={formAction} onSubmit={keepTyped(formAction)} className="space-y-6">
       <div className="grid gap-6 sm:grid-cols-2">
         <div className="space-y-2">
           <Label htmlFor="tool_a_id">First tool</Label>

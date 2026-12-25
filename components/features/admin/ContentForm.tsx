@@ -11,6 +11,7 @@ import { PEOPLE } from "@/lib/byline";
 import { contentTypeLabel, CONTENT_PILLARS, CONTENT_TYPES } from "@/lib/learn";
 import type { Content } from "@/lib/queries/content";
 import { dateLabel } from "@/lib/whats-new";
+import { keepTyped } from "@/components/features/admin/keep-typed";
 
 type Props = {
   /** Null when creating. Its presence is what makes this an edit form. */
@@ -59,7 +60,7 @@ export function ContentForm({ content, action }: Props) {
   const urlPrefix = type === "announcement" ? "/blog" : "/learn";
 
   return (
-    <form action={formAction} className="space-y-6">
+    <form action={formAction} onSubmit={keepTyped(formAction)} className="space-y-6">
       <div className="space-y-2">
         <Label htmlFor="title">Title</Label>
         <Input

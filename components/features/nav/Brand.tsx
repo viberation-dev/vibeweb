@@ -25,8 +25,17 @@ export function BrandName() {
   return useBrand().name;
 }
 
-/** Always a whole sentence, since the footer carries on after it. */
-export function BrandTagline() {
+/** Always a whole sentence. `highlight` picks out its last two words, for dark grounds. */
+export function BrandTagline({ highlight = false }: { highlight?: boolean }) {
   const { tagline } = useBrand();
-  return /[.!?…]$/.test(tagline) ? tagline : `${tagline}.`;
+  const text = /[.!?…]$/.test(tagline) ? tagline : `${tagline}.`;
+  if (!highlight) return text;
+
+  const words = text.split(" ");
+  return (
+    <>
+      {words.slice(0, -2).join(" ")}{" "}
+      <span className="text-highlight">{words.slice(-2).join(" ")}</span>
+    </>
+  );
 }

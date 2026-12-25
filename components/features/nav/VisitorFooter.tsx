@@ -3,6 +3,7 @@ import Link from "next/link";
 import { NewsletterForm } from "@/components/features/marketing/NewsletterForm";
 import { BrandName, BrandTagline } from "@/components/features/nav/Brand";
 import { FooterWordmark } from "@/components/features/nav/Logo";
+import { BackToTopLink } from "@/components/ui/back-to-top";
 import { FIRST_WALKTHROUGH } from "@/lib/landing";
 import { newsletterFormEnabled } from "@/lib/newsletter";
 
@@ -61,34 +62,49 @@ export function VisitorFooter({
 }: {
   hasAffiliateLinks: boolean;
 }) {
+  const newsletter = newsletterFormEnabled();
   return (
     // The homepage ends on its own padding, so it needs no gap above.
     <footer className="bg-foreground text-background dark:bg-card dark:text-foreground mt-20 dark:border-t [body:has([data-landing])_&]:mt-0">
       <div className="mx-auto flex max-w-7xl flex-col gap-8 px-4 pt-10 pb-6 sm:px-6 md:pt-14">
         <div className="grid items-end gap-8 border-b border-current/15 pb-8 lg:grid-cols-2">
-          <div className="flex flex-col gap-3">
+          <div className="flex flex-col items-start gap-3">
+            <p
+              className={`${HEADING} inline-flex items-center gap-2 rounded-chip border border-current/20 bg-current/10 px-3 py-1`}
+            >
+              <span aria-hidden className="size-2 rounded-full bg-current" />
+              Free to browse · No account needed
+            </p>
             <h2 className="font-heading max-w-xl text-[1.5rem] leading-tight font-bold tracking-tight text-balance md:text-[2rem]">
-              <BrandTagline />
+              <BrandTagline highlight />
             </h2>
             <p className="max-w-md text-sm leading-relaxed opacity-75">
               Independent, solo-run, and honest about affiliate links.
             </p>
           </div>
           <div className="flex w-full max-w-md flex-col gap-3 lg:justify-self-end">
-            {newsletterFormEnabled() ? <NewsletterForm /> : null}
-            <p className="text-sm lg:only:text-right">
-              <span className="opacity-75">Questions?</span>{" "}
-              <a
-                href="mailto:hello@viberation.dev"
-                className="hover:text-highlight font-semibold underline-offset-4 hover:underline"
-              >
-                hello@viberation.dev
-              </a>
-            </p>
+            {newsletter ? <NewsletterForm /> : null}
+            {/* One line under the field: the way out at one end, a person at the other. */}
+            <div
+              className={`flex flex-wrap items-center gap-x-3 gap-y-1 text-xs ${newsletter ? "justify-between" : "lg:justify-end"}`}
+            >
+              {newsletter ? (
+                <span className="opacity-75">Unsubscribe any time</span>
+              ) : null}
+              <span>
+                <span className="opacity-75">Questions?</span>{" "}
+                <a
+                  href="mailto:hello@viberation.dev"
+                  className="hover:text-highlight font-semibold underline-offset-4 hover:underline"
+                >
+                  hello@viberation.dev
+                </a>
+              </span>
+            </div>
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4">
+        <div className="grid grid-cols-2 gap-x-4 gap-y-6 md:grid-cols-4">
           {COLUMNS.map((column) => (
             <div key={column.heading}>
               <h2 className={`${HEADING} mb-2`}>{column.heading}</h2>
@@ -97,7 +113,7 @@ export function VisitorFooter({
                   <li key={link.label}>
                     <Link
                       href={link.href}
-                      className="hover:text-highlight block py-1.5 text-sm opacity-85 transition-colors hover:opacity-100"
+                      className="hover:text-highlight block py-1 text-sm opacity-85 transition-colors hover:opacity-100"
                     >
                       {link.label}
                     </Link>
@@ -110,8 +126,7 @@ export function VisitorFooter({
 
         <FooterWordmark />
 
-        {/* Padded clear of the floating back-to-top button until the margin is. */}
-        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-current/15 pt-4 pr-14 text-xs min-[1400px]:pr-0">
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-current/15 pt-4 text-xs">
           <p className="flex flex-wrap gap-x-4 gap-y-1 opacity-75">
             <span>
               &copy; {new Date().getFullYear()} <BrandName />
@@ -124,7 +139,7 @@ export function VisitorFooter({
               <span>Some links are affiliate links</span>
             ) : null}
           </p>
-          <p className="flex gap-4">
+          <div className="flex items-center gap-4">
             <a
               href="https://x.com/viberation"
               target="_blank"
@@ -141,7 +156,8 @@ export function VisitorFooter({
             >
               GitHub
             </a>
-          </p>
+            <BackToTopLink className="hover:bg-highlight hover:text-highlight-foreground focus-visible:outline-highlight bg-current/10" />
+          </div>
         </div>
       </div>
     </footer>

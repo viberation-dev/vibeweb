@@ -16,9 +16,15 @@ export function NewsletterForm() {
 
   return (
     <form action={formAction} className="flex flex-col gap-2">
-      <label htmlFor="newsletter-email" className="text-sm font-semibold">
-        New guides and tools, by email
+      <label
+        htmlFor="newsletter-email"
+        className="text-highlight font-mono text-[0.6875rem] leading-4 uppercase"
+      >
+        The newsletter
       </label>
+      <p className="mb-1 text-sm opacity-80">
+        New guides, walkthroughs and tools, sent to your inbox.
+      </p>
       <div className="focus-within:border-highlight focus-within:ring-highlight/40 flex items-center gap-1 rounded-chip border border-current/30 bg-current/10 p-1 pl-4 transition-colors focus-within:ring-3">
         <input
           id="newsletter-email"
@@ -58,8 +64,6 @@ export function NewsletterForm() {
           {state.notice}
         </p>
       ) : null}
-
-      <p className="text-xs opacity-75">Unsubscribe any time, from any email.</p>
     </form>
   );
 }

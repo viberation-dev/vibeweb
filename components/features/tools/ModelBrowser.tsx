@@ -90,7 +90,7 @@ export function TaskPicker({
                 <span
                   className={cn(
                     "block text-xs font-medium",
-                    on && "text-primary",
+                    on && "text-primary-ink",
                   )}
                 >
                   {task.label}

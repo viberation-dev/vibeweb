@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 };
 
 /**
- * The announcements stream (VIB-106), the utility bar's first destination.
+ * The announcements stream (VIB-106), linked from the visitor footer.
  *
  * VIB-104 shipped this as a dated view of the editorial rows and flagged the
  * guess: §28 has no "Blog" entry, and the word came from the demo5 utility

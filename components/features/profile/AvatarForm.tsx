@@ -30,7 +30,7 @@ export function AvatarForm({ name, src, action }: Props) {
           name="avatar"
           type="file"
           accept="image/png,image/jpeg,image/webp"
-          className="file:bg-muted file:text-foreground block w-full text-sm file:mr-3 file:rounded-md file:border-0 file:px-3 file:py-1.5 file:text-sm file:font-medium"
+          className="file:bg-card file:text-foreground file:border-input block w-full text-sm file:mr-3 file:cursor-pointer file:rounded-chip file:border file:border-solid file:px-3 file:py-1.5 file:text-sm file:font-medium"
         />
         <p className="text-muted-foreground text-sm">
           PNG, JPEG or WebP, up to 2MB.

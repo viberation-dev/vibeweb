@@ -42,6 +42,8 @@ import {
 
 type Client = Awaited<ReturnType<typeof createClient>>;
 
+export type CommentFormState = { error?: string };
+
 /**
  * The signed-in user's id, or a redirect to sign in and come back.
  *
@@ -106,7 +108,10 @@ export async function toggleAppreciationAction(formData: FormData): Promise<void
  * validation failure is worth reporting rather than throwing: an empty or
  * over-long comment is a mistake, not tampering.
  */
-export async function addCommentAction(formData: FormData): Promise<void> {
+export async function addCommentAction(
+  _previous: CommentFormState,
+  formData: FormData,
+): Promise<CommentFormState> {
   const parsed = commentSchema.safeParse({
     target_type: formData.get("target_type"),
     target_id: formData.get("target_id"),
@@ -117,16 +122,21 @@ export async function addCommentAction(formData: FormData): Promise<void> {
   const returnTo = returnPath(formData);
 
   if (!parsed.success) {
-    /*
-     * An empty box is the overwhelmingly common case and it is not an error
-     * state worth a page for — the reader pressed the button before typing.
-     * Re-rendering the page leaves their draft where it is.
-     */
-    redirect(returnTo);
+    return { error: parsed.error.issues[0].message };
   }
 
   const supabase = await createClient();
-  const userId = await requireUserId(supabase, returnTo);
+  /*
+   * Not requireUserId: its redirect to sign-in would throw the draft away.
+   */
+  const { data: auth } = await supabase.auth.getUser();
+  if (!auth.user) {
+    return {
+      error:
+        "Your session has expired. Copy your comment, then sign in again to post it.",
+    };
+  }
+  const userId = auth.user.id;
   const target = {
     targetType: parsed.data.target_type,
     targetId: parsed.data.target_id,
@@ -167,6 +177,7 @@ export async function addCommentAction(formData: FormData): Promise<void> {
   });
 
   revalidatePath(returnTo.split("?")[0]);
+  return {};
 }
 
 /** Delete one's own comment. The owner-only policy is what enforces "own". */

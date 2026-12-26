@@ -146,7 +146,7 @@ export function SkillFilters({ filters, counts, creators, useCases }: Props) {
             {filters.category ? <input type="hidden" name="category" value={filters.category} /> : null}
             {filters.agent ? <input type="hidden" name="agent" value={filters.agent} /> : null}
             {filters.use ? <input type="hidden" name="use" value={filters.use} /> : null}
-            <button type="submit" className={buttonVariants({ variant: "outline", size: "sm" })}>
+            <button type="submit" className={buttonVariants({ variant: "outline" })}>
               Apply
             </button>
           </form>

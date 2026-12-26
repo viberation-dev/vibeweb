@@ -26,8 +26,8 @@ import {
   IconX,
 } from "@tabler/icons-react";
 import Link from "next/link";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useRef, useState, type ReactNode } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { BookmarkButton } from "@/components/features/bookmarks/BookmarkButton";
 import {
@@ -117,10 +117,9 @@ export function CompareWorkbench({
 }) {
   const router = useRouter();
   const pathname = usePathname();
-  const params = useSearchParams();
 
   const slugs = tools.map((t) => t.slug);
-  const [view, setView] = useState<View>(() => {
+  const readView = (params: URLSearchParams): View => {
     const pin = params.get("pin");
     return {
       pin: pin && slugs.includes(pin) ? pin : slugs[0],
@@ -131,7 +130,18 @@ export function CompareWorkbench({
       highlight: params.get("highlight") === "1",
       diffOnly: params.get("diff") === "1",
     };
-  });
+  };
+  const [view, setView] = useState<View>(() => readView(new URLSearchParams()));
+  /*
+   * A shared link's pin, hidden rows and toggles are applied once the page
+   * is in the browser. The page is cached and the same for every link, so
+   * the server cannot read them, and useSearchParams would stop it being
+   * rendered ahead at all.
+   */
+  useEffect(() => {
+    setView(readView(new URLSearchParams(window.location.search)));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per pick; the page remounts this on a new pick
+  }, []);
   const [query, setQuery] = useState("");
   const [railOpen, setRailOpen] = useState(false);
   /** Closed groups on the phone cards, as `slug:group`. */

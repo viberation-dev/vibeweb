@@ -10,7 +10,12 @@ export const metadata: Metadata = {
   title: "Blog",
   description:
     "Product news from Viberation. What shipped, what changed, and what is coming next.",
+  // Pages 2 and up fold into the first, as ?page= always has (VIB-245).
+  alternates: { canonical: "/blog" },
 };
+
+// Public, published content only: cached and rebuilt every 5 minutes.
+export const revalidate = 300;
 
 /**
  * The announcements stream (VIB-106), the utility bar's first destination.
@@ -23,10 +28,11 @@ export const metadata: Metadata = {
  * Same `content` table, its own type. See lib/learn.ts for why announcements
  * are not a second store.
  */
-type Props = { searchParams: Promise<{ page?: string }> };
+// `page` is only there on the ./page/[page] route, which renders this too.
+type Props = { params: Promise<{ page?: string }> };
 
-export default async function BlogPage({ searchParams }: Props) {
-  const { page } = await searchParams;
+export default async function BlogPage({ params }: Props) {
+  const { page } = await params;
 
   const {
     items,

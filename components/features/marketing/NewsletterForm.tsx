@@ -1,11 +1,12 @@
 "use client";
 
 import { IconArrowUpRight } from "@tabler/icons-react";
-import { useActionState } from "react";
+import { useActionState, useEffect, useRef } from "react";
 
 import { subscribeAction, type NewsletterFormState } from "@/app/(site)/actions";
 import { ButtonIcon, buttonVariants } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import { keepTyped } from "@/lib/keep-typed";
 
 /** The mockup's closing capture (screen 1). Rendered only when VIB-91's flag is on. */
 export function NewsletterForm() {
@@ -14,8 +15,19 @@ export function NewsletterForm() {
     {},
   );
 
+  // keepTyped skips React's own reset, so empty the form once it has been sent.
+  const form = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    if (state.notice) form.current?.reset();
+  }, [state]);
+
   return (
-    <form action={formAction} className="mx-auto mt-8 max-w-2xl">
+    <form
+      ref={form}
+      action={formAction}
+      onSubmit={keepTyped(formAction)}
+      className="mx-auto mt-8 max-w-2xl"
+    >
       {/*
         v3's pill field: 56px tall to match the pill button beside it, so the
         pair reads as one control rather than two stacked shapes.

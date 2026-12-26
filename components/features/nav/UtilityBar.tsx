@@ -7,6 +7,10 @@ import Link from "next/link";
  * All four destinations are real as of VIB-104. They shipped as `#` anchors
  * with VIB-98 because none of the pages existed; Blog, Docs and Changelog now
  * do, and "Get support" points at Docs, which is where support lives.
+ *
+ * No prefetching here, or on the logo, sign-in and footer links. Next 16 makes
+ * two or more requests per prefetched link, and these are on every visitor page
+ * but rarely clicked. The main nav still prefetches.
  */
 const PUBLICATIONS = [
   { label: "Blog", href: "/blog" },
@@ -28,7 +32,7 @@ export function UtilityBar() {
           </a>
         </span>
         <Separator />
-        <Link href="/docs" className="hover:text-foreground">
+        <Link href="/docs" prefetch={false} className="hover:text-foreground">
           Get support
         </Link>
 
@@ -36,7 +40,11 @@ export function UtilityBar() {
           {PUBLICATIONS.map((item, i) => (
             <span key={item.label} className="flex items-center gap-x-3">
               {i > 0 ? <Separator /> : null}
-              <Link href={item.href} className="hover:text-foreground">
+              <Link
+                href={item.href}
+                prefetch={false}
+                className="hover:text-foreground"
+              >
                 {item.label}
               </Link>
             </span>

@@ -346,7 +346,7 @@ Renaming a folder moves everything in it at once. To remove a bookmark, press Sa
    null, 'enduser', 'published'),
 
   ('help_article', 'Setting your skill level', 'help-setting-your-level',
-   'Your level tells us which guides to put in front of you. It is set on your Profile page, and you can change it whenever you like.
+   'Your level tells us which guides to put in front of you. It is set in Account → Settings, and you can change it whenever you like.
 
 Beginner, intermediate and expert are about how much you want explained, not about how good you are.
 

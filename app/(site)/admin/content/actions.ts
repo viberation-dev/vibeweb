@@ -79,8 +79,9 @@ export async function saveContentAction(
     throw error;
   }
 
-  // The article's own page, the hub and the home feed can all show it.
+  // The article's own page, the hub, the blog and the home feed can all show it.
   revalidatePath("/learn", "layout");
+  revalidatePath("/blog", "layout");
   revalidatePath("/");
   revalidatePath("/new");
   revalidatePath("/admin/content");

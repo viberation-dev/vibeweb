@@ -87,8 +87,13 @@ function VisitorHeader() {
         */}
         <MenuDismiss />
 
-        <BrandLink size={20} className="sm:hidden" />
-        <BrandLink size={26} className="max-sm:hidden" />
+        {/*
+          A long custom brand name gives way before the page widens. Where the
+          row is tightest it has room for the stock logo and no more, so that
+          logo's width (108px, 140px from sm) is the floor.
+        */}
+        <BrandLink size={20} className="min-w-27 shrink sm:hidden" />
+        <BrandLink size={26} className="min-w-35 shrink max-sm:hidden" />
 
         <nav aria-label="Primary" className="hidden items-center lg:flex">
           {TOP_NAV.map((item) => (

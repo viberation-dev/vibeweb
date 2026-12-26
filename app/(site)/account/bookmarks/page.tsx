@@ -41,7 +41,7 @@ export const metadata: Metadata = {
 type Props = { searchParams: Promise<{ folder?: string }> };
 
 export default async function BookmarksPage({ searchParams }: Props) {
-  const active = (await searchParams).folder?.trim() || undefined;
+  const requested = (await searchParams).folder?.trim();
   const supabase = await createClient();
   const { data, error } = await supabase.auth.getUser();
 
@@ -71,10 +71,12 @@ export default async function BookmarksPage({ searchParams }: Props) {
 
   const folders = bookmarkFolders(bookmarks);
   /*
-   * An unknown ?folder= narrows to nothing rather than 404ing — renaming a
-   * folder invalidates any link to the old name, and a stale bookmark of
-   * your own bookmarks page should still open.
+   * A ?folder= that no longer exists shows everything. Renaming a folder, or
+   * moving its last card out, while filtered to it leaves the old name in the
+   * URL, and narrowing to nothing told people "Nothing saved yet". The same
+   * when one folder is left: the chips are gone, so nothing could clear it.
    */
+  const active = folders.length > 1 ? folders.find((folder) => folder === requested) : undefined;
   const grouped = groupBookmarksByFolder(bookmarks, saved).filter(
     ([folder]) => !active || folder === active,
   );
@@ -87,7 +89,7 @@ export default async function BookmarksPage({ searchParams }: Props) {
         lede={
           bookmarks.length
             ? "Everything you have saved. Type a folder name on a card to file it."
-            : "Nothing saved yet."
+            : undefined
         }
         className="mb-7"
       />
@@ -136,7 +138,7 @@ export default async function BookmarksPage({ searchParams }: Props) {
               right edge of the page, where it read as unrelated to the
               heading it renames. It belongs next to the folder name.
             */}
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex flex-wrap items-baseline gap-3">
               <h2 className="font-heading text-lg font-bold tracking-tight">
                 {folder}
               </h2>

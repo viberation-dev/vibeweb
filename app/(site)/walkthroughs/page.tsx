@@ -11,6 +11,7 @@ import {
 import { createAnonClient } from "@/lib/integrations/supabase/anon";
 import { getSiteSettings } from "@/lib/queries/settings";
 import { listWalkthroughs } from "@/lib/queries/walkthroughs";
+import { roleLevelLabel } from "@/lib/role-level";
 import { isNewSince } from "@/lib/whats-new";
 
 export const metadata: Metadata = {
@@ -57,7 +58,7 @@ export default async function WalkthroughsPage() {
                       {walkthrough.steps.length === 1 ? "" : "s"}
                     </Badge>
                     {walkthrough.role_level ? (
-                      <Badge variant="outline">{walkthrough.role_level}</Badge>
+                      <Badge variant="outline">{roleLevelLabel(walkthrough.role_level)}</Badge>
                     ) : null}
                   </div>
                   <CardTitle>

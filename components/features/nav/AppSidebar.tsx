@@ -276,7 +276,7 @@ function NavGroups({
                     {heading ? (
                       <p
                         className={cn(
-                          "text-muted-foreground/70 truncate px-3 pt-2 pb-0.5 text-[11px] font-medium transition-opacity",
+                          "text-muted-foreground truncate px-3 pt-2 pb-0.5 text-[11px] font-medium transition-opacity",
                           wide,
                         )}
                       >

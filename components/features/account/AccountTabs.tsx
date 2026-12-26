@@ -23,7 +23,7 @@ export function AccountTabs() {
 
   return (
     <nav aria-label="Account">
-      <ul className="bg-secondary inline-flex flex-wrap gap-1 rounded-chip p-1.5">
+      <ul className="bg-secondary flex flex-wrap justify-between rounded-chip p-1 sm:inline-flex sm:gap-1 sm:p-1.5">
         {ACCOUNT_TABS.map((tab) => {
           const active = isActiveTab(pathname, tab.href);
           return (
@@ -32,7 +32,7 @@ export function AccountTabs() {
                 href={tab.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "block rounded-chip px-4 py-2 text-sm font-bold transition-colors",
+                  "block rounded-chip px-2 py-2 text-[0.8125rem] font-bold transition-colors sm:px-4 sm:text-sm",
                   active
                     ? "bg-primary text-primary-foreground"
                     : "text-muted-foreground hover:text-foreground hover:bg-card",

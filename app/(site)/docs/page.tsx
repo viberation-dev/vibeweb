@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 };
 
 /**
- * The documentation hub (VIB-104), the utility bar's second destination.
+ * The documentation hub (VIB-104), linked from the visitor footer.
  *
  * §28 defines this precisely, and it is not a new system: user-facing docs
  * are the `content` table's `help_article` and `role_guide` rows, surfaced in

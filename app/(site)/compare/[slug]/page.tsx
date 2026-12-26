@@ -12,7 +12,7 @@ import {
   getOpenRouterModels,
   type OpenRouterModel,
 } from "@/lib/integrations/openrouter";
-import { createClient } from "@/lib/integrations/supabase/server";
+import { createAnonClient } from "@/lib/integrations/supabase/anon";
 import {
   contextInPages,
   formatTokens,
@@ -30,9 +30,17 @@ import {
 
 type Props = { params: Promise<{ slug: string }> };
 
+// The same for every reader, so cached and rebuilt hourly; admin saves clear
+// it sooner. None are built ahead; each is rendered on its first request.
+export const revalidate = 3600;
+
+export function generateStaticParams(): { slug: string }[] {
+  return [];
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const supabase = await createClient();
+  const supabase = createAnonClient();
   const page = await getComparisonBySlug(supabase, slug);
 
   if (!page) {
@@ -47,7 +55,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 /** A curated "A vs B" page (VIB-184): editorial verdict over live directory facts. */
 export default async function ComparePage({ params }: Props) {
   const { slug } = await params;
-  const supabase = await createClient();
+  const supabase = createAnonClient();
   const page = await getComparisonBySlug(supabase, slug);
 
   if (!page) {

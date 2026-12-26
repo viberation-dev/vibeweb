@@ -2,8 +2,11 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import {
+  fromListingPath,
   fromToolsListingPath,
+  listingRewrites,
   parseTags,
+  SKILL_CACHED_FILTERS,
   toggleTag,
   toolsListingRewrites,
 } from "./tools-url.ts";
@@ -52,4 +55,16 @@ test("the listing path reads back into the filters, unknown keys dropped", () =>
   });
   assert.deepEqual(fromToolsListingPath(), {});
   assert.deepEqual(fromToolsListingPath(["tag"]), {});
+});
+
+test("/skills rewrites only filtered URLs, and the path reads back", () => {
+  const rules = listingRewrites("/skills", SKILL_CACHED_FILTERS, [], { includeBare: false });
+  assert.equal(rules.length, 2 ** SKILL_CACHED_FILTERS.length - 1);
+  assert.ok(rules.every((rule) => rule.has.length > 0));
+  const both = rules.find((rule) => rule.has.length === 2 && rule.has[0].key === "category" && rule.has[1].key === "use");
+  assert.equal(both?.destination, "/skills/directory/category/:category/use/:use");
+  assert.deepEqual(
+    fromListingPath(SKILL_CACHED_FILTERS, ["category", "design_ui", "use", "a%2Cb", "page", "2"]),
+    { category: "design_ui", use: "a,b" },
+  );
 });

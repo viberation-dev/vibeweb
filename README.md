@@ -43,6 +43,28 @@ login link through the local stack's service-role key, so there is no
 credential in the repo to leak and nothing to type into a form. It refuses to
 run against any host but localhost.
 
+### When another project already uses the ports
+
+Every Supabase project defaults to the same ports, so `supabase start` fails
+if another project's stack (`fiberflow-ops`, say) already has 54321. You don't
+have to stop it. Move this one from 543xx to 553xx, before starting:
+
+```bash
+sed -i -E 's/= 543/= 553/; s/= 8083/= 8093/' supabase/config.toml
+npx supabase start
+```
+
+The API is then at `http://127.0.0.1:55321`. `npx supabase status` prints the
+new values for `.env.local`, and `npm run dev:login` picks them up by itself.
+
+Don't commit the port change. When you are done, stop the stack first, then
+put the file back:
+
+```bash
+npx supabase stop
+git restore supabase/config.toml
+```
+
 `npx supabase db reset` reseeds and clears anything you did locally. The seed
 lives in `supabase/seed-dev-staff.sql`, deliberately outside `seed.sql` so the
 shared project can never pick it up.

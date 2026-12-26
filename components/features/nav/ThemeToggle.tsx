@@ -29,6 +29,50 @@ function apply(mode: ThemeMode) {
   document.documentElement.style.colorScheme = dark;
 }
 
+/** Tells every ThemeToggle on the page about a choice, its own included. */
+const CHANGE_EVENT = "viberation:theme";
+
+function choose(next: ThemeMode) {
+  apply(next);
+  try {
+    localStorage.setItem(THEME_STORAGE_KEY, next);
+  } catch {
+    // Blocked storage means the choice lasts this page only. Applying it
+    // still works, so the click is not silently ignored.
+  }
+  window.dispatchEvent(new CustomEvent(CHANGE_EVENT, { detail: next }));
+}
+
+/**
+ * One button that flips between light and dark, for the visitor header.
+ *
+ * The icons swap in CSS off the same class the theme script sets before first
+ * paint, so there is no state to get wrong on hydration.
+ */
+export function ThemeSwitch({ className }: { className?: string }) {
+  return (
+    <button
+      type="button"
+      aria-label="Switch between light and dark mode"
+      title="Switch between light and dark mode"
+      onClick={() =>
+        choose(
+          document.documentElement.classList.contains(DARK_CLASS)
+            ? "light"
+            : "dark",
+        )
+      }
+      className={cn(
+        "bg-secondary border-border text-muted-foreground hover:text-foreground focus-visible:ring-ring flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-chip border transition-colors focus-visible:ring-2 focus-visible:outline-none sm:size-9",
+        className,
+      )}
+    >
+      <IconMoon aria-hidden className="size-4.5 dark:hidden" />
+      <IconSun aria-hidden className="hidden size-4.5 dark:block" />
+    </button>
+  );
+}
+
 /**
  * Light / dark / system control (VIB-73).
  *
@@ -40,12 +84,7 @@ function apply(mode: ThemeMode) {
  * be a hydration mismatch. Until the effect runs the control shows the
  * default, which is what the markup says too.
  */
-export function ThemeToggle({
-  orientation = "horizontal",
-}: {
-  /** `vertical` is the fixed left rail on the marketing pages (VIB-98). */
-  orientation?: "horizontal" | "vertical";
-} = {}) {
+export function ThemeToggle() {
   const [mode, setMode] = useState<ThemeMode>("system");
 
   useEffect(() => {
@@ -54,6 +93,10 @@ export function ThemeToggle({
     } catch {
       // Site data blocked. The default stands and nothing here needs to fail.
     }
+    const onChange = (event: Event) =>
+      setMode((event as CustomEvent<ThemeMode>).detail);
+    window.addEventListener(CHANGE_EVENT, onChange);
+    return () => window.removeEventListener(CHANGE_EVENT, onChange);
   }, []);
 
   /*
@@ -70,31 +113,13 @@ export function ThemeToggle({
     return () => query.removeEventListener("change", onChange);
   }, [mode]);
 
-  function choose(next: ThemeMode) {
-    setMode(next);
-    apply(next);
-    try {
-      localStorage.setItem(THEME_STORAGE_KEY, next);
-    } catch {
-      // Blocked storage means the choice lasts this page only. Applying it
-      // still works, so the click is not silently ignored.
-    }
-  }
-
   return (
     <div
       role="group"
       aria-label="Colour mode"
-      className={cn(
-        "flex gap-0.5",
-        /* The rail supplies the padding in vertical form, so the control
-           does not add a second ring of it inside the pill. A track behind
-           the horizontal form is what makes it read as one three-way
-           switch rather than three loose words (VIB-177). */
-        orientation === "vertical"
-          ? "flex-col"
-          : "bg-muted w-fit gap-1 rounded-chip border p-1",
-      )}
+      /* The track is what makes it read as one three-way switch rather than
+         three loose words (VIB-177). */
+      className="bg-muted flex w-fit gap-1 rounded-chip border p-1"
     >
       {THEME_MODES.map((value) => {
         const Icon = ICONS[value];
@@ -107,10 +132,7 @@ export function ThemeToggle({
             aria-pressed={active}
             title={LABELS[value]}
             className={cn(
-              "group flex items-center justify-center rounded text-xs transition-colors",
-              orientation === "vertical"
-                ? "size-9.5 rounded-chip"
-                : "rounded-chip px-2 py-1.5",
+              "group flex items-center justify-center rounded-chip px-2 py-1.5 text-xs transition-colors",
               /*
                 Active is the brand fill, per the mockup's `.tgl` — the
                 shipped state was --accent, a muted surface that read as
@@ -122,23 +144,19 @@ export function ThemeToggle({
             )}
           >
             <Icon aria-hidden className="size-3.5" />
-            {/* The rail is icon-only — three stacked words is a column of
-                text, not a control. `title` already names each one.
-                Horizontally the label slides out on hover or focus and stays
-                out on the active mode (VIB-177). Collapsed with max-width, not
+            {/* The label slides out on hover or focus and stays out on the
+                active mode (VIB-177). Collapsed with max-width, not
                 display:none, so screen readers still get the name. */}
-            {orientation === "vertical" ? null : (
-              <span
-                className={cn(
-                  "overflow-hidden whitespace-nowrap transition-all motion-reduce:transition-none",
-                  active
-                    ? "ml-1.5 max-w-16"
-                    : "max-w-0 opacity-0 group-hover:ml-1.5 group-hover:max-w-16 group-hover:opacity-100 group-focus-visible:ml-1.5 group-focus-visible:max-w-16 group-focus-visible:opacity-100",
-                )}
-              >
-                {LABELS[value]}
-              </span>
-            )}
+            <span
+              className={cn(
+                "overflow-hidden whitespace-nowrap transition-all motion-reduce:transition-none",
+                active
+                  ? "ml-1.5 max-w-16"
+                  : "max-w-0 opacity-0 group-hover:ml-1.5 group-hover:max-w-16 group-hover:opacity-100 group-focus-visible:ml-1.5 group-focus-visible:max-w-16 group-focus-visible:opacity-100",
+              )}
+            >
+              {LABELS[value]}
+            </span>
           </button>
         );
       })}

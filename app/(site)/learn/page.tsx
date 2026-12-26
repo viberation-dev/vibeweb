@@ -28,8 +28,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/learn" },
 };
 
-// Public, published content only: cached and rebuilt every 5 minutes.
-export const revalidate = 300;
+// Public, published content only: cached and rebuilt every hour.
+export const revalidate = 3600;
 
 /** Learn hub (VIB-85). */
 export default async function LearnPage() {

@@ -10,7 +10,7 @@ The go-to platform for **beginner/intermediate "vibe coders"** — a curated AI-
 
 ## Stack
 
-- **Framework:** Next.js 15 (App Router) + TypeScript
+- **Framework:** Next.js 16 (App Router) + TypeScript
 - **Styling:** Tailwind v4 + shadcn/ui
 - **Backend:** Supabase (Postgres + Auth + RLS + Storage)
 - **Search:** Supabase full-text (`tsvector`) → Typesense later

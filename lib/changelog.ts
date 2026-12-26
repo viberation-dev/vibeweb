@@ -57,6 +57,12 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
   {
     date: "2026-12-25",
     kind: "improved",
+    title: "Collections that show you how to use them",
+    body: "Open any collection to see which tool to start with and what each one is for. Every stack now has a checklist that remembers your ticks, a starter prompt to copy, short reads to go with it and a suggestion for where to go next.",
+  },
+  {
+    date: "2026-12-25",
+    kind: "improved",
     title: "A new homepage",
     body: "Copy the first prompt of any walkthrough straight from the top of the page, filter the directory by what you need, and see where to start based on where you are now. The header and footer are simpler too, and Compare is in the main menu.",
   },

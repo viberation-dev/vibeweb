@@ -35,12 +35,13 @@ export type NavItem = {
   section?: string;
 };
 
-/** Logged-out top nav. Four items, no sidebar. */
+/** Logged-out top nav. Flat, no sidebar. */
 export const TOP_NAV: readonly NavItem[] = [
   { href: "/tools", label: "Explore" },
   { href: "/skills", label: "Skills" },
   { href: "/learn", label: "Learn" },
   { href: "/collections", label: "Collections" },
+  { href: "/compare", label: "Compare" },
 ];
 
 /**

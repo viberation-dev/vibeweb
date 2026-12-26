@@ -139,6 +139,7 @@ export function CompareWorkbench({
    * rendered ahead at all.
    */
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- reads the URL once, after hydration
     setView(readView(new URLSearchParams(window.location.search)));
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per pick; the page remounts this on a new pick
   }, []);
@@ -669,7 +670,7 @@ export function CompareWorkbench({
                       t.slug === pin && "border-primary/40 bg-primary/10 text-primary-ink",
                     )}
                   >
-                    <span className="flex size-3.5 shrink-0 items-center justify-center overflow-hidden *:size-3.5">
+                    <span className="flex size-4 shrink-0 items-center justify-center overflow-hidden rounded-sm *:size-3.5 has-[img]:bg-white">
                       {t.icon}
                     </span>
                     <span className="truncate">{t.name}</span>

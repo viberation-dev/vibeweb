@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 
-/** Past this, a value reads as a sentence: regular weight, and under its label on phones. */
+/** Past this, a value reads as a sentence and sits under its label on phones. */
 const LONG_VALUE = 32;
 
 /** One label/value row in a `<dl>` of facts — the tool page's key-info, rail and model specs. */
@@ -20,10 +20,8 @@ export function Fact({ label, value }: { label: string; value: ReactNode }) {
       </dt>
       <dd
         className={cn(
-          "min-w-0",
-          long
-            ? "text-[0.8125rem] sm:text-right sm:text-sm"
-            : "text-right text-xs font-medium",
+          "min-w-0 text-xs font-medium",
+          long ? "sm:text-right" : "text-right",
         )}
       >
         {value}

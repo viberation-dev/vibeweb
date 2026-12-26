@@ -89,7 +89,9 @@ export async function saveToolAction(
 
   // The directory, the tool's own page and the home feed can all show it.
   revalidatePath("/tools", "layout");
-  revalidatePath("/skills");
+  // "layout" also clears the cached filter pages under /skills/directory.
+  revalidatePath("/skills", "layout");
+  revalidatePath("/tags", "layout");
   revalidatePath("/new");
   revalidatePath("/");
   revalidatePath("/admin/tools");

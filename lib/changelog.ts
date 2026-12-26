@@ -55,6 +55,12 @@ export const CHANGELOG_KIND_LABELS: Record<ChangelogKind, string> = {
  */
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    date: "2026-12-26",
+    kind: "improved",
+    title: "Skills, Compare, tags and collections load faster",
+    body: "These pages are now served ready-made instead of being built for each visit. Your saved items still show as saved; that part fills in a moment after the page appears.",
+  },
+  {
     date: "2026-12-25",
     kind: "fixed",
     title: "Filing bookmarks into folders fits the card",

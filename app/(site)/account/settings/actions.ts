@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { refreshSessionViews } from "@/lib/refresh-session-views";
 
 import { createClient } from "@/lib/integrations/supabase/server";
 import {
@@ -80,7 +80,7 @@ export async function updateProfileAction(
 
   await saveOnboardingAnswers(supabase, profile.id, { display_name });
 
-  revalidatePath("/", "layout");
+  refreshSessionViews();
   return { notice: "Saved." };
 }
 
@@ -122,6 +122,6 @@ export async function updateAvatarAction(
     await removeAvatarFile(supabase, profile.avatar_path);
   }
 
-  revalidatePath("/", "layout");
+  refreshSessionViews();
   return { notice: path ? "Photo updated." : "Photo removed." };
 }

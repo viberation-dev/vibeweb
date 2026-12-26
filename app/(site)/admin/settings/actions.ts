@@ -100,7 +100,8 @@ export async function saveBadgesAction(
 
   // Every surface that renders a tool card reads these.
   revalidatePath("/tools", "layout");
-  revalidatePath("/skills");
+  revalidatePath("/skills", "layout");
+  revalidatePath("/tags", "layout");
   revalidatePath("/search");
   revalidatePath("/collections", "layout");
   revalidatePath("/");

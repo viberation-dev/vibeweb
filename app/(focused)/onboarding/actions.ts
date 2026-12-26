@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { refreshSessionViews } from "@/lib/refresh-session-views";
 import { redirect } from "next/navigation";
 
 import { createClient } from "@/lib/integrations/supabase/server";
@@ -62,7 +62,7 @@ export async function saveAnswerAction(formData: FormData): Promise<void> {
       role_level: parsed.data.role_level,
     });
     // The tier changes what Learn and the feed show.
-    revalidatePath("/", "layout");
+    refreshSessionViews();
   } else {
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const { step, ...answer } = parsed.data;
@@ -95,6 +95,6 @@ export async function finishOnboardingAction(formData: FormData): Promise<void> 
 
   await updateProfilePreferences(supabase, profile.id, { onboarding_completed: true });
 
-  revalidatePath("/", "layout");
+  refreshSessionViews();
   redirect(parsed.data.next ?? "/");
 }

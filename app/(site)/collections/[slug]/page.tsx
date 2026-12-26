@@ -3,9 +3,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { BookmarkButton } from "@/components/features/bookmarks/BookmarkButton";
+import { BookmarksProvider } from "@/components/features/bookmarks/BookmarksProvider";
 import { ResourceCard } from "@/components/features/resource/ResourceCard";
-import { createClient } from "@/lib/integrations/supabase/server";
-import { listBookmarks } from "@/lib/queries/bookmarks";
+import { createAnonClient } from "@/lib/integrations/supabase/anon";
 import { getSiteSettings } from "@/lib/queries/settings";
 import {
   getCollectionBySlug,
@@ -15,10 +15,17 @@ import { contentView, toolView } from "@/lib/resource-view";
 
 type Props = { params: Promise<{ slug: string }> };
 
+// The same for every reader, so cached and rebuilt hourly; admin saves clear
+// it sooner. None are built ahead; each is rendered on its first request.
+export const revalidate = 3600;
+
+export function generateStaticParams(): { slug: string }[] {
+  return [];
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const supabase = await createClient();
-  const collection = await getCollectionBySlug(supabase, slug);
+  const collection = await getCollectionBySlug(createAnonClient(), slug);
 
   if (!collection) {
     return { title: "Collection not found" };
@@ -31,18 +38,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function CollectionPage({ params }: Props) {
   const { slug } = await params;
-  const supabase = await createClient();
-
-  /*
-   * Two waves, not four. The row and the session do not depend on each other,
-   * and neither do the tags and the saved state — issuing them serially cost
-   * two extra Supabase round trips per view, which is the whole page budget
-   * when the database is a continent away (VIB-56).
-   */
-  const [collection, { data: auth }] = await Promise.all([
-    getCollectionBySlug(supabase, slug),
-    supabase.auth.getUser(),
-  ]);
+  const supabase = createAnonClient();
+  const collection = await getCollectionBySlug(supabase, slug);
 
   if (!collection) {
     notFound();
@@ -50,12 +47,11 @@ export default async function CollectionPage({ params }: Props) {
 
   /*
    * Signed-out visitors still see Save buttons; pressing one sends them to
-   * sign in. Only which ones read as saved needs a user. Both kinds are
-   * fetched because a collection mixes tools and articles in one list.
+   * sign in. Which ones read as saved is filled in by BookmarksProvider in
+   * the browser, for both kinds, since a collection mixes tools and articles.
    */
-  const [entries, bookmarks, settings] = await Promise.all([
+  const [entries, settings] = await Promise.all([
     getCollectionEntries(supabase, collection.id),
-    auth.user ? listBookmarks(supabase, auth.user.id) : Promise.resolve([]),
     getSiteSettings(supabase),
   ]);
 
@@ -63,9 +59,6 @@ export default async function CollectionPage({ params }: Props) {
     entry.kind === "tool"
       ? toolView(entry.tool, settings)
       : contentView(entry.content),
-  );
-  const bookmarkedIds = new Set(
-    bookmarks.map((bookmark) => bookmark.target_id),
   );
 
   const returnTo = `/collections/${collection.slug}`;
@@ -89,6 +82,7 @@ export default async function CollectionPage({ params }: Props) {
       ) : null}
 
       {views.length ? (
+        <BookmarksProvider>
         <ul className="mt-8 grid gap-gutter sm:grid-cols-2 lg:grid-cols-3">
           {views.map((view) => (
             <li key={`${view.targetType}:${view.id}`}>
@@ -105,7 +99,6 @@ export default async function CollectionPage({ params }: Props) {
                   <BookmarkButton
                     targetType={view.targetType}
                     targetId={view.id}
-                    bookmarked={bookmarkedIds.has(view.id)}
                     returnTo={returnTo}
                     iconOnly
                     itemName={view.title}
@@ -115,6 +108,7 @@ export default async function CollectionPage({ params }: Props) {
             </li>
           ))}
         </ul>
+        </BookmarksProvider>
       ) : (
         <p className="mt-8 text-muted-foreground">
           Nothing in this collection yet — or everything in it has since been

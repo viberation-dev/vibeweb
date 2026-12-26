@@ -6,7 +6,7 @@ import { ResourceCard } from "@/components/features/resource/ResourceCard";
 import { CompareWorkbench } from "@/components/features/tools/CompareWorkbench";
 import { ToolIcon } from "@/components/features/tools/ToolIcon";
 import { COMPARE_MAX, compareMatrix, groupRows } from "@/lib/compare";
-import { createClient } from "@/lib/integrations/supabase/server";
+import { createAnonClient } from "@/lib/integrations/supabase/anon";
 import { outboundRel, safeOutboundUrl } from "@/lib/outbound";
 import { listPublishedComparisons } from "@/lib/queries/comparisons";
 import { getToolStars } from "@/lib/skill-live";
@@ -20,12 +20,17 @@ import {
 /** The published comparison whose tools fill the matrix when none are named. */
 const STARTER = "cursor-vs-devin-desktop";
 
-type Props = { searchParams: Promise<{ tools?: string | string[] }> };
+/*
+ * Cached and rebuilt hourly. next.config rewrites /compare?tools=a,b to
+ * ./workbench/a,b, so each pick is cached as well, under the /compare URL.
+ */
+export const revalidate = 3600;
 
-export async function generateMetadata({
-  searchParams,
-}: Props): Promise<Metadata> {
-  const { tools } = await searchParams;
+// `tools` is only there on the ./workbench route, which renders this too.
+type Props = { params: Promise<{ tools?: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { tools } = await params;
   return {
     title: "Compare AI tools",
     description:
@@ -43,18 +48,19 @@ export async function generateMetadata({
  * pair, so the directory's Compare matrix button lands in a matrix to swap
  * and add to rather than a page that sends the reader back to pick cards.
  */
-export default async function CompareIndexPage({ searchParams }: Props) {
-  const { tools: raw } = await searchParams;
+export default async function CompareIndexPage({ params }: Props) {
+  const { tools: raw } = await params;
   const slugs = [
     ...new Set(
-      (Array.isArray(raw) ? raw.join(",") : (raw ?? ""))
+      // Path segments arrive still encoded: `a%2Cb`.
+      safeDecode(raw ?? "")
         .split(",")
         .map((s) => s.trim())
         .filter(Boolean),
     ),
   ].slice(0, COMPARE_MAX);
 
-  const supabase = await createClient();
+  const supabase = createAnonClient();
   const [items, found, options] = await Promise.all([
     listPublishedComparisons(supabase),
     getToolsBySlugs(supabase, slugs),
@@ -174,4 +180,12 @@ export default async function CompareIndexPage({ searchParams }: Props) {
       </section>
     </main>
   );
+}
+
+function safeDecode(value: string): string {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
+  }
 }

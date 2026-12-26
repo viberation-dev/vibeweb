@@ -193,16 +193,21 @@ export default async function ContentPage({ params }: Props) {
         commentCount={commentCount}
         badges={
           <>
-            <Link href={learnHref({ type: item.type })}>
-              <ArticleBadge>{contentTypeLabel(item.type)}</ArticleBadge>
-            </Link>
+            {/* Without a pillar the kicker already says the type. */}
+            {item.pillar ? (
+              <Link href={learnHref({ type: item.type })}>
+                <ArticleBadge>{contentTypeLabel(item.type)}</ArticleBadge>
+              </Link>
+            ) : null}
             {level ? (
               <Link href={learnHref({ level: level.value })}>
                 <ArticleBadge tinted>{level.label}</ArticleBadge>
               </Link>
             ) : null}
-            {/* Only role_guide rows carry an audience; it is null on everything else. */}
-            {item.audience ? <ArticleBadge>{item.audience}</ArticleBadge> : null}
+            {/* Only docs carry an audience, and "enduser" is every reader. */}
+            {item.audience && item.audience !== "enduser" ? (
+              <ArticleBadge>For {item.audience}s</ArticleBadge>
+            ) : null}
           </>
         }
         actions={

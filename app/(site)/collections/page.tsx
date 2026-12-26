@@ -17,8 +17,8 @@ export const metadata: Metadata = {
     "Starter stacks, already picked for you. Each one gathers the tools and guides for a single job, so you start from something instead of a blank page.",
 };
 
-// Public, published content only: cached and rebuilt every 5 minutes.
-export const revalidate = 300;
+// Public, published content only: cached and rebuilt every hour.
+export const revalidate = 3600;
 
 export default async function CollectionsPage() {
   const supabase = createAnonClient();

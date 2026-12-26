@@ -24,8 +24,8 @@ export const metadata: Metadata = {
  * single-item list is still the right shape for the route that will hold
  * several).
  */
-// Public, published content only: cached and rebuilt every 5 minutes.
-export const revalidate = 300;
+// Public, published content only: cached and rebuilt every hour.
+export const revalidate = 3600;
 
 export default async function WalkthroughsPage() {
   const supabase = createAnonClient();

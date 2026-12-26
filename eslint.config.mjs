@@ -5,15 +5,6 @@ const eslintConfig = [
   ...nextCoreWebVitals,
   ...nextTypescript,
   {
-    // New with Next 16 (react-hooks 7). Warnings, because the existing hits are
-    // deliberate: reading localStorage after mount is what avoids a hydration
-    // mismatch, and FilterDimension's module variable is set on click.
-    rules: {
-      "react-hooks/set-state-in-effect": "warn",
-      "react-hooks/globals": "warn",
-    },
-  },
-  {
     ignores: [
       "node_modules/**",
       ".next/**",

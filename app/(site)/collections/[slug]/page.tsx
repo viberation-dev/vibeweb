@@ -253,7 +253,7 @@ export default async function CollectionPage({ params }: Props) {
 
       {guide ? (
         <div className="grid gap-gutter-sm md:gap-gutter lg:grid-cols-2">
-          <StackChecklist slug={collection.slug} {...guide.checklist} />
+          <StackChecklist key={collection.slug} slug={collection.slug} {...guide.checklist} />
           <section
             aria-labelledby="prompt"
             className="bg-foreground text-background dark:bg-secondary dark:text-foreground flex flex-col gap-4 rounded-2xl p-card-sm md:p-card"

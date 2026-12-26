@@ -24,9 +24,7 @@ import { TOP_NAV } from "@/lib/nav";
  * things the platform already does correctly and are easy to do badly by
  * hand. Only the body scroll lock is ours, since <dialog> does not cover it.
  *
- * The overlay carries more than the header nav — contact and socials too —
- * so it is not merely a duplicate of the links already on screen, which is
- * why it earns its place at desktop widths as well as mobile.
+ * The button shows below `lg`, where the header has no room for its nav.
  */
 export function HamburgerMenu() {
   const ref = useRef<HTMLDialogElement>(null);
@@ -69,7 +67,7 @@ export function HamburgerMenu() {
         type="button"
         aria-label="Open menu"
         onClick={openMenu}
-        className="bg-secondary hover:bg-primary/10 hover:text-primary flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-chip transition-colors"
+        className="bg-secondary hover:bg-primary/10 hover:text-primary flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-chip transition-colors lg:hidden"
       >
         <IconMenu2 aria-hidden className="size-5" />
       </button>
@@ -177,8 +175,7 @@ export function HamburgerMenu() {
                 Sign in
               </Link>
             </div>
-            {/* The header has no theme switch; ThemeRail covers xl and up. */}
-            <div className="xl:hidden">
+            <div>
               <p className="text-xs font-bold tracking-widest uppercase opacity-50">
                 Colour mode
               </p>
@@ -212,8 +209,7 @@ export function HamburgerMenu() {
 }
 
 /**
- * The overlay's own list. TOP_NAV plus Walkthroughs — the header keeps three
- * links for room, but the overlay has space for the full set, which is part
- * of why it exists at desktop as well.
+ * The overlay's own list: TOP_NAV plus Walkthroughs, which the header has no
+ * room for.
  */
 const MENU = [...TOP_NAV, { href: "/walkthroughs", label: "Walkthroughs" }] as const;

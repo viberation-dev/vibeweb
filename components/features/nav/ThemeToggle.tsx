@@ -11,6 +11,7 @@ import {
   toThemeMode,
   type ThemeMode,
 } from "@/lib/theme";
+import { useBrowserValue } from "@/lib/use-browser-value";
 import { cn } from "@/lib/utils";
 
 const ICONS = {
@@ -27,6 +28,15 @@ function apply(mode: ThemeMode) {
   );
   document.documentElement.classList.toggle(DARK_CLASS, dark === "dark");
   document.documentElement.style.colorScheme = dark;
+}
+
+function readMode(): ThemeMode {
+  try {
+    return toThemeMode(localStorage.getItem(THEME_STORAGE_KEY));
+  } catch {
+    // Site data blocked. The default stands and nothing here needs to fail.
+    return "system";
+  }
 }
 
 /** Tells every ThemeToggle on the page about a choice, its own included. */
@@ -79,22 +89,19 @@ export function ThemeSwitch({ className }: { className?: string }) {
  * The mode is already applied before this renders — the inline script in the
  * layout does that, so there is no flash. This only handles *changing* it.
  *
- * Reads storage in an effect rather than during render on purpose: the
- * server has no localStorage, so rendering the stored value directly would
- * be a hydration mismatch. Until the effect runs the control shows the
- * default, which is what the markup says too.
+ * Reads storage through useBrowserValue on purpose: the server has no
+ * localStorage, so rendering the stored value directly would be a hydration
+ * mismatch. While hydrating, the control shows the default, which is what
+ * the markup says too.
  */
 export function ThemeToggle() {
-  const [mode, setMode] = useState<ThemeMode>("system");
+  const stored = useBrowserValue<ThemeMode>(readMode, "system");
+  const [chosen, setChosen] = useState<ThemeMode | null>(null);
+  const mode = chosen ?? stored;
 
   useEffect(() => {
-    try {
-      setMode(toThemeMode(localStorage.getItem(THEME_STORAGE_KEY)));
-    } catch {
-      // Site data blocked. The default stands and nothing here needs to fail.
-    }
     const onChange = (event: Event) =>
-      setMode((event as CustomEvent<ThemeMode>).detail);
+      setChosen((event as CustomEvent<ThemeMode>).detail);
     window.addEventListener(CHANGE_EVENT, onChange);
     return () => window.removeEventListener(CHANGE_EVENT, onChange);
   }, []);

@@ -1,8 +1,28 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import type { CollectionGuide } from "@/lib/collection-guides";
+import { useBrowserValue } from "@/lib/use-browser-value";
+
+function readTicks(storageKey: string): string {
+  try {
+    return localStorage.getItem(storageKey) ?? "[]";
+  } catch {
+    return "[]";
+  }
+}
+
+/** Unreadable storage starts an empty checklist, nothing more. */
+function parseTicks(raw: string, count: number): number[] {
+  try {
+    const stored: unknown = JSON.parse(raw);
+    if (!Array.isArray(stored)) return [];
+    return Array.from({ length: count }, (_, i) => i).filter((i) => stored.includes(i));
+  } catch {
+    return [];
+  }
+}
 
 /**
  * The first-run checklist on a collection page. Ticks are kept in this
@@ -14,24 +34,15 @@ export function StackChecklist({
   items,
 }: { slug: string } & CollectionGuide["checklist"]) {
   const storageKey = `viberation:checklist:${slug}`;
-  const [done, setDone] = useState<number[]>([]);
-
-  useEffect(() => {
-    try {
-      const stored: unknown = JSON.parse(localStorage.getItem(storageKey) ?? "[]");
-      if (Array.isArray(stored)) {
-        setDone(items.map((_, i) => i).filter((i) => stored.includes(i)));
-      }
-    } catch {
-      // Unreadable storage starts an empty checklist, nothing more.
-    }
-  }, [storageKey, items]);
+  const stored = useBrowserValue(() => readTicks(storageKey), "[]");
+  const [ticked, setTicked] = useState<number[] | null>(null);
+  const done = ticked ?? parseTicks(stored, items.length);
 
   const toggle = (index: number) => {
     const next = done.includes(index)
       ? done.filter((i) => i !== index)
       : [...done, index];
-    setDone(next);
+    setTicked(next);
     try {
       localStorage.setItem(storageKey, JSON.stringify(next));
     } catch {

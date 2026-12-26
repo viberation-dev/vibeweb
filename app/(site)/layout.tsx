@@ -149,6 +149,7 @@ function VisitorHeader() {
           */}
           <Link
             href="/login"
+            prefetch={false}
             className="hover:text-primary hidden text-[0.9375rem] font-semibold whitespace-nowrap sm:block"
           >
             Sign in
@@ -159,6 +160,7 @@ function VisitorHeader() {
           */}
           <Link
             href="/signup"
+            prefetch={false}
             className={buttonVariants({
               variant: "pill",
               size: "pill-sm",
@@ -230,6 +232,7 @@ function VisitorFooter({ hasAffiliateLinks }: { hasAffiliateLinks: boolean }) {
                 <Link
                   key={link.label}
                   href={link.href}
+                  prefetch={false}
                   className="text-muted-foreground hover:text-primary block py-1 text-sm"
                 >
                   {link.label}

@@ -162,6 +162,7 @@ export function MarketingHome({
             Already have an account?{" "}
             <Link
               href="/login"
+              prefetch={false}
               className="text-foreground hover:text-primary font-bold"
             >
               Sign in
@@ -685,6 +686,7 @@ export function MarketingHome({
               <div className="mt-8 flex flex-wrap justify-center gap-3">
                 <Link
                   href="/signup"
+                  prefetch={false}
                   className={buttonVariants({ variant: "pill", size: "pill" })}
                 >
                   <ButtonIcon>

@@ -125,7 +125,12 @@ export function BrandLink({
 }) {
   const { name } = useBrand();
   return (
-    <Link href="/" aria-label={`${name} home`} className={cn("shrink-0", className)}>
+    <Link
+      href="/"
+      prefetch={false}
+      aria-label={`${name} home`}
+      className={cn("shrink-0", className)}
+    >
       {markOnPhones && <Logo variant="mark" size={size} className="sm:hidden" />}
       <Logo size={size} className={markOnPhones ? "max-sm:hidden" : undefined} />
     </Link>

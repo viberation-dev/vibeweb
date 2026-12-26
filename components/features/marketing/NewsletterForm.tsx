@@ -1,8 +1,9 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect, useRef } from "react";
 
 import { subscribeAction, type NewsletterFormState } from "@/app/(site)/actions";
+import { keepTyped } from "@/lib/keep-typed";
 
 /**
  * The visitor footer's email capture. Rendered only when VIB-91's flag is on.
@@ -14,8 +15,19 @@ export function NewsletterForm() {
     {},
   );
 
+  // keepTyped skips React's own reset, so empty the form once it has been sent.
+  const form = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    if (state.notice) form.current?.reset();
+  }, [state]);
+
   return (
-    <form action={formAction} className="flex flex-col gap-2">
+    <form
+      ref={form}
+      action={formAction}
+      onSubmit={keepTyped(formAction)}
+      className="flex flex-col gap-2"
+    >
       <label
         htmlFor="newsletter-email"
         className="text-highlight font-mono text-[0.6875rem] leading-4 uppercase"

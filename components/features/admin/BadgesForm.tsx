@@ -7,6 +7,7 @@ import { settingsCardClass } from "@/components/features/admin/settings-styles";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { keepTyped } from "@/lib/keep-typed";
 import type { SiteSettings } from "@/lib/queries/settings";
 import { BADGE_MODES } from "@/lib/tool-badges";
 import { cn } from "@/lib/utils";
@@ -43,7 +44,11 @@ export function BadgesForm({ settings, action }: Props) {
   const [state, formAction, pending] = useActionState(action, {});
 
   return (
-    <form action={formAction} className={cn(settingsCardClass, "space-y-6")}>
+    <form
+      action={formAction}
+      onSubmit={keepTyped(formAction)}
+      className={cn(settingsCardClass, "space-y-6")}
+    >
       <div>
         <h2 className="font-heading text-xl font-semibold tracking-tight">
           Card badges

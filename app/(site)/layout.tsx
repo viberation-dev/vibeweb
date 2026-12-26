@@ -114,6 +114,7 @@ function VisitorHeader() {
           <ThemeSwitch className="max-[379px]:hidden" />
           <Link
             href="/login"
+            prefetch={false}
             className="hover:text-primary hidden px-1 text-sm font-medium whitespace-nowrap sm:block"
           >
             Sign in

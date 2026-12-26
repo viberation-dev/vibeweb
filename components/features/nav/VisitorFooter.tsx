@@ -56,6 +56,10 @@ const HEADING = "text-highlight font-mono text-[0.6875rem] leading-4 uppercase";
 /**
  * The visitor footer. It also carries what the old utility bar did: the
  * contact address, and the Blog, Docs and Changelog links.
+ *
+ * No prefetching here, or on the logo and sign-in links. Next 16 makes two or
+ * more requests per prefetched link, and these are on every visitor page but
+ * rarely clicked. The main nav still prefetches.
  */
 export function VisitorFooter({
   hasAffiliateLinks,
@@ -113,6 +117,7 @@ export function VisitorFooter({
                   <li key={link.label}>
                     <Link
                       href={link.href}
+                      prefetch={false}
                       className="hover:text-highlight block py-1 text-sm opacity-85 transition-colors hover:opacity-100"
                     >
                       {link.label}

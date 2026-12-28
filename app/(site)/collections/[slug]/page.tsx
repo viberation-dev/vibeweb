@@ -9,6 +9,7 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { BookmarkButton } from "@/components/features/bookmarks/BookmarkButton";
+import { BookmarksProvider } from "@/components/features/bookmarks/BookmarksProvider";
 import { toolsOf } from "@/components/features/collections/CollectionCard";
 import { CollectionIcon } from "@/components/features/collections/CollectionIcon";
 import { StackChecklist } from "@/components/features/collections/StackChecklist";
@@ -21,9 +22,8 @@ import { CopyButton } from "@/components/features/walkthroughs/CopyButton";
 import { buttonVariants } from "@/components/ui/button";
 import { COLLECTION_GUIDES, type CollectionGuide } from "@/lib/collection-guides";
 import { COLLECTION_CATEGORIES } from "@/lib/collections";
-import { createClient } from "@/lib/integrations/supabase/server";
+import { createAnonClient } from "@/lib/integrations/supabase/anon";
 import { countLabel } from "@/lib/plural";
-import { listBookmarks } from "@/lib/queries/bookmarks";
 import {
   getCollectionBySlug,
   getCollectionEntries,
@@ -35,9 +35,17 @@ import { cn } from "@/lib/utils";
 
 type Props = { params: Promise<{ slug: string }> };
 
+// The same for every reader, so cached and rebuilt hourly; admin saves clear
+// it sooner. None are built ahead; each is rendered on its first request.
+export const revalidate = 3600;
+
+export function generateStaticParams(): { slug: string }[] {
+  return [];
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const supabase = await createClient();
+  const supabase = createAnonClient();
   const collection = await getCollectionBySlug(supabase, slug);
 
   if (!collection) {
@@ -51,18 +59,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function CollectionPage({ params }: Props) {
   const { slug } = await params;
-  const supabase = await createClient();
+  const supabase = createAnonClient();
   const guide: CollectionGuide | undefined = COLLECTION_GUIDES[slug];
 
   /*
-   * Two waves, not five. The row, the session and the extra reads do not
-   * depend on each other, and neither do the members and the saved state.
+   * Two waves, not four. The row and the extra reads do not depend on each
+   * other, and neither do the members and the settings.
    * Issuing them serially cost extra Supabase round trips per view, which is
    * the whole page budget when the database is a continent away (VIB-56).
    */
-  const [collection, { data: auth }, extraReads] = await Promise.all([
+  const [collection, extraReads] = await Promise.all([
     getCollectionBySlug(supabase, slug),
-    supabase.auth.getUser(),
     getContentBySlugs(supabase, [...(guide?.reads ?? [])]),
   ]);
 
@@ -72,12 +79,11 @@ export default async function CollectionPage({ params }: Props) {
 
   /*
    * Signed-out visitors still see Save buttons; pressing one sends them to
-   * sign in. Only which ones read as saved needs a user. All kinds are
-   * fetched because the page saves tools, guides and the collection itself.
+   * sign in. Which ones read as saved is filled in by BookmarksProvider in
+   * the browser, for every kind: the page saves tools, guides and itself.
    */
-  const [entries, bookmarks, settings] = await Promise.all([
+  const [entries, settings] = await Promise.all([
     getCollectionEntries(supabase, collection.id),
-    auth.user ? listBookmarks(supabase, auth.user.id) : Promise.resolve([]),
     getSiteSettings(supabase),
   ]);
 
@@ -100,13 +106,11 @@ export default async function CollectionPage({ params }: Props) {
     ),
   ];
 
-  const bookmarkedIds = new Set(bookmarks.map((bookmark) => bookmark.target_id));
   const returnTo = `/collections/${collection.slug}`;
   const saveIcon = (view: ResourceView) => (
     <BookmarkButton
       targetType={view.targetType}
       targetId={view.id}
-      bookmarked={bookmarkedIds.has(view.id)}
       returnTo={returnTo}
       iconOnly
       itemName={view.title}
@@ -116,7 +120,6 @@ export default async function CollectionPage({ params }: Props) {
     <BookmarkButton
       targetType="collection"
       targetId={collection.id}
-      bookmarked={bookmarkedIds.has(collection.id)}
       returnTo={returnTo}
       pillLabel={label}
     />
@@ -124,6 +127,7 @@ export default async function CollectionPage({ params }: Props) {
   const category = COLLECTION_CATEGORIES.find((c) => c.value === collection.category);
 
   return (
+    <BookmarksProvider>
     <main className="mx-auto flex w-full max-w-6xl flex-col gap-8 p-4 md:gap-12 md:p-6 md:py-8">
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_21rem] lg:gap-8">
         <div className="flex flex-col gap-3">
@@ -392,6 +396,7 @@ export default async function CollectionPage({ params }: Props) {
         </section>
       ) : null}
     </main>
+    </BookmarksProvider>
   );
 }
 

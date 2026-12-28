@@ -72,6 +72,9 @@ export const CACHED_FILTERS = [
   "page",
 ] as const;
 
+/** The /skills filters, in the order of their cached path under /skills/directory. */
+export const SKILL_CACHED_FILTERS = ["category", "agent", "creator", "use"] as const;
+
 /**
  * next.config rewrites that serve /tools?… from /tools/directory/…, one
  * cached page per filter set, with the /tools URL kept in the browser.
@@ -83,11 +86,25 @@ export const CACHED_FILTERS = [
  * middleware rewrite to a dynamic route as uncacheable.
  */
 export function toolsListingRewrites() {
-  return Array.from({ length: 2 ** CACHED_FILTERS.length }, (_, mask) => {
-    const used = CACHED_FILTERS.filter((_, i) => mask & (1 << i));
-    const unused = CACHED_FILTERS.filter((name) => !used.includes(name));
+  return listingRewrites("/tools", CACHED_FILTERS, ["q", "saved"]);
+}
+
+/**
+ * The same rules for any listing: `source?a=1&b=2` to `source/directory/a/1/b/2`.
+ * `uncached` names query keys that keep a request on `source` itself. The
+ * no-filter rule is left out when `source` is cacheable on its own.
+ */
+export function listingRewrites(
+  source: string,
+  keys: readonly string[],
+  uncached: readonly string[] = [],
+  { includeBare = true } = {},
+) {
+  return Array.from({ length: 2 ** keys.length }, (_, mask) => {
+    const used = keys.filter((_, i) => mask & (1 << i));
+    const unused = keys.filter((name) => !used.includes(name));
     return {
-      source: "/tools",
+      source,
       has: used.map((key) => ({
         type: "query" as const,
         key,
@@ -95,26 +112,34 @@ export function toolsListingRewrites() {
         // matches no rule and renders per request on /tools instead.
         value: `(?<${key}>[^/]+)`,
       })),
-      missing: [...unused, "q", "saved"].map((key) => ({
+      missing: [...unused, ...uncached].map((key) => ({
         type: "query" as const,
         key,
       })),
       destination: [
-        "/tools/directory",
+        `${source}/directory`,
         ...used.map((key) => `${key}/:${key}`),
       ].join("/"),
     };
-  });
+  }).filter((rule) => includeBare || rule.has.length > 0);
 }
 
 /** The route's half: `["category", "ides", "page", "2"]` back into filters. */
 export function fromToolsListingPath(
   segments: string[] = [],
 ): Record<string, string> {
+  return fromListingPath(CACHED_FILTERS, segments);
+}
+
+/** fromToolsListingPath for any listing's keys. */
+export function fromListingPath(
+  keys: readonly string[],
+  segments: string[] = [],
+): Record<string, string> {
   const filters: Record<string, string> = {};
   for (let i = 0; i + 1 < segments.length; i += 2) {
     const [key, value] = [segments[i], segments[i + 1]];
-    if ((CACHED_FILTERS as readonly string[]).includes(key))
+    if (keys.includes(key))
       // Path segments arrive still encoded: `design%2Cfrontend` for two tags.
       filters[key] = safeDecode(value);
   }

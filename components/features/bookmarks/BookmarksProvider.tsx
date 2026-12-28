@@ -19,14 +19,15 @@ const SavedContext = createContext<Saved | null>(null);
  * Which items on a cached listing the reader has saved, loaded in the
  * browser so the page itself can be the same for everyone.
  *
- * Signed out, nothing is saved and nothing is fetched. A Save press updates
+ * Leave `targetType` out on a page that mixes tools and content. Signed out,
+ * nothing is saved and nothing is fetched. A Save press updates
  * this straight away; the server action does the real write.
  */
 export function BookmarksProvider({
   targetType,
   children,
 }: {
-  targetType: Enums<"target_kind">;
+  targetType?: Enums<"target_kind">;
   children: React.ReactNode;
 }) {
   const [ids, setIds] = useState<ReadonlySet<string>>(new Set());

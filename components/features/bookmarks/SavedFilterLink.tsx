@@ -19,6 +19,7 @@ export function SavedFilterLink({ href, on }: { href: string; on: boolean }) {
   return (
     <Link
       href={href}
+      data-keep-focus="saved"
       aria-label={on ? "Show all tools" : `Show saved tools (${count})`}
       className={cn(
         "inline-flex h-10 shrink-0 items-center gap-1.5 rounded-chip border px-3 text-xs font-medium transition-colors md:h-8",

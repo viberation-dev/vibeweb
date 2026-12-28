@@ -1,0 +1,43 @@
+"use client";
+
+import { useLayoutEffect } from "react";
+
+/** The filter that had focus when its choice swapped the page. */
+let handover: string | null = null;
+
+/**
+ * Keeps keyboard focus on the /tools filters. Each filtered view is its own
+ * cached route, so every choice replaces the whole page, focused link
+ * included. The new page focuses the control with the same `data-keep-focus`,
+ * or its menu's button, since a new page's menus start closed, or the filter
+ * bar when the chosen control is gone, such as a removed chip.
+ *
+ * Give it the page's URL as `key` and render it before the controls: it then
+ * remounts on every choice, and reads the focus before a chip is removed.
+ */
+export function KeepFilterFocus() {
+  useLayoutEffect(() => {
+    if (handover) {
+      const find = (name: string) =>
+        document.querySelector<HTMLElement>(
+          `[data-keep-focus="${CSS.escape(name)}"]`,
+        );
+      const control = find(handover) ?? find("filter-bar");
+      const button = control
+        ?.closest("details:not([open])")
+        ?.querySelector("summary");
+      (button ?? control)?.focus({ preventScroll: true });
+      handover = null;
+    }
+    return () => {
+      const active = document.activeElement;
+      handover = (active instanceof HTMLElement && active.dataset.keepFocus) || null;
+      // The new page mounts in this same commit. If none did, the reader left.
+      queueMicrotask(() => {
+        handover = null;
+      });
+    };
+  }, []);
+
+  return null;
+}

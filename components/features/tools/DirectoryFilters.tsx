@@ -13,6 +13,7 @@ import {
   type FilterOption,
 } from "@/components/features/tools/FilterDimension";
 import { FilterDisplaySettings } from "@/components/features/tools/FilterDisplaySettings";
+import { KeepFilterFocus } from "@/components/features/tools/KeepFilterFocus";
 import type { Tag } from "@/lib/queries/tags";
 import { PRICING_FILTERS, type PricingFilter } from "@/lib/tool-facts";
 import {
@@ -167,6 +168,7 @@ export function DirectoryFilters({
             ? href({ tag: toggleTag(tag, t.slug) })
             : href({ use: on ? undefined : t.slug })
         }
+        data-keep-focus={`${axis}-${t.slug}`}
         aria-current={on ? "page" : undefined}
         className={cn(chip, on ? chipActive : chipIdle)}
       >
@@ -178,8 +180,11 @@ export function DirectoryFilters({
   return (
     <section
       aria-label="Directory filters"
+      tabIndex={-1}
+      data-keep-focus="filter-bar"
       className="border-border bg-secondary/40 flex flex-col gap-3 rounded-2xl border p-3 md:px-4"
     >
+      <KeepFilterFocus key={href({})} />
       <div className="flex flex-wrap items-center gap-2">
         <FilterDimension
           options={options}
@@ -203,6 +208,7 @@ export function DirectoryFilters({
                 <Link
                   key={option.label}
                   href={href({ pricing: option.value })}
+                  data-keep-focus={`pricing-${option.label}`}
                   aria-current={on ? "page" : undefined}
                   className={cn(
                     "flex-auto rounded-chip px-2 py-1 text-center text-xs font-medium whitespace-nowrap transition-colors md:px-3",
@@ -262,6 +268,7 @@ export function DirectoryFilters({
                   href={href({
                     sort: value === DEFAULT_TOOL_SORT ? undefined : value,
                   })}
+                  data-keep-focus={`sort-${value}`}
                   aria-current={activeSort === value ? "page" : undefined}
                   className={cn(
                     "hover:bg-secondary block rounded-lg px-2 py-1 text-sm",
@@ -306,6 +313,7 @@ export function DirectoryFilters({
               <li key={f.key}>
                 <Link
                   href={f.href}
+                  data-keep-focus={`remove-${f.key}`}
                   className="bg-primary/10 text-primary-ink hover:bg-primary/15 inline-flex items-center gap-1 rounded-chip px-3 py-0.5 text-xs font-medium"
                 >
                   {f.label}
@@ -320,6 +328,7 @@ export function DirectoryFilters({
         {active.length ? (
           <Link
             href={toolsHref({ sort })}
+            data-keep-focus="clear"
             className="text-primary text-xs font-medium hover:underline"
           >
             Clear filters

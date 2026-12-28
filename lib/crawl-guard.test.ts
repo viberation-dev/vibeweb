@@ -35,3 +35,19 @@ test("model variants of a tool page fall back to the page", () => {
   assert.equal(at("/tools/qwen"), null);
   assert.equal(at("/tools/qwen/download?model=x"), null);
 });
+
+test("skills filter combinations are trimmed the same way", () => {
+  assert.equal(
+    at("/skills?agent=claude-code&creator=anthropic&category=frontend&use=media"),
+    "/skills?category=frontend",
+  );
+  assert.equal(at("/skills?creator=anthropic&agent=claude-code"), "/skills?agent=claude-code");
+  assert.equal(at("/skills?creator=anthropic&use=media"), "/skills?use=media");
+});
+
+test("one skills filter or a search is left alone", () => {
+  assert.equal(at("/skills"), null);
+  assert.equal(at("/skills?category=frontend"), null);
+  assert.equal(at("/skills?category=frontend&agent="), null);
+  assert.equal(at("/skills?q=review&agent=claude-code"), null);
+});

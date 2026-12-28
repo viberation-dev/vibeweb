@@ -25,7 +25,7 @@ Middleware gates the whole subtree with a single `/account` prefix, and every pa
 
 ## Staff roles
 
-`app_role` is member | admin | super_admin (`lib/app-role.ts`). Both staff roles pass `is_staff()`, so both can open `/admin` and edit content, tools, testimonials, comments and comparisons.
+`app_role` is member | admin | super_admin (`lib/app-role.ts`). Both staff roles pass `is_staff()`, so both can open `/admin` and edit content, media, tools, testimonials, comments and comparisons.
 
 Super admin only, decided 2026-12-15 (PRs #258-#262):
 - **Site settings** (`/admin/settings`, ad slots included): `requireSuperAdmin()` in the app, and `is_super_admin()` in the `site_settings_write` and `design_token_history_insert` RLS policies.

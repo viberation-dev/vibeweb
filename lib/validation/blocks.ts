@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { isMediaUrl } from "../media.ts";
+
 /**
  * Authored content blocks, shared by walkthrough steps and guide bodies
  * (VIB-192).
@@ -264,8 +266,13 @@ export const skillInstallBlock = z.object({
   agents: z.array(z.string().min(1)).min(1).optional(),
 });
 
-/** A file in `public/`, never a remote URL: pages serve their own media. */
-const assetPath = z.string().regex(/^\/(?!\/)[\w./-]+$/, "Media lives in public/ and starts with /.");
+/** A file in `public/` or our own media library, never another site's URL. */
+const assetPath = z
+  .string()
+  .refine(
+    (src) => /^\/(?!\/)[\w./-]+$/.test(src) || isMediaUrl(src),
+    "Media is a file in public/ (starts with /) or a URL from the media library.",
+  );
 
 /**
  * The 2026-12 article template's own blocks.

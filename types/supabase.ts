@@ -417,6 +417,57 @@ export type Database = {
           },
         ]
       }
+      media_assets: {
+        Row: {
+          alt: string
+          bytes: number
+          collection: string
+          created_at: string
+          filename: string
+          focal_point: string
+          height: number | null
+          id: string
+          mime_type: string
+          original_bytes: number
+          path: string
+          updated_at: string
+          variants: Json
+          width: number | null
+        }
+        Insert: {
+          alt?: string
+          bytes: number
+          collection?: string
+          created_at?: string
+          filename: string
+          focal_point?: string
+          height?: number | null
+          id: string
+          mime_type: string
+          original_bytes: number
+          path: string
+          updated_at?: string
+          variants?: Json
+          width?: number | null
+        }
+        Update: {
+          alt?: string
+          bytes?: number
+          collection?: string
+          created_at?: string
+          filename?: string
+          focal_point?: string
+          height?: number | null
+          id?: string
+          mime_type?: string
+          original_bytes?: number
+          path?: string
+          updated_at?: string
+          variants?: Json
+          width?: number | null
+        }
+        Relationships: []
+      }
       onboarding_answers: {
         Row: {
           creating: string[]

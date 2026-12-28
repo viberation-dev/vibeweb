@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 
+import { listPublicFiles } from "./lib/public-files";
 import {
   CACHED_FILTERS,
   listingRewrites,
@@ -10,6 +11,8 @@ import {
 } from "./lib/tools-url";
 
 const nextConfig: NextConfig = {
+  // Inlined only where it is read: the staff media library.
+  env: { PUBLIC_MEDIA_FILES: JSON.stringify(listPublicFiles()) },
   experimental: {
     // Server actions cap request bodies at 1MB by default; profile photos
     // may be up to 2MB (VIB-178), plus multipart overhead.

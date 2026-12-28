@@ -2,11 +2,13 @@
 
 import { useLayoutEffect } from "react";
 
+import { useKeepScroll } from "@/lib/use-keep-scroll";
+
 /** The filter that had focus when its choice swapped the page. */
 let handover: string | null = null;
 
 /**
- * Keeps keyboard focus on the /tools filters. Each filtered view is its own
+ * Keeps keyboard focus and the scroll position on the /tools filters. Each filtered view is its own
  * cached route, so every choice replaces the whole page, focused link
  * included. The new page focuses the control with the same `data-keep-focus`,
  * or its menu's button, since a new page's menus start closed, or the filter
@@ -16,6 +18,7 @@ let handover: string | null = null;
  * remounts on every choice, and reads the focus before a chip is removed.
  */
 export function KeepFilterFocus() {
+  useKeepScroll();
   useLayoutEffect(() => {
     if (handover) {
       const find = (name: string) =>

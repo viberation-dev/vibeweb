@@ -4,6 +4,8 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { IconX } from "@tabler/icons-react";
 import { useEffect, useLayoutEffect, useRef, useState, useTransition } from "react";
 
+import { keepScroll } from "@/lib/use-keep-scroll";
+
 /**
  * What the reader was typing when their results swapped the page. A cached
  * listing and a search are different routes, so the box is replaced mid-word:
@@ -54,6 +56,7 @@ export function LiveSearchInput({
 
   function search(next: string) {
     if (onSearch) return onSearch(next);
+    keepScroll();
     const query = new URLSearchParams(params.toString());
     if (next.trim()) query.set("q", next);
     else query.delete("q");

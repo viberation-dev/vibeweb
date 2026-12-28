@@ -71,7 +71,9 @@ export function ToolQuickView({
 
   return (
     // Capture, so this runs before next/link's own click handler navigates.
-    <div onClickCapture={onClick} className="contents">
+    // A real box, not `contents`: Next measures this element to scroll a new
+    // page to the top, and gives up on one with no size.
+    <div onClickCapture={onClick}>
       {children}
       <dialog
         ref={dialog}

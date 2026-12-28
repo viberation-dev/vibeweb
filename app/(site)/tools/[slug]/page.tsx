@@ -8,6 +8,7 @@ import { BookmarkButton } from "@/components/features/bookmarks/BookmarkButton";
 import { BookmarksProvider } from "@/components/features/bookmarks/BookmarksProvider";
 import { RecordView } from "@/components/features/history/RecordView";
 import { Fact } from "@/components/features/tools/Fact";
+import { KeepFilterFocus } from "@/components/features/tools/KeepFilterFocus";
 import { DifficultyBadge } from "@/components/features/resource/DifficultyBadge";
 import { pillClass } from "@/components/features/resource/pill";
 import {
@@ -557,13 +558,16 @@ export default async function ToolPage({ params }: Props) {
     */
     <div className="grid grid-cols-1 items-start gap-4 md:gap-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:grid-rows-[auto_1fr]">
       {selected && recommendations ? (
-        <TaskPicker
-          modelCount={members.length}
-          maxContext={maxContext ? formatTokens(maxContext) : null}
-          useCase={useCase}
-          recommendations={recommendations}
-          basePath={`/tools/${tool.slug}`}
-        />
+        <>
+          <KeepFilterFocus key={`${selected.id} ${useCase}`} />
+          <TaskPicker
+            modelCount={members.length}
+            maxContext={maxContext ? formatTokens(maxContext) : null}
+            useCase={useCase}
+            recommendations={recommendations}
+            basePath={`/tools/${tool.slug}`}
+          />
+        </>
       ) : null}
       <div
         className={cn(

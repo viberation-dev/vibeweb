@@ -79,6 +79,7 @@ export function TaskPicker({
               <Link
                 href={modelLink(basePath, recommendations[task.id], task.id)}
                 scroll={false}
+                data-keep-focus={`task-${task.id}`}
                 aria-current={on ? "true" : undefined}
                 className={cn(
                   "block h-full rounded-xl border p-2 transition-colors md:p-3",
@@ -144,6 +145,7 @@ export function ModelList({
         <Link
           href={modelLink(basePath, m.id, useCase)}
           scroll={false}
+          data-keep-focus={`model-${m.id}`}
           aria-current={active ? "true" : undefined}
           className={cn(
             "flex h-full flex-col justify-between gap-1 rounded-2xl border p-[calc(var(--card-pad)/2)] sm:gap-2 sm:p-card-sm transition-colors",

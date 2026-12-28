@@ -99,7 +99,9 @@ export default async function BlogPage({ params }: Props) {
             pageCount={pageCount}
             total={total}
             itemLabel="posts"
-            href={(next) => (next === 1 ? "/blog" : `/blog?page=${next}`)}
+            // The page's own address, not /blog?page=2: with /blog already
+            // loaded, Next takes that for the same page and shows page 1.
+            href={(next) => (next === 1 ? "/blog" : `/blog/page/${next}`)}
           />
         </>
       ) : (

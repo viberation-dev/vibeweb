@@ -24,13 +24,17 @@ export function keepScroll() {
  * keepScroll() or carry `data-keep-focus`; other links still go to the top.
  */
 export function useKeepScroll() {
+  // Every render, not only on mount: a choice made while another still loads
+  // can end on the page already open, which Next scrolls without a remount.
+  useLayoutEffect(() => {
+    if (!keep) return;
+    const top = window.scrollY;
+    // After Next's own scroll, which runs later in this commit, and before paint.
+    queueMicrotask(() => window.scrollTo({ top, behavior: "instant" }));
+  });
+
   useLayoutEffect(() => {
     mounted += 1;
-    if (keep) {
-      const top = window.scrollY;
-      // After Next's own scroll, which runs later in this commit, and before paint.
-      queueMicrotask(() => window.scrollTo({ top, behavior: "instant" }));
-    }
 
     const onClick = (event: MouseEvent) => {
       const control =

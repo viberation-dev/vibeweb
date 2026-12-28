@@ -53,8 +53,8 @@ const AUDIENCE_SECTIONS = [
   },
 ] as const;
 
-// Public, published content only: cached and rebuilt every 5 minutes.
-export const revalidate = 300;
+// Public, published content only: cached and rebuilt every hour.
+export const revalidate = 3600;
 
 export default async function DocsPage() {
   const supabase = createAnonClient();

@@ -1,6 +1,6 @@
 name: Release
 
-# Netlify credits: the team is on the Free plan (300 credits a month), and
+# Netlify credits: the team is on the Personal plan (1,000 credits a month), and
 # every production deploy costs 15 however small the change. So merges to main
 # do not go live one by one: netlify.toml skips every production build that the
 # build hook did not start, and this workflow calls the hook in batches:

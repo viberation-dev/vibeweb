@@ -56,6 +56,12 @@ export const CHANGELOG_KIND_LABELS: Record<ChangelogKind, string> = {
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
     date: "2026-12-28",
+    kind: "added",
+    title: "A media library behind the scenes",
+    body: "Pictures for guides and tool pages now have one home in the staff area, where each one is compressed on upload and checked for a description that screen readers can use.",
+  },
+  {
+    date: "2026-12-28",
     kind: "improved",
     title: "Skills you can read before you install",
     body: "Search the skills directory by task, name or agent. Each skill page now shows its instructions in plain text, the tools it asks for and what independent security scanners found, next to an install command for the agent you use.",

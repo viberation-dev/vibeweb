@@ -96,7 +96,7 @@ const MODULES = [
     blurb: "Logos, hero visuals, alt text and file usage.",
     category: "system",
     action: "Manage media",
-    href: null,
+    href: "/admin/media",
   },
   {
     id: "collections",

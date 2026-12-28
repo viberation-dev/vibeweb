@@ -2,7 +2,14 @@
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { IconX } from "@tabler/icons-react";
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useTransition } from "react";
+
+/**
+ * What the reader was typing when their results swapped the page. A cached
+ * listing and a search are different routes, so the box is replaced mid-word:
+ * the new one takes over the text, the caret and the focus.
+ */
+let handover: { id: string; value: string; start: number | null; end: number | null } | null = null;
 
 /**
  * The directory's search box, filtering as you type. It still sits inside a
@@ -67,6 +74,27 @@ export function LiveSearchInput({
       startTransition(() => latestSearch.current(next));
     }, delay);
   }
+
+  const takeOver = useRef(onChange);
+  useLayoutEffect(() => {
+    const input = inputRef.current;
+    if (!input) return;
+    if (handover?.id === id) {
+      const { value: typed, start, end } = handover;
+      handover = null;
+      input.focus({ preventScroll: true });
+      input.setSelectionRange(start, end);
+      if (typed !== input.value) takeOver.current(typed);
+    }
+    return () => {
+      if (document.activeElement !== input) return;
+      handover = { id, value: input.value, start: input.selectionStart, end: input.selectionEnd };
+      // The new box mounts in this same commit. If none did, the reader left.
+      queueMicrotask(() => {
+        handover = null;
+      });
+    };
+  }, [id]);
 
   return (
     <>

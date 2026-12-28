@@ -88,10 +88,9 @@ export function EcosystemGrid({
                     title={link.note ?? undefined}
                     className="bg-secondary border-border hover:border-primary inline-flex max-w-full items-center gap-1.5 rounded-chip border px-2 py-0.5 text-[0.6875rem] leading-4 font-medium transition-colors md:px-3 md:py-1"
                   >
-                    <ToolIcon
-                      tool={link.tool}
-                      className="text-primary size-3.5 shrink-0"
-                    />
+                    <span className="text-primary flex size-4 shrink-0 items-center justify-center rounded-sm has-[img]:bg-white">
+                      <ToolIcon tool={link.tool} className="size-3.5" />
+                    </span>
                     <span className="truncate">{link.tool.name}</span>
                   </Link>
                 </li>

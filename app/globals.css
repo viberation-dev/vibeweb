@@ -28,7 +28,11 @@
   --color-chart-2: var(--chart-2);
   --color-chart-1: var(--chart-1);
   --color-ring: var(--ring);
-  --color-input: var(--input);
+  --color-input: color-mix(
+    in oklab,
+    var(--foreground) var(--input-lift, 0%),
+    var(--input)
+  );
   --color-border: var(--border);
   --color-destructive: var(--destructive);
   --color-accent-foreground: var(--accent-foreground);
@@ -253,6 +257,10 @@
   --destructive: #e6677a;
   --border: #23232e;
   --input: #23232e;
+  /* A field has to read as an object on the soft panels, and at the plain
+     border colour it was 1.16:1 against them. Lifted here rather than in
+     --input, which the Design page keeps equal to --border. */
+  --input-lift: 15%;
   --ring: #6072ff;
   --chart-1: #4c63ff;
   --chart-2: #6b7eff;

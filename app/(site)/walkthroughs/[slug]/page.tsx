@@ -29,6 +29,7 @@ import {
   getWalkthroughTools,
 } from "@/lib/queries/walkthroughs";
 import { toolView } from "@/lib/resource-view";
+import { roleLevelLabel } from "@/lib/role-level";
 import { cn } from "@/lib/utils";
 import { siteUrl } from "@/lib/site-url";
 import {
@@ -205,7 +206,7 @@ export default async function WalkthroughRunnerPage({
               <div className="flex flex-wrap items-center gap-1.5">
                 <Badge variant="secondary">Walkthrough · Project build</Badge>
                 {walkthrough.role_level ? (
-                  <Badge variant="outline">{walkthrough.role_level}</Badge>
+                  <Badge variant="outline">{roleLevelLabel(walkthrough.role_level)}</Badge>
                 ) : null}
                 <Badge variant="outline" className="tabular-nums">
                   {steps.length} steps · Linear

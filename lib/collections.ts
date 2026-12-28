@@ -42,3 +42,8 @@ export function monthLabel(iso: string): string {
     timeZone: "UTC",
   });
 }
+
+/** Whether a tool's pricing tier lets you begin without paying. */
+export function isFreeToStart(pricingTier: string | null): boolean {
+  return ["Free", "Freemium", "Open source"].includes(pricingTier ?? "");
+}

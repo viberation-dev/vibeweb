@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 };
 
 /**
- * Public changelog (VIB-104), the utility bar's third destination.
+ * Public changelog (VIB-104), linked from the visitor footer.
  *
  * Reads a repo constant rather than the database — see the note in
  * lib/changelog.ts for why, and what would change that.

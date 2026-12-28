@@ -2,8 +2,12 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import {
+  fromListingPath,
+  fromToolPagePath,
   fromToolsListingPath,
+  listingRewrites,
   parseTags,
+  SKILL_CACHED_FILTERS,
   toggleTag,
   toolsListingRedirects,
   toolsListingRewrites,
@@ -66,4 +70,25 @@ test("the listing path reads back into the filters, unknown keys dropped", () =>
   });
   assert.deepEqual(fromToolsListingPath(), {});
   assert.deepEqual(fromToolsListingPath(["tag"]), {});
+});
+
+test("/skills is cached per filter set but never for a search, and the path reads back", () => {
+  const rules = listingRewrites("/skills", SKILL_CACHED_FILTERS, ["q"]);
+  assert.equal(rules.length, 2 ** SKILL_CACHED_FILTERS.length);
+  assert.ok(rules.every((rule) => rule.missing.some((m) => m.key === "q")));
+  const both = rules.find((rule) => rule.has.length === 2 && rule.has[0].key === "category" && rule.has[1].key === "use");
+  assert.equal(both?.destination, "/skills/directory/category/:category/use/:use");
+  assert.deepEqual(
+    fromListingPath(SKILL_CACHED_FILTERS, ["category", "design_ui", "use", "a%2Cb", "page", "2"]),
+    { category: "design_ui", use: "a,b" },
+  );
+});
+
+test("a tool page's model pick reads back, slash and all", () => {
+  assert.deepEqual(fromToolPagePath(["for", "agents", "model", "anthropic", "claude-opus-5"]), {
+    for: "agents",
+    model: "anthropic/claude-opus-5",
+  });
+  assert.deepEqual(fromToolPagePath(["model", "openai%2Fgpt-6"]), { for: undefined, model: "openai/gpt-6" });
+  assert.deepEqual(fromToolPagePath([]), { for: undefined, model: undefined });
 });

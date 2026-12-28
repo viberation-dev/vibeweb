@@ -1,6 +1,14 @@
 import type { NextConfig } from "next";
 
-import { CACHED_FILTERS, toolsListingRedirects, toolsListingRewrites } from "./lib/tools-url";
+import {
+  CACHED_FILTERS,
+  listingRewrites,
+  SKILL_CACHED_FILTERS,
+  TOOL_PAGE_FILTERS,
+  toolPageRewrites,
+  toolsListingRedirects,
+  toolsListingRewrites,
+} from "./lib/tools-url";
 
 const nextConfig: NextConfig = {
   experimental: {
@@ -13,7 +21,22 @@ const nextConfig: NextConfig = {
   },
   // beforeFiles, because /tools is a real page and would otherwise win.
   async rewrites() {
-    return { beforeFiles: toolsListingRewrites(), afterFiles: [], fallback: [] };
+    return {
+      beforeFiles: [
+        ...toolsListingRewrites(),
+        // As on /tools, a search stays on /skills and renders per request.
+        ...listingRewrites("/skills", SKILL_CACHED_FILTERS, ["q"]),
+        ...toolPageRewrites(),
+        // A value with a slash matches nothing and renders per request.
+        {
+          source: "/compare",
+          has: [{ type: "query" as const, key: "tools", value: "(?<tools>[^/]+)" }],
+          destination: "/compare/workbench/:tools",
+        },
+      ],
+      afterFiles: [],
+      fallback: [],
+    };
   },
   /*
    * Netlify's CDN leaves the query string out of its cache key unless told
@@ -27,6 +50,15 @@ const nextConfig: NextConfig = {
         headers: [
           { key: "Netlify-Vary", value: `query=${[...CACHED_FILTERS, "q"].join("|")}` },
         ],
+      },
+      {
+        source: "/skills",
+        headers: [{ key: "Netlify-Vary", value: `query=${[...SKILL_CACHED_FILTERS, "q"].join("|")}` }],
+      },
+      { source: "/compare", headers: [{ key: "Netlify-Vary", value: "query=tools" }] },
+      {
+        source: "/tools/:slug",
+        headers: [{ key: "Netlify-Vary", value: `query=${TOOL_PAGE_FILTERS.join("|")}` }],
       },
     ];
   },

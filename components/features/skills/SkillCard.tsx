@@ -15,12 +15,10 @@ const SHOWN_AGENTS = 3;
 export function SkillCard({
   tool,
   line,
-  bookmarked,
 }: {
   tool: Tool;
   /** "MIT · 176K stars"; empty when nothing is known. */
   line: string;
-  bookmarked: boolean;
 }) {
   const source = parseSkillSource(tool.skills_sh_source);
   const agents = agentsFor(tool.skill_agents_excluded).map(skillAgentLabel);
@@ -88,7 +86,6 @@ export function SkillCard({
           <BookmarkButton
             targetType="tool"
             targetId={tool.id}
-            bookmarked={bookmarked}
             returnTo="/skills"
             iconOnly
             itemName={tool.name}

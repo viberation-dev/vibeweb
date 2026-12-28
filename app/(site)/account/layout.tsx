@@ -49,7 +49,7 @@ export default async function AccountLayout({
     "Your account";
 
   return (
-    <div className="mx-auto w-full max-w-4xl px-[clamp(1.25rem,4vw,2.5rem)] py-10">
+    <main className="mx-auto w-full max-w-4xl px-[clamp(1.25rem,4vw,2.5rem)] py-10">
       <Panel className="flex flex-wrap items-center gap-5">
         <Avatar
           name={name}
@@ -77,6 +77,6 @@ export default async function AccountLayout({
       </div>
 
       <div className="mt-6">{children}</div>
-    </div>
+    </main>
   );
 }

@@ -38,3 +38,32 @@ jobs:
           # data from Supabase at build. Both are public by design.
           NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
           NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+
+  # A new local Supabase stack has to work: every migration, then seed.sql and
+  # seed-dev-staff.sql, on an empty database. Never touches the live project.
+  # Pull requests only: the weekly release waits for CI on main, and an image
+  # download failing there should not hold it up.
+  fresh-database:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Apply every migration and both seeds to an empty database
+        run: npx --yes supabase@2.115.0 db start
+
+      # The CLI skips a misnamed migration, or a missing seed file, without failing.
+      - name: Check nothing was skipped
+        run: |
+          query() { docker exec supabase_db_vibeweb psql -U postgres -v ON_ERROR_STOP=1 -Atc "$1"; }
+          files=$(ls supabase/migrations | wc -l)
+          applied=$(query "select count(*) from supabase_migrations.schema_migrations")
+          tools=$(query "select count(*) from tools where slug = 'claude-code'")
+          staff=$(query "select count(*) from auth.users")
+          echo "migrations applied: $applied of $files, seed.sql: $tools, seed-dev-staff.sql: $staff"
+          [ "$applied" -eq "$files" ] && [ "$tools" -eq 1 ] && [ "$staff" -eq 1 ]

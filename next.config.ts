@@ -19,11 +19,17 @@ const nextConfig: NextConfig = {
   async redirects() {
     return toolsListingRedirects();
   },
-  // beforeFiles, because /tools is a real page and would otherwise win.
+  // beforeFiles, because /tools and /blog are real pages and would otherwise win.
   async rewrites() {
     return {
       beforeFiles: [
         ...toolsListingRewrites(),
+        // Anything but a number is page 1, which /blog itself serves.
+        {
+          source: "/blog",
+          has: [{ type: "query", key: "page", value: "(?<page>\\d+)" }],
+          destination: "/blog/page/:page",
+        },
         // As on /tools, a search stays on /skills and renders per request.
         ...listingRewrites("/skills", SKILL_CACHED_FILTERS, ["q"]),
         ...toolPageRewrites(),
@@ -41,7 +47,8 @@ const nextConfig: NextConfig = {
   /*
    * Netlify's CDN leaves the query string out of its cache key unless told
    * otherwise, so without this every /tools?… URL, a search included, was
-   * served the cached unfiltered directory.
+   * served the cached unfiltered directory. /learn needs no rule: it filters
+   * in the browser, so one cached page is right for every query string.
    */
   async headers() {
     return [
@@ -50,6 +57,10 @@ const nextConfig: NextConfig = {
         headers: [
           { key: "Netlify-Vary", value: `query=${[...CACHED_FILTERS, "q"].join("|")}` },
         ],
+      },
+      {
+        source: "/blog",
+        headers: [{ key: "Netlify-Vary", value: "query=page" }],
       },
       {
         source: "/skills",

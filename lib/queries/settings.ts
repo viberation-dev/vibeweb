@@ -84,7 +84,7 @@ const cachedDesignTokens = unstable_cache(
     return parseDesignTokens(data?.design_tokens);
   },
   [DESIGN_TOKENS_TAG],
-  { tags: [DESIGN_TOKENS_TAG], revalidate: 60 * 60 },
+  { tags: [DESIGN_TOKENS_TAG], revalidate: 60 * 60 * 24 },
 );
 
 /**
@@ -116,7 +116,7 @@ const cachedSeo = unstable_cache(
     return data?.seo ?? {};
   },
   [SEO_SETTINGS_TAG],
-  { tags: [SEO_SETTINGS_TAG], revalidate: 60 * 60 },
+  { tags: [SEO_SETTINGS_TAG], revalidate: 60 * 60 * 24 },
 );
 
 /** The SEO settings in force, cached like getDesignTokens. A failed read is the defaults. */

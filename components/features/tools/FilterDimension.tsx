@@ -111,6 +111,7 @@ export function FilterDimension({
                 name="filter-dimension"
                 value={value}
                 checked={on}
+                data-keep-focus={`by-${value}`}
                 onChange={() => pick(value)}
                 className="sr-only"
               />
@@ -146,6 +147,7 @@ export function FilterDimension({
               <li key={item.href}>
                 <Link
                   href={item.href}
+                  data-keep-focus={`menu-${item.label}`}
                   aria-current={item.active ? "page" : undefined}
                   className={cn(
                     "flex items-center gap-2 rounded-lg px-3 py-1.5 text-xs font-medium",
@@ -176,6 +178,7 @@ export function FilterDimension({
           <Link
             key={item.href}
             href={item.href}
+            data-keep-focus={`chip-${item.label}`}
             aria-current={item.active ? "page" : undefined}
             className={cn(
               "focus-visible:outline-ring rounded-chip border px-3 py-1 text-xs font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2",

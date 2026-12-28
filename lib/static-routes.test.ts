@@ -9,7 +9,7 @@ import { STATIC_PATHS } from "./static-routes.ts";
  * that is not reachable from a listing page relies on this list to be found.
  */
 test("every visitor-facing utility route is in the sitemap", () => {
-  for (const path of ["/blog", "/docs", "/changelog", "/feedback", "/privacy", "/terms"]) {
+  for (const path of ["/blog", "/docs", "/changelog", "/about", "/feedback", "/privacy", "/terms"]) {
     assert.ok(STATIC_PATHS.includes(path), `${path} is missing from the sitemap`);
   }
 });

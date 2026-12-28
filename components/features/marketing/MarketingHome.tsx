@@ -15,11 +15,24 @@ import Link from "next/link";
 import { CollectionIcon } from "@/components/features/collections/CollectionIcon";
 import { CategoryFilter } from "@/components/features/marketing/CategoryFilter";
 import { FaqList } from "@/components/features/marketing/FaqList";
+import {
+  ArrowLink,
+  EYEBROW,
+  H2,
+  H3,
+  Head,
+  INK,
+  InkTabs,
+  LIME_ON_PRIMARY,
+  PrimaryCta,
+  SECTION,
+  SoftCta,
+  WRAP,
+} from "@/components/features/marketing/parts";
 import { Workbench } from "@/components/features/marketing/Workbench";
 import { CategoryIcon } from "@/components/features/tools/CategoryIcon";
 import { PricingBadge } from "@/components/features/tools/PricingBadge";
 import { ToolIcon } from "@/components/features/tools/ToolIcon";
-import { buttonVariants } from "@/components/ui/button";
 import { Tab, Tabs, TabsList, TabsPanel } from "@/components/ui/tabs";
 import { FIRST_WALKTHROUGH, LANDING_GROUPS, TRACKS } from "@/lib/landing";
 import { contentHref } from "@/lib/learn";
@@ -57,24 +70,6 @@ type Props = {
   /** Newest first. The first one gets the hero chip and the lime band. */
   walkthroughs: Walkthrough[];
 };
-
-/** Content width, matching the site header and footer. */
-const WRAP = "mx-auto w-full max-w-7xl px-4 sm:px-6";
-const SECTION = `reveal ${WRAP} pb-10 md:pb-14`;
-
-const EYEBROW = "font-mono text-[0.6875rem] leading-4 uppercase";
-const H2 =
-  "font-heading text-[1.5rem] leading-tight font-bold tracking-tight text-balance md:text-[2rem]";
-const H3 = "font-heading text-lg leading-snug font-semibold tracking-tight";
-
-/**
- * Lime as text on the primary fill. Light mode only: the dark primary is too
- * pale for it (about 3.5:1), so there it takes the fill's own ink.
- */
-const LIME_ON_PRIMARY = "text-highlight dark:text-primary-foreground";
-
-/** The ink surface: dark in both modes, so lime text clears contrast on it. */
-const INK = "bg-foreground text-background dark:bg-card dark:text-foreground";
 
 /**
  * Marketing homepage, what a visitor sees at / (rebuilt 2026-12-25 to the
@@ -540,93 +535,18 @@ export function MarketingHome({
       {/* ── Who it's for, guides, what's new ─────────────────────────── */}
       <section className={`${INK} py-10 md:py-14`}>
         <div className={`${WRAP} flex flex-col gap-10`}>
-          <Tabs
-            defaultValue={TRACKS[0].id}
-            orientation="vertical"
-            className="grid items-center gap-8 lg:grid-cols-12"
-          >
-            <div className="flex flex-col gap-4 lg:col-span-5">
-              <div className="flex flex-col gap-2">
-                <p className={`${EYEBROW} text-highlight`}>Who it&rsquo;s for</p>
-                <h2 className={H2}>
-                  Wherever you&rsquo;re{" "}
-                  <span className="text-highlight">starting from.</span>
-                </h2>
-                <p className="text-sm opacity-75">
-                  Pick the one that sounds like you.
-                </p>
-              </div>
-              <TabsList
-                aria-label="Where you are starting from"
-                className="flex flex-col divide-y divide-current/15 border-y border-current/15"
-              >
-                {TRACKS.map((track, i) => (
-                  <Tab
-                    key={track.id}
-                    value={track.id}
-                    className="group focus-visible:outline-highlight flex cursor-pointer items-center gap-3 py-3 text-left focus-visible:outline-2 focus-visible:outline-offset-2"
-                  >
-                    <span className="group-data-active:text-highlight font-mono text-[0.6875rem] opacity-60 group-data-active:opacity-100">
-                      {String(i + 1).padStart(2, "0")}
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="font-heading group-data-active:text-highlight group-hover:text-highlight block font-semibold transition-colors">
-                        {track.name}
-                      </span>
-                      <span className="block text-[0.8125rem] leading-[1.125rem] opacity-75">
-                        {track.hint}
-                      </span>
-                    </span>
-                    <IconArrowRight
-                      aria-hidden
-                      className="group-data-active:text-highlight group-hover:text-highlight size-4.5 shrink-0 opacity-50 transition-colors group-hover:opacity-100 group-data-active:opacity-100"
-                    />
-                  </Tab>
-                ))}
-              </TabsList>
-            </div>
-
-            <div className="min-w-0 lg:col-span-7">
-              {TRACKS.map((track) => (
-                <TabsPanel
-                  key={track.id}
-                  value={track.id}
-                  className="bg-primary text-primary-foreground flex flex-col gap-5 rounded-2xl p-card-sm md:gap-6 md:p-card-lg"
-                >
-                  <div className="flex flex-col gap-3">
-                    <p className={`${EYEBROW} ${LIME_ON_PRIMARY}`}>
-                      {track.name}
-                    </p>
-                    <h3 className="font-heading text-[1.375rem] leading-7 font-semibold tracking-tight text-balance">
-                      {track.title}
-                    </h3>
-                    <p className="text-sm leading-relaxed text-pretty md:text-base">
-                      {track.blurb}
-                    </p>
-                  </div>
-                  <div className="flex flex-col justify-between gap-4 border-t border-current/20 pt-4 sm:flex-row sm:items-center">
-                    <ul className="flex flex-wrap gap-1.5">
-                      {track.tags.map((tag) => (
-                        <li
-                          key={tag}
-                          className="bg-primary-foreground/10 dark:bg-white/15 rounded-chip px-3 py-1 font-mono text-[0.6875rem] leading-4"
-                        >
-                          {tag}
-                        </li>
-                      ))}
-                    </ul>
-                    <Link
-                      href={track.href}
-                      className="bg-highlight text-highlight-foreground hover:bg-highlight-hover inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-chip px-6 text-sm font-semibold transition-colors"
-                    >
-                      {track.cta}
-                      <IconArrowRight aria-hidden className="size-4.5" />
-                    </Link>
-                  </div>
-                </TabsPanel>
-              ))}
-            </div>
-          </Tabs>
+          <InkTabs
+            eyebrow="Who it’s for"
+            title={
+              <>
+                Wherever you&rsquo;re{" "}
+                <span className="text-highlight">starting from.</span>
+              </>
+            }
+            lede="Pick the one that sounds like you."
+            label="Where you are starting from"
+            items={TRACKS}
+          />
 
           {testimonials.length ? <Quotes testimonials={testimonials} /> : null}
 
@@ -699,91 +619,6 @@ export function MarketingHome({
         </div>
       </section>
     </main>
-  );
-}
-
-function PrimaryCta({ href, children }: { href: string; children: React.ReactNode }) {
-  return (
-    <Link
-      href={href}
-      className={buttonVariants({
-        size: "lg",
-        className: "rounded-chip px-6 font-semibold",
-      })}
-    >
-      {children}
-      <IconArrowRight aria-hidden className="size-4.5" />
-    </Link>
-  );
-}
-
-function SoftCta({ href, children }: { href: string; children: React.ReactNode }) {
-  return (
-    <Link
-      href={href}
-      className={buttonVariants({
-        variant: "outline",
-        size: "lg",
-        className:
-          "bg-card hover:bg-card hover:border-primary rounded-chip px-6 font-semibold",
-      })}
-    >
-      {children}
-    </Link>
-  );
-}
-
-function ArrowLink({
-  href,
-  className,
-  children,
-}: {
-  href: string;
-  className?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <Link
-      href={href}
-      className={cn(
-        "group inline-flex shrink-0 items-center gap-1 text-sm font-semibold hover:underline",
-        className,
-      )}
-    >
-      {children}
-      <IconArrowRight
-        aria-hidden
-        className="size-4 transition-transform group-hover:translate-x-0.5"
-      />
-    </Link>
-  );
-}
-
-/** A section's eyebrow and title, with whatever sits at the far end. */
-function Head({
-  eyebrow,
-  title,
-  lede,
-  children,
-}: {
-  eyebrow: string;
-  title: string;
-  lede?: string;
-  children?: React.ReactNode;
-}) {
-  return (
-    <div className="mb-4 flex flex-col justify-between gap-3 md:mb-6 md:flex-row md:items-end">
-      <div className="flex max-w-2xl flex-col gap-1.5">
-        <p className={`${EYEBROW} text-primary`}>{eyebrow}</p>
-        <h2 className={H2}>{title}</h2>
-        {lede ? (
-          <p className="text-muted-foreground text-sm leading-relaxed text-pretty">
-            {lede}
-          </p>
-        ) : null}
-      </div>
-      {children}
-    </div>
   );
 }
 

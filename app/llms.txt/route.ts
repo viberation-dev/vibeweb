@@ -59,6 +59,7 @@ async function buildText(): Promise<string> {
     link("Compare", "/compare", "Side-by-side tool comparisons with a verdict"),
     link("Docs", "/docs", "Help for using Viberation itself"),
     link("Blog", "/blog", "Product news"),
+    link("About", "/about", "Who runs the site, how tools get listed and how it makes money"),
     "",
     "## Tools",
     ...tools.map((t) => link(t.name, `/tools/${t.slug}`, t.tagline)),

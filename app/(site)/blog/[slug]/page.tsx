@@ -26,8 +26,8 @@ import { listComments } from "@/lib/queries/comments";
 import {
   getContentBySlug,
   getContentTags,
-  incrementContentViews,
 } from "@/lib/queries/content";
+import { incrementContentViews } from "@/lib/queries/views";
 import { recordVisit } from "@/lib/queries/history";
 
 type Props = { params: Promise<{ slug: string }> };

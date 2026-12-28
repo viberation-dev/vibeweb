@@ -1,10 +1,7 @@
 "use client";
 
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { IconX } from "@tabler/icons-react";
 import { useEffect, useLayoutEffect, useRef, useState, useTransition } from "react";
-
-import { keepScroll } from "@/lib/use-keep-scroll";
 
 /**
  * What the reader was typing when their results swapped the page. A cached
@@ -14,13 +11,9 @@ import { keepScroll } from "@/lib/use-keep-scroll";
 let handover: { id: string; value: string; start: number | null; end: number | null } | null = null;
 
 /**
- * The directory's search box, filtering as you type. It still sits inside a
- * GET form, so Enter (or no JavaScript at all) submits the same query.
- * Each change replaces the `q` param after a short pause and drops `page`,
- * keeping every other filter in the URL.
- *
- * A page whose filters live outside the URL while they load passes `query` and
- * `onSearch`, and does the navigating itself.
+ * A listing's search box, filtering as you type. It still sits inside a GET
+ * form, so Enter (or no JavaScript at all) submits the same query. Each change
+ * calls `onSearch` after a short pause; `query` is the last search made.
  */
 export function LiveSearchInput({
   id,
@@ -34,12 +27,9 @@ export function LiveSearchInput({
   defaultValue: string;
   placeholder: string;
   className?: string;
-  query?: string;
-  onSearch?: (q: string) => void;
+  query: string;
+  onSearch: (q: string) => void;
 }) {
-  const router = useRouter();
-  const pathname = usePathname();
-  const params = useSearchParams();
   const [value, setValue] = useState(defaultValue);
   const [pending, startTransition] = useTransition();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -47,27 +37,16 @@ export function LiveSearchInput({
 
   // A removed filter chip or Back changes `q` from outside: follow it,
   // unless the reader is mid-typing in this box.
-  const urlQ = query ?? params.get("q") ?? "";
   useEffect(() => {
-    if (document.activeElement !== inputRef.current) setValue(urlQ);
-  }, [urlQ]);
+    if (document.activeElement !== inputRef.current) setValue(query);
+  }, [query]);
 
   useEffect(() => () => clearTimeout(timer.current), []);
 
-  function search(next: string) {
-    if (onSearch) return onSearch(next);
-    keepScroll();
-    const query = new URLSearchParams(params.toString());
-    if (next.trim()) query.set("q", next);
-    else query.delete("q");
-    query.delete("page");
-    const qs = query.toString();
-    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
-  }
   // The pause can outlast a filter change, so it ends on the newest filters.
-  const latestSearch = useRef(search);
+  const latestSearch = useRef(onSearch);
   useEffect(() => {
-    latestSearch.current = search;
+    latestSearch.current = onSearch;
   });
 
   function onChange(next: string, delay = 300) {

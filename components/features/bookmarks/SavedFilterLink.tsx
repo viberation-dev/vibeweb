@@ -1,9 +1,9 @@
 "use client";
 
 import { IconBookmark, IconBookmarkFilled } from "@tabler/icons-react";
-import Link from "next/link";
 
 import { useSaved } from "@/components/features/bookmarks/BookmarksProvider";
+import { ToolFilterLink } from "@/components/features/tools/ToolFiltersProvider";
 import { cn } from "@/lib/utils";
 
 /**
@@ -12,13 +12,13 @@ import { cn } from "@/lib/utils";
  * lives in the URL like every other one. The count comes from the
  * BookmarksProvider the listing already loads, so it is 0 when signed out.
  */
-export function SavedFilterLink({ href, on }: { href: string; on: boolean }) {
+export function SavedFilterLink({ on }: { on: boolean }) {
   const count = useSaved()?.count ?? 0;
   const Icon = on ? IconBookmarkFilled : IconBookmark;
 
   return (
-    <Link
-      href={href}
+    <ToolFilterLink
+      change={{ saved: !on }}
       data-keep-focus="saved"
       aria-label={on ? "Show all tools" : `Show saved tools (${count})`}
       className={cn(
@@ -31,6 +31,6 @@ export function SavedFilterLink({ href, on }: { href: string; on: boolean }) {
       <Icon aria-hidden className="size-4" />
       <span className="max-md:hidden">Saved</span>
       <span className="text-primary tabular-nums">{count}</span>
-    </Link>
+    </ToolFilterLink>
   );
 }

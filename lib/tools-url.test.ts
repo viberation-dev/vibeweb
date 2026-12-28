@@ -5,6 +5,7 @@ import {
   fromToolsListingPath,
   parseTags,
   toggleTag,
+  toolsListingRedirects,
   toolsListingRewrites,
 } from "./tools-url.ts";
 
@@ -33,6 +34,19 @@ test("one rewrite per filter set, and none of them serves a search", () => {
   assert.equal(
     rules[63].destination,
     "/tools/directory/category/:category/tag/:tag/use/:use/sort/:sort/pricing/:pricing/page/:page",
+  );
+});
+
+test("the internal listing address redirects to /tools with its filters", () => {
+  const rules = toolsListingRedirects();
+  assert.equal(rules.length, 64);
+  assert.deepEqual(rules[0], { source: "/tools/directory", destination: "/tools", permanent: true });
+  assert.ok(
+    rules.some(
+      (r) =>
+        r.source === "/tools/directory/category/:category/page/:page" &&
+        r.destination === "/tools?category=:category&page=:page",
+    ),
   );
 });
 

@@ -107,6 +107,23 @@ export function toolsListingRewrites() {
   });
 }
 
+/**
+ * The way back: anyone who opens the internal /tools/directory address goes
+ * to /tools, filters included. That route cannot read a query, so a search
+ * there showed every tool. Next checks redirects against the address asked
+ * for, not against a rewrite's destination, so the two do not loop, and it
+ * carries the rest of the query (`q` included) over by itself.
+ */
+export function toolsListingRedirects() {
+  return toolsListingRewrites().map(({ has, destination }) => ({
+    source: destination,
+    destination: has.length
+      ? `/tools?${has.map(({ key }) => `${key}=:${key}`).join("&")}`
+      : "/tools",
+    permanent: true,
+  }));
+}
+
 /** The route's half: `["category", "ides", "page", "2"]` back into filters. */
 export function fromToolsListingPath(
   segments: string[] = [],

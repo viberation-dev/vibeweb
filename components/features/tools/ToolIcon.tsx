@@ -23,8 +23,12 @@ export function ToolIcon({
   const src = toolLogoSrc(tool.slug);
   if (src) {
     // Local static SVGs; next/image adds nothing for these.
-    // eslint-disable-next-line @next/next/no-img-element
-    return <img src={src} alt="" aria-hidden className={cn("object-contain", className)} />;
+    // Lazy, or React preloads every logo on a page as soon as a link to that
+    // page is prefetched: the homepage was fetching 106 it never showed.
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img loading="lazy" src={src} alt="" aria-hidden className={cn("object-contain", className)} />
+    );
   }
   if (tool.skill_category) {
     return <SkillCategoryIcon category={tool.skill_category} className={className} />;

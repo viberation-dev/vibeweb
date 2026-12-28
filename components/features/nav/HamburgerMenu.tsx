@@ -100,18 +100,19 @@ export function HamburgerMenu() {
           }
         }}
       >
-        <div
-          className="mx-auto flex h-full max-w-[1320px] flex-col px-[clamp(1.25rem,4vw,3.75rem)] py-8"
-        >
+        {/* The visitor header's own row, so close lands where open was. */}
+        <div className="absolute inset-x-0 top-0 mx-auto flex h-14 max-w-7xl items-center justify-end px-4 sm:px-6 md:h-16">
           <button
             type="button"
             onClick={close}
             aria-label="Close menu"
-            className="hover:bg-background/10 dark:hover:bg-foreground/10 -ml-2 flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-chip transition-colors"
+            className="hover:bg-background/10 dark:hover:bg-foreground/10 flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-chip transition-colors"
           >
             <IconX aria-hidden className="size-6" />
           </button>
+        </div>
 
+        <div className="mx-auto flex h-full max-w-[1320px] flex-col px-[clamp(1.25rem,4vw,3.75rem)] pt-14 pb-8 md:pt-16">
           <nav
             aria-label="Menu"
             className="flex flex-1 flex-col justify-center py-10"

@@ -11,6 +11,7 @@ import { Button, ButtonIcon } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { AuthFormState } from "@/app/(auth)/actions";
+import { keepTyped } from "@/lib/keep-typed";
 
 type Props = {
   mode: "signin" | "signup";
@@ -58,7 +59,11 @@ export function AuthForm({
     <>
       {heading}
       <div className="space-y-6">
-        <form action={formAction} className="space-y-4">
+        <form
+          action={formAction}
+          onSubmit={keepTyped(formAction)}
+          className="space-y-4"
+        >
           {redirectTo ? (
             <input type="hidden" name="redirectTo" value={redirectTo} />
           ) : null}

@@ -1,7 +1,7 @@
 /**
- * Whether the homepage shows the newsletter form (VIB-91).
+ * Whether the visitor footer shows the newsletter form (VIB-91).
  *
- * Ali's call: build and test it, but keep it off the live homepage until the
+ * Ali's call: build and test it, but keep it off the live site until the
  * list is actually ready to send to. Collecting addresses you cannot yet
  * email is a promise you are not keeping.
  *

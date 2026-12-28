@@ -5,6 +5,7 @@ import Link from "next/link";
 import { createContext, useContext, useEffect, useState } from "react";
 
 import { COMPARE_MAX } from "@/lib/compare";
+import { useBrowserValue } from "@/lib/use-browser-value";
 import { cn } from "@/lib/utils";
 
 const STORAGE_KEY = "viberation_compare";
@@ -17,6 +18,30 @@ type CompareState = {
   clear: () => void;
 };
 
+function readPicked(): string {
+  try {
+    return localStorage.getItem(STORAGE_KEY) ?? "[]";
+  } catch {
+    return "[]";
+  }
+}
+
+/** Unreadable storage starts an empty pick, nothing more. */
+function parsePicked(raw: string): Picked[] {
+  try {
+    const stored: unknown = JSON.parse(raw);
+    if (!Array.isArray(stored)) return [];
+    return stored
+      .filter(
+        (p): p is Picked =>
+          typeof p?.slug === "string" && typeof p?.name === "string",
+      )
+      .slice(0, COMPARE_MAX);
+  } catch {
+    return [];
+  }
+}
+
 const CompareContext = createContext<CompareState | null>(null);
 
 /**
@@ -25,36 +50,21 @@ const CompareContext = createContext<CompareState | null>(null);
  * filtering and a reload. Nothing is sent anywhere until Compare now.
  */
 export function CompareProvider({ children }: { children: React.ReactNode }) {
-  const [picked, setPicked] = useState<Picked[]>([]);
-  const [loaded, setLoaded] = useState(false);
+  const stored = useBrowserValue(readPicked, "[]");
+  /** Null until the visitor changes the pick on this page. */
+  const [changed, setChanged] = useState<Picked[] | null>(null);
+  const picked = changed ?? parsePicked(stored);
+  const setPicked = (next: (current: Picked[]) => Picked[]) =>
+    setChanged((current) => next(current ?? parsePicked(stored)));
 
   useEffect(() => {
+    if (!changed) return;
     try {
-      const stored: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "[]");
-      if (Array.isArray(stored)) {
-        setPicked(
-          stored
-            .filter(
-              (p): p is Picked =>
-                typeof p?.slug === "string" && typeof p?.name === "string",
-            )
-            .slice(0, COMPARE_MAX),
-        );
-      }
-    } catch {
-      // Unreadable storage starts an empty pick, nothing more.
-    }
-    setLoaded(true);
-  }, []);
-
-  useEffect(() => {
-    if (!loaded) return;
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(picked));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(changed));
     } catch {
       // Private mode or a full quota: the pick just won't survive a reload.
     }
-  }, [picked, loaded]);
+  }, [changed]);
 
   const value: CompareState = {
     picked,
@@ -67,7 +77,7 @@ export function CompareProvider({ children }: { children: React.ReactNode }) {
             : current,
       ),
     remove: (slug) => setPicked((current) => current.filter((p) => p.slug !== slug)),
-    clear: () => setPicked([]),
+    clear: () => setChanged([]),
   };
 
   return (

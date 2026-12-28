@@ -256,29 +256,6 @@ export async function getToolTagsByIds(
 }
 
 /**
- * Bump a tool's view counter.
- *
- * Goes through a security-definer function because `tools` is staff-write
- * under RLS — the function is the one narrow hole, and it can only ever
- * add 1 to view_count on an existing row.
- *
- * Deliberately does not throw: a failed counter must never take down the
- * page the visitor actually asked for.
- */
-export async function incrementToolViews(
-  client: Client,
-  slug: string,
-): Promise<void> {
-  const { error } = await client.rpc("increment_tool_views", {
-    tool_slug: slug,
-  });
-
-  if (error) {
-    console.error(`incrementToolViews(${slug}): ${error.message}`);
-  }
-}
-
-/**
  * Tools by id, for hydrating polymorphic references (bookmarks, history,
  * collection items) that carry only a target_id.
  *

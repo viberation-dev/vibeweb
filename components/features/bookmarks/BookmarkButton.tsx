@@ -55,7 +55,7 @@ export function BookmarkButton({
   pillLabel,
 }: Props) {
   const saved = useSaved();
-  const bookmarked = given ?? saved?.has(targetId) ?? false;
+  const bookmarked = given ?? saved?.has(targetId, modelId) ?? false;
   const label = modelName
     ? bookmarked
       ? "Model saved"
@@ -67,7 +67,7 @@ export function BookmarkButton({
   return (
     <form
       action={toggleBookmarkAction}
-      onSubmit={given === undefined ? () => saved?.toggle(targetId) : undefined}
+      onSubmit={given === undefined ? () => saved?.toggle(targetId, modelId) : undefined}
       // Design & Style can hide it on cards. Where it is the only way to
       // unsave, the page sets --card-bookmark back to block.
       className={iconOnly ? "[display:var(--card-bookmark)]" : undefined}

@@ -53,7 +53,7 @@ export function StarterPrompts({ prompts }: { prompts: readonly Prompt[] }) {
                 <CopyButton
                   text={prompt.prompt_text}
                   label="Copy"
-                  className="bg-secondary text-primary rounded-chip text-[0.6875rem]"
+                  className="bg-secondary text-primary-ink rounded-chip text-[0.6875rem]"
                 />
               </div>
               <h3 className="font-heading font-semibold">{prompt.title}</h3>
@@ -65,7 +65,7 @@ export function StarterPrompts({ prompts }: { prompts: readonly Prompt[] }) {
               <button
                 type="button"
                 onClick={() => open(i)}
-                className="bg-secondary border-border text-primary hover:border-primary inline-flex items-center gap-1.5 rounded-chip border px-3 py-1.5 text-[0.6875rem] leading-4 font-medium transition-colors"
+                className="bg-secondary border-border text-primary-ink hover:border-primary inline-flex items-center gap-1.5 rounded-chip border px-3 py-1.5 text-[0.6875rem] leading-4 font-medium transition-colors"
               >
                 <IconExternalLink aria-hidden className="size-4" />
                 View full prompt
@@ -103,7 +103,7 @@ export function StarterPrompts({ prompts }: { prompts: readonly Prompt[] }) {
               <CopyButton
                 text={current.prompt_text}
                 label="Copy prompt"
-                className="bg-secondary text-primary rounded-chip"
+                className="bg-secondary text-primary-ink rounded-chip"
               />
               <button
                 type="button"

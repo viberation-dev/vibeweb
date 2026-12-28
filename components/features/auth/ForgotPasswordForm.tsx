@@ -10,6 +10,7 @@ import { IconTile } from "@/components/ui/icon-tile";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { AuthFormState } from "@/app/(auth)/actions";
+import { keepTyped } from "@/lib/keep-typed";
 
 type Props = {
   action: (state: AuthFormState, formData: FormData) => Promise<AuthFormState>;
@@ -71,7 +72,11 @@ export function ForgotPasswordForm({ action, heading }: Props) {
     <>
       {heading}
       <div className="space-y-6">
-        <form action={formAction} className="space-y-4">
+        <form
+          action={formAction}
+          onSubmit={keepTyped(formAction)}
+          className="space-y-4"
+        >
           <div className="space-y-2">
             <Label htmlFor="email">Email</Label>
             <Input id="email" name="email" type="email" autoComplete="email" required />

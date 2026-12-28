@@ -326,43 +326,45 @@ The Odin Project and Full Stack Open are both free and both good. Pick one and f
   ('help_article', 'Creating your Viberation account', 'help-creating-your-account',
    'You can browse the tool directory and everything in Learn without an account. You need one to save things.
 
-To sign up, use Sign up in the top right. You can either use an email address and password, or continue with GitHub or Google.
+To sign up, choose Sign in, then Create account. You can either use an email address and password, or continue with GitHub or Google.
 
-If you sign up with email, we send you a confirmation link. Open it to finish creating the account — until you do, signing in will not work.
+If you sign up with email, we send you a confirmation link. Open it to finish creating the account. Until you do, signing in will not work.
 
 If you already signed up with Google or GitHub and later try email with the same address, sign in with the original method instead. They are the same account.',
    null, 'enduser', 'published'),
 
   ('help_article', 'Saving and organising bookmarks', 'help-saving-bookmarks',
-   'Anything with a Save button can be bookmarked — tools in the directory, and articles and guides in Learn.
+   'Anything with a Save button can be bookmarked: tools in the directory, articles and guides in Learn, collections, and blog posts.
 
 Press Save on a card or a detail page. If you are not signed in, we take you to sign in and bring you straight back to where you were.
 
-Everything you save appears on your Bookmarks page.
+Everything you save appears in Account → Bookmarks.
 
 Folders are just names you type. Type a new name on any bookmark to create that folder, or pick one you have used before to move it there. Bookmarks with no folder collect under Unfiled at the bottom.
 
-Renaming a folder moves everything in it at once. To remove a bookmark, press Saved on it again.',
+Renaming a folder moves everything in it at once. To remove a bookmark, press the bookmark icon or the Saved button again.',
    null, 'enduser', 'published'),
 
   ('help_article', 'Setting your skill level', 'help-setting-your-level',
-   'Your level tells us which guides to put in front of you. It is set on your Profile page, and you can change it whenever you like.
+   'Your level tells us which guides to put in front of you. It is the Experience level field in Account → Settings, and you can change it whenever you like.
 
 Beginner, intermediate and expert are about how much you want explained, not about how good you are.
 
-On the Learn page we show content written for your level, plus everything written for all levels. Use the level chips to look at another level, or All levels to see everything at once. That choice is per-visit and does not change your profile.',
+On the Learn page we show content written for your level, plus everything written for all levels. Use the Level filter to look at another level, or All levels to see everything at once. That choice is per-visit and does not change your profile.',
    null, 'enduser', 'published'),
 
   ('help_article', 'What the tool categories mean', 'help-tool-categories',
    'The directory groups tools by what a thing actually is, not by what you might use it for.
 
-Models are the AI itself. Chats are the conversational apps built on them. Agents do multi-step work on your behalf.
+Models are the AI itself. Chats are the conversational apps built on them. Desktop Apps are AI you install, which can see your files and act on your computer. Agents do multi-step work on your behalf.
 
-IDEs are editors. CLIs are terminal tools. Skills, MCP servers and plugins all extend a tool you already use, in different ways.
+App Builders turn a plain English description into a working app. Hosting puts your project online with a link you can share.
+
+IDEs are code editors. Terminals are where you type commands. CLIs are AI coding assistants that run in your terminal. Skills, MCP servers and plugins all extend a tool you already use, in different ways.
 
 Frameworks, templates and workflows are starting points for a project. Tools and utilities are everything else that helps.
 
-If you are looking for something by subject rather than by kind — frontend, database, free tier — use the tags instead. A tool has one category and as many tags as it needs.',
+If you are looking for something by subject rather than by kind, like frontend or database, use the tags instead. A tool has one category and as many tags as it needs. To narrow by cost, use the pricing filter.',
    null, 'enduser', 'published')
 on conflict (slug) do update set
   type       = excluded.type,

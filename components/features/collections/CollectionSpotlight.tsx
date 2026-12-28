@@ -9,6 +9,7 @@ import {
 } from "@/components/features/collections/CollectionCard";
 import { ToolIcon } from "@/components/features/tools/ToolIcon";
 import { buttonVariants } from "@/components/ui/button";
+import { isFreeToStart } from "@/lib/collections";
 import { countLabel } from "@/lib/plural";
 import type { Collection, CollectionEntry } from "@/lib/queries/collections";
 
@@ -28,9 +29,7 @@ export function CollectionSpotlight({
   const model = tools.find((tool) => tool.category === "models");
   // Counted from each tool's own pricing, so the panel cannot go stale.
   const openSource = tools.filter((t) => t.pricing_tier === "Open source").length;
-  const free = tools.filter((t) =>
-    ["Free", "Freemium", "Open source"].includes(t.pricing_tier ?? ""),
-  ).length;
+  const free = tools.filter((t) => isFreeToStart(t.pricing_tier)).length;
 
   return (
     <section

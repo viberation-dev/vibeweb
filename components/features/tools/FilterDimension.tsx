@@ -46,6 +46,10 @@ const DIMENSIONS = [
  */
 let lastPicked: Dimension = "category";
 
+function rememberPick(next: Dimension) {
+  lastPicked = next;
+}
+
 /**
  * The Category / Use case switch and the options of whichever is on, as a
  * dropdown or as chips (2026-12 filter bar). Both are rendered, and the
@@ -71,7 +75,7 @@ export function FilterDimension({
 
   // One dimension at a time: switching drops the other one's filter.
   const pick = (next: Dimension) => {
-    lastPicked = next;
+    rememberPick(next);
     startTransition(() => {
       setPicked(next);
       setMode(next);

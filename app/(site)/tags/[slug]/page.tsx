@@ -3,9 +3,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { BookmarkButton } from "@/components/features/bookmarks/BookmarkButton";
+import { BookmarksProvider } from "@/components/features/bookmarks/BookmarksProvider";
 import { ResourceCard } from "@/components/features/resource/ResourceCard";
-import { createClient } from "@/lib/integrations/supabase/server";
-import { listBookmarks } from "@/lib/queries/bookmarks";
+import { createAnonClient } from "@/lib/integrations/supabase/anon";
 import { listContent } from "@/lib/queries/content";
 import { getTagBySlug } from "@/lib/queries/tags";
 import { listTools } from "@/lib/queries/tools";
@@ -13,10 +13,18 @@ import { contentView, toolView } from "@/lib/resource-view";
 
 type Props = { params: Promise<{ slug: string }> };
 
+// The same for every reader, so cached and rebuilt hourly; saved state is
+// filled in by BookmarksProvider in the browser.
+export const revalidate = 3600;
+
+// None at build time; each tag is rendered on its first request.
+export function generateStaticParams(): { slug: string }[] {
+  return [];
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const supabase = await createClient();
-  const tag = await getTagBySlug(supabase, slug);
+  const tag = await getTagBySlug(createAnonClient(), slug);
 
   if (!tag) {
     return { title: "Tag not found" };
@@ -36,27 +44,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
  */
 export default async function TagPage({ params }: Props) {
   const { slug } = await params;
-  const supabase = await createClient();
-
-  const [tag, { data: auth }] = await Promise.all([
-    getTagBySlug(supabase, slug),
-    supabase.auth.getUser(),
-  ]);
+  const supabase = createAnonClient();
+  const tag = await getTagBySlug(supabase, slug);
 
   if (!tag) {
     notFound();
   }
 
-  // Both sides of the tag, plus the saved state, in one wave (VIB-56).
-  const [tools, content, bookmarks] = await Promise.all([
+  // Both sides of the tag in one wave (VIB-56).
+  const [tools, content] = await Promise.all([
     listTools(supabase, { tag: tag.slug }),
     listContent(supabase, { tag: tag.slug }),
-    auth.user ? listBookmarks(supabase, auth.user.id) : Promise.resolve([]),
   ]);
-
-  const bookmarkedIds = new Set(
-    bookmarks.map((bookmark) => bookmark.target_id),
-  );
 
   // Tools first, then guides: a tag is most often a thing you want before it
   // is a thing you want to read about.
@@ -83,6 +82,7 @@ export default async function TagPage({ params }: Props) {
       </p>
 
       {views.length ? (
+        <BookmarksProvider>
         <ul className="mt-6 grid gap-gutter sm:grid-cols-2 lg:grid-cols-3">
           {views.map((view) => (
             <li key={`${view.targetType}:${view.id}`}>
@@ -98,7 +98,6 @@ export default async function TagPage({ params }: Props) {
                   <BookmarkButton
                     targetType={view.targetType}
                     targetId={view.id}
-                    bookmarked={bookmarkedIds.has(view.id)}
                     returnTo={`/tags/${tag.slug}`}
                     iconOnly
                     itemName={view.title}
@@ -108,6 +107,7 @@ export default async function TagPage({ params }: Props) {
             </li>
           ))}
         </ul>
+        </BookmarksProvider>
       ) : (
         <p className="mt-8 text-muted-foreground">
           Browse the{" "}

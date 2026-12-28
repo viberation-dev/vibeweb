@@ -2,7 +2,7 @@
 
 import { IconChevronDown, IconX } from "@tabler/icons-react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import { Panel } from "@/components/ui/panel";
 import {
@@ -11,6 +11,7 @@ import {
   type CategoryGuide as Guide,
 } from "@/lib/category-guides";
 import { toolsHref } from "@/lib/tools-url";
+import { useBrowserValue } from "@/lib/use-browser-value";
 
 const YEAR = 60 * 60 * 24 * 365;
 
@@ -20,6 +21,9 @@ function readCookie(): string | undefined {
     .find((part) => part.startsWith(`${GUIDES_HIDDEN_COOKIE}=`))
     ?.split("=")[1];
 }
+
+/** An auth cookie is enough here: hiding a guide is a preference, not access. */
+const isMember = () => /(?:^|; )sb-[^=]+-auth-token/.test(document.cookie);
 
 /** Adds or removes this category in the hidden list, read fresh so two tabs cannot undo each other. */
 function remember(category: string, hide: boolean) {
@@ -48,18 +52,16 @@ export function CategoryGuide({
    * renders the full guide, which is what visitors get anyway; a member who
    * hid it sees it fold up right after load.
    */
-  const [collapsible, setCollapsible] = useState(false);
-  const [hidden, setHidden] = useState(false);
-
-  useEffect(() => {
-    // An auth cookie is enough here: hiding a guide is a preference, not access.
-    const member = /(?:^|; )sb-[^=]+-auth-token/.test(document.cookie);
-    setCollapsible(member);
-    setHidden(member && hiddenGuides(readCookie()).includes(category));
-  }, [category]);
+  const collapsible = useBrowserValue(isMember, false);
+  const stored = useBrowserValue(
+    () => isMember() && hiddenGuides(readCookie()).includes(category),
+    false,
+  );
+  const [chosen, setChosen] = useState<boolean | null>(null);
+  const hidden = chosen ?? stored;
 
   function toggle(hide: boolean) {
-    setHidden(hide);
+    setChosen(hide);
     remember(category, hide);
   }
 

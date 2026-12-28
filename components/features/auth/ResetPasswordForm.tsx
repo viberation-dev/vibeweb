@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { AuthFormState } from "@/app/(auth)/actions";
+import { keepTyped } from "@/lib/keep-typed";
 
 type Props = {
   action: (state: AuthFormState, formData: FormData) => Promise<AuthFormState>;
@@ -15,7 +16,11 @@ export function ResetPasswordForm({ action }: Props) {
   const [state, formAction, pending] = useActionState(action, {});
 
   return (
-    <form action={formAction} className="space-y-4">
+    <form
+      action={formAction}
+      onSubmit={keepTyped(formAction)}
+      className="space-y-4"
+    >
       <div className="space-y-2">
         <Label htmlFor="password">New password</Label>
         <Input

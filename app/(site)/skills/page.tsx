@@ -3,12 +3,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { BookmarkButton } from "@/components/features/bookmarks/BookmarkButton";
+import { BookmarksProvider } from "@/components/features/bookmarks/BookmarksProvider";
 import { ResourceCard } from "@/components/features/resource/ResourceCard";
 import { ToolIcon } from "@/components/features/tools/ToolIcon";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
-import { createClient } from "@/lib/integrations/supabase/server";
-import { listBookmarks } from "@/lib/queries/bookmarks";
+import { createAnonClient } from "@/lib/integrations/supabase/anon";
 import { listContent } from "@/lib/queries/content";
 import { getSiteSettings } from "@/lib/queries/settings";
 import { getToolTagsByIds, listTools } from "@/lib/queries/tools";
@@ -32,13 +32,20 @@ import {
   skillCategoryLabel,
   toSkillFilters,
 } from "@/lib/skill-taxonomy";
-import { toolsHref } from "@/lib/tools-url";
+import { fromListingPath, SKILL_CACHED_FILTERS, toolsHref } from "@/lib/tools-url";
 
 export const metadata: Metadata = {
   title: "Skills",
   description:
     "Agent skills worth installing, ranked by real installs, with independent security checks. Plus the package managers, directories and guides to go further.",
 };
+
+/*
+ * Cached and rebuilt hourly. next.config rewrites /skills?category=x to
+ * ./directory/category/x, so each filter set is cached too, the way /tools
+ * is. The live install counts and stars refresh every 15 minutes underneath.
+ */
+export const revalidate = 3600;
 
 /** Enough for every skill and resource today; the directory paginates if this is ever outgrown. */
 const HUB_LIMIT = 100;
@@ -52,24 +59,23 @@ const HUB_LIMIT = 100;
  * guides are `content` rows with the same tag, so they also appear in Learn.
  * Staff edit all of it in /admin like anything else.
  */
-type Props = {
-  searchParams: Promise<{ category?: string; agent?: string; creator?: string; use?: string }>;
-};
+// `filters` is only there on the ./directory route, which renders this too.
+type Props = { params: Promise<{ filters?: string[] }> };
 
-export default async function SkillsPage({ searchParams }: Props) {
+export default async function SkillsPage({ params }: Props) {
   // Unknown values are dropped rather than 404'd, as on /tools (VIB-132).
-  const filters = toSkillFilters(await searchParams);
-  const supabase = await createClient();
-  const { data: auth } = await supabase.auth.getUser();
+  const filters = toSkillFilters(fromListingPath(SKILL_CACHED_FILTERS, (await params).filters));
+  // The same page for every reader, so it can be cached: saved state is
+  // filled in by BookmarksProvider in the browser.
+  const supabase = createAnonClient();
 
-  const [ranked, { tools: tagged }, { tools: marketplaces }, { items: guides }, bookmarks, settings] =
+  const [ranked, { tools: tagged }, { tools: marketplaces }, { items: guides }, settings] =
     await Promise.all([
       // Same ranking the homepage uses (VIB-131): cached per skill for an hour.
       listRankedSkills(supabase),
       listTools(supabase, { tag: SKILLS_HUB_TAG, pageSize: HUB_LIMIT }),
       listTools(supabase, { tag: SELL_SKILLS_TAG, pageSize: HUB_LIMIT }),
       listContent(supabase, { tag: SKILLS_HUB_TAG, pageSize: HUB_LIMIT }),
-      auth.user ? listBookmarks(supabase, auth.user.id, "tool") : [],
       getSiteSettings(supabase),
     ]);
 
@@ -120,9 +126,8 @@ export default async function SkillsPage({ searchParams }: Props) {
         : tagged.filter((tool) => hubGroupFor(tool.category) === group.key),
   })).filter((group) => group.tools.length);
 
-  const bookmarkedIds = new Set(bookmarks.map((bookmark) => bookmark.target_id));
-
   return (
+    <BookmarksProvider targetType="tool">
     <main className="mx-auto w-full max-w-6xl px-6 py-14">
       <header>
         <p className="text-primary flex items-center gap-2.5 text-xs font-bold tracking-widest uppercase">
@@ -186,7 +191,6 @@ export default async function SkillsPage({ searchParams }: Props) {
                     <BookmarkButton
                       targetType="tool"
                       targetId={tool.id}
-                      bookmarked={bookmarkedIds.has(tool.id)}
                       returnTo="/skills"
                       iconOnly
                       itemName={tool.name}
@@ -237,8 +241,7 @@ export default async function SkillsPage({ searchParams }: Props) {
                       <BookmarkButton
                         targetType="tool"
                         targetId={tool.id}
-                        bookmarked={bookmarkedIds.has(tool.id)}
-                        returnTo="/skills"
+                          returnTo="/skills"
                         iconOnly
                         itemName={tool.name}
                       />
@@ -285,5 +288,6 @@ export default async function SkillsPage({ searchParams }: Props) {
         </section>
       ) : null}
     </main>
+    </BookmarksProvider>
   );
 }

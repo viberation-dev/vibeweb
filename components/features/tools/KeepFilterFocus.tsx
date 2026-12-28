@@ -8,9 +8,10 @@ import { useKeepScroll } from "@/lib/use-keep-scroll";
 let handover: string | null = null;
 
 /**
- * Keeps keyboard focus and the scroll position on the /tools filters and the
- * /compare workbench. Each filtered view is its own cached route, so every
- * choice replaces the whole page, focused link included. The new page focuses the control with the same `data-keep-focus`,
+ * Keeps keyboard focus and the scroll position on the /tools filters, the
+ * /compare workbench and a tool page's model picker. Each choice is its own
+ * cached route, so it replaces the whole page, focused link included. The new
+ * page focuses the control with the same `data-keep-focus`,
  * or its menu's button, since a new page's menus start closed, or the filter
  * bar when the chosen control is gone, such as a removed chip.
  *

@@ -28,8 +28,14 @@ export const commentSchema = z.object({
   body: z
     .string()
     .trim()
-    .min(1, { message: "Write something first." })
-    .max(4000, { message: "Comments are 4000 characters or fewer." }),
+    // Browsers send each line break as two characters; the box counts one.
+    .transform((value) => value.replaceAll("\r\n", "\n"))
+    .pipe(
+      z
+        .string()
+        .min(1, { message: "Write something first." })
+        .max(4000, { message: "Comments are 4000 characters or fewer." }),
+    ),
   /**
    * Which comment this replies to. Blank means a new top-level comment.
    *

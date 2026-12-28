@@ -6,7 +6,8 @@ import {
   IconStar,
 } from "@tabler/icons-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 
 import { choiceClass } from "@/components/features/resource/pill";
 import {
@@ -15,6 +16,7 @@ import {
   type ModelTier,
   type ModelUseCase,
 } from "@/lib/model-facts";
+import { toolPagePath } from "@/lib/tools-url";
 import { cn } from "@/lib/utils";
 
 export type BrowserModel = {
@@ -39,6 +41,36 @@ const modelLink = (basePath: string, modelId: string, task: ModelUseCase) =>
   `${basePath}?model=${encodeURIComponent(modelId)}${task === "fullstack" ? "" : `&for=${task}`}`;
 
 /**
+ * Props for a link to a model pick.
+ *
+ * Next has the plain tool page already and takes a pick's ?model= URL for a
+ * page of the same shape, which the rewrite makes wrong. It recovers from one
+ * wrong guess, but a second pick before the first settles makes two in a row,
+ * and then it reloads the whole page (16.5.3, dispatchRetryDueToTreeMismatch).
+ * So a click goes to the address the rewrite points at, where there is nothing
+ * to guess, and ModelList puts the ?model= URL back. The link itself keeps
+ * that URL for copying, new tabs and readers without JavaScript.
+ */
+function usePickLink(basePath: string) {
+  const router = useRouter();
+  return (modelId: string, task: ModelUseCase) => {
+    const path = toolPagePath(basePath, modelId, task === "fullstack" ? undefined : task);
+    return {
+      href: modelLink(basePath, modelId, task),
+      scroll: false,
+      // Loading the ?model= URL ahead would not help a click that goes elsewhere.
+      prefetch: false,
+      onPointerEnter: () => router.prefetch(path),
+      onFocus: () => router.prefetch(path),
+      onNavigate: (event: { preventDefault: () => void }) => {
+        event.preventDefault();
+        router.push(path, { scroll: false });
+      },
+    };
+  };
+}
+
+/**
  * "What are you building right now?" (2026-12 tool page redesign). Every
  * task is a link, so a recommendation has a shareable URL and the inspector
  * renders on the server (VIB-107).
@@ -54,6 +86,7 @@ export function TaskPicker({
   /** The lineup's biggest window, "2M". Null when OpenRouter does not say. */
   maxContext: string | null;
 }) {
+  const pickLink = usePickLink(basePath);
   return (
     <div className="bg-card border-border flex flex-col gap-gutter-sm rounded-2xl border p-[calc(var(--card-pad)/2)] md:p-card">
       <div className="flex items-start justify-between gap-2 md:items-center">
@@ -77,8 +110,7 @@ export function TaskPicker({
           return (
             <li key={task.id}>
               <Link
-                href={modelLink(basePath, recommendations[task.id], task.id)}
-                scroll={false}
+                {...pickLink(recommendations[task.id], task.id)}
                 data-keep-focus={`task-${task.id}`}
                 aria-current={on ? "true" : undefined}
                 className={cn(
@@ -126,6 +158,12 @@ export function ModelList({
   models: BrowserModel[];
   selectedId: string;
 }) {
+  const pickLink = usePickLink(basePath);
+  useEffect(() => {
+    if (window.location.pathname.startsWith(`${basePath}/directory/`)) {
+      window.history.replaceState(null, "", modelLink(basePath, selectedId, useCase));
+    }
+  }, [basePath, selectedId, useCase]);
   const [tier, setTier] = useState<ModelTier | "all">("all");
   const recommendedId = recommendations[useCase];
   const selectedIsOlder = models.some((m) => m.id === selectedId && m.older);
@@ -143,8 +181,7 @@ export function ModelList({
     return (
       <li key={m.id}>
         <Link
-          href={modelLink(basePath, m.id, useCase)}
-          scroll={false}
+          {...pickLink(m.id, useCase)}
           data-keep-focus={`model-${m.id}`}
           aria-current={active ? "true" : undefined}
           className={cn(

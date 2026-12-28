@@ -9,6 +9,7 @@ import {
   parseTags,
   SKILL_CACHED_FILTERS,
   toggleTag,
+  toolPagePath,
   toolsListingRedirects,
   toolsListingRewrites,
 } from "./tools-url.ts";
@@ -91,4 +92,13 @@ test("a tool page's model pick reads back, slash and all", () => {
   });
   assert.deepEqual(fromToolPagePath(["model", "openai%2Fgpt-6"]), { for: undefined, model: "openai/gpt-6" });
   assert.deepEqual(fromToolPagePath([]), { for: undefined, model: undefined });
+  const segments = (path: string) => path.split("/directory/")[1].split("/");
+  assert.deepEqual(fromToolPagePath(segments(toolPagePath("/tools/gpt", "openai/gpt-6:free", "vision"))), {
+    for: "vision",
+    model: "openai/gpt-6:free",
+  });
+  assert.deepEqual(fromToolPagePath(segments(toolPagePath("/tools/gpt", "openai/gpt-6"))), {
+    for: undefined,
+    model: "openai/gpt-6",
+  });
 });

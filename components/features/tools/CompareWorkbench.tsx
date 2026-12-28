@@ -26,14 +26,15 @@ import {
   IconX,
 } from "@tabler/icons-react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 
 import { BookmarkButton } from "@/components/features/bookmarks/BookmarkButton";
 import {
   CompareRowIcon,
   CompareValue,
 } from "@/components/features/tools/CompareCells";
+import { KeepFilterFocus } from "@/components/features/tools/KeepFilterFocus";
 import type { MatrixGroup, MatrixRow } from "@/lib/compare";
 import {
   COMPARE_MAX,
@@ -42,6 +43,7 @@ import {
   markdownRow,
   NOT_STATED,
 } from "@/lib/compare";
+import { keepScroll } from "@/lib/use-keep-scroll";
 import { cn } from "@/lib/utils";
 
 export type WorkbenchTool = {
@@ -86,6 +88,41 @@ function viewQuery(slugs: string[], view: View): string {
   return qs.toString();
 }
 
+/** The rewrite in next.config, spelled out: where /compare?tools=a,b is served. */
+const WORKBENCH = "/compare/workbench/";
+const workbenchHref = (query: string) =>
+  `${WORKBENCH}${encodeURIComponent(new URLSearchParams(query).get("tools") ?? "")}?${query}`;
+
+/**
+ * Keeps the page and its URL on the same tools.
+ *
+ * Next has /compare loaded already (the header links to it), so unless the
+ * exact pick was loaded ahead too, it takes /compare?tools=… for the same page
+ * and never asks the server (16.5.3, deprecated_requestOptimisticRouteCacheEntry).
+ * So a pick goes to the address the rewrite points at, which cannot be mistaken,
+ * and the /compare URL is put back once it is on screen.
+ *
+ * Its own component because useSearchParams empties everything up to its
+ * Suspense boundary from a cached page's HTML.
+ */
+function UrlSync({ shown }: { shown: string }) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const query = useSearchParams().toString();
+  const landed = pathname.startsWith(WORKBENCH);
+  useEffect(() => {
+    if (landed) window.history.replaceState(null, "", query ? `/compare?${query}` : "/compare");
+  }, [landed, query]);
+  useEffect(() => {
+    if (landed) return;
+    // A link followed before Next had loaded it shows other tools.
+    const asked = new URLSearchParams(query).get("tools");
+    if (asked && asked !== shown) router.replace(workbenchHref(query), { scroll: false });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per page: a new pick remounts this, and a stale link's missing tool must not loop
+  }, []);
+  return null;
+}
+
 /** A toolbar label with a shorter form for phones. */
 function Label({ short, children }: { short: string; children: string }) {
   return (
@@ -116,7 +153,6 @@ export function CompareWorkbench({
   options: Option[];
 }) {
   const router = useRouter();
-  const pathname = usePathname();
 
   const slugs = tools.map((t) => t.slug);
   const readView = (params: URLSearchParams): View => {
@@ -149,6 +185,9 @@ export function CompareWorkbench({
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
   const [flash, setFlash] = useState<"copy" | "share" | null>(null);
   const railOpener = useRef<HTMLElement | null>(null);
+  const toolbar = useRef<HTMLDivElement>(null);
+  /** The last pick asked for, which may still be loading. */
+  const wanted = useRef(slugs);
 
   const { pin, hide, highlight, diffOnly } = view;
   const allRows = groups.flatMap((g) => g.rows);
@@ -168,10 +207,12 @@ export function CompareWorkbench({
   function update(patch: Partial<View>) {
     const next = { ...view, ...patch };
     setView(next);
-    window.history.replaceState(null, "", `${pathname}?${viewQuery(slugs, next)}`);
+    window.history.replaceState(null, "", `/compare?${viewQuery(wanted.current, next)}`);
   }
 
-  function setTools(next: string[], nextPin = pin) {
+  function setTools(change: (slugs: string[]) => string[], nextPin = pin) {
+    const next = change(wanted.current);
+    wanted.current = next;
     try {
       // Keep the directory's compare dock on the same pick.
       localStorage.setItem(
@@ -186,7 +227,8 @@ export function CompareWorkbench({
     } catch {
       // The dock just won't match; the comparison itself is in the URL.
     }
-    router.push(`${pathname}?${viewQuery(next, { ...view, pin: nextPin })}`, {
+    keepScroll();
+    router.push(workbenchHref(viewQuery(next, { ...view, pin: nextPin })), {
       scroll: false,
     });
   }
@@ -195,6 +237,20 @@ export function CompareWorkbench({
     const next = new Set(hide);
     if (!next.delete(label)) next.add(label);
     update({ hide: next });
+  };
+  const focusToolbar = () => toolbar.current?.focus({ preventScroll: true });
+  /** For a button that goes once pressed: focus moves to the one beside it. */
+  const toggleRowFrom = (button: HTMLElement, label: string) => {
+    const all = [
+      ...(button
+        .closest("table, section")
+        ?.querySelectorAll<HTMLElement>("[data-row-toggle]") ?? []),
+    ];
+    const i = all.indexOf(button);
+    const next = all[i + 1] ?? all[i - 1];
+    if (next) next.focus({ preventScroll: true });
+    else focusToolbar();
+    toggleRow(label);
   };
   const reset = () => {
     setQuery("");
@@ -285,14 +341,14 @@ export function CompareWorkbench({
 
   const full = slugs.length >= COMPARE_MAX;
 
-  const controls = (tool: WorkbenchTool) => ({
+  const controls = (tool: WorkbenchTool, layout: "card" | "column") => ({
     tool,
     pinned: tool.slug === pin,
     onPin: () => update({ pin: tool.slug }),
     // A comparison needs two sides, so the last two stay.
     onRemove:
       slugs.length > 2
-        ? () => setTools(slugs.filter((s) => s !== tool.slug))
+        ? () => setTools((now) => now.filter((s) => s !== tool.slug))
         : undefined,
     swap: (className: string, label: ReactNode) => (
       <span className={cn(smallPill, className)}>
@@ -304,11 +360,13 @@ export function CompareWorkbench({
             const to = e.target.value;
             // The new tool takes the old one's place, top pick included.
             setTools(
-              slugs.map((s) => (s === tool.slug ? to : s)),
+              (now) => now.map((s) => (s === tool.slug ? to : s)),
               tool.slug === pin ? to : pin,
             );
           }}
           aria-label={`Swap ${tool.name} for another tool`}
+          // By place, not tool: after a swap, the same spot has a new tool.
+          data-keep-focus={`${layout}-swap-${slugs.indexOf(tool.slug)}`}
           className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
         >
           {options.map((o) => (
@@ -336,7 +394,10 @@ export function CompareWorkbench({
             : "These tools agree on every visible row."}{" "}
         <button
           type="button"
-          onClick={reset}
+          onClick={() => {
+            focusToolbar();
+            reset();
+          }}
           className="text-primary hover:underline"
         >
           Reset view
@@ -346,6 +407,10 @@ export function CompareWorkbench({
 
   return (
     <div className="flex flex-col gap-4 md:gap-6">
+      <KeepFilterFocus />
+      <Suspense>
+        <UrlSync shown={slugs.join(",")} />
+      </Suspense>
       {/* Command header */}
       <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between lg:gap-6">
         <div className="flex max-w-xl flex-col gap-1">
@@ -364,7 +429,14 @@ export function CompareWorkbench({
             pick, and inspect side-by-side specs.
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-1 md:gap-2 lg:justify-end xl:shrink-0">
+        <div
+          ref={toolbar}
+          role="group"
+          aria-label="Comparison view"
+          tabIndex={-1}
+          data-keep-focus="filter-bar"
+          className="flex flex-wrap items-center gap-1 outline-none md:gap-2 lg:justify-end xl:shrink-0"
+        >
           <button
             type="button"
             aria-expanded={railOpen}
@@ -444,9 +516,15 @@ export function CompareWorkbench({
               aria-label="Add a tool to the comparison"
               value=""
               disabled={full}
-              onChange={(e) =>
-                e.target.value && setTools([...slugs, e.target.value])
-              }
+              // A full comparison disables it, so focus goes to the toolbar.
+              data-keep-focus={full ? undefined : "add"}
+              onChange={(e) => {
+                const added = e.target.value;
+                if (added)
+                  setTools((now) =>
+                    [...new Set([...now, added])].slice(0, COMPARE_MAX),
+                  );
+              }}
               className="absolute inset-0 h-full w-full cursor-pointer opacity-0 disabled:cursor-not-allowed"
             >
               <option value="">Add tool</option>
@@ -513,7 +591,8 @@ export function CompareWorkbench({
               <button
                 key={r.label}
                 type="button"
-                onClick={() => toggleRow(r.label)}
+                data-row-toggle
+                onClick={(e) => toggleRowFrom(e.currentTarget, r.label)}
                 className="bg-card border-border hover:border-primary inline-flex items-center gap-1 rounded-chip border px-2.5 py-0.5"
               >
                 <span className="sr-only">Show </span>
@@ -524,7 +603,10 @@ export function CompareWorkbench({
           </div>
           <button
             type="button"
-            onClick={() => update({ hide: new Set() })}
+            onClick={() => {
+              focusToolbar();
+              update({ hide: new Set() });
+            }}
             className="bg-card border-border text-primary hover:border-primary inline-flex items-center gap-1 rounded-chip border px-3 py-1 text-xs font-medium"
           >
             <IconEye aria-hidden className="size-4" />
@@ -699,7 +781,7 @@ export function CompareWorkbench({
                   tool.slug === pin && "border-primary",
                 )}
               >
-                <CardHead {...controls(tool)} />
+                <CardHead {...controls(tool, "card")} />
                 {visibleGroups.map((g) => {
                   const key = `${tool.slug}:${g.id}`;
                   const open = !collapsed.has(key);
@@ -786,7 +868,7 @@ export function CompareWorkbench({
                         tool.slug === pin ? "bg-primary/10" : "bg-secondary",
                       )}
                     >
-                      <ColumnHead {...controls(tool)} />
+                      <ColumnHead {...controls(tool, "column")} />
                     </th>
                   ))}
                 </tr>
@@ -827,7 +909,10 @@ export function CompareWorkbench({
                           </span>
                           <button
                             type="button"
-                            onClick={() => toggleRow(r.label)}
+                            data-row-toggle
+                            onClick={(e) =>
+                              toggleRowFrom(e.currentTarget, r.label)
+                            }
                             aria-label={`Hide ${r.label} row`}
                             title="Hide row"
                             className="hover:bg-secondary hover:text-foreground shrink-0 rounded-chip p-1 opacity-0 transition-opacity group-hover/row:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"
@@ -920,6 +1005,8 @@ function PinAndRemove({ tool, pinned, onPin, onRemove }: HeadProps) {
         <button
           type="button"
           onClick={onRemove}
+          // Gone on the next page, so focus goes to the toolbar.
+          data-keep-focus={`remove-${tool.slug}`}
           aria-label={`Remove ${tool.name}`}
           title="Remove tool"
           className={cn(

@@ -9,7 +9,7 @@ import {
 } from "@tabler/icons-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useState, type ReactNode } from "react";
+import { Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 
 import { choiceClass } from "@/components/features/resource/pill";
 import { SlashToFocus } from "@/components/features/tools/SlashToFocus";
@@ -72,6 +72,7 @@ export function LearnBrowser({
   const [filters, setFilters] = useState<UrlFilters>({});
   const [query, setQuery] = useState("");
   const memberLevel = useMemberLevel();
+  const all = useRef<HTMLButtonElement>(null);
 
   const { type, pillar } = filters;
   // A member's own tier is the default until they pick one (VIB-34).
@@ -159,6 +160,7 @@ export function LearnBrowser({
           className="flex flex-wrap items-center gap-1.5"
         >
           <button
+            ref={all}
             type="button"
             aria-pressed={!type}
             onClick={() => apply({ type: undefined })}
@@ -253,6 +255,8 @@ export function LearnBrowser({
           <Button
             className="rounded-chip px-5"
             onClick={() => {
+              // This button goes, so its focus moves to the filter it chose.
+              all.current?.focus({ preventScroll: true });
               setQuery("");
               apply({ type: undefined, pillar: undefined, level: anyLevel });
             }}

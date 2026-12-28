@@ -1,7 +1,7 @@
 "use client";
 
 import { IconSearch, IconStackPop } from "@tabler/icons-react";
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 
 import { choiceClass } from "@/components/features/resource/pill";
 import { Button } from "@/components/ui/button";
@@ -35,6 +35,7 @@ export function CollectionsBrowser({
 }) {
   const [category, setCategory] = useState<string | null>(null);
   const [query, setQuery] = useState("");
+  const all = useRef<HTMLButtonElement>(null);
 
   const filtering = Boolean(category || query.trim());
   const found = items.filter((item) =>
@@ -92,6 +93,7 @@ export function CollectionsBrowser({
         {categories.length ? (
           <div className="flex flex-wrap items-center gap-1.5 md:gap-2">
             <button
+              ref={all}
               type="button"
               aria-pressed={!category}
               onClick={() => setCategory(null)}
@@ -145,6 +147,8 @@ export function CollectionsBrowser({
           <Button
             className="rounded-chip px-5"
             onClick={() => {
+              // This button goes, so its focus moves to the filter it chose.
+              all.current?.focus({ preventScroll: true });
               setCategory(null);
               setQuery("");
             }}

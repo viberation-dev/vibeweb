@@ -57,8 +57,8 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
   {
     date: "2026-12-26",
     kind: "improved",
-    title: "Skills, Compare, tags and collections load faster",
-    body: "These pages are now served ready-made instead of being built for each visit. Your saved items still show as saved; that part fills in a moment after the page appears.",
+    title: "Tool pages, guides and listings load faster",
+    body: "Tool pages, guides, Skills, Compare, tags and collections are now served ready-made instead of being built for each visit. Your saved items, likes and the comment box fill in a moment after the page appears.",
   },
   {
     date: "2026-12-25",

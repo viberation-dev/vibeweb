@@ -3,6 +3,7 @@ import { test } from "node:test";
 
 import {
   fromListingPath,
+  fromToolPagePath,
   fromToolsListingPath,
   listingRewrites,
   parseTags,
@@ -67,4 +68,13 @@ test("/skills rewrites only filtered URLs, and the path reads back", () => {
     fromListingPath(SKILL_CACHED_FILTERS, ["category", "design_ui", "use", "a%2Cb", "page", "2"]),
     { category: "design_ui", use: "a,b" },
   );
+});
+
+test("a tool page's model pick reads back, slash and all", () => {
+  assert.deepEqual(fromToolPagePath(["for", "agents", "model", "anthropic", "claude-opus-5"]), {
+    for: "agents",
+    model: "anthropic/claude-opus-5",
+  });
+  assert.deepEqual(fromToolPagePath(["model", "openai%2Fgpt-6"]), { for: undefined, model: "openai/gpt-6" });
+  assert.deepEqual(fromToolPagePath([]), { for: undefined, model: undefined });
 });

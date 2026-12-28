@@ -75,6 +75,51 @@ export const CACHED_FILTERS = [
 /** The /skills filters, in the order of their cached path under /skills/directory. */
 export const SKILL_CACHED_FILTERS = ["category", "agent", "creator", "use"] as const;
 
+/** A tool page's model pick, the query keys its cached path is built from. */
+export const TOOL_PAGE_FILTERS = ["model", "for"] as const;
+
+/**
+ * next.config rewrites for a tool page's model pick: /tools/x?model=y&for=z
+ * to /tools/x/directory/for/z/model/y, one cached page per pick.
+ *
+ * Not listingRewrites: a model id has a slash in it (`anthropic/claude-…`),
+ * so `model` takes any value and goes last, where fromToolPagePath reads
+ * every remaining segment back into it.
+ */
+export function toolPageRewrites() {
+  const model = { type: "query" as const, key: "model", value: "(?<model>.+)" };
+  const use = { type: "query" as const, key: "for", value: "(?<for>[^/]+)" };
+  const base = "/tools/:slug/directory";
+  return [
+    { source: "/tools/:slug", has: [model, use], destination: `${base}/for/:for/model/:model` },
+    {
+      source: "/tools/:slug",
+      has: [model],
+      missing: [{ type: "query" as const, key: "for" }],
+      destination: `${base}/model/:model`,
+    },
+    {
+      source: "/tools/:slug",
+      has: [use],
+      missing: [{ type: "query" as const, key: "model" }],
+      destination: `${base}/for/:for`,
+    },
+  ];
+}
+
+/** The route's half of toolPageRewrites. */
+export function fromToolPagePath(segments: string[] = []): {
+  model?: string;
+  for?: string;
+} {
+  const parts = segments.map(safeDecode);
+  const at = (key: string) => parts.indexOf(key);
+  return {
+    for: at("for") === 0 ? parts[1] : undefined,
+    model: at("model") >= 0 ? parts.slice(at("model") + 1).join("/") || undefined : undefined,
+  };
+}
+
 /**
  * next.config rewrites that serve /tools?… from /tools/directory/…, one
  * cached page per filter set, with the /tools URL kept in the browser.

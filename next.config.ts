@@ -4,6 +4,8 @@ import {
   CACHED_FILTERS,
   listingRewrites,
   SKILL_CACHED_FILTERS,
+  TOOL_PAGE_FILTERS,
+  toolPageRewrites,
   toolsListingRewrites,
 } from "./lib/tools-url";
 
@@ -20,6 +22,7 @@ const nextConfig: NextConfig = {
         ...toolsListingRewrites(),
         // Bare /skills is its own cached page, so only filtered URLs move.
         ...listingRewrites("/skills", SKILL_CACHED_FILTERS, [], { includeBare: false }),
+        ...toolPageRewrites(),
         // A value with a slash matches nothing and renders per request.
         {
           source: "/compare",
@@ -49,6 +52,10 @@ const nextConfig: NextConfig = {
         headers: [{ key: "Netlify-Vary", value: `query=${SKILL_CACHED_FILTERS.join("|")}` }],
       },
       { source: "/compare", headers: [{ key: "Netlify-Vary", value: "query=tools" }] },
+      {
+        source: "/tools/:slug",
+        headers: [{ key: "Netlify-Vary", value: `query=${TOOL_PAGE_FILTERS.join("|")}` }],
+      },
     ];
   },
 };

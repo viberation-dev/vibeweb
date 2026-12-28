@@ -2,14 +2,15 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import {
+  changeFilters,
   fromListingPath,
   fromToolPagePath,
   fromToolsListingPath,
   listingRewrites,
   parseTags,
   SKILL_CACHED_FILTERS,
-  toggleTag,
   toolPagePath,
+  toolsHref,
   toolsListingRedirects,
   toolsListingRewrites,
 } from "./tools-url.ts";
@@ -17,10 +18,17 @@ import {
 test("several tags share one ?tag=, sorted so a set is one URL", () => {
   assert.deepEqual(parseTags(" testing,react,,react "), ["react", "testing"]);
   assert.deepEqual(parseTags(undefined), []);
-  assert.equal(toggleTag(undefined, "react"), "react");
-  assert.equal(toggleTag("testing", "react"), "react,testing");
-  assert.equal(toggleTag("react,testing", "react"), "testing");
-  assert.equal(toggleTag("react", "react"), undefined);
+  assert.equal(changeFilters({}, { addTag: "react" }).tag, "react");
+  assert.equal(changeFilters({ tag: "testing" }, { addTag: "react" }).tag, "react,testing");
+  assert.equal(changeFilters({ tag: "react,testing" }, { removeTag: "react" }).tag, "testing");
+  assert.equal(changeFilters({ tag: "react" }, { removeTag: "react" }).tag, undefined);
+});
+
+test("a second filter choice keeps the first", () => {
+  const pricing = changeFilters({ sort: "name" }, { pricing: "free" });
+  const both = changeFilters(pricing, { category: "ides", use: null });
+  assert.equal(toolsHref(both), "/tools?category=ides&sort=name&pricing=free");
+  assert.equal(toolsHref(changeFilters(both, { pricing: null })), "/tools?category=ides&sort=name");
 });
 
 test("one rewrite per filter set, and none of them serves a search", () => {

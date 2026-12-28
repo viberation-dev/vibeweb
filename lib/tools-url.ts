@@ -107,6 +107,11 @@ export function toolPageRewrites() {
   ];
 }
 
+/** Where toolPageRewrites serves a pick from, for going there directly. */
+export function toolPagePath(basePath: string, model: string, use?: string): string {
+  return `${basePath}/directory${use ? `/for/${use}` : ""}/model/${model}`;
+}
+
 /** The route's half of toolPageRewrites. */
 export function fromToolPagePath(segments: string[] = []): {
   model?: string;

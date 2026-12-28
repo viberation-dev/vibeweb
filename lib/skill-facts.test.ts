@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import {
+  auditSummary,
   bySkillPopularity,
   githubRepoFromUrl,
   hubGroupFor,
@@ -160,4 +161,12 @@ test("hub groups: CLIs install, everything else discovers, skills are not resour
   assert.equal(hubGroupFor("clis"), "install");
   assert.equal(hubGroupFor("utilities"), "discover");
   assert.equal(hubGroupFor("skills"), null);
+});
+
+test("the audit line takes the worst result", () => {
+  const of = (...status: ("pass" | "warn" | "fail")[]) => auditSummary(status.map((s) => ({ status: s })));
+  assert.equal(of(), null);
+  assert.deepEqual(of("pass"), { status: "pass", label: "Passed 1 security check" });
+  assert.deepEqual(of("pass", "warn"), { status: "warn", label: "1 of 2 security checks raised a warning" });
+  assert.deepEqual(of("pass", "warn", "fail"), { status: "fail", label: "1 of 3 security checks failed" });
 });

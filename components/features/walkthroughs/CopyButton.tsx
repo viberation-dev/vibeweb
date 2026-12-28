@@ -24,13 +24,14 @@ export function CopyButton({
   variant?: "outline" | "default";
   className?: string;
 }) {
-  const [copied, setCopied] = useState(false);
+  const [result, setResult] = useState<"copied" | "blocked" | null>(null);
+  const copied = result === "copied";
 
   useEffect(() => {
-    if (!copied) return;
-    const timer = setTimeout(() => setCopied(false), 2000);
+    if (!result) return;
+    const timer = setTimeout(() => setResult(null), 2000);
     return () => clearTimeout(timer);
-  }, [copied]);
+  }, [result]);
 
   return (
     <Button
@@ -41,18 +42,17 @@ export function CopyButton({
       onClick={async () => {
         try {
           await navigator.clipboard.writeText(text);
-          setCopied(true);
+          setResult("copied");
         } catch {
           // Clipboard access can be denied (insecure origin, permissions).
-          // The text is on screen and selectable, so there is nothing to
-          // recover — just do not pretend it worked.
-          setCopied(false);
+          // Say so: not every button has its text on screen beside it.
+          setResult("blocked");
         }
       }}
       aria-live="polite"
     >
       {copied ? <IconCheck aria-hidden /> : <IconCopy aria-hidden />}
-      {copied ? "Copied" : label}
+      {copied ? "Copied" : result === "blocked" ? "Copy blocked" : label}
     </Button>
   );
 }

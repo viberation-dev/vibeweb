@@ -62,6 +62,8 @@ export type SkillAgent =
       /** Relative to the project root. */
       projectPath: string;
       personalPath: string;
+      /** The CLI writes the shared `.agents/skills` folder instead of the two above. */
+      cliShared?: true;
       note?: string;
       docs: string;
     }
@@ -78,6 +80,8 @@ export type SkillAgent =
  * Every path and menu below was checked against the vendor's own docs on
  * 2026-09-13 (links in `docs`). Where a vendor and the skills CLI disagree on
  * a personal folder, the vendor wins: it is what the agent actually reads.
+ * `cliShared` marks where the CLI's own table differs (vercel-labs/skills
+ * docs/agents.md, 2026-12-26), so a command never names a folder it skips.
  */
 export const SKILL_AGENTS = [
   {
@@ -131,6 +135,7 @@ export const SKILL_AGENTS = [
     cliAgent: "cursor",
     projectPath: ".cursor/skills",
     personalPath: "~/.cursor/skills",
+    cliShared: true,
     note: "Run it by typing / and the skill name in chat.",
     docs: "https://cursor.com/docs/skills",
   },
@@ -141,6 +146,7 @@ export const SKILL_AGENTS = [
     cliAgent: "github-copilot",
     projectPath: ".github/skills",
     personalPath: "~/.copilot/skills",
+    cliShared: true,
     note: "Works in Copilot CLI, the cloud agent and agent mode in VS Code and JetBrains.",
     docs: "https://docs.github.com/en/copilot/concepts/agents/about-agent-skills",
   },
@@ -160,6 +166,7 @@ export const SKILL_AGENTS = [
     cliAgent: "gemini-cli",
     projectPath: ".gemini/skills",
     personalPath: "~/.gemini/skills",
+    cliShared: true,
     note: "Run /skills to check it was found.",
     docs: "https://geminicli.com/docs/cli/skills/",
   },
@@ -222,10 +229,19 @@ export function worksInSummary(excluded: readonly string[]): string {
 
 type Source = { owner: string; repo: string; skill: string | null };
 
-/** `npx skills add … -a claude-code`, the skills CLI's own per-agent install. */
-export function agentInstallCommand(source: Source, cliAgent: string): string {
+/** The folder `agentInstallCommand` writes to, which is not always the agent's own. */
+export function cliInstallPath(
+  agent: { projectPath: string; personalPath: string; cliShared?: true },
+  everywhere = false,
+): string {
+  if (agent.cliShared) return everywhere ? "~/.agents/skills" : ".agents/skills";
+  return everywhere ? agent.personalPath : agent.projectPath;
+}
+
+/** `npx skills add … -a claude-code`, the skills CLI's own per-agent install. `-g` is every project. */
+export function agentInstallCommand(source: Source, cliAgent: string, everywhere = false): string {
   const skill = source.skill ? ` --skill ${source.skill}` : "";
-  return `npx skills add https://github.com/${source.owner}/${source.repo}${skill} -a ${cliAgent}`;
+  return `npx skills add https://github.com/${source.owner}/${source.repo}${skill} -a ${cliAgent}${everywhere ? " -g" : ""}`;
 }
 
 /**
@@ -234,12 +250,17 @@ export function agentInstallCommand(source: Source, cliAgent: string): string {
  * and asks the agent to show the files first, because installing a skill is
  * trusting its instructions.
  */
-export function agentInstallPrompt(source: Source, agent: { label: string; projectPath: string }): string {
+export function agentInstallPrompt(
+  source: Source,
+  agent: { label: string; projectPath: string; personalPath: string },
+  everywhere = false,
+): string {
   const repo = `https://github.com/${source.owner}/${source.repo}`;
   const what = source.skill ? `the "${source.skill}" skill from ${repo}` : `the skills in ${repo}`;
+  const where = everywhere ? `${agent.personalPath}/ so it works in all my projects` : `${agent.projectPath}/ in this project`;
   return [
     `Install ${what} for ${agent.label}.`,
-    `Copy the skill folder (the one containing SKILL.md, with any scripts or reference files next to it) into ${agent.projectPath}/ in this project.`,
+    `Copy the skill folder (the one containing SKILL.md, with any scripts or reference files next to it) into ${where}.`,
     "Before copying, show me the SKILL.md and list any scripts it includes, and wait for me to confirm.",
   ].join("\n");
 }
@@ -254,6 +275,8 @@ export type SkillFilters = {
   creator?: string;
   /** A use case tag slug, e.g. `marketing-growth`. */
   use?: string;
+  /** Free text from the search box. */
+  q?: string;
 };
 
 const SLUG = /^[a-z0-9-]{1,60}$/;
@@ -265,10 +288,14 @@ export function toSkillFilters(params: {
   agent?: string;
   creator?: string;
   use?: string;
+  q?: string;
 }): SkillFilters {
+  // A repeated ?q= arrives as an array, whatever the type says.
+  const q = typeof params.q === "string" ? params.q.trim().slice(0, 100) : "";
   return {
     // Only present when set, so existing deep-equal checks stay unchanged.
     ...(params.use && SLUG.test(params.use) ? { use: params.use } : {}),
+    ...(q ? { q } : {}),
     category: toSkillCategory(params.category),
     agent: toSkillAgent(params.agent),
     creator: params.creator && OWNER.test(params.creator) ? params.creator : undefined,
@@ -281,6 +308,7 @@ export function skillsHref(filters: SkillFilters): string {
   if (filters.agent) query.set("agent", filters.agent);
   if (filters.creator) query.set("creator", filters.creator);
   if (filters.use) query.set("use", filters.use);
+  if (filters.q) query.set("q", filters.q);
   const search = query.toString();
   return search ? `/skills?${search}` : "/skills";
 }
@@ -291,6 +319,8 @@ type FilterableSkill = {
   creator: string | null;
   /** Use case slugs the skill carries. */
   useCases?: readonly string[];
+  /** Everything the search box reads: name, tagline, category, tags, agents. */
+  text?: string;
 };
 
 /** Whether a skill passes every active filter. Creators compare case-insensitively, as GitHub does. */
@@ -299,6 +329,11 @@ export function matchesSkillFilters(skill: FilterableSkill, filters: SkillFilter
   if (filters.agent && skill.agentsExcluded.includes(filters.agent)) return false;
   if (filters.creator && skill.creator?.toLowerCase() !== filters.creator.toLowerCase()) return false;
   if (filters.use && !skill.useCases?.includes(filters.use)) return false;
+  if (filters.q) {
+    const text = skill.text?.toLowerCase() ?? "";
+    // Every word, in any order, so "review code" finds "Code review".
+    if (!filters.q.toLowerCase().split(/\s+/).every((word) => text.includes(word))) return false;
+  }
   return true;
 }
 
@@ -386,11 +421,11 @@ export function skillInstallTabs({
           kind: "code",
           language: "bash",
           code: agentInstallCommand({ owner, repo, skill }, agent.cliAgent),
-          expected: `The skill's files written into ${agent.projectPath}. Run it with / and the skill's name.`,
+          expected: `The skill's files written into ${cliInstallPath(agent)}. Run it with / and the skill's name.`,
         });
         blocks.push({
           kind: "text",
-          body: `That puts it in ${agent.projectPath} for this project, committed if you commit it. Add --global to put it in ${agent.personalPath} for every project instead.`,
+          body: `That puts it in ${cliInstallPath(agent)} for this project, committed if you commit it. Add --global to put it in ${cliInstallPath(agent, true)} for every project instead.`,
         });
       }
 

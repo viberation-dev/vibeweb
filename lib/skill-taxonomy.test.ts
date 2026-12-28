@@ -5,6 +5,7 @@ import { test } from "node:test";
 import {
   agentInstallCommand,
   agentInstallPrompt,
+  cliInstallPath,
   agentsFor,
   isCodingAgentsOnly,
   worksInSummary,
@@ -60,9 +61,11 @@ test("per-agent command and prompt", () => {
     "npx skills add https://github.com/obra/superpowers -a codex",
   );
 
-  const prompt = agentInstallPrompt(one, { label: "Cursor", projectPath: ".cursor/skills" });
+  const cursor = { label: "Cursor", projectPath: ".cursor/skills", personalPath: "~/.cursor/skills" };
+  const prompt = agentInstallPrompt(one, cursor);
   assert.match(prompt, /"frontend-design" skill from https:\/\/github\.com\/anthropics\/skills/);
-  assert.match(prompt, /into \.cursor\/skills\//);
+  assert.match(prompt, /into \.cursor\/skills\/ in this project/);
+  assert.match(agentInstallPrompt(one, cursor, true), /into ~\/\.cursor\/skills\/ so it works in all my projects/);
   assert.match(prompt, /wait for me to confirm/);
 });
 
@@ -168,4 +171,28 @@ test("a whole-repo install drops the --skill flag, and unknown agents are droppe
       (b) => b.kind === "code" && b.code === "npx skills add https://github.com/obra/superpowers -a codex",
     ),
   );
+});
+
+test("search narrows by every word, in any order, and survives the URL", () => {
+  const skill = { category: null, agentsExcluded: [], creator: null, text: "Code review Finds bugs Cursor" };
+  assert.ok(matchesSkillFilters(skill, { q: "review code" }));
+  assert.ok(!matchesSkillFilters(skill, { q: "review slides" }));
+  assert.equal(toSkillFilters({ q: "  " }).q, undefined);
+  assert.equal(skillsHref(toSkillFilters({ q: " code review " })), "/skills?q=code+review");
+});
+
+test("a repeated ?q= is ignored rather than thrown on", () => {
+  assert.equal(toSkillFilters({ q: ["a", "b"] as unknown as string }).q, undefined);
+});
+
+test("the folder named beside a command is the one the CLI writes", () => {
+  const own = { projectPath: ".claude/skills", personalPath: "~/.claude/skills" };
+  assert.equal(cliInstallPath(own, true), "~/.claude/skills");
+  assert.equal(cliInstallPath({ ...own, cliShared: true }), ".agents/skills");
+  assert.equal(cliInstallPath({ ...own, cliShared: true }, true), "~/.agents/skills");
+});
+
+test("the every-project install adds -g", () => {
+  const source = { owner: "a", repo: "b", skill: null };
+  assert.equal(agentInstallCommand(source, "codex", true), "npx skills add https://github.com/a/b -a codex -g");
 });

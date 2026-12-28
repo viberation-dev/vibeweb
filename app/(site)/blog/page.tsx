@@ -14,8 +14,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/blog" },
 };
 
-// Public, published content only: cached and rebuilt every 5 minutes.
-export const revalidate = 300;
+// Public, published content only: cached and rebuilt hourly. An admin save clears it.
+export const revalidate = 3600;
 
 /**
  * The announcements stream (VIB-106), linked from the visitor footer.

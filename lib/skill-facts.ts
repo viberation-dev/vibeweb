@@ -229,6 +229,23 @@ export function parseAudits(raw: unknown): SkillAudit[] {
   });
 }
 
+/**
+ * One line for every audit together, taking the worst result: a skill with
+ * one failed check never reads as passed. Null when there are none.
+ */
+export function auditSummary(
+  audits: ReadonlyArray<Pick<SkillAudit, "status">>,
+): { status: AuditStatus; label: string } | null {
+  if (!audits.length) return null;
+  const count = (status: AuditStatus) => audits.filter((audit) => audit.status === status).length;
+  const total = audits.length;
+  const failed = count("fail");
+  if (failed) return { status: "fail", label: `${failed} of ${total} security checks failed` };
+  const warned = count("warn");
+  if (warned) return { status: "warn", label: `${warned} of ${total} security checks raised a warning` };
+  return { status: "pass", label: `Passed ${total} security ${total === 1 ? "check" : "checks"}` };
+}
+
 // ---------------------------------------------------------------------------
 // GitHub
 

@@ -17,7 +17,7 @@ import {
 } from "@/components/features/tools/ModelBrowser";
 import { ModelSpecs } from "@/components/features/tools/ModelSpecs";
 import { JsonLd } from "@/components/features/seo/JsonLd";
-import { SkillFacts } from "@/components/features/tools/SkillFacts";
+import { SkillDetail } from "@/components/features/skills/SkillDetail";
 import { StarterPrompts } from "@/components/features/tools/StarterPrompts";
 import { ToolIcon } from "@/components/features/tools/ToolIcon";
 import { ToolLinks } from "@/components/features/tools/ToolLinks";
@@ -107,6 +107,9 @@ const CURRENT_MODELS = 7;
 /** Related tools shown under the overview. Four fills two rows of two. */
 const RELATED_LIMIT = 4;
 
+/** Every listed skill, for a skill page's switcher and its related list. */
+const SKILL_LIMIT = 100;
+
 /** Related Learn reading (VIB-111). Same two-by-two grid as related tools. */
 const READING_LIMIT = 4;
 
@@ -168,7 +171,8 @@ export default async function ToolPage({ params }: Props) {
     // One extra so removing this tool from its own related list still fills it.
     listTools(supabase, {
       category: tool.category,
-      pageSize: RELATED_LIMIT + 1,
+      pageSize:
+        tool.category === "skills" ? SKILL_LIMIT : RELATED_LIMIT + 1,
     }),
     listToolLinks(supabase, tool.id),
     listPromptsForTool(supabase, tool.id),
@@ -187,6 +191,12 @@ export default async function ToolPage({ params }: Props) {
 
   const related = sameCategory
     .filter((other) => other.id !== tool.id)
+    // A design skill's neighbours are design skills. Stable, so the rest keep their order.
+    .sort(
+      (a, b) =>
+        Number(b.skill_category === tool.skill_category) -
+        Number(a.skill_category === tool.skill_category),
+    )
     .slice(0, RELATED_LIMIT);
 
   const members =
@@ -571,13 +581,6 @@ export default async function ToolPage({ params }: Props) {
             basePath={`/tools/${tool.slug}`}
           />
         ) : null}
-        {skillFacts ? (
-          <SkillFacts
-            facts={skillFacts}
-            slug={tool.slug}
-            agentsExcluded={tool.skill_agents_excluded}
-          />
-        ) : null}
         {keyInfo}
         <AdSlot id="tool-detail-body" />
       </div>
@@ -691,11 +694,13 @@ export default async function ToolPage({ params }: Props) {
             </section>
           ) : null}
           {related.length ? (
-            <section className={panelClass}>
+            <section className={cn(panelClass, tool.category === "skills" && "lg:only:col-span-2")}>
               <h2 className={panelTitle}>
                 {tool.category === "models"
                   ? "Similar Model Families"
-                  : `Similar in ${toolCategoryLabel(tool.category)}`}
+                  : tool.category === "skills"
+                    ? "Similar skills"
+                    : `Similar in ${toolCategoryLabel(tool.category)}`}
               </h2>
               <ul className="grid grid-cols-2 gap-1 md:gap-2">
                 {related.map((other) => (
@@ -781,6 +786,87 @@ export default async function ToolPage({ params }: Props) {
       ) : null}
     </div>
   );
+
+  /*
+   * A skill is a file to read before installing, not a product to weigh up,
+   * so it gets its own layout (2026-12 redesign). Same URL, data and actions.
+   */
+  if (tool.category === "skills") {
+    return (
+      <BookmarksProvider targetType="tool">
+      <main className="w-full">
+        <RecordView targetType="tool" targetId={tool.id} slug={tool.slug} />
+        <JsonLd
+          data={[
+            softwareApplicationLd(tool),
+            breadcrumbLd([
+              { name: "Skills", path: "/skills" },
+              { name: tool.name, path: `/tools/${tool.slug}` },
+            ]),
+          ]}
+        />
+        <SkillDetail
+          tool={tool}
+          facts={skillFacts}
+          skills={sameCategory
+            .map(({ slug, name }) => ({ slug, name }))
+            .sort((a, b) => a.name.localeCompare(b.name))}
+          save={
+            <BookmarkButton
+              targetType="tool"
+              targetId={tool.id}
+              returnTo={pageHref}
+              pillLabel="Save skill"
+            />
+          }
+          compareHref={compareHref}
+          visit={
+            <>
+              {outbound ? (
+                <a
+                  href={`/go/${tool.slug}`}
+                  target="_blank"
+                  rel={outboundRel(tool.is_affiliate)}
+                  className={pillClass}
+                >
+                  Visit the source
+                  <IconArrowUpRight aria-hidden className="size-4" />
+                </a>
+              ) : null}
+              {disclosure}
+            </>
+          }
+          keyInfo={
+            <>
+              {keyInfo}
+              <AdSlot id="tool-detail-body" />
+            </>
+          }
+          more={
+            <>
+              {hasLinks ? (
+                <ToolLinks
+                  name={tool.name}
+                  madeBy={madeBy}
+                  outgoing={links.outgoing}
+                  incoming={links.incoming}
+                />
+              ) : null}
+              {prompts.length ? (
+                <section className="flex flex-col gap-3">
+                  <h2 className={panelTitle}>Starter prompts</h2>
+                  <StarterPrompts prompts={prompts} />
+                </section>
+              ) : null}
+              {hasGuides ? guidesPanel : null}
+              <AdSlot id="tool-detail-sidebar" className="hidden lg:block" />
+            </>
+          }
+        />
+      </main>
+      </BookmarksProvider>
+    );
+  }
 
   const tabs: PageTab[] = [
     {

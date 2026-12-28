@@ -1,6 +1,6 @@
 import { unstable_cache } from "next/cache";
 
-import { getRepoFacts } from "@/lib/integrations/github";
+import { getRepoFacts, getRepoSkill } from "@/lib/integrations/github";
 import {
   getSkillAudits,
   getSkillDetail,
@@ -31,7 +31,12 @@ import {
 type SkillRow = Pick<Tool, "category" | "skills_sh_source" | "outbound_url">;
 type Client = Parameters<typeof listTools>[0];
 
-export type SkillCardFacts = { installs: number | null; stars: number | null };
+export type SkillCardFacts = {
+  installs: number | null;
+  stars: number | null;
+  /** SPDX id, e.g. "MIT". */
+  license: string | null;
+};
 
 /** Installs and stars for one card. Both null for anything that is not a skill. */
 export async function getSkillCardFacts(
@@ -44,7 +49,7 @@ export async function getSkillCardFacts(
     source ? getSkillInstalls(source) : null,
     repo ? getRepoFacts(repo.owner, repo.repo) : null,
   ]);
-  return { installs, stars: facts?.stars ?? null };
+  return { installs, stars: facts?.stars ?? null, license: facts?.license ?? null };
 }
 
 /** "105.6K", or null when the repository or its count is not known. */
@@ -78,7 +83,7 @@ const cachedStars = unstable_cache(
  */
 const cachedCardFacts = unstable_cache(
   (rows: SkillRow[]) => Promise.all(rows.map(getSkillCardFacts)),
-  ["skill-card-facts"],
+  ["skill-card-facts-license"],
   { revalidate: 15 * 60 },
 );
 
@@ -150,10 +155,28 @@ export type SkillPageFacts = {
   repo: { owner: string; repo: string } | null;
   repoFacts: RepoFacts | null;
   detail: SkillDetail | null;
+  /** The skill's folder on GitHub, or the repository when the folder is not known. */
+  sourceUrl: string | null;
+  /** skills.sh gave us the files, so /tools/[slug]/download can build a ZIP. */
+  hasZip: boolean;
   audits: SkillAudit[];
   /** A pack names a repository of skills rather than one skill. */
   isPack: boolean;
 };
+
+async function getFiles(
+  source: SkillSource | null,
+): Promise<{ detail: SkillDetail | null; folder: string; hasZip: boolean }> {
+  if (!source?.skill) return { detail: null, folder: "", hasZip: false };
+  const listed = await getSkillDetail(source);
+  if (listed?.skillMd) return { detail: listed, folder: "", hasZip: true };
+  const found = await getRepoSkill(source.owner, source.repo, source.skill);
+  return {
+    detail: found ? { ...found, installs: listed?.installs ?? null } : listed,
+    folder: found?.folder ?? "",
+    hasZip: false,
+  };
+}
 
 /** Everything the skill detail section shows. Null when there is nothing to show. */
 export async function getSkillPageFacts(
@@ -164,8 +187,12 @@ export async function getSkillPageFacts(
   const repo = skillRepo(source, tool.outbound_url);
   if (!source && !repo) return null;
 
-  const [detail, packInstalls, repoFacts, audits] = await Promise.all([
-    source?.skill ? getSkillDetail(source) : null,
+  /*
+   * skills.sh first, then the repository itself. skills.sh only answers with a
+   * Vercel token, so on Netlify the files always come from GitHub.
+   */
+  const [{ detail, folder, hasZip }, packInstalls, repoFacts, audits] = await Promise.all([
+    getFiles(source),
     source && !source.skill ? getSkillInstalls(source) : null,
     repo ? getRepoFacts(repo.owner, repo.repo) : null,
     source ? getSkillAudits(source) : [],
@@ -178,6 +205,10 @@ export async function getSkillPageFacts(
     repo,
     repoFacts,
     detail,
+    sourceUrl: repo
+      ? `https://github.com/${repo.owner}/${repo.repo}${folder ? `/tree/HEAD/${folder}` : ""}`
+      : null,
+    hasZip,
     audits,
     isPack: source !== null && source.skill === null,
   };

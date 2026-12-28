@@ -6,7 +6,7 @@ import BlogPage, { metadata } from "../../page";
  * Reading searchParams would run a server function on every hit.
  */
 export { metadata };
-export const revalidate = 300;
+export const revalidate = 3600;
 
 // None at build time; each page is rendered on its first request.
 export function generateStaticParams(): { page: string }[] {

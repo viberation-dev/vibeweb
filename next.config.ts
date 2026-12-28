@@ -7,6 +7,7 @@ import {
   SKILL_CACHED_FILTERS,
   TOOL_PAGE_FILTERS,
   toolPageRewrites,
+  toolsListingRedirects,
   toolsListingRewrites,
 } from "./lib/tools-url";
 
@@ -17,6 +18,9 @@ const nextConfig: NextConfig = {
     // Server actions cap request bodies at 1MB by default; profile photos
     // may be up to 2MB (VIB-178), plus multipart overhead.
     serverActions: { bodySizeLimit: "3mb" },
+  },
+  async redirects() {
+    return toolsListingRedirects();
   },
   // beforeFiles, because /tools and /blog are real pages and would otherwise win.
   async rewrites() {
@@ -29,8 +33,8 @@ const nextConfig: NextConfig = {
           has: [{ type: "query", key: "page", value: "(?<page>\\d+)" }],
           destination: "/blog/page/:page",
         },
-        // Bare /skills is its own cached page, so only filtered URLs move.
-        ...listingRewrites("/skills", SKILL_CACHED_FILTERS, [], { includeBare: false }),
+        // As on /tools, a search stays on /skills and renders per request.
+        ...listingRewrites("/skills", SKILL_CACHED_FILTERS, ["q"]),
         ...toolPageRewrites(),
         // A value with a slash matches nothing and renders per request.
         {
@@ -63,7 +67,7 @@ const nextConfig: NextConfig = {
       },
       {
         source: "/skills",
-        headers: [{ key: "Netlify-Vary", value: `query=${SKILL_CACHED_FILTERS.join("|")}` }],
+        headers: [{ key: "Netlify-Vary", value: `query=${[...SKILL_CACHED_FILTERS, "q"].join("|")}` }],
       },
       { source: "/compare", headers: [{ key: "Netlify-Vary", value: "query=tools" }] },
       {

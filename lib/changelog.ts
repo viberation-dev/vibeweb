@@ -61,10 +61,16 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
     body: "Pictures for guides and tool pages now have one home in the staff area, where each one is compressed on upload and checked for a description that screen readers can use.",
   },
   {
+    date: "2026-12-28",
+    kind: "improved",
+    title: "Skills you can read before you install",
+    body: "Search the skills directory by task, name or agent. Each skill page now shows its instructions in plain text, the tools it asks for and what independent security scanners found, next to an install command for the agent you use.",
+  },
+  {
     date: "2026-12-26",
     kind: "improved",
     title: "Tool pages, guides and listings load faster",
-    body: "Tool pages, guides, Skills, Compare, tags and collections are now served ready-made instead of being built for each visit. Your saved items, likes and the comment box fill in a moment after the page appears.",
+    body: "Tool pages, guides, blog posts, Skills, Compare, tags and collections are now served ready-made instead of being built for each visit. Your saved items, likes and the comment box fill in a moment after the page appears.",
   },
   {
     date: "2026-12-25",

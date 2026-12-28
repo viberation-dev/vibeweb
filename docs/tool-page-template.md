@@ -11,7 +11,6 @@ data exists. An empty field drops its part; it never prints a dash or a guess.
 | Four glance cards | Model families: live OpenRouter numbers. Others: pricing, best for, platform, free tier |
 | Pick a Model tab | OpenRouter family, plus the featured model (the "Flagship Pick") |
 | Line on a model card | "Model best-for lines", else a default for its price tier |
-| Install card | Skills only: the skills.sh source |
 | Key info | Pricing, platform and best for, then the key facts in order |
 | Apps & Integrations tab | Tool links: official, runs in, pairs with |
 | Starter Prompts tab | Prompts linked to the tool |
@@ -23,3 +22,16 @@ data exists. An empty field drops its part; it never prints a dash or a guess.
   list. From `lg` it is the sticky right column.
 - The hero picture is shared by every tool (`public/images/tool-hero.webp`); the
   tool's own logo sits on it, or its category icon when it has none.
+
+## Skills
+
+A row in the `skills` category uses the same URL with its own layout,
+`components/features/skills/SkillDetail.tsx`:
+
+| Part of the page | Where it comes from |
+|---|---|
+| Install card | The skills.sh source, and the agents not ruled out in "Works in" |
+| Version, permissions, SKILL.md | The skill's own file: skills.sh, else its GitHub repository |
+| Independent security checks | skills.sh audits |
+| Where it comes from | GitHub, plus the latest audit date |
+| Everything below | Key info, tool links, prompts and guides, as on any tool |

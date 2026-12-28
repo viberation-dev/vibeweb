@@ -1,7 +1,10 @@
-import SkillsPage, { metadata } from "../../page";
+import { SkillsDirectory } from "@/components/features/skills/SkillsDirectory";
+import { fromListingPath, SKILL_CACHED_FILTERS } from "@/lib/tools-url";
+
+import { metadata } from "../../page";
 
 /*
- * /skills with filters. next.config rewrites /skills?category=x here as
+ * The cached /skills. next.config rewrites /skills?category=x here as
  * /skills/directory/category/x, so the browser keeps the /skills URL while
  * each filter set is rendered once and cached. Reading searchParams would
  * run a server function on every hit.
@@ -14,4 +17,8 @@ export function generateStaticParams(): { filters: string[] }[] {
   return [];
 }
 
-export default SkillsPage;
+type Props = { params: Promise<{ filters?: string[] }> };
+
+export default async function SkillsListingPage({ params }: Props) {
+  return <SkillsDirectory params={fromListingPath(SKILL_CACHED_FILTERS, (await params).filters)} />;
+}

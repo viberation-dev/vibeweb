@@ -9,6 +9,7 @@ import {
   parseTags,
   SKILL_CACHED_FILTERS,
   toggleTag,
+  toolsListingRedirects,
   toolsListingRewrites,
 } from "./tools-url.ts";
 
@@ -40,6 +41,19 @@ test("one rewrite per filter set, and none of them serves a search", () => {
   );
 });
 
+test("the internal listing address redirects to /tools with its filters", () => {
+  const rules = toolsListingRedirects();
+  assert.equal(rules.length, 64);
+  assert.deepEqual(rules[0], { source: "/tools/directory", destination: "/tools", permanent: true });
+  assert.ok(
+    rules.some(
+      (r) =>
+        r.source === "/tools/directory/category/:category/page/:page" &&
+        r.destination === "/tools?category=:category&page=:page",
+    ),
+  );
+});
+
 test("the listing path reads back into the filters, unknown keys dropped", () => {
   assert.deepEqual(
     fromToolsListingPath(["category", "ides", "junk", "x", "page", "2"]),
@@ -58,10 +72,10 @@ test("the listing path reads back into the filters, unknown keys dropped", () =>
   assert.deepEqual(fromToolsListingPath(["tag"]), {});
 });
 
-test("/skills rewrites only filtered URLs, and the path reads back", () => {
-  const rules = listingRewrites("/skills", SKILL_CACHED_FILTERS, [], { includeBare: false });
-  assert.equal(rules.length, 2 ** SKILL_CACHED_FILTERS.length - 1);
-  assert.ok(rules.every((rule) => rule.has.length > 0));
+test("/skills is cached per filter set but never for a search, and the path reads back", () => {
+  const rules = listingRewrites("/skills", SKILL_CACHED_FILTERS, ["q"]);
+  assert.equal(rules.length, 2 ** SKILL_CACHED_FILTERS.length);
+  assert.ok(rules.every((rule) => rule.missing.some((m) => m.key === "q")));
   const both = rules.find((rule) => rule.has.length === 2 && rule.has[0].key === "category" && rule.has[1].key === "use");
   assert.equal(both?.destination, "/skills/directory/category/:category/use/:use");
   assert.deepEqual(

@@ -2,11 +2,14 @@ import { AdSlot } from "@/components/features/ads/AdSlot";
 import { splitAfterParagraph } from "@/lib/ad-slots";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { after } from "next/server";
 
 import { BookmarkButton } from "@/components/features/bookmarks/BookmarkButton";
-import { AppreciateButton } from "@/components/features/discussion/AppreciateButton";
-import { CommentThread } from "@/components/features/discussion/CommentThread";
+import { BookmarksProvider } from "@/components/features/bookmarks/BookmarksProvider";
+import {
+  LiveAppreciateButton,
+  LiveCommentThread,
+} from "@/components/features/discussion/LiveDiscussion";
+import { RecordView } from "@/components/features/history/RecordView";
 import { Prose } from "@/components/features/resource/ArticleBody";
 import { CopyLinkButton } from "@/components/features/resource/CopyLinkButton";
 import { ArticleFooter } from "@/components/features/resource/ArticleFooter";
@@ -17,25 +20,29 @@ import { JsonLd } from "@/components/features/seo/JsonLd";
 import { person } from "@/lib/byline";
 import { readingTimeLabel } from "@/lib/reading-time";
 import { breadcrumbLd, plainSummary } from "@/lib/structured-data";
-import { createClient } from "@/lib/integrations/supabase/server";
+import { createAnonClient } from "@/lib/integrations/supabase/anon";
 import { siteUrl } from "@/lib/site-url";
 import { countCommentNodes } from "@/lib/comment-tree";
 import { getAppreciationState } from "@/lib/queries/appreciations";
-import { isBookmarked } from "@/lib/queries/bookmarks";
 import { listComments } from "@/lib/queries/comments";
 import {
   getContentBySlug,
   getContentTags,
 } from "@/lib/queries/content";
-import { incrementContentViews } from "@/lib/queries/views";
-import { recordVisit } from "@/lib/queries/history";
 
 type Props = { params: Promise<{ slug: string }> };
 
+// Cached and the same for every reader, like /learn/[slug]: saved state,
+// likes, the comment box, views and history are filled in by the browser.
+export const revalidate = 3600;
+
+export function generateStaticParams(): { slug: string }[] {
+  return [];
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const supabase = await createClient();
-  const item = await getContentBySlug(supabase, slug);
+  const item = await getContentBySlug(createAnonClient(), slug);
 
   if (!item || item.type !== "announcement") {
     return { title: "Not found" };
@@ -55,12 +62,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
  */
 export default async function BlogPostPage({ params }: Props) {
   const { slug } = await params;
-  const supabase = await createClient();
-
-  const [item, { data: auth }] = await Promise.all([
-    getContentBySlug(supabase, slug),
-    supabase.auth.getUser(),
-  ]);
+  const supabase = createAnonClient();
+  const item = await getContentBySlug(supabase, slug);
 
   if (!item || item.type !== "announcement") {
     notFound();
@@ -68,30 +71,14 @@ export default async function BlogPostPage({ params }: Props) {
 
   const target = { targetType: "content", targetId: item.id } as const;
 
-  // One wave — see /learn/[slug] for why the discussion reads join it.
-  const [tags, bookmarked, appreciation, comments] = await Promise.all([
+  // A signed-out reader's view; LiveDiscussion re-reads it for a signed-in one.
+  const [tags, appreciation, comments] = await Promise.all([
     getContentTags(supabase, item.id),
-    auth.user
-      ? isBookmarked(supabase, auth.user.id, target)
-      : Promise.resolve(false),
-    getAppreciationState(supabase, target, auth.user?.id),
-    listComments(supabase, target, auth.user?.id),
+    getAppreciationState(supabase, target),
+    listComments(supabase, target),
   ]);
 
   const commentCount = countCommentNodes(comments);
-
-  // after() runs once the response is sent, so neither write adds latency to
-  // the page the reader is waiting on — same pattern as /learn/[slug].
-  const userId = auth.user?.id;
-  after(async () => {
-    await incrementContentViews(supabase, item.slug);
-    if (userId) {
-      await recordVisit(supabase, userId, {
-        targetType: "content",
-        targetId: item.id,
-      });
-    }
-  });
 
   const returnTo = `/blog/${item.slug}`;
   const url = `${siteUrl}${returnTo}`;
@@ -101,7 +88,9 @@ export default async function BlogPostPage({ params }: Props) {
      * No outline: an announcement is one short piece of prose with no heading
      * blocks, so ArticleShell gives it a single column and no sidebar.
      */
+    <BookmarksProvider targetType="content">
     <ArticleShell>
+      <RecordView targetType="content" targetId={item.id} slug={item.slug} />
       <JsonLd
         data={[
           {
@@ -135,7 +124,6 @@ export default async function BlogPostPage({ params }: Props) {
             <BookmarkButton
               targetType="content"
               targetId={item.id}
-              bookmarked={bookmarked}
               returnTo={returnTo}
               pillLabel="Save post"
             />
@@ -169,22 +157,17 @@ export default async function BlogPostPage({ params }: Props) {
         title={item.title}
         tags={tags}
         action={
-          <AppreciateButton
+          <LiveAppreciateButton
             target={target}
             count={appreciation.count}
-            mine={appreciation.mine}
             returnTo={returnTo}
           />
         }
       />
 
-      <CommentThread
-        target={target}
-        returnTo={returnTo}
-        comments={comments}
-        signedIn={Boolean(auth.user)}
-      />
+      <LiveCommentThread target={target} returnTo={returnTo} comments={comments} />
     </ArticleShell>
+    </BookmarksProvider>
   );
 }
 

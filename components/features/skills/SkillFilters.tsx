@@ -161,6 +161,11 @@ export function SkillFilters({ counts, creators, useCases, found }: Props) {
           {active ? (
             <Link
               {...linkTo({})}
+              // This link goes as soon as nothing is filtered, so focus moves first.
+              onNavigate={(event) => {
+                document.getElementById("skills-category-all")?.focus({ preventScroll: true });
+                linkTo({}).onNavigate(event);
+              }}
               className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 px-1 text-xs font-medium"
             >
               <IconX aria-hidden className="size-3.5" />

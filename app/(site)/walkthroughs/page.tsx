@@ -11,6 +11,7 @@ import {
 import { createAnonClient } from "@/lib/integrations/supabase/anon";
 import { getSiteSettings } from "@/lib/queries/settings";
 import { listWalkthroughs } from "@/lib/queries/walkthroughs";
+import { roleLevelLabel } from "@/lib/role-level";
 import { isNewSince } from "@/lib/whats-new";
 
 export const metadata: Metadata = {
@@ -24,8 +25,8 @@ export const metadata: Metadata = {
  * single-item list is still the right shape for the route that will hold
  * several).
  */
-// Public, published content only: cached and rebuilt every 5 minutes.
-export const revalidate = 300;
+// Public, published content only: cached and rebuilt every hour.
+export const revalidate = 3600;
 
 export default async function WalkthroughsPage() {
   const supabase = createAnonClient();
@@ -57,7 +58,7 @@ export default async function WalkthroughsPage() {
                       {walkthrough.steps.length === 1 ? "" : "s"}
                     </Badge>
                     {walkthrough.role_level ? (
-                      <Badge variant="outline">{walkthrough.role_level}</Badge>
+                      <Badge variant="outline">{roleLevelLabel(walkthrough.role_level)}</Badge>
                     ) : null}
                   </div>
                   <CardTitle>

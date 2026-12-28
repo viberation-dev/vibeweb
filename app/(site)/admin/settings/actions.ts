@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath, revalidateTag } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { z } from "zod";
 
 import {
@@ -58,7 +58,7 @@ async function recordDesignChange(
   if (!summary) return;
 
   // The root layout paints the design tokens, so every page is affected.
-  revalidateTag(DESIGN_TOKENS_TAG);
+  updateTag(DESIGN_TOKENS_TAG);
   revalidatePath("/", "layout");
 
   await insertDesignHistory(client, {
@@ -100,7 +100,8 @@ export async function saveBadgesAction(
 
   // Every surface that renders a tool card reads these.
   revalidatePath("/tools", "layout");
-  revalidatePath("/skills");
+  revalidatePath("/skills", "layout");
+  revalidatePath("/tags", "layout");
   revalidatePath("/search");
   revalidatePath("/collections", "layout");
   revalidatePath("/");
@@ -212,7 +213,7 @@ async function storeSeo(
   await updateSiteSettings(client, { seo });
 
   // Every page carries these in its head.
-  revalidateTag(SEO_SETTINGS_TAG);
+  updateTag(SEO_SETTINGS_TAG);
   revalidatePath("/", "layout");
 
   try {

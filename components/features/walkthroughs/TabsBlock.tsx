@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useId, useState } from "react";
+import { useId, useState } from "react";
 
+import { useBrowserValue } from "@/lib/use-browser-value";
 import { cn } from "@/lib/utils";
 import { osFromPlatform } from "@/lib/walkthroughs";
 
@@ -34,29 +35,33 @@ function saveChoice(label: string, key: string) {
   }
 }
 
+function readOs(): string | null {
+  const nav = navigator as Navigator & { userAgentData?: { platform?: string } };
+  return osFromPlatform(nav.userAgentData?.platform || nav.platform || nav.userAgent);
+}
+
 /**
  * Alternatives the reader picks one of (VIB-162), such as their operating
  * system or a host. Every panel is in the HTML and inactive ones are
  * `hidden`, so switching is instant and nothing refetches.
  */
 export function TabsBlock({ label, detect, tabs }: Props) {
-  const [active, setActive] = useState(0);
   const id = useId();
-
-  useEffect(() => {
-    if (detect !== "os") {
-      // A choice made once holds for every block that asks the same question:
-      // answer "Whose site is it?" in step 1 and step 3 opens on that answer.
-      const index = tabs.findIndex((tab) => tab.key === readChoice(label));
-      if (index > 0) setActive(index);
-      return;
-    }
-    const nav = navigator as Navigator & { userAgentData?: { platform?: string } };
-    const os = osFromPlatform(nav.userAgentData?.platform || nav.platform || nav.userAgent);
-    const index = tabs.findIndex((tab) => tab.key === os);
-    // After hydration: the server cannot know the visitor's OS.
-    if (index > 0) setActive(index);
-  }, [detect, label, tabs]);
+  /*
+   * The server cannot know the visitor's OS or their earlier answers, so it
+   * renders the first tab. A choice made once holds for every block that asks
+   * the same question: answer "Whose site is it?" in step 1 and step 3 opens
+   * on that answer.
+   */
+  const stored = useBrowserValue(
+    () => (detect === "os" ? readOs() : readChoice(label)),
+    null,
+  );
+  const [chosen, setChosen] = useState<string | null>(null);
+  const active = Math.max(
+    0,
+    tabs.findIndex((tab) => tab.key === (chosen ?? stored)),
+  );
 
   return (
     <div className="bg-card overflow-hidden rounded-xl border">
@@ -72,7 +77,7 @@ export function TabsBlock({ label, detect, tabs }: Props) {
               aria-selected={i === active}
               aria-controls={`${id}-panel-${tab.key}`}
               onClick={() => {
-                setActive(i);
+                setChosen(tab.key);
                 if (detect !== "os") saveChoice(label, tab.key);
               }}
               className={cn(

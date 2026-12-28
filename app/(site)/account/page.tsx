@@ -73,7 +73,7 @@ export default async function AccountOverviewPage() {
     { label: "Username", value: profile.username ?? "Not set" },
     { label: "Experience level", value: ROLE_LEVELS[profile.role_level] },
     { label: "Layout", value: LAYOUT_MODES[profile.layout_mode] },
-    { label: "Plan", value: profile.plan },
+    { label: "Plan", value: profile.plan === "pro" ? "Pro" : "Free" },
   ];
 
   return (
@@ -102,7 +102,7 @@ export default async function AccountOverviewPage() {
           {rows.map((row) => (
             <div key={row.label}>
               <dt className="text-muted-foreground text-sm">{row.label}</dt>
-              <dd className="mt-1 font-bold capitalize">{row.value}</dd>
+              <dd className="mt-1 font-bold break-words">{row.value}</dd>
             </div>
           ))}
         </dl>

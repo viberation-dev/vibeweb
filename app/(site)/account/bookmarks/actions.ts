@@ -19,6 +19,8 @@ import {
 
 type Client = Awaited<ReturnType<typeof createClient>>;
 
+export type FolderFormState = { error?: string };
+
 /**
  * The signed-in user's id, or a redirect to sign in.
  *
@@ -83,14 +85,17 @@ export async function toggleBookmarkAction(formData: FormData): Promise<void> {
 }
 
 /** Move a bookmark into a folder, or clear its folder when left blank. */
-export async function setBookmarkFolderAction(formData: FormData): Promise<void> {
+export async function setBookmarkFolderAction(
+  _previous: FolderFormState,
+  formData: FormData,
+): Promise<FolderFormState> {
   const parsed = setBookmarkFolderSchema.safeParse({
     bookmark_id: formData.get("bookmark_id"),
     folder_name: formData.get("folder_name"),
   });
 
   if (!parsed.success) {
-    throw new Error(`setBookmarkFolderAction: ${parsed.error.issues[0].message}`);
+    return { error: parsed.error.issues[0].message };
   }
 
   const supabase = await createClient();
@@ -98,17 +103,21 @@ export async function setBookmarkFolderAction(formData: FormData): Promise<void>
 
   await setBookmarkFolder(supabase, userId, parsed.data.bookmark_id, parsed.data.folder_name);
   revalidatePath("/account/bookmarks");
+  return {};
 }
 
 /** Rename one folder across every bookmark filed under it. */
-export async function renameBookmarkFolderAction(formData: FormData): Promise<void> {
+export async function renameBookmarkFolderAction(
+  _previous: FolderFormState,
+  formData: FormData,
+): Promise<FolderFormState> {
   const parsed = renameBookmarkFolderSchema.safeParse({
     from: formData.get("from"),
     to: formData.get("to"),
   });
 
   if (!parsed.success) {
-    throw new Error(`renameBookmarkFolderAction: ${parsed.error.issues[0].message}`);
+    return { error: parsed.error.issues[0].message };
   }
 
   const supabase = await createClient();
@@ -116,4 +125,5 @@ export async function renameBookmarkFolderAction(formData: FormData): Promise<vo
 
   await renameBookmarkFolder(supabase, userId, parsed.data.from, parsed.data.to);
   revalidatePath("/account/bookmarks");
+  return {};
 }

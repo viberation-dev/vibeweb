@@ -1,7 +1,7 @@
 "use server";
 
 import { headers } from "next/headers";
-import { revalidatePath } from "next/cache";
+import { refreshSessionViews } from "@/lib/refresh-session-views";
 import { redirect } from "next/navigation";
 
 import {
@@ -68,7 +68,7 @@ export async function signInAction(
     return { error: result.message };
   }
 
-  revalidatePath("/", "layout");
+  refreshSessionViews();
   const profile = await getCurrentProfile(supabase).catch(() => null);
   redirect(landingPath(profile?.app_role, safeRedirect(formData.get("redirectTo")?.toString())));
 }
@@ -213,14 +213,14 @@ export async function resetPasswordAction(
   // present as a failed reset. It only means older sessions outlive it.
   await signOutOtherSessions(supabase);
 
-  revalidatePath("/", "layout");
+  refreshSessionViews();
   redirect("/login?notice=password-updated");
 }
 
 export async function signOutAction(): Promise<void> {
   const supabase = await createClient();
   await adapterSignOut(supabase);
-  revalidatePath("/", "layout");
+  refreshSessionViews();
   redirect("/");
 }
 

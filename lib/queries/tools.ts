@@ -256,29 +256,6 @@ export async function getToolTagsByIds(
 }
 
 /**
- * Bump a tool's view counter.
- *
- * Goes through a security-definer function because `tools` is staff-write
- * under RLS — the function is the one narrow hole, and it can only ever
- * add 1 to view_count on an existing row.
- *
- * Deliberately does not throw: a failed counter must never take down the
- * page the visitor actually asked for.
- */
-export async function incrementToolViews(
-  client: Client,
-  slug: string,
-): Promise<void> {
-  const { error } = await client.rpc("increment_tool_views", {
-    tool_slug: slug,
-  });
-
-  if (error) {
-    console.error(`incrementToolViews(${slug}): ${error.message}`);
-  }
-}
-
-/**
  * Tools by id, for hydrating polymorphic references (bookmarks, history,
  * collection items) that carry only a target_id.
  *
@@ -384,17 +361,21 @@ export async function countAffiliateTools(client: Client): Promise<number> {
 }
 
 /**
- * The footer reads this on every page view, so it is cached for an hour
+ * The footer reads this on every page view, so it is cached for a day
  * instead of costing a query per request. The count is public and identical
  * for everyone, hence the session-less client.
  *
- * ponytail: a newly flagged affiliate tool shows in the footer up to an hour
- * late; add a revalidateTag on the tool editor's save if that matters.
+ * Every page reads it through the layout, so its lifetime caps every page's
+ * cache: at an hour, static pages such as /terms re-rendered on most visits.
+ *
+ * ponytail: a newly flagged affiliate tool shows in the footer up to a day
+ * late on pages the tool editor's revalidatePath does not reach; add a
+ * revalidateTag on that save if that matters.
  */
 export const countAffiliateToolsCached = unstable_cache(
   () => countAffiliateTools(createAnonClient()),
   ["affiliate-tool-count"],
-  { revalidate: 60 * 60 },
+  { revalidate: 60 * 60 * 24 },
 );
 
 /** One tool by id, for the editor. Null when it does not exist. */

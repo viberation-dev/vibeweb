@@ -2,9 +2,11 @@ import { AdSlot } from "@/components/features/ads/AdSlot";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { after } from "next/server";
 
+import { SignedOutOnly } from "@/components/features/account/SignedOutOnly";
 import { BookmarkButton } from "@/components/features/bookmarks/BookmarkButton";
+import { BookmarksProvider } from "@/components/features/bookmarks/BookmarksProvider";
+import { RecordView } from "@/components/features/history/RecordView";
 import { Fact } from "@/components/features/tools/Fact";
 import { DifficultyBadge } from "@/components/features/resource/DifficultyBadge";
 import { pillClass } from "@/components/features/resource/pill";
@@ -38,7 +40,7 @@ import {
   getOpenRouterEndpoints,
   getOpenRouterModels,
 } from "@/lib/integrations/openrouter";
-import { createClient } from "@/lib/integrations/supabase/server";
+import { createAnonClient } from "@/lib/integrations/supabase/anon";
 import {
   MODEL_USE_CASES,
   TIER_BEST_FOR,
@@ -55,11 +57,9 @@ import {
 } from "@/lib/model-facts";
 import { toKeyFacts } from "@/lib/key-facts";
 import { outboundRel, safeOutboundUrl } from "@/lib/outbound";
-import { isBookmarked } from "@/lib/queries/bookmarks";
 import { countCollectionsContaining } from "@/lib/queries/collections";
 import { listComparisonsForTool } from "@/lib/queries/comparisons";
 import { listContentSharingTags } from "@/lib/queries/content";
-import { recordVisit } from "@/lib/queries/history";
 import { listPromptsForTool } from "@/lib/queries/prompts";
 import { listToolLinks } from "@/lib/queries/tool-links";
 import { getWalkthroughsForTool } from "@/lib/queries/walkthroughs";
@@ -74,25 +74,32 @@ import { walkthroughHref } from "@/lib/walkthroughs";
 import {
   getToolBySlug,
   getToolTags,
-  incrementToolViews,
   listTools,
 } from "@/lib/queries/tools";
 import { toolCategoryLabel } from "@/lib/tool-categories";
 import { platformSummary } from "@/lib/tool-platforms";
 import { ROLE_LEVELS } from "@/lib/role-level";
 import { hasFreeTier, isOpenSource } from "@/lib/tool-facts";
-import { toolsHref } from "@/lib/tools-url";
+import { fromToolPagePath, toolsHref } from "@/lib/tools-url";
 import { cn } from "@/lib/utils";
 import { breadcrumbLd, softwareApplicationLd } from "@/lib/structured-data";
 
 type Props = {
-  params: Promise<{ slug: string }>;
   /**
-   * `model`: which model of a family to show (VIB-107). `for`: the task the
-   * model picker recommends for (2026-12 redesign).
+   * `filters` holds `?model=` (which model of a family to show, VIB-107) and
+   * `?for=` (the task the model picker recommends for), which next.config
+   * rewrites into the path so each pick is its own cached page.
    */
-  searchParams: Promise<{ model?: string; for?: string }>;
+  params: Promise<{ slug: string; filters?: string[] }>;
 };
+
+// Cached and the same for every reader: saved state, history and the
+// sign-in hint are filled in by the browser.
+export const revalidate = 3600;
+
+export function generateStaticParams(): { slug: string }[] {
+  return [];
+}
 
 /** A family's current lineup; the rest fold under "Older models". */
 const CURRENT_MODELS = 7;
@@ -119,8 +126,7 @@ const SKILL_FACT_LABELS = new Set(["Skill category", "Works in"]);
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const supabase = await createClient();
-  const tool = await getToolBySlug(supabase, slug);
+  const tool = await getToolBySlug(createAnonClient(), slug);
 
   if (!tool) {
     return { title: "Tool not found" };
@@ -132,34 +138,19 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 /** Tool detail (VIB-81, mockup screen 4). */
-export default async function ToolPage({ params, searchParams }: Props) {
-  const { slug } = await params;
-  const { model: requestedModel, for: requestedFor } = await searchParams;
-  const supabase = await createClient();
-
-  /*
-   * Two waves, not four. The row and the session do not depend on each other,
-   * and neither do the tags and the saved state — issuing them serially cost
-   * two extra Supabase round trips per view, which is the whole page budget
-   * when the database is a continent away (VIB-56).
-   */
-  const [tool, { data: auth }] = await Promise.all([
-    getToolBySlug(supabase, slug),
-    supabase.auth.getUser(),
-  ]);
+export default async function ToolPage({ params }: Props) {
+  const { slug, filters } = await params;
+  const { model: requestedModel, for: requestedFor } = fromToolPagePath(filters);
+  const supabase = createAnonClient();
+  const tool = await getToolBySlug(supabase, slug);
 
   if (!tool) {
     notFound();
   }
 
-  /*
-   * Signed-out visitors still see the button — pressing it sends them to
-   * sign in and back. Only the saved/unsaved state needs a user.
-   */
   const family = tool.openrouter_family;
   const [
     tags,
-    bookmarked,
     collectionCount,
     { tools: sameCategory },
     links,
@@ -170,12 +161,6 @@ export default async function ToolPage({ params, searchParams }: Props) {
     comparisons,
   ] = await Promise.all([
     getToolTags(supabase, tool.id),
-    auth.user
-      ? isBookmarked(supabase, auth.user.id, {
-          targetType: "tool",
-          targetId: tool.id,
-        })
-      : Promise.resolve(false),
     countCollectionsContaining(supabase, {
       targetType: "tool",
       targetId: tool.id,
@@ -239,18 +224,9 @@ export default async function ToolPage({ params, searchParams }: Props) {
     .map((tag) => tag.id);
   // Related reading needs the tags, so it rides this wave with the endpoints
   // call rather than adding a round trip of its own on model pages.
-  const [endpoints, reading, modelBookmarked] = await Promise.all([
+  const [endpoints, reading] = await Promise.all([
     selected ? getOpenRouterEndpoints(selected.id) : [],
     listContentSharingTags(supabase, facetTagIds, READING_LIMIT),
-    // The model on screen has its own save (VIB-113). It needs `selected`,
-    // so it rides this wave rather than the first.
-    selected && auth.user
-      ? isBookmarked(supabase, auth.user.id, {
-          targetType: "tool",
-          targetId: tool.id,
-          modelId: selected.id,
-        })
-      : false,
   ]);
 
   // Both are optional per row; empty means unstated, and the row is dropped.
@@ -267,26 +243,6 @@ export default async function ToolPage({ params, searchParams }: Props) {
   const tagSlugs = new Set(tags.map((tag) => tag.slug));
   const skillCategory = toSkillCategory(tool.skill_category);
   const outbound = safeOutboundUrl(tool.outbound_url);
-
-  /*
-   * after() runs once the response has been sent, so the counter never adds
-   * latency to the page the visitor is waiting on, and a slow or failed
-   * write cannot break the render.
-   *
-   * ponytail: this counts prefetches and crawlers as views. Fine for a
-   * directory popularity signal; if view_count ever drives something that
-   * matters, dedupe it against history_items (VIB-51) instead of guessing
-   * at bot filtering here.
-   */
-  after(async () => {
-    await incrementToolViews(supabase, tool.slug);
-    if (auth.user) {
-      await recordVisit(supabase, auth.user.id, {
-        targetType: "tool",
-        targetId: tool.id,
-      });
-    }
-  });
 
   // The quick action's Compare: the editors' pairing if there is one,
   // otherwise this tool beside the first other tool in its category.
@@ -649,7 +605,6 @@ export default async function ToolPage({ params, searchParams }: Props) {
                     targetId={tool.id}
                     modelId={selected.id}
                     modelName={modelDisplayName(selected.name)}
-                    bookmarked={modelBookmarked}
                     returnTo={pageHref}
                   />
                   {tryButton("Try this model", "Try model")}
@@ -672,11 +627,11 @@ export default async function ToolPage({ params, searchParams }: Props) {
             ) : null}
             {tryButton(`Try ${tool.name}`)}
             {compareButton}
-            {auth.user ? null : (
+            <SignedOutOnly>
               <p className="text-muted-foreground text-center text-xs">
                 Sign in to save this for later.
               </p>
-            )}
+            </SignedOutOnly>
             {disclosure}
           </aside>
         )}
@@ -879,7 +834,9 @@ export default async function ToolPage({ params, searchParams }: Props) {
   const chip = "rounded-chip px-2 py-0.5 text-[0.6875rem] leading-4 font-medium tabular-nums md:px-3";
 
   return (
+    <BookmarksProvider targetType="tool" includeModels>
     <main className="w-full">
+      <RecordView targetType="tool" targetId={tool.id} slug={tool.slug} />
       <JsonLd
         data={[
           softwareApplicationLd(tool),
@@ -931,7 +888,6 @@ export default async function ToolPage({ params, searchParams }: Props) {
               <BookmarkButton
                 targetType="tool"
                 targetId={tool.id}
-                bookmarked={bookmarked}
                 returnTo={pageHref}
                 pillLabel="Save tool"
               />
@@ -1084,5 +1040,6 @@ export default async function ToolPage({ params, searchParams }: Props) {
         <PageTabs label={`${tool.name} sections`} tabs={tabs} />
       </div>
     </main>
+    </BookmarksProvider>
   );
 }

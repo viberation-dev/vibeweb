@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 
+import { useBrowserValue } from "@/lib/use-browser-value";
 import { cn } from "@/lib/utils";
 
 /**
@@ -33,6 +34,20 @@ function isSize(value: string | null): value is SizeKey {
   return value === "s" || value === "m" || value === "l";
 }
 
+/*
+ * localStorage throws outright in some privacy modes rather than returning
+ * null, which would take the whole article down over a font size. The default
+ * is a perfectly good reading experience.
+ */
+function readSize(): SizeKey {
+  try {
+    const stored = window.localStorage.getItem(STORAGE_KEY);
+    return isSize(stored) ? stored : "m";
+  } catch {
+    return "m";
+  }
+}
+
 export function TextSize({
   className,
   labelled = false,
@@ -41,28 +56,16 @@ export function TextSize({
   /** Compact "A- A A+" form, all one size. */
   labelled?: boolean;
 }) {
-  const [size, setSize] = useState<SizeKey>("m");
-
-  useEffect(() => {
-    /*
-     * localStorage throws outright in some privacy modes rather than
-     * returning null, which would take the whole article down over a font
-     * size. The default is a perfectly good reading experience.
-     */
-    try {
-      const stored = window.localStorage.getItem(STORAGE_KEY);
-      if (isSize(stored)) setSize(stored);
-    } catch {
-      /* no stored preference available */
-    }
-  }, []);
+  const stored = useBrowserValue<SizeKey>(readSize, "m");
+  const [chosen, setChosen] = useState<SizeKey | null>(null);
+  const size = chosen ?? stored;
 
   useEffect(() => {
     document.documentElement.dataset.reading = size;
   }, [size]);
 
   const choose = (next: SizeKey) => {
-    setSize(next);
+    setChosen(next);
     try {
       window.localStorage.setItem(STORAGE_KEY, next);
     } catch {

@@ -78,7 +78,7 @@ export async function listWalkthroughs(client: Client): Promise<Walkthrough[]> {
  * Whether any published walkthrough is new, for the sidebar's marker.
  *
  * The layout asks on every signed-in page view and the answer is the same for
- * everyone, so it is cached for an hour through the session-less client, the
+ * everyone, so it is cached for a day through the session-less client, the
  * way the footer's affiliate count is. False on a failed read: a missing
  * marker is better than a broken page.
  */
@@ -99,7 +99,7 @@ export const hasNewWalkthroughCached = unstable_cache(
     return isNewSince(newest.data.created_at, settings.data?.badge_new_days ?? 14);
   },
   ["new-walkthrough"],
-  { revalidate: 60 * 60 },
+  { revalidate: 60 * 60 * 24 },
 );
 
 /**

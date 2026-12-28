@@ -1,10 +1,11 @@
 "use client";
 
 import { IconSend } from "@tabler/icons-react";
-import { useRef, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 
-import { addCommentAction } from "@/app/(site)/discussion-actions";
+import { addCommentAction, type CommentFormState } from "@/app/(site)/discussion-actions";
 import { Button } from "@/components/ui/button";
+import { keepTyped } from "@/lib/keep-typed";
 import type { CommentTarget } from "@/lib/queries/comments";
 
 const MAX = 4000;
@@ -38,15 +39,22 @@ export function CommentForm({
 }) {
   const [length, setLength] = useState(0);
   const form = useRef<HTMLFormElement>(null);
+  const [state, formAction, pending] = useActionState<CommentFormState | null, FormData>(
+    (previous, formData) => addCommentAction(previous ?? {}, formData),
+    null,
+  );
+
+  // Empty the box once a comment is posted. A refused one stays put.
+  useEffect(() => {
+    if (state && !state.error) form.current?.reset();
+  }, [state]);
 
   return (
     <form
       ref={form}
-      action={async (formData) => {
-        await addCommentAction(formData);
-        form.current?.reset();
-        setLength(0);
-      }}
+      action={formAction}
+      onSubmit={keepTyped(formAction)}
+      onReset={() => setLength(0)}
       className="grid gap-2.5"
     >
       <input type="hidden" name="target_type" value={target.targetType} />
@@ -69,8 +77,14 @@ export function CommentForm({
         }
       />
 
+      {state?.error ? (
+        <p role="alert" className="text-destructive text-sm">
+          {state.error}
+        </p>
+      ) : null}
+
       <div className={note === undefined ? "flex items-center gap-3" : "flex flex-row-reverse items-center justify-between gap-3"}>
-        <Button type="submit" size="sm" className={note === undefined ? "h-8 rounded-chip px-4" : "shrink-0 rounded-chip"}>
+        <Button type="submit" size="sm" disabled={pending} className={note === undefined ? "h-8 rounded-chip px-4" : "shrink-0 rounded-chip"}>
           <IconSend aria-hidden />
           {parentId ? "Reply" : "Post comment"}
         </Button>

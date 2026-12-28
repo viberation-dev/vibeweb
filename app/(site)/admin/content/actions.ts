@@ -82,6 +82,9 @@ export async function saveContentAction(
   // The article's own page, the hub, the blog and the home feed can all show it.
   revalidatePath("/learn", "layout");
   revalidatePath("/blog", "layout");
+  revalidatePath("/tags", "layout");
+  // The skills hub lists guides tagged for it.
+  revalidatePath("/skills", "layout");
   revalidatePath("/");
   revalidatePath("/new");
   revalidatePath("/admin/content");

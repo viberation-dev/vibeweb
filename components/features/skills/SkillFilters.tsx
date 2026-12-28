@@ -2,6 +2,7 @@
 
 import { IconX } from "@tabler/icons-react";
 import Link from "next/link";
+import { useLayoutEffect, useRef } from "react";
 
 import { choiceClass } from "@/components/features/resource/pill";
 import { useSkillFilters } from "@/components/features/skills/SkillFiltersProvider";
@@ -29,12 +30,34 @@ type Props = {
 };
 
 /**
+ * The control that had focus when its choice swapped the page. Each filtered
+ * view is its own cached route, so the toolbar is replaced on every choice:
+ * the new one puts focus back, as LiveSearchInput does for the search box.
+ */
+let handover: string | null = null;
+
+/**
  * The /skills toolbar: category chips, then dropdowns for the agent, use case
  * and creator. Links and a GET form, so every filtered view has a URL and the
  * list stays server-rendered, like the tools directory.
  */
 export function SkillFilters({ counts, creators, useCases, found }: Props) {
   const { filters, pending, go } = useSkillFilters();
+  const toolbar = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    const section = toolbar.current;
+    if (handover) document.getElementById(handover)?.focus({ preventScroll: true });
+    handover = null;
+    return () => {
+      if (!section?.contains(document.activeElement)) return;
+      handover = document.activeElement?.id || null;
+      // The new toolbar mounts in this same commit. If none did, the reader left.
+      queueMicrotask(() => {
+        handover = null;
+      });
+    };
+  }, []);
+
   /** Skipped for a new-tab click, which the browser handles from the href. */
   const linkTo = (next: Filters) => ({
     href: skillsHref(next),
@@ -55,11 +78,17 @@ export function SkillFilters({ counts, creators, useCases, found }: Props) {
   const creator = creators.find((name) => name.toLowerCase() === filters.creator?.toLowerCase()) ?? "";
 
   return (
-    <section aria-label="Filter skills" aria-busy={pending || undefined} className="flex flex-col gap-3">
+    <section
+      ref={toolbar}
+      aria-label="Filter skills"
+      aria-busy={pending || undefined}
+      className="flex flex-col gap-3"
+    >
       <nav aria-label="Skill categories">
         <ul className="flex flex-wrap items-center gap-1.5">
           <li>
             <Link
+              id="skills-category-all"
               {...linkTo({ ...filters, category: undefined })}
               aria-current={filters.category ? undefined : "true"}
               className={`${choiceClass(!filters.category)} inline-flex`}
@@ -72,6 +101,7 @@ export function SkillFilters({ counts, creators, useCases, found }: Props) {
             return (
               <li key={category.value}>
                 <Link
+                  id={`skills-category-${category.value}`}
                   {...linkTo({ ...filters, category: selected ? undefined : category.value })}
                   aria-current={selected ? "true" : undefined}
                   className={`${choiceClass(selected)} inline-flex gap-1`}
@@ -161,6 +191,7 @@ function FilterSelect({
 }) {
   return (
     <select
+      id={`skills-${name}`}
       name={name}
       aria-label={label}
       value={value}

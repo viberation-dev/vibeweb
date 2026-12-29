@@ -50,7 +50,7 @@ export const COLLECTION_GUIDES: Readonly<Record<string, CollectionGuide>> = {
     livesIn: "Your own files and repo",
     steps: {
       title: "Plan it, build it, put it online",
-      body: "Open one tool at a time. Settle the plan in Claude, build it in Cursor, then let Vercel turn it into a link.",
+      body: "Open one tool at a time. Settle the plan in Claude, build it in Cursor (now called Grok Build), then let Vercel turn it into a link.",
       tools: [
         {
           slug: "claude",

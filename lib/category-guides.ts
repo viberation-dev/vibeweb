@@ -43,7 +43,7 @@ export const CATEGORY_GUIDES: Readonly<Record<ToolCategory, CategoryGuide>> = {
     kinds: [
       {
         name: "In your editor or terminal",
-        body: "Claude Code, Cursor and Codex. You watch the agent work and approve changes as it goes. This is where most vibe coders start.",
+        body: "Claude Code, Cursor (now called Grok Build) and Codex. You watch the agent work and approve changes as it goes. This is where most vibe coders start.",
         links: [
           { label: "See IDEs", category: "ides" },
           { label: "See CLIs", category: "clis" },
@@ -249,7 +249,7 @@ export const CATEGORY_GUIDES: Readonly<Record<ToolCategory, CategoryGuide>> = {
     kinds: [
       {
         name: "AI-first editors",
-        body: "Cursor and Antigravity are built around the agent. Most are based on VS Code, so guides and extensions for VS Code work there too.",
+        body: "Cursor (now called Grok Build) and Antigravity are built around the agent. Most are based on VS Code, so guides and extensions for VS Code work there too.",
         links: [{ label: "Show VS Code based", category: "ides", tag: "vs-code-based" }],
       },
       {

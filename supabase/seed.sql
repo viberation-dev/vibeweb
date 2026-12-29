@@ -52,9 +52,9 @@ insert into tools (name, slug, category, tagline, description, pricing_tier, out
    'An open-source framework for orchestrating several LLM agents that talk to each other to solve a task.',
    'Open source', 'https://microsoft.github.io/autogen/'),
 
-  ('Cursor', 'cursor', 'ides',
-   'An AI-first fork of VS Code.',
-   'Cursor keeps the VS Code editing experience and layers in inline edits, codebase chat and an agent mode. The usual first step up from copy-pasting between a chat window and your editor.',
+  ('Cursor (now Grok Build)', 'cursor', 'ides',
+   'The AI code editor that is now called Grok Build.',
+   'Cursor has been renamed Grok Build, though the desktop app still downloads as Cursor. It is an editor built on VS Code, with inline edits, codebase chat and an agent that can work across your whole project. Paid plans include Grok and Composer models. Claude, GPT and Gemini need the Premium plan or above and cost extra.',
    'Freemium', 'https://cursor.com'),
   ('Visual Studio Code', 'vs-code', 'ides',
    'The editor most AI coding extensions target first.',
@@ -1678,8 +1678,8 @@ insert into tools (name, slug, category, tagline, description, pricing_tier, out
    'Freemium', 'https://lovable.dev'),
   ('Replit', 'replit', 'app_builders',
    'Build, run and deploy from the browser with Replit Agent.',
-   'A browser IDE with hosting built in. Replit Agent, powered by Claude, builds an app from a description and deploys it without you setting up anything locally.',
-   'Freemium', 'https://replit.com'),
+   'A browser IDE with hosting built in. Replit Agent builds an app from a description, using models from Anthropic, OpenAI and others, and deploys it without you setting up anything locally. New accounts need a paid plan, because the free Starter plan closed to new users in November 2026.',
+   'Paid', 'https://replit.com'),
 
   ('Vercel MCP', 'vercel-mcp', 'mcp_servers',
    'Let your agent check deployments, logs and docs on Vercel.',
@@ -1758,7 +1758,7 @@ from (values
   ('openrouter','backend'), ('openrouter','free-tier'),
   ('omniroute','open-source'), ('omniroute','backend'),
   ('lovable','web-apps'), ('lovable','free-tier'),
-  ('replit','web-apps'), ('replit','deployment'), ('replit','free-tier'),
+  ('replit','web-apps'), ('replit','deployment'),
   ('vercel-mcp','deployment'),
   ('netlify-mcp','deployment'), ('netlify-mcp','open-source'),
   ('github-mcp-server','open-source'),
@@ -1818,7 +1818,7 @@ from (
   select * from (values
     ('claude', 'claude-design', 'official', 'prototypes, slides, one-pagers', 3),
     ('claude', 'lovable', 'runs_in', 'powers the app builder', 11),
-    ('claude', 'replit', 'runs_in', 'powers Replit Agent', 12),
+    ('claude', 'replit', 'runs_in', 'one of the models behind Replit Agent', 12),
     ('claude', 'taste-skill', 'pairs_with', null, 0),
     ('claude', 'ui-ux-pro-max', 'pairs_with', null, 0),
     ('claude', 'gstack', 'pairs_with', null, 0),
@@ -3114,8 +3114,9 @@ from (values
     {"label": "Custom domains", "value": "Yes, through Vercel"}
   ]'),
   ('replit', '[
-    {"label": "Free plan", "value": "Daily Agent credits and one published app"},
-    {"label": "Paid plans from", "value": "About $20 to $25 a month (Core), with usage on top"},
+    {"label": "Free plan", "value": "Closed to new users since November 2026"},
+    {"label": "Free trial", "value": "3 days of Core, for eligible new accounts"},
+    {"label": "Paid plans from", "value": "$20 a month (Core), or $18 a month billed yearly"},
     {"label": "Builds", "value": "Web apps, mobile apps and scripts"},
     {"label": "Code it writes", "value": "Most languages; JavaScript and Python by default"},
     {"label": "Own your code", "value": "Yes, GitHub sync or download"},
@@ -3337,12 +3338,14 @@ on conflict do nothing;
 update tools t set key_facts = v.facts::jsonb, updated_at = now()
 from (values
   ('cursor', '[
-    {"label": "Free plan", "value": "Hobby: a limited number of Agent requests and Tab completions"},
-    {"label": "Paid plans from", "value": "$20 a month (Pro), including $20 of model usage"},
-    {"label": "Built on", "value": "A fork of VS Code, so most VS Code extensions work"},
-    {"label": "Models", "value": "Claude, GPT, Gemini and Cursor''s own models"},
-    {"label": "Your own API key", "value": "Yes: OpenAI, Anthropic, Google, Azure and Bedrock"},
+    {"label": "Free plan", "value": "Limited Agent and Chat requests"},
+    {"label": "Paid plans from", "value": "$8 a month (Plus); Premium is $30, Super $100 and Ultra $200"},
+    {"label": "Built on", "value": "VS Code, and it can import your VS Code extensions"},
+    {"label": "Models", "value": "Grok and Composer, included in paid plans"},
+    {"label": "Claude, GPT and Gemini", "value": "Premium and above only, billed separately at API prices"},
+    {"label": "Your own API key", "value": "Premium and above: OpenAI, Anthropic, Google, Azure and Bedrock"},
     {"label": "Local models", "value": "No"},
+    {"label": "Older Cursor plans", "value": "Existing Pro, Pro+ and Ultra subscriptions carry on"},
     {"label": "Good for", "value": "Everyday AI coding on any stack"}
   ]'),
   ('devin-desktop', '[
@@ -5189,15 +5192,15 @@ from (values
   ),
   (
     'cursor', 'devin-desktop',
-    'Cursor and Devin Desktop are both AI editors built on VS Code, both free to start with a $20 a month Pro plan, and both let you choose between Claude, GPT and Gemini. Cursor is the safer default for everyday AI coding on any stack. Devin Desktop, formerly Windsurf, makes most sense if you came from Windsurf or already use Devin to run agents on whole tasks.',
-    'You want a proven AI editor for everyday coding on any stack, want to bring your own API key, or want Cursor''s own models alongside Claude, GPT and Gemini.',
-    'You are moving over from Windsurf, already use Devin for agent work, or want an agent built into the editor that takes on whole tasks.',
+    'Cursor, now called Grok Build, and Devin Desktop are both AI editors built on VS Code, and both are free to start. The main difference is the models. Grok Build''s paid plans start at $8 a month and include Grok and Composer, while Claude, GPT and Gemini need the $30 Premium plan and are billed on top. Devin Desktop, formerly Windsurf, has paid plans from $20 a month and lets you pick between Claude, GPT and Gemini.',
+    'You want an AI editor for everyday coding with a low starting price, are happy with Grok and Composer models, or plan to use your own API key on the Premium plan.',
+    'You want to choose between Claude, GPT and Gemini, are moving over from Windsurf, or already use Devin for agent work.',
     array[]::text[], array[]::text[]
   ),
   (
     'lovable', 'replit',
-    'Lovable and Replit both build a working app from a description in your browser, with a database, logins and hosting included, and both let you keep your code on GitHub. Lovable is the quicker path to a polished web app. Replit builds web apps, mobile apps and scripts in more languages, with a full editor in the browser when you want to open the code.',
-    'You want a web app that looks good fast, are happy with React and Tailwind, or want to connect your own Supabase project and keep your code in two-way sync with GitHub.',
+    'Lovable and Replit both build a working app from a description in your browser, with a database, logins and hosting included, and both let you keep your code on GitHub. Lovable is the quicker path to a polished web app, and has a free plan. Replit builds web apps, mobile apps and scripts in more languages, with a full editor in the browser, but its free plan closed to new users in November 2026.',
+    'You want to start on a free plan, want a web app that looks good fast, are happy with React and Tailwind, or want to connect your own Supabase project and keep your code in two-way sync with GitHub.',
     'You want a mobile app or a script as well as web apps, prefer Python or another language, or want a full editor in the browser alongside the agent.',
     array[]::text[], array[]::text[]
   )

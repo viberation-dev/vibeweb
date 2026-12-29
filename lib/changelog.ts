@@ -57,8 +57,8 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
   {
     date: "2026-12-29",
     kind: "fixed",
-    title: "Cursor and Replit listings brought up to date",
-    body: "Cursor is now called Grok Build and has new plans, and Replit has closed its free plan to new users. Their listings and comparison pages now say so.",
+    title: "Cursor, Replit and Grok listings brought up to date",
+    body: "Cursor is now called Grok Build and shares new plans with the Grok chat app, and Replit has closed its free plan to new users. Their listings and comparison pages now say so.",
   },
   {
     date: "2026-12-29",

@@ -3,6 +3,7 @@
 -- billed separately. The listing takes the new name, with "formerly
 -- called Cursor" in the tagline, and keeps the cursor slug.
 -- Replit: the free Starter plan closed to new users in November 2026.
+-- Grok: the chat app now shares its plans with Grok Build and X.
 -- Data only, so it is safe to apply before the next release. On a fresh
 -- database these rows come from seed.sql, which holds the same text.
 
@@ -65,3 +66,16 @@ where tool_id = (select id from tools where slug = 'claude')
 update tool_links set note = 'a similar editor, built around Grok models'
 where tool_id = (select id from tools where slug = 'qoder')
   and linked_tool_id = (select id from tools where slug = 'cursor');
+
+update tools set
+  key_facts = '[
+    {"label": "Free plan", "value": "Yes, with usage limits"},
+    {"label": "Paid plans from", "value": "$8 a month (Plus); Premium is $30, Super $100 and Ultra $200"},
+    {"label": "One plan covers", "value": "Grok chat, Grok Build and X benefits"},
+    {"label": "Video generation", "value": "Premium and above"},
+    {"label": "Older plans", "value": "Existing SuperGrok and X Premium subscriptions carry on"},
+    {"label": "Models", "value": "Grok"},
+    {"label": "Good for", "value": "A blunt second opinion, and what people are posting right now"}
+  ]'::jsonb,
+  updated_at = now()
+where slug = 'grok';

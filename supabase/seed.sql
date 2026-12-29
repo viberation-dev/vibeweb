@@ -5312,8 +5312,10 @@ from (values
   ]'),
   ('grok', '[
     {"label": "Free plan", "value": "Yes, with usage limits"},
-    {"label": "Paid plans from", "value": "$10 a month (SuperGrok Lite); SuperGrok is $30"},
-    {"label": "Also included with", "value": "X Premium+"},
+    {"label": "Paid plans from", "value": "$8 a month (Plus); Premium is $30, Super $100 and Ultra $200"},
+    {"label": "One plan covers", "value": "Grok chat, Grok Build and X benefits"},
+    {"label": "Video generation", "value": "Premium and above"},
+    {"label": "Older plans", "value": "Existing SuperGrok and X Premium subscriptions carry on"},
     {"label": "Models", "value": "Grok"},
     {"label": "Good for", "value": "A blunt second opinion, and what people are posting right now"}
   ]'),

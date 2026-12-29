@@ -1,7 +1,13 @@
 "use client";
 
 import { IconCircleCheck, IconSend } from "@tabler/icons-react";
-import { useActionState, useEffect, useRef, useState } from "react";
+import {
+  useActionState,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 
 import {
   submitContactAction,
@@ -12,13 +18,39 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { keepTyped } from "@/lib/keep-typed";
 import { LEGAL_CONTACT_EMAIL } from "@/lib/legal";
-import { CONTACT_TOPICS, needsReply } from "@/lib/validation/contact";
+import { CONTACT_TOPICS, needsReply, topicId } from "@/lib/validation/contact";
+import type { FeedbackKind } from "@/lib/validation/feedback";
 
 const FIELD = "flex flex-col gap-2";
 
 const OPTIONAL = (
   <span className="text-muted-foreground font-normal">(optional)</span>
 );
+
+/** A real click, so the radio's onChange runs. */
+function pickTopic(id: string) {
+  const radio = document.getElementById(id);
+  if (radio instanceof HTMLInputElement && radio.name === "kind") radio.click();
+}
+
+/** Jumps up to the form with a topic picked. For links on the contact page. */
+export function TopicLink({
+  topic,
+  className,
+  children,
+}: {
+  topic: FeedbackKind;
+  className?: string;
+  children: ReactNode;
+}) {
+  const id = topicId(topic);
+  // On click, not on hashchange: a second click leaves the hash as it was.
+  return (
+    <a href={`#${id}`} onClick={() => pickTopic(id)} className={className}>
+      {children}
+    </a>
+  );
+}
 
 /** The contact page's form, in the homepage workbench's frame. */
 export function ContactForm() {
@@ -36,10 +68,12 @@ export function ContactForm() {
   // Only decides whether an address is required. The radios hold the value.
   const [emailRequired, setEmailRequired] = useState(false);
 
+  // Arriving from another page on a link like /contact#topic-correction.
+  useEffect(() => pickTopic(window.location.hash.slice(1)), []);
+
   return (
     <div
-      id="message-form"
-      className="bg-card border-border relative min-w-0 scroll-mt-20 overflow-hidden rounded-2xl border"
+      className="bg-card border-border relative min-w-0 overflow-hidden rounded-2xl border"
     >
       <div className="bg-secondary border-border flex items-center justify-between gap-2 border-b px-4 py-3 font-mono text-[0.6875rem] leading-4">
         <div aria-hidden className="flex items-center gap-1.5">
@@ -62,7 +96,7 @@ export function ContactForm() {
         onReset={() => setEmailRequired(false)}
         className="flex flex-col gap-4 p-card-sm md:p-card"
       >
-        <fieldset>
+        <fieldset className="relative">
           <legend className="mb-2 text-sm leading-none font-medium">
             What&apos;s this about?
           </legend>
@@ -73,12 +107,15 @@ export function ContactForm() {
                 className="bg-secondary border-border text-muted-foreground hover:border-primary has-checked:bg-primary has-checked:border-primary has-checked:text-primary-foreground has-focus-visible:ring-ring/50 cursor-pointer rounded-chip border px-3 py-1.5 text-xs font-medium transition-colors has-focus-visible:ring-3"
               >
                 <input
+                  id={topicId(value)}
                   type="radio"
                   name="kind"
                   value={value}
                   defaultChecked={i === 0}
                   onChange={() => setEmailRequired(needsReply(value))}
-                  className="sr-only"
+                  // top-0 so a link to any topic stops in the same place, with the
+                  // margin clearing the sticky header and the frame's title bar.
+                  className="sr-only top-0 scroll-mt-42"
                 />
                 {label}
               </label>
@@ -142,7 +179,7 @@ export function ContactForm() {
           />
         </div>
 
-        {/* Honeypot, as on the feedback form: only a bot fills it. */}
+        {/* Honeypot: only a bot fills it. */}
         <div className="absolute left-[-9999px]" aria-hidden="true">
           <label htmlFor="contact-company">Company</label>
           <input

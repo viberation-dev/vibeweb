@@ -55,7 +55,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!item || item.type === "announcement") {
     return { title: "Not found" };
   }
-  return { title: item.title, description: plainSummary(item.body) };
+  return {
+    title: item.title,
+    description: plainSummary(item.body),
+    // A course page only points at someone else's course: useful here, thin in search.
+    ...(item.type === "course_link" ? { robots: { index: false } } : {}),
+  };
 }
 
 /**
@@ -105,6 +110,7 @@ export default async function ContentPage({ params }: Props) {
     <BookmarksProvider targetType="content">
     <ArticleShell outline={outline} included={included}>
       <RecordView targetType="content" targetId={item.id} slug={item.slug} />
+      {item.type === "course_link" ? <span hidden data-no-ads /> : null}
       <JsonLd
         data={[
           {

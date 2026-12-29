@@ -57,6 +57,12 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
   {
     date: "2026-12-29",
     kind: "improved",
+    title: "Fuller guides in Learn",
+    body: "The short pieces on Git, prompts, first setup, context, code review, row level security and installing skills are now full guides with examples and prompts to copy. Two short skill pieces moved into the longer skill guides.",
+  },
+  {
+    date: "2026-12-29",
+    kind: "improved",
     title: "Shorter SKILL.md previews",
     body: "A skill page now quotes the start of its SKILL.md and links to the full file on GitHub, so the install steps, permissions and security checks are easier to find.",
   },

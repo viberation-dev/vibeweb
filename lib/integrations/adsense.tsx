@@ -21,8 +21,8 @@ const pageRefusesAds = () => document.querySelector("[data-no-ads]") !== null;
  * so client-side navigation from an ad page into an ad-free route does a full
  * reload instead, giving that route a document AdSense never ran in.
  *
- * A page can also opt out by rendering `data-no-ads` (thin tool pages, see
- * lib/thin-tools.ts). That is about quality, not privacy, so it only keeps the
+ * A page can also opt out by rendering `data-no-ads` (course pages, and thin
+ * tool pages, see lib/thin-tools.ts). That is about quality, not privacy, so it only keeps the
  * script from loading there; it does not force a reload when a reader arrives
  * from a page that already has it.
  *

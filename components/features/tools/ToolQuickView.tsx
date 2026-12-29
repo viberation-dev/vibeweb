@@ -12,6 +12,7 @@ import { useRef, useState, type ReactNode } from "react";
 import { BookmarkButton } from "@/components/features/bookmarks/BookmarkButton";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
+import { outboundRel } from "@/lib/outbound";
 
 /** What the drawer shows for one tool; built on the server per card. */
 export type QuickViewTool = {
@@ -20,7 +21,7 @@ export type QuickViewTool = {
   name: string;
   icon: ReactNode;
   pricing: ReactNode;
-  /** Labels the Visit link as an affiliate link. */
+  /** Labels the Visit link and sets its rel. */
   affiliate: boolean;
   description: string | null;
   tags: string[];
@@ -164,7 +165,7 @@ export function ToolQuickView({
                 <div className="flex flex-col items-center gap-1.5">
                   <a
                     href={`/go/${open.slug}`}
-                    rel="sponsored noopener"
+                    rel={outboundRel(open.affiliate)}
                     target="_blank"
                     className={buttonVariants({
                       variant: "outbound",

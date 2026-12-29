@@ -20,6 +20,7 @@ import { ToolIcon } from "@/components/features/tools/ToolIcon";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { createAnonClient } from "@/lib/integrations/supabase/anon";
+import { outboundRel } from "@/lib/outbound";
 import { listContent } from "@/lib/queries/content";
 import { getSiteSettings } from "@/lib/queries/settings";
 import { getToolTagsByIds, listTools } from "@/lib/queries/tools";
@@ -289,7 +290,7 @@ export async function SkillsDirectory({ params }: { params: SkillsParams }) {
                           {/* Through /go, as everywhere: the click is logged before the visitor leaves. */}
                           <a
                             href={`/go/${tool.slug}`}
-                            rel="sponsored noopener"
+                            rel={outboundRel(tool.is_affiliate)}
                             target="_blank"
                             className={buttonVariants({
                               variant: "outbound-soft",

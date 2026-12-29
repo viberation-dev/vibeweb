@@ -41,6 +41,7 @@ import { createClient } from "@/lib/integrations/supabase/server";
 import { listBookmarks } from "@/lib/queries/bookmarks";
 import { CATEGORY_GUIDES } from "@/lib/category-guides";
 import { familyLine, familyMembers } from "@/lib/model-facts";
+import { outboundRel } from "@/lib/outbound";
 import { toPageNumber } from "@/lib/pagination";
 import { cardBadges } from "@/lib/card-badges";
 import { getSiteSettingsCached } from "@/lib/queries/settings";
@@ -311,7 +312,7 @@ export async function ToolsDirectory({ params }: { params: ToolsParams }) {
           ) : null}
           <a
             href={`/go/${tool.slug}`}
-            rel="sponsored noopener"
+            rel={outboundRel(tool.is_affiliate)}
             target="_blank"
             className={buttonVariants({
               variant: "outbound-soft",

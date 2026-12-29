@@ -67,7 +67,7 @@ insert into tools (name, slug, category, tagline, description, pricing_tier, out
    'Paid', 'https://claude.com/claude-code'),
   ('Aider', 'aider', 'clis',
    'Pair programming with an LLM in your terminal, git-native.',
-   'Aider edits files in your local git repo and commits as it goes, so every AI change is a reviewable commit.',
+   'Aider edits files in your local git repo and commits as it goes, so every AI change is a reviewable commit you can undo. It works with nearly any model, including ones running on your own computer. Development has slowed: the last release on its GitHub page is from August 2025, so you may need to type in the names of newer models yourself.',
    'Open source', 'https://aider.chat'),
 
   ('Agent Skills', 'agent-skills', 'utilities', -- docs, not a skill (VIB-133)
@@ -3479,6 +3479,7 @@ from (values
     {"label": "Your own API key", "value": "Yes, required"},
     {"label": "Local models", "value": "Yes, through Ollama"},
     {"label": "Git", "value": "Commits every change with a written message"},
+    {"label": "Last GitHub release", "value": "August 2025"},
     {"label": "Good for", "value": "Careful pair programming where every edit is a reviewable commit"}
   ]'),
   ('skills-cli', '[

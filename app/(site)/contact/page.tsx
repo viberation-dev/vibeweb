@@ -11,7 +11,10 @@ import Link from "next/link";
 
 import { ContactForm, TopicLink } from "@/components/features/contact/ContactForm";
 import { FaqList } from "@/components/features/marketing/FaqList";
-import { SubmitToolButton } from "@/components/features/tools/SubmitToolCard";
+import {
+  SubmitToolButton,
+  SubmitToolLink,
+} from "@/components/features/tools/SubmitToolCard";
 import { LEGAL_CONTACT_EMAIL } from "@/lib/legal";
 import { TOOL_CATEGORIES } from "@/lib/tool-categories";
 import type { FeedbackKind } from "@/lib/validation/feedback";
@@ -66,11 +69,21 @@ const CARDS: {
   },
 ];
 
+const FAQ_LINK =
+  "text-primary cursor-pointer font-semibold underline-offset-4 hover:underline";
+
 /** Every answer matches what /terms, /privacy and /docs already say. */
 const FAQS = [
   {
     q: "How do I get my tool listed?",
-    a: "Use Submit a tool on this page. Send us the link, what it does and how it is priced. We read every suggestion and add the ones that are useful to people building with AI. Being listed is free.",
+    a: (
+      <>
+        Use <SubmitToolLink className={FAQ_LINK}>Submit a tool</SubmitToolLink>{" "}
+        on this page. Send us the link, what it does and how it is priced. We
+        read every suggestion and add the ones that are useful to people
+        building with AI. Being listed is free.
+      </>
+    ),
   },
   {
     q: "Can I pay for a better spot or a review?",
@@ -81,14 +94,13 @@ const FAQS = [
     a: (
       <>
         Yes. You can&apos;t publish on the site yourself yet, so pick{" "}
-        <TopicLink
-          topic="other"
-          className="text-primary font-semibold underline-offset-4 hover:underline"
-        >
+        <TopicLink topic="other" className={FAQ_LINK}>
           Something else
         </TopicLink>{" "}
         in the form and tell us what your guide covers. For an open-source
-        skill, use Submit a tool and send the GitHub link.
+        skill, use{" "}
+        <SubmitToolLink className={FAQ_LINK}>Submit a tool</SubmitToolLink> and
+        send the GitHub link.
       </>
     ),
   },

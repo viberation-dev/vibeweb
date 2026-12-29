@@ -9,11 +9,12 @@ import {
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { ContactForm } from "@/components/features/contact/ContactForm";
+import { ContactForm, TopicLink } from "@/components/features/contact/ContactForm";
 import { FaqList } from "@/components/features/marketing/FaqList";
 import { SubmitToolButton } from "@/components/features/tools/SubmitToolCard";
 import { LEGAL_CONTACT_EMAIL } from "@/lib/legal";
 import { TOOL_CATEGORIES } from "@/lib/tool-categories";
+import type { FeedbackKind } from "@/lib/validation/feedback";
 
 export const metadata: Metadata = {
   title: "Contact us",
@@ -35,13 +36,22 @@ const PROMISES = [
   "Messages are emailed to us, not stored on the site",
 ];
 
-const CARDS = [
+const CARDS: {
+  eyebrow: string;
+  Icon: typeof IconChecklist;
+  title: string;
+  body: string;
+  action: string;
+  topic: FeedbackKind;
+  className: string;
+}[] = [
   {
     eyebrow: "Corrections",
     Icon: IconChecklist,
     title: "Something out of date?",
     body: "Prices change, links break and free tiers disappear. Tell us which page it is and what changed, and we'll check it.",
     action: "Report a mistake",
+    topic: "correction",
     className: "",
   },
   {
@@ -50,6 +60,7 @@ const CARDS = [
     title: "Partnerships.",
     body: "Rankings and reviews are not for sale. If you have an idea that would help people build with AI, we'd like to hear it.",
     action: "Tell us your idea",
+    topic: "partnership",
     // Left out on phones, as in the design. The form has a topic for it.
     className: "max-md:hidden",
   },
@@ -155,7 +166,7 @@ export default function ContactPage() {
           </div>
         </article>
 
-        {CARDS.map(({ eyebrow, Icon, title, body, action, className }) => (
+        {CARDS.map(({ eyebrow, Icon, title, body, action, topic, className }) => (
           <article
             key={eyebrow}
             className={`bg-card border-border flex flex-col justify-between gap-4 rounded-2xl border p-card-sm md:gap-6 md:p-card ${className}`}
@@ -172,10 +183,13 @@ export default function ContactPage() {
                 {body}
               </p>
             </div>
-            <a href="#message-form" className={`${CARD_LINK} text-primary self-start`}>
+            <TopicLink
+              topic={topic}
+              className={`${CARD_LINK} text-primary self-start`}
+            >
               {action}
               <IconArrowUp aria-hidden className="size-4" />
-            </a>
+            </TopicLink>
           </article>
         ))}
       </section>

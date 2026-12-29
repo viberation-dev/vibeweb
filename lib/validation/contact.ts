@@ -30,6 +30,11 @@ export const CONTACT_TOPICS: readonly {
   { value: "other", label: "Something else" },
 ];
 
+/** The id of a topic's radio, so `/contact#topic-correction` opens on it. */
+export function topicId(kind: FeedbackKind): string {
+  return `topic-${kind}`;
+}
+
 export function needsReply(kind: string): boolean {
   return CONTACT_TOPICS.some((topic) => topic.value === kind && topic.reply);
 }

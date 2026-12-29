@@ -78,7 +78,19 @@ const FAQS = [
   },
   {
     q: "Can I share a guide or a skill?",
-    a: "Yes. You can't publish on the site yourself yet, so pick Something else in the form and tell us what your guide covers. For an open-source skill, use Submit a tool and send the GitHub link.",
+    a: (
+      <>
+        Yes. You can&apos;t publish on the site yourself yet, so pick{" "}
+        <TopicLink
+          topic="other"
+          className="text-primary font-semibold underline-offset-4 hover:underline"
+        >
+          Something else
+        </TopicLink>{" "}
+        in the form and tell us what your guide covers. For an open-source
+        skill, use Submit a tool and send the GitHub link.
+      </>
+    ),
   },
   {
     q: "How do I delete my account or get a copy of my data?",

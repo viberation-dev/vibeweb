@@ -52,9 +52,9 @@ insert into tools (name, slug, category, tagline, description, pricing_tier, out
    'An open-source framework for orchestrating several LLM agents that talk to each other to solve a task.',
    'Open source', 'https://microsoft.github.io/autogen/'),
 
-  ('Cursor (now Grok Build)', 'cursor', 'ides',
-   'The AI code editor that is now called Grok Build.',
-   'Cursor has been renamed Grok Build, though the desktop app still downloads as Cursor. It is an editor built on VS Code, with inline edits, codebase chat and an agent that can work across your whole project. Paid plans include Grok and Composer models. Claude, GPT and Gemini need the Premium plan or above and cost extra.',
+  ('Grok Build', 'cursor', 'ides',
+   'The AI code editor formerly called Cursor.',
+   'Grok Build is the new name for Cursor, and the desktop app still downloads as Cursor. It is an editor built on VS Code, with inline edits, codebase chat and an agent that can work across your whole project. Paid plans include Grok and Composer models. Claude, GPT and Gemini need the Premium plan or above and cost extra.',
    'Freemium', 'https://cursor.com'),
   ('Visual Studio Code', 'vs-code', 'ides',
    'The editor most AI coding extensions target first.',
@@ -5192,7 +5192,7 @@ from (values
   ),
   (
     'cursor', 'devin-desktop',
-    'Cursor, now called Grok Build, and Devin Desktop are both AI editors built on VS Code, and both are free to start. The main difference is the models. Grok Build''s paid plans start at $8 a month and include Grok and Composer, while Claude, GPT and Gemini need the $30 Premium plan and are billed on top. Devin Desktop, formerly Windsurf, has paid plans from $20 a month and lets you pick between Claude, GPT and Gemini.',
+    'Grok Build, formerly Cursor, and Devin Desktop are both AI editors built on VS Code, and both are free to start. The main difference is the models. Grok Build''s paid plans start at $8 a month and include Grok and Composer, while Claude, GPT and Gemini need the $30 Premium plan and are billed on top. Devin Desktop, formerly Windsurf, has paid plans from $20 a month and lets you pick between Claude, GPT and Gemini.',
     'You want an AI editor for everyday coding with a low starting price, are happy with Grok and Composer models, or plan to use your own API key on the Premium plan.',
     'You want to choose between Claude, GPT and Gemini, are moving over from Windsurf, or already use Devin for agent work.',
     array[]::text[], array[]::text[]

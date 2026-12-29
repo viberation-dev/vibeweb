@@ -1,15 +1,15 @@
 -- Cursor and Replit facts, re-checked on the makers' own pages on 29 December 2026.
 -- Cursor: now called Grok Build, with new plans, and Claude, GPT and Gemini
--- billed separately. The desktop app still installs as Cursor, so the listing
--- keeps that name first and the slug does not change.
+-- billed separately. The listing takes the new name, with "formerly
+-- called Cursor" in the tagline, and keeps the cursor slug.
 -- Replit: the free Starter plan closed to new users in November 2026.
 -- Data only, so it is safe to apply before the next release. On a fresh
 -- database these rows come from seed.sql, which holds the same text.
 
 update tools set
-  name = 'Cursor (now Grok Build)',
-  tagline = 'The AI code editor that is now called Grok Build.',
-  description = 'Cursor has been renamed Grok Build, though the desktop app still downloads as Cursor. It is an editor built on VS Code, with inline edits, codebase chat and an agent that can work across your whole project. Paid plans include Grok and Composer models. Claude, GPT and Gemini need the Premium plan or above and cost extra.',
+  name = 'Grok Build',
+  tagline = 'The AI code editor formerly called Cursor.',
+  description = 'Grok Build is the new name for Cursor, and the desktop app still downloads as Cursor. It is an editor built on VS Code, with inline edits, codebase chat and an agent that can work across your whole project. Paid plans include Grok and Composer models. Claude, GPT and Gemini need the Premium plan or above and cost extra.',
   key_facts = '[
     {"label": "Free plan", "value": "Limited Agent and Chat requests"},
     {"label": "Paid plans from", "value": "$8 a month (Plus); Premium is $30, Super $100 and Ultra $200"},
@@ -46,7 +46,7 @@ where tool_id = (select id from tools where slug = 'replit')
   and tag_id = (select id from tags where slug = 'free-tier');
 
 update tool_comparisons set
-  intro = 'Cursor, now called Grok Build, and Devin Desktop are both AI editors built on VS Code, and both are free to start. The main difference is the models. Grok Build''s paid plans start at $8 a month and include Grok and Composer, while Claude, GPT and Gemini need the $30 Premium plan and are billed on top. Devin Desktop, formerly Windsurf, has paid plans from $20 a month and lets you pick between Claude, GPT and Gemini.',
+  intro = 'Grok Build, formerly Cursor, and Devin Desktop are both AI editors built on VS Code, and both are free to start. The main difference is the models. Grok Build''s paid plans start at $8 a month and include Grok and Composer, while Claude, GPT and Gemini need the $30 Premium plan and are billed on top. Devin Desktop, formerly Windsurf, has paid plans from $20 a month and lets you pick between Claude, GPT and Gemini.',
   pick_a = 'You want an AI editor for everyday coding with a low starting price, are happy with Grok and Composer models, or plan to use your own API key on the Premium plan.',
   pick_b = 'You want to choose between Claude, GPT and Gemini, are moving over from Windsurf, or already use Devin for agent work.',
   updated_at = now()

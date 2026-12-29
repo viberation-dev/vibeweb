@@ -22,6 +22,7 @@ import { SkillDetail } from "@/components/features/skills/SkillDetail";
 import { StarterPrompts } from "@/components/features/tools/StarterPrompts";
 import { ToolIcon } from "@/components/features/tools/ToolIcon";
 import { ToolLinks } from "@/components/features/tools/ToolLinks";
+import { ToolWriteUp } from "@/components/features/tools/ToolWriteUp";
 import {
   IconAdjustmentsHorizontal,
   IconAffiliate,
@@ -82,6 +83,7 @@ import { platformSummary } from "@/lib/tool-platforms";
 import { ROLE_LEVELS } from "@/lib/role-level";
 import { hasFreeTier, isOpenSource } from "@/lib/tool-facts";
 import { isThinTool } from "@/lib/thin-tools";
+import { splitWriteUp } from "@/lib/tool-write-up";
 import { fromToolPagePath, toolsHref } from "@/lib/tools-url";
 import { cn } from "@/lib/utils";
 import { breadcrumbLd, softwareApplicationLd } from "@/lib/structured-data";
@@ -155,6 +157,7 @@ export default async function ToolPage({ params }: Props) {
   }
 
   const thin = isThinTool(tool);
+  const writeUp = splitWriteUp(tool.description);
   const family = tool.openrouter_family;
   const [
     tags,
@@ -588,6 +591,7 @@ export default async function ToolPage({ params }: Props) {
             basePath={`/tools/${tool.slug}`}
           />
         ) : null}
+        <ToolWriteUp name={tool.name} paragraphs={writeUp.rest} />
         {keyInfo}
         {thin ? null : <AdSlot id="tool-detail-body" />}
       </div>
@@ -1047,9 +1051,9 @@ export default async function ToolPage({ params }: Props) {
                       ? ` — ${tool.tagline.replace(/\.$/, "")}`
                       : null}
                   </h1>
-                  {tool.description ? (
+                  {writeUp.intro ? (
                     <p className="text-muted-foreground max-w-2xl text-sm leading-[1.3125rem] text-pretty md:text-base md:leading-6 whitespace-pre-line">
-                      {tool.description}
+                      {writeUp.intro}
                     </p>
                   ) : null}
                 </div>

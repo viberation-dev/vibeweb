@@ -62,6 +62,12 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
   },
   {
     date: "2026-12-28",
+    kind: "added",
+    title: "A contact page",
+    body: "Ask a question, report a mistake, share an idea or suggest a tool from one page, with quick answers to common questions. It replaces the Send feedback page, and you can still leave your email off when you don't need a reply.",
+  },
+  {
+    date: "2026-12-28",
     kind: "fixed",
     title: "Compare updates when you change tools",
     body: "Adding, swapping or removing a tool on the Compare page changed the link but not the comparison. The new tools now show up straight away, and you keep your place on the page.",

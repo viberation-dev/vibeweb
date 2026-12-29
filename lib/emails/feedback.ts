@@ -35,6 +35,9 @@ export const KIND_LABELS: Record<FeedbackKind, string> = {
   broken: "Something's broken",
   tool: "Tool suggestion",
   other: "Feedback",
+  correction: "Correction",
+  partnership: "Partnership",
+  question: "Question",
 };
 
 const PREHEADER_LIMIT = 120;

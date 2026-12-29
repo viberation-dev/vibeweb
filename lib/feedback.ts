@@ -13,7 +13,7 @@ import type { FeedbackInput } from "@/lib/validation/feedback";
  *
  * ponytail: no rate limit, because the app has none anywhere. A flood costs
  * Resend quota and an annoying inbox day, not data. The upgrade is a Netlify
- * rate-limit rule on /feedback — configuration rather than code —
+ * rate-limit rule on /contact — configuration rather than code —
  * or Turnstile if it ever gets worse than that.
  */
 

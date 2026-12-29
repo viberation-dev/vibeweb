@@ -41,7 +41,7 @@ export const LISTING_STAGES = [
       "Prices move and features come and go, so any page can fall behind. Point out what's wrong and it goes to an inbox a person reads. Always check the price on the tool's own site before you pay.",
     tags: ["Prices", "Features", "Broken links"],
     cta: "Report a mistake",
-    href: "/feedback",
+    href: "/contact",
   },
 ] as const;
 

@@ -38,7 +38,7 @@ const COLUMNS = [
       { label: "Blog", href: "/blog" },
       { label: "Docs and support", href: "/docs" },
       { label: "Changelog", href: "/changelog" },
-      { label: "Send feedback", href: "/feedback" },
+      { label: "Contact us", href: "/contact" },
     ],
   },
   {

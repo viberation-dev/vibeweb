@@ -135,7 +135,13 @@ export default async function DocsPage() {
           Still stuck?
         </h2>
         <p className="text-muted-foreground mt-2 max-w-[60ch]">
-          Email{" "}
+          <Link
+            href="/contact"
+            className="text-primary font-semibold hover:underline"
+          >
+            Send us a message
+          </Link>{" "}
+          or email{" "}
           <a
             href="mailto:hello@viberation.dev"
             className="text-primary font-semibold hover:underline"

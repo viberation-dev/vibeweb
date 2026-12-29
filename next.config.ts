@@ -20,7 +20,11 @@ const nextConfig: NextConfig = {
     serverActions: { bodySizeLimit: "3mb" },
   },
   async redirects() {
-    return toolsListingRedirects();
+    return [
+      ...toolsListingRedirects(),
+      // The feedback page is now part of the contact form.
+      { source: "/feedback", destination: "/contact", permanent: true },
+    ];
   },
   // beforeFiles, because /tools and /blog are real pages and would otherwise win.
   async rewrites() {

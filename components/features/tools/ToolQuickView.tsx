@@ -10,6 +10,7 @@ import Link from "next/link";
 import { useRef, useState, type ReactNode } from "react";
 
 import { BookmarkButton } from "@/components/features/bookmarks/BookmarkButton";
+import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 
 /** What the drawer shows for one tool; built on the server per card. */
@@ -19,6 +20,8 @@ export type QuickViewTool = {
   name: string;
   icon: ReactNode;
   pricing: ReactNode;
+  /** Labels the Visit link as an affiliate link. */
+  affiliate: boolean;
   description: string | null;
   tags: string[];
   /** The card's live line: "176K stars" for a skill, the model count for a family. */
@@ -158,18 +161,23 @@ export function ToolQuickView({
                   returnTo={returnTo}
                   itemName={open.name}
                 />
-                <a
-                  href={`/go/${open.slug}`}
-                  rel="sponsored noopener"
-                  target="_blank"
-                  className={buttonVariants({
-                    variant: "outbound",
-                    className: "rounded-chip",
-                  })}
-                >
-                  Visit tool
-                  <IconArrowUpRight aria-hidden />
-                </a>
+                <div className="flex flex-col items-center gap-1.5">
+                  <a
+                    href={`/go/${open.slug}`}
+                    rel="sponsored noopener"
+                    target="_blank"
+                    className={buttonVariants({
+                      variant: "outbound",
+                      className: "rounded-chip w-full",
+                    })}
+                  >
+                    Visit tool
+                    <IconArrowUpRight aria-hidden />
+                  </a>
+                  {open.affiliate ? (
+                    <Badge variant="secondary">Affiliate</Badge>
+                  ) : null}
+                </div>
               </div>
               <Link
                 href={`/tools/${open.slug}`}

@@ -33,6 +33,7 @@ import {
   ToolQuickView,
   type QuickViewTool,
 } from "@/components/features/tools/ToolQuickView";
+import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { getOpenRouterModels } from "@/lib/integrations/openrouter";
 import { createAnonClient } from "@/lib/integrations/supabase/anon";
@@ -305,6 +306,9 @@ export async function ToolsDirectory({ params }: { params: ToolsParams }) {
             affiliate attribution with it. The outbound variant
             keeps it visually distinct from in-product actions.
           */}
+          {tool.is_affiliate ? (
+            <Badge variant="secondary">Affiliate</Badge>
+          ) : null}
           <a
             href={`/go/${tool.slug}`}
             rel="sponsored noopener"
@@ -363,6 +367,7 @@ export async function ToolsDirectory({ params }: { params: ToolsParams }) {
     pricing: tool.pricing_tier ? (
       <PricingBadge tier={tool.pricing_tier} />
     ) : null,
+    affiliate: tool.is_affiliate,
     description: tool.description ?? tool.tagline,
     tags: [
       toolCategoryLabel(tool.category),

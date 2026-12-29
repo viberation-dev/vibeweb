@@ -1048,7 +1048,7 @@ const FAQS = [
   },
   {
     q: "How does Viberation make money?",
-    a: "Some tool links are affiliate links, which means we may earn a commission if you sign up. Every one is labelled, and it never changes what we say about a tool.",
+    a: "Some tool links may be affiliate links, which means we may earn a commission if you sign up. Every one is labelled, and it never changes what we say about a tool.",
   },
   {
     q: "Which AI tool should I start with?",

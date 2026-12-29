@@ -17,6 +17,7 @@ import { SkillFiltersProvider } from "@/components/features/skills/SkillFiltersP
 import { SkillSearchInput } from "@/components/features/skills/SkillSearchInput";
 import { SlashToFocus } from "@/components/features/tools/SlashToFocus";
 import { ToolIcon } from "@/components/features/tools/ToolIcon";
+import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { createAnonClient } from "@/lib/integrations/supabase/anon";
 import { listContent } from "@/lib/queries/content";
@@ -281,20 +282,25 @@ export async function SkillsDirectory({ params }: { params: SkillsParams }) {
                         />
                       }
                       action={
-                        /* Through /go, as everywhere: the click is logged before the visitor leaves. */
-                        <a
-                          href={`/go/${tool.slug}`}
-                          rel="sponsored noopener"
-                          target="_blank"
-                          className={buttonVariants({
-                            variant: "outbound-soft",
-                            size: "sm",
-                            className: "rounded-chip px-3",
-                          })}
-                        >
-                          Visit
-                          <IconArrowUpRight aria-hidden />
-                        </a>
+                        <>
+                          {tool.is_affiliate ? (
+                            <Badge variant="secondary">Affiliate</Badge>
+                          ) : null}
+                          {/* Through /go, as everywhere: the click is logged before the visitor leaves. */}
+                          <a
+                            href={`/go/${tool.slug}`}
+                            rel="sponsored noopener"
+                            target="_blank"
+                            className={buttonVariants({
+                              variant: "outbound-soft",
+                              size: "sm",
+                              className: "rounded-chip px-3",
+                            })}
+                          >
+                            Visit
+                            <IconArrowUpRight aria-hidden />
+                          </a>
+                        </>
                       }
                     />
                   </li>

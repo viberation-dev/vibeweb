@@ -81,7 +81,7 @@ export function AboutPage() {
           <div className="flex flex-col gap-2">
             <h2 className={H2}>Nobody can buy a spot here.</h2>
             <p className="text-sm leading-relaxed text-pretty">
-              Some tool links are affiliate links, and some pages carry ads.
+              Some tool links may be affiliate links, and some pages carry ads.
               That is how the site earns money. Neither one decides which tools
               are listed or what we say about them.
             </p>

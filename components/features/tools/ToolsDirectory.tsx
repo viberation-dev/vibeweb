@@ -33,6 +33,7 @@ import {
   ToolQuickView,
   type QuickViewTool,
 } from "@/components/features/tools/ToolQuickView";
+import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { getOpenRouterModels } from "@/lib/integrations/openrouter";
 import { createAnonClient } from "@/lib/integrations/supabase/anon";
@@ -40,6 +41,7 @@ import { createClient } from "@/lib/integrations/supabase/server";
 import { listBookmarks } from "@/lib/queries/bookmarks";
 import { CATEGORY_GUIDES } from "@/lib/category-guides";
 import { familyLine, familyMembers } from "@/lib/model-facts";
+import { outboundRel } from "@/lib/outbound";
 import { toPageNumber } from "@/lib/pagination";
 import { cardBadges } from "@/lib/card-badges";
 import { getSiteSettingsCached } from "@/lib/queries/settings";
@@ -305,9 +307,12 @@ export async function ToolsDirectory({ params }: { params: ToolsParams }) {
             affiliate attribution with it. The outbound variant
             keeps it visually distinct from in-product actions.
           */}
+          {tool.is_affiliate ? (
+            <Badge variant="secondary">Affiliate</Badge>
+          ) : null}
           <a
             href={`/go/${tool.slug}`}
-            rel="sponsored noopener"
+            rel={outboundRel(tool.is_affiliate)}
             target="_blank"
             className={buttonVariants({
               variant: "outbound-soft",
@@ -363,6 +368,7 @@ export async function ToolsDirectory({ params }: { params: ToolsParams }) {
     pricing: tool.pricing_tier ? (
       <PricingBadge tier={tool.pricing_tier} />
     ) : null,
+    affiliate: tool.is_affiliate,
     description: tool.description ?? tool.tagline,
     tags: [
       toolCategoryLabel(tool.category),

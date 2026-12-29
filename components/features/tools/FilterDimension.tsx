@@ -7,17 +7,20 @@ import {
   IconCircle,
   IconCircleDot,
 } from "@tabler/icons-react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { startTransition, useOptimistic, useState } from "react";
 
 import { MENU_NAME } from "@/components/features/nav/MenuDismiss";
+import {
+  ToolFilterLink,
+  useToolFilters,
+} from "@/components/features/tools/ToolFiltersProvider";
+import type { ToolFilterChange } from "@/lib/tools-url";
 import { cn } from "@/lib/utils";
 
 type Dimension = "category" | "use";
 
 export type FilterOption = {
-  href: string;
+  change: ToolFilterChange;
   label: string;
   active: boolean;
   /** How many tools carry it, whatever else is filtered. */
@@ -55,21 +58,17 @@ function rememberPick(next: Dimension) {
  * dropdown or as chips (2026-12 filter bar). Both are rendered, and the
  * attribute on <html> picks one, so a saved choice paints without a flash.
  *
- * Options are server-built links. Renders loose flex items: the bar around
+ * Renders loose flex items: the bar around
  * it places them, since they sit in a different order on a phone.
  */
 export function FilterDimension({
   options,
-  active,
-  clearHref,
 }: {
   options: Record<Dimension, FilterOption[]>;
-  /** The dimension the URL filters by, if any. */
-  active?: Dimension;
-  /** This page without its category or use case. */
-  clearHref: string;
 }) {
-  const router = useRouter();
+  const { filters, go } = useToolFilters();
+  /** The dimension filtered by, if any. */
+  const active = filters.use ? "use" : filters.category ? "category" : undefined;
   const [picked, setPicked] = useState(lastPicked);
   const [mode, setMode] = useOptimistic<Dimension>(active ?? picked);
 
@@ -79,7 +78,9 @@ export function FilterDimension({
     startTransition(() => {
       setPicked(next);
       setMode(next);
-      if (active && active !== next) router.push(clearHref);
+      if (active && active !== next) {
+        go({ category: null, use: null });
+      }
     });
   };
 
@@ -144,9 +145,9 @@ export function FilterDimension({
           {items.map((item) => {
             const Dot = item.active ? IconCircleDot : IconCircle;
             return (
-              <li key={item.href}>
-                <Link
-                  href={item.href}
+              <li key={item.label}>
+                <ToolFilterLink
+                  change={item.change}
                   data-keep-focus={`menu-${item.label}`}
                   aria-current={item.active ? "page" : undefined}
                   className={cn(
@@ -162,7 +163,7 @@ export function FilterDimension({
                     {item.count}
                     <span className="sr-only"> tools</span>
                   </span>
-                </Link>
+                </ToolFilterLink>
               </li>
             );
           })}
@@ -175,9 +176,9 @@ export function FilterDimension({
         className="order-3 hidden w-full flex-wrap items-center gap-1.5 md:order-7 [[data-filter-chips]_&]:flex"
       >
         {items.map((item, index) => (
-          <Link
-            key={item.href}
-            href={item.href}
+          <ToolFilterLink
+            key={item.label}
+            change={item.change}
             data-keep-focus={`chip-${item.label}`}
             aria-current={item.active ? "page" : undefined}
             className={cn(
@@ -188,7 +189,7 @@ export function FilterDimension({
             )}
           >
             {index === 0 ? "All" : item.label}
-          </Link>
+          </ToolFilterLink>
         ))}
       </div>
     </>

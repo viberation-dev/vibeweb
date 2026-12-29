@@ -29,8 +29,10 @@ export function SubmitToolCard({
 }) {
   return (
     <article
+      // /about links here.
+      id="submit-tool"
       className={cn(
-        "bg-secondary border-border flex h-full flex-col justify-between gap-gutter rounded-2xl border border-dashed p-card sm:flex-row sm:items-center",
+        "scroll-mt-24 bg-secondary border-border flex h-full flex-col justify-between gap-gutter rounded-2xl border border-dashed p-card sm:flex-row sm:items-center",
         className,
       )}
     >

@@ -57,6 +57,12 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
   {
     date: "2026-12-28",
     kind: "added",
+    title: "An About page",
+    body: "See how a tool gets listed, how the site makes money and what you can expect from every page. It is linked from the footer.",
+  },
+  {
+    date: "2026-12-28",
+    kind: "added",
     title: "A contact page",
     body: "Ask a question, report a mistake or suggest a tool from one page, with quick answers to common questions. You'll find it in the footer.",
   },

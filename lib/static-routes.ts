@@ -22,6 +22,7 @@ export const STATIC_PATHS = [
   "/docs",
   "/changelog",
   "/new",
+  "/about",
   "/contact",
   "/feedback",
   "/privacy",

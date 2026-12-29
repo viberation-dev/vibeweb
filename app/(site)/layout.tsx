@@ -149,6 +149,9 @@ function AppFooter() {
           <Logo variant="mark" size={16} />
           <span>&copy; {new Date().getFullYear()} <BrandName /></span>
         </span>
+        <Link href="/about" className="hover:text-foreground">
+          About
+        </Link>
         <Link href="/contact" className="hover:text-foreground">
           Contact
         </Link>

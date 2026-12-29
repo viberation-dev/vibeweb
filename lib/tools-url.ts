@@ -11,16 +11,32 @@ export function parseTags(value?: string): string[] {
   return [...new Set(slugs)].sort();
 }
 
-/** `?tag=` with `slug` added, or removed when it is already there. */
-export function toggleTag(
-  value: string | undefined,
-  slug: string,
-): string | undefined {
-  const tags = parseTags(value);
-  const next = tags.includes(slug)
-    ? tags.filter((t) => t !== slug)
-    : [...tags, slug];
-  return parseTags(next.join(",")).join(",") || undefined;
+/** The directory's filters, as its URLs carry them. */
+export type ToolFilters = Omit<Parameters<typeof toolsHref>[0], "page">;
+
+/**
+ * Filters to set, or clear with null: undefined is lost on the way from a
+ * server component to the browser. Tags stack, so they go one at a time.
+ */
+export type ToolFilterChange = {
+  [Key in keyof ToolFilters]?: ToolFilters[Key] | null;
+} & {
+  addTag?: string;
+  removeTag?: string;
+};
+
+/** `filters` with one change made and the rest kept. */
+export function changeFilters(
+  filters: ToolFilters,
+  { addTag, removeTag, ...change }: ToolFilterChange,
+): ToolFilters {
+  const next = Object.fromEntries(
+    Object.entries({ ...filters, ...change }).filter(([, value]) => value),
+  ) as ToolFilters;
+  const tags = parseTags(`${next.tag ?? ""},${addTag ?? ""}`).filter(
+    (t) => t !== removeTag,
+  );
+  return { ...next, tag: tags.join(",") || undefined };
 }
 
 /**

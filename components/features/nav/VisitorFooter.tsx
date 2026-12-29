@@ -43,8 +43,9 @@ const COLUMNS = [
     ],
   },
   {
-    heading: "Legal",
+    heading: "Company",
     links: [
+      { label: "About", href: "/about" },
       { label: "Privacy", href: "/privacy" },
       { label: "Terms", href: "/terms" },
       { label: "Affiliate disclosure", href: "/terms#affiliate-disclosure" },

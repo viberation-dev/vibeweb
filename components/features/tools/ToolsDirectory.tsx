@@ -67,6 +67,7 @@ import {
 import { getSkillCardLines } from "@/lib/skill-live";
 import { skillCardExtras } from "@/lib/skill-taxonomy";
 import { toToolSort } from "@/lib/tool-sorts";
+import { splitWriteUp } from "@/lib/tool-write-up";
 import { parseTags, toolsHref } from "@/lib/tools-url";
 
 const SEARCH_INPUT_CLASS =
@@ -369,7 +370,7 @@ export async function ToolsDirectory({ params }: { params: ToolsParams }) {
       <PricingBadge tier={tool.pricing_tier} />
     ) : null,
     affiliate: tool.is_affiliate,
-    description: tool.description ?? tool.tagline,
+    description: splitWriteUp(tool.description).intro ?? tool.tagline,
     tags: [
       toolCategoryLabel(tool.category),
       ...(toolTags.get(tool.id) ?? []).map((t) => t.name),

@@ -27,6 +27,7 @@ import { SkillInstall } from "@/components/features/skills/SkillInstall";
 import { SkillSwitcher } from "@/components/features/skills/SkillSwitcher";
 import { Fact } from "@/components/features/tools/Fact";
 import { ToolIcon } from "@/components/features/tools/ToolIcon";
+import { ToolWriteUp } from "@/components/features/tools/ToolWriteUp";
 import { buttonVariants } from "@/components/ui/button";
 import { countLabel } from "@/lib/plural";
 import type { Tool } from "@/lib/queries/tools";
@@ -47,6 +48,7 @@ import {
   skillCategoryLabel,
   skillsHref,
 } from "@/lib/skill-taxonomy";
+import { splitWriteUp } from "@/lib/tool-write-up";
 import { cn } from "@/lib/utils";
 
 const STATUS: Record<AuditStatus, { label: string; icon: Icon; text: string; plate: string }> = {
@@ -138,6 +140,8 @@ export function SkillDetail({
 
   const agents = agentsFor(tool.skill_agents_excluded);
 
+  const writeUp = splitWriteUp(tool.description);
+
   const jumps = [
     facts?.source ? { href: "#install", label: "Install" } : null,
     access.length ? { href: "#permissions", label: "Permissions" } : null,
@@ -210,7 +214,7 @@ export function SkillDetail({
             </div>
 
             <p className="text-muted-foreground text-sm text-pretty whitespace-pre-line md:text-base">
-              {tool.description ?? tool.tagline}
+              {writeUp.intro ?? tool.tagline}
             </p>
 
             <ul aria-label="Works in" className="flex flex-wrap items-center gap-1">
@@ -337,6 +341,8 @@ export function SkillDetail({
         </aside>
 
         <div className="flex min-w-0 flex-col gap-4 md:gap-6 lg:col-start-1">
+          <ToolWriteUp name={tool.name} paragraphs={writeUp.rest} />
+
           {access.length ? (
             <section
               id="permissions"

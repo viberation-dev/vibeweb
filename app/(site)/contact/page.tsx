@@ -31,7 +31,7 @@ const CARD_LINK =
 
 const PROMISES = [
   "No account needed",
-  "Your address is only used to reply to you",
+  "Leave your email off if you don't need a reply",
   "Messages are emailed to us, not stored on the site",
 ];
 

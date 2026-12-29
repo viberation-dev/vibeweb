@@ -12,7 +12,7 @@
  * for a dropped bot submission alike — a bot that gets a different answer
  * learns which field gave it away.
  */
-export const SUBMITTED_NOTICE = "Thanks — that's gone through. We read every one.";
+export const SUBMITTED_NOTICE = "Thanks, that's gone through. We read every one.";
 
 /** A person never sees the honeypot field, so anything in it came from a script. */
 export function isBotSubmission(honeypot: FormDataEntryValue | null): boolean {

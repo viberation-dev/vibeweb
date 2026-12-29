@@ -1,6 +1,6 @@
 import { renderFeedbackEmail } from "@/lib/emails/feedback";
 import { sendEmail } from "@/lib/integrations/resend";
-import type { FeedbackInput, FeedbackKind } from "@/lib/validation/feedback";
+import type { FeedbackInput } from "@/lib/validation/feedback";
 
 /**
  * Sends one feedback submission to staff (VIB-237).
@@ -13,7 +13,7 @@ import type { FeedbackInput, FeedbackKind } from "@/lib/validation/feedback";
  *
  * ponytail: no rate limit, because the app has none anywhere. A flood costs
  * Resend quota and an annoying inbox day, not data. The upgrade is a Netlify
- * rate-limit rule on /feedback — configuration rather than code —
+ * rate-limit rule on /contact — configuration rather than code —
  * or Turnstile if it ever gets worse than that.
  */
 
@@ -37,10 +37,7 @@ export type FeedbackOutcome =
  * action turns each of these into a sentence they can act on.
  */
 export async function sendFeedback(
-  input: Omit<FeedbackInput, "kind"> & {
-    kind: FeedbackKind;
-    username: string | null;
-  },
+  input: FeedbackInput & { username: string | null },
   origin: string,
 ): Promise<FeedbackOutcome> {
   const mail = renderFeedbackEmail({

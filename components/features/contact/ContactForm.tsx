@@ -1,7 +1,7 @@
 "use client";
 
 import { IconCircleCheck, IconSend } from "@tabler/icons-react";
-import { useActionState, useEffect, useRef } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 
 import {
   submitContactAction,
@@ -12,9 +12,13 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { keepTyped } from "@/lib/keep-typed";
 import { LEGAL_CONTACT_EMAIL } from "@/lib/legal";
-import { CONTACT_TOPICS } from "@/lib/validation/contact";
+import { CONTACT_TOPICS, needsReply } from "@/lib/validation/contact";
 
 const FIELD = "flex flex-col gap-2";
+
+const OPTIONAL = (
+  <span className="text-muted-foreground font-normal">(optional)</span>
+);
 
 /** The contact page's form, in the homepage workbench's frame. */
 export function ContactForm() {
@@ -28,6 +32,9 @@ export function ContactForm() {
   useEffect(() => {
     if (state.notice) form.current?.reset();
   }, [state]);
+
+  // Only decides whether an address is required. The radios hold the value.
+  const [emailRequired, setEmailRequired] = useState(false);
 
   return (
     <div
@@ -51,6 +58,8 @@ export function ContactForm() {
         ref={form}
         action={formAction}
         onSubmit={keepTyped(formAction)}
+        // Back to the first topic, which needs no address.
+        onReset={() => setEmailRequired(false)}
         className="flex flex-col gap-4 p-card-sm md:p-card"
       >
         <fieldset>
@@ -65,9 +74,10 @@ export function ContactForm() {
               >
                 <input
                   type="radio"
-                  name="topic"
+                  name="kind"
                   value={value}
                   defaultChecked={i === 0}
+                  onChange={() => setEmailRequired(needsReply(value))}
                   className="sr-only"
                 />
                 {label}
@@ -78,11 +88,10 @@ export function ContactForm() {
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div className={FIELD}>
-            <Label htmlFor="contact-name">Your name</Label>
+            <Label htmlFor="contact-name">Your name {OPTIONAL}</Label>
             <Input
               id="contact-name"
               name="name"
-              required
               maxLength={100}
               autoComplete="name"
               placeholder="Maya Chen"
@@ -90,12 +99,14 @@ export function ContactForm() {
             />
           </div>
           <div className={FIELD}>
-            <Label htmlFor="contact-email">Email address</Label>
+            <Label htmlFor="contact-email">
+              Email address {emailRequired ? null : OPTIONAL}
+            </Label>
             <Input
               id="contact-email"
               name="email"
               type="email"
-              required
+              required={emailRequired}
               autoComplete="email"
               placeholder="you@example.com"
               className="bg-secondary"
@@ -105,10 +116,7 @@ export function ContactForm() {
 
         <div className={FIELD}>
           <Label htmlFor="contact-url">
-            <span>
-              Tool or page link{" "}
-              <span className="text-muted-foreground font-normal">(optional)</span>
-            </span>
+            Tool or page link {OPTIONAL}
           </Label>
           <Input
             id="contact-url"

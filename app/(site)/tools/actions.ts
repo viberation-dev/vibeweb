@@ -15,7 +15,7 @@ export type SubmitToolState = { error?: string; sent?: string };
 /**
  * "Submit a tool" on the directory. Emailed through the feedback path,
  * defended the same way (honeypot, zod, nothing stored), and awaited so
- * "thanks" is only said once the email has left. See submitFeedbackAction.
+ * "thanks" is only said once the email has left. See submitContactAction.
  */
 export async function submitToolAction(
   _previous: SubmitToolState,

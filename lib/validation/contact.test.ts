@@ -3,9 +3,10 @@ import { test } from "node:test";
 
 import { KIND_LABELS } from "../emails/feedback.ts";
 import { CONTACT_TOPICS, contactMessage, contactSchema } from "./contact.ts";
+import { FEEDBACK_KINDS } from "./feedback.ts";
 
 const valid = {
-  topic: "correction",
+  kind: "correction",
   name: "Maya Chen",
   email: "Maya@Example.com",
   url: "",
@@ -23,18 +24,32 @@ test("a complete message parses, and the link is optional", () => {
   assert.match(contactMessage(withUrl), /\nPage: https:\/\/viberation\.dev\/tools$/);
 });
 
-test("every topic parses and has a subject line", () => {
-  for (const { value } of CONTACT_TOPICS) {
-    assert.ok(contactSchema.safeParse({ ...valid, topic: value }).success, value);
-    assert.ok(KIND_LABELS[value], value);
+test("feedback can be anonymous", () => {
+  const parsed = contactSchema.parse({ ...valid, name: "", email: "" });
+  assert.equal(parsed.email, null);
+  assert.equal(contactMessage(parsed), valid.message);
+});
+
+test("a topic that needs an answer needs an address", () => {
+  for (const kind of ["question", "partnership"]) {
+    assert.ok(!contactSchema.safeParse({ ...valid, kind, email: "" }).success, kind);
+    assert.ok(contactSchema.safeParse({ ...valid, kind }).success, kind);
   }
 });
 
-test("missing or unusable fields are refused", () => {
+test("the form offers every kind once, and each has a subject line", () => {
+  assert.deepEqual(
+    CONTACT_TOPICS.map((topic) => topic.value).sort(),
+    [...FEEDBACK_KINDS].sort(),
+  );
+  for (const kind of FEEDBACK_KINDS) assert.ok(KIND_LABELS[kind], kind);
+});
+
+test("unusable fields are refused", () => {
   for (const bad of [
-    { topic: "spam" },
-    { name: "  " },
-    { email: "" },
+    { kind: "spam" },
+    { name: "x".repeat(101) },
+    { email: "not-an-address" },
     { email: "a@b.com\nBcc: c@d.com" },
     { url: "javascript:alert(1)" },
     { message: "          " },

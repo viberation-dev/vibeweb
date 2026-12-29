@@ -62,7 +62,7 @@ export function AboutPage() {
             <PrimaryCta href={FIRST_WALKTHROUGH}>
               Start the free walkthrough
             </PrimaryCta>
-            <SoftCta href="/feedback">
+            <SoftCta href="/contact">
               <IconMail aria-hidden className="text-primary" />
               Get in touch
             </SoftCta>
@@ -233,7 +233,7 @@ export function AboutPage() {
           </p>
           <div className="flex w-full flex-col justify-center gap-2 sm:flex-row sm:gap-3">
             <PrimaryCta href={FIRST_WALKTHROUGH}>Start building</PrimaryCta>
-            <SoftCta href="/feedback">Send us a message</SoftCta>
+            <SoftCta href="/contact">Send us a message</SoftCta>
           </div>
         </div>
       </section>

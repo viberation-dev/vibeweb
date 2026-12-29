@@ -3,7 +3,8 @@ import { z } from "zod";
 import { emailSchema } from "./auth.ts";
 
 /**
- * Server-side validation for the visitor feedback form (VIB-237).
+ * Server-side validation for messages from visitors (VIB-237). The contact
+ * form (./contact.ts) and Submit a tool (./tool-suggestion.ts) build on it.
  *
  * This is the security control; the browser's `required` and `maxLength` are
  * UX only (§34). Relative import with the extension, like `./announce.ts`,
@@ -14,28 +15,26 @@ import { emailSchema } from "./auth.ts";
 /**
  * What kind of feedback it is. Not stored anywhere, so this is a repo
  * constant rather than a Postgres enum — it only has to agree with itself.
- * The form's select and the email's subject line both read it from here.
+ * The contact form's topics and the email's subject line both follow it.
  */
 export const FEEDBACK_KINDS = [
   "improvement",
   "feature",
   "broken",
   "tool",
+  "correction",
+  "partnership",
+  "question",
   "other",
 ] as const;
-/** The form's kinds, plus the ones only the contact form sends (./contact.ts). */
-export type FeedbackKind =
-  | (typeof FEEDBACK_KINDS)[number]
-  | "correction"
-  | "partnership"
-  | "question";
+export type FeedbackKind = (typeof FEEDBACK_KINDS)[number];
 
 const MESSAGE_MIN = 10;
 const MESSAGE_MAX = 4000;
 
 export const feedbackSchema = z.object({
   kind: z.enum(FEEDBACK_KINDS, {
-    message: "Pick what kind of feedback this is.",
+    message: "Pick what this is about.",
   }),
 
   /*

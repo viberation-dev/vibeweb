@@ -137,7 +137,7 @@ export const SKILL_AGENTS = [
     personalPath: "~/.cursor/skills",
     cliShared: true,
     note: "Run it by typing / and the skill name in chat.",
-    docs: "https://cursor.com/docs/skills",
+    docs: "https://docs.grok.com/build/agents-window/skills",
   },
   {
     id: "github-copilot",

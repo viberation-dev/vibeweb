@@ -56,6 +56,12 @@ export const CHANGELOG_KIND_LABELS: Record<ChangelogKind, string> = {
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
     date: "2026-12-29",
+    kind: "fixed",
+    title: "Cursor, Replit and Grok listings brought up to date",
+    body: "Cursor is now called Grok Build and shares new plans with the Grok chat app, and Replit has closed its free plan to new users. Their listings and comparison pages now say so.",
+  },
+  {
+    date: "2026-12-29",
     kind: "improved",
     title: "Fuller guides in Learn",
     body: "The short pieces on Git, prompts, first setup, context, code review, row level security and installing skills are now full guides with examples and prompts to copy. Two short skill pieces moved into the longer skill guides.",

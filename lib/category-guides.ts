@@ -43,7 +43,7 @@ export const CATEGORY_GUIDES: Readonly<Record<ToolCategory, CategoryGuide>> = {
     kinds: [
       {
         name: "In your editor or terminal",
-        body: "Claude Code, Cursor and Codex. You watch the agent work and approve changes as it goes. This is where most vibe coders start.",
+        body: "Claude Code, Grok Build (formerly Cursor) and Codex. You watch the agent work and approve changes as it goes. This is where most vibe coders start.",
         links: [
           { label: "See IDEs", category: "ides" },
           { label: "See CLIs", category: "clis" },
@@ -93,7 +93,7 @@ export const CATEGORY_GUIDES: Readonly<Record<ToolCategory, CategoryGuide>> = {
   mcp_servers: {
     title: "What is an MCP server?",
     intro:
-      "Your agent can only work with what it can reach. An MCP server connects it to one more thing, such as your database, your GitHub repos or a real browser, so it can look things up and take action there instead of asking you to copy and paste. MCP is the shared standard, so one server works with Claude Code, Cursor, Codex and most other agents.",
+      "Your agent can only work with what it can reach. An MCP server connects it to one more thing, such as your database, your GitHub repos or a real browser, so it can look things up and take action there instead of asking you to copy and paste. MCP is the shared standard, so one server works with Claude Code, Grok Build (formerly Cursor), Codex and most other agents.",
     kinds: [
       {
         name: "Remote servers",
@@ -249,7 +249,7 @@ export const CATEGORY_GUIDES: Readonly<Record<ToolCategory, CategoryGuide>> = {
     kinds: [
       {
         name: "AI-first editors",
-        body: "Cursor and Antigravity are built around the agent. Most are based on VS Code, so guides and extensions for VS Code work there too.",
+        body: "Grok Build (formerly Cursor) and Antigravity are built around the agent. Most are based on VS Code, so guides and extensions for VS Code work there too.",
         links: [{ label: "Show VS Code based", category: "ides", tag: "vs-code-based" }],
       },
       {

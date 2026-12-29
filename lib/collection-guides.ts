@@ -50,7 +50,7 @@ export const COLLECTION_GUIDES: Readonly<Record<string, CollectionGuide>> = {
     livesIn: "Your own files and repo",
     steps: {
       title: "Plan it, build it, put it online",
-      body: "Open one tool at a time. Settle the plan in Claude, build it in Cursor, then let Vercel turn it into a link.",
+      body: "Open one tool at a time. Settle the plan in Claude, build it with Grok Build (formerly Cursor), then let Vercel turn it into a link.",
       tools: [
         {
           slug: "claude",
@@ -81,7 +81,7 @@ export const COLLECTION_GUIDES: Readonly<Record<string, CollectionGuide>> = {
           note: "Use the starter prompt here and answer its questions.",
         },
         {
-          label: "Build the first version in Cursor",
+          label: "Build the first version with Grok Build",
           note: "Run it on your own computer and click through it.",
         },
         {
@@ -97,7 +97,7 @@ export const COLLECTION_GUIDES: Readonly<Record<string, CollectionGuide>> = {
 Before you write any code:
 1. Ask me three short questions about what it should do and who it is for.
 2. Suggest the smallest version worth putting online, and list what we are leaving out.
-3. Write it up as a one-page brief I can paste into Cursor, with the build split into small steps I can check one at a time.`,
+3. Write it up as a one-page brief I can paste into Grok Build, with the build split into small steps I can check one at a time.`,
       note: "Works on Claude's free plan",
     },
     reads: [],

@@ -186,7 +186,7 @@ export const MCP_CLIENTS = [
     configKey: "mcpServers",
     remote: { via: "config", field: "url" },
     note: "Added through Settings > MCP, or by writing the file yourself. The panel writes the same JSON either way.",
-    docs: "https://cursor.com/docs/context/mcp",
+    docs: "https://docs.grok.com/build/agents-window/mcp",
   },
   {
     /*

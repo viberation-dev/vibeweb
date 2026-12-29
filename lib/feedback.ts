@@ -1,6 +1,6 @@
 import { renderFeedbackEmail } from "@/lib/emails/feedback";
 import { sendEmail } from "@/lib/integrations/resend";
-import type { FeedbackInput } from "@/lib/validation/feedback";
+import type { FeedbackInput, FeedbackKind } from "@/lib/validation/feedback";
 
 /**
  * Sends one feedback submission to staff (VIB-237).
@@ -37,7 +37,10 @@ export type FeedbackOutcome =
  * action turns each of these into a sentence they can act on.
  */
 export async function sendFeedback(
-  input: FeedbackInput & { username: string | null },
+  input: Omit<FeedbackInput, "kind"> & {
+    kind: FeedbackKind;
+    username: string | null;
+  },
   origin: string,
 ): Promise<FeedbackOutcome> {
   const mail = renderFeedbackEmail({

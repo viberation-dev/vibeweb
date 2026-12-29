@@ -20,4 +20,4 @@ export const LEGAL_CONTACT_EMAIL = "hello@viberation.dev";
 export const LEGAL_LAST_UPDATED = "2 December 2026";
 
 /** Shown on /privacy. Bump when the privacy wording changes. */
-export const PRIVACY_LAST_UPDATED = "13 December 2026";
+export const PRIVACY_LAST_UPDATED = "28 December 2026";

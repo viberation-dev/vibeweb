@@ -88,6 +88,13 @@ export default function PrivacyPage() {
           Only you can read those answers.
         </p>
         <p className="text-muted-foreground">
+          <strong className="text-foreground">Messages you send us.</strong>{" "}
+          When you use the contact, feedback or Submit a tool form, what you
+          type is emailed to us, along with your username if you are signed
+          in. We use it to read and answer your message. It is kept in our
+          email, not in the site&rsquo;s database.
+        </p>
+        <p className="text-muted-foreground">
           <strong className="text-foreground">Welcome emails.</strong> After
           you join we send a short series of emails with tips for getting
           started. Every one has an unsubscribe link, and unsubscribing stops
@@ -210,8 +217,9 @@ export default function PrivacyPage() {
           </li>
           <li>
             <strong className="text-foreground">Resend</strong> sends our
-            emails: account confirmation, password resets and welcome emails.
-            It receives your email address and the content of those emails.
+            emails: account confirmation, password resets, welcome emails and
+            the messages you send us through the site&rsquo;s forms. It
+            receives your email address and the content of those emails.
           </li>
         </ul>
         <p className="text-muted-foreground">

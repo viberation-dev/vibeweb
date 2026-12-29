@@ -56,6 +56,12 @@ export const CHANGELOG_KIND_LABELS: Record<ChangelogKind, string> = {
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
     date: "2026-12-28",
+    kind: "added",
+    title: "A contact page",
+    body: "Ask a question, report a mistake or suggest a tool from one page, with quick answers to common questions. You'll find it in the footer.",
+  },
+  {
+    date: "2026-12-28",
     kind: "fixed",
     title: "Compare updates when you change tools",
     body: "Adding, swapping or removing a tool on the Compare page changed the link but not the comparison. The new tools now show up straight away, and you keep your place on the page.",

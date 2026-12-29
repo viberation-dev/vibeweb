@@ -23,7 +23,12 @@ export const FEEDBACK_KINDS = [
   "tool",
   "other",
 ] as const;
-export type FeedbackKind = (typeof FEEDBACK_KINDS)[number];
+/** The form's kinds, plus the ones only the contact form sends (./contact.ts). */
+export type FeedbackKind =
+  | (typeof FEEDBACK_KINDS)[number]
+  | "correction"
+  | "partnership"
+  | "question";
 
 const MESSAGE_MIN = 10;
 const MESSAGE_MAX = 4000;

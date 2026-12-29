@@ -17,9 +17,7 @@ const field =
 const label = "text-muted-foreground text-xs font-medium";
 
 /**
- * The grid's last cell and its "Submit a tool" dialog, after the sample
- * (2026-12 listing redesign). Native <dialog>: Escape, focus and the
- * backdrop come free. The suggestion is emailed, never stored.
+ * The grid's last cell, after the sample (2026-12 listing redesign).
  */
 export function SubmitToolCard({
   categories,
@@ -29,6 +27,47 @@ export function SubmitToolCard({
   categories: string[];
   className?: string;
 }) {
+  return (
+    <article
+      className={cn(
+        "bg-secondary border-border flex h-full flex-col justify-between gap-gutter rounded-2xl border border-dashed p-card sm:flex-row sm:items-center",
+        className,
+      )}
+    >
+      <div className="flex flex-col gap-1">
+        <h3 className="font-heading text-base font-semibold">
+          Missing a tool you rely on?
+        </h3>
+        <p className="text-muted-foreground text-sm">
+          Suggest an AI tool or open-source skill. We read every suggestion,
+          and the ones we add are tagged and listed here.
+        </p>
+      </div>
+      <SubmitToolButton
+        categories={categories}
+        className="bg-card border-border hover:border-primary inline-flex shrink-0 items-center justify-center gap-1 rounded-chip border px-4 py-2 text-sm font-semibold whitespace-nowrap transition-colors"
+      >
+        <IconPlus aria-hidden className="size-4.5" />
+        Submit a tool
+      </SubmitToolButton>
+    </article>
+  );
+}
+
+/**
+ * A button and the "Submit a tool" dialog it opens. Native <dialog>: Escape,
+ * focus and the backdrop come free. The suggestion is emailed, never stored.
+ */
+export function SubmitToolButton({
+  categories,
+  className,
+  children,
+}: {
+  /** Category labels for the select. */
+  categories: string[];
+  className?: string;
+  children: React.ReactNode;
+}) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [state, formAction, pending] = useActionState<SubmitToolState, FormData>(
     submitToolAction,
@@ -37,30 +76,13 @@ export function SubmitToolCard({
 
   return (
     <>
-      <article
-        className={cn(
-          "bg-secondary border-border flex h-full flex-col justify-between gap-gutter rounded-2xl border border-dashed p-card sm:flex-row sm:items-center",
-          className,
-        )}
+      <button
+        type="button"
+        onClick={() => dialog.current?.showModal()}
+        className={className}
       >
-        <div className="flex flex-col gap-1">
-          <h3 className="font-heading text-base font-semibold">
-            Missing a tool you rely on?
-          </h3>
-          <p className="text-muted-foreground text-sm">
-            Suggest an AI tool or open-source skill. We read every suggestion,
-            and the ones we add are tagged and listed here.
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={() => dialog.current?.showModal()}
-          className="bg-card border-border hover:border-primary inline-flex shrink-0 items-center justify-center gap-1 rounded-chip border px-4 py-2 text-sm font-semibold whitespace-nowrap transition-colors"
-        >
-          <IconPlus aria-hidden className="size-4.5" />
-          Submit a tool
-        </button>
-      </article>
+        {children}
+      </button>
 
       <dialog
         ref={dialog}

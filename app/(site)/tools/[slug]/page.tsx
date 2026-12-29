@@ -81,6 +81,7 @@ import { toolCategoryLabel } from "@/lib/tool-categories";
 import { platformSummary } from "@/lib/tool-platforms";
 import { ROLE_LEVELS } from "@/lib/role-level";
 import { hasFreeTier, isOpenSource } from "@/lib/tool-facts";
+import { isThinTool } from "@/lib/thin-tools";
 import { fromToolPagePath, toolsHref } from "@/lib/tools-url";
 import { cn } from "@/lib/utils";
 import { breadcrumbLd, softwareApplicationLd } from "@/lib/structured-data";
@@ -138,6 +139,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: tool.name,
     description: tool.tagline ?? undefined,
+    ...(isThinTool(tool) ? { robots: { index: false } } : {}),
   };
 }
 
@@ -152,6 +154,7 @@ export default async function ToolPage({ params }: Props) {
     notFound();
   }
 
+  const thin = isThinTool(tool);
   const family = tool.openrouter_family;
   const [
     tags,
@@ -586,7 +589,7 @@ export default async function ToolPage({ params }: Props) {
           />
         ) : null}
         {keyInfo}
-        <AdSlot id="tool-detail-body" />
+        {thin ? null : <AdSlot id="tool-detail-body" />}
       </div>
 
       {/* The inspector, sticky beside the models (or the actions, elsewhere). */}
@@ -643,7 +646,7 @@ export default async function ToolPage({ params }: Props) {
           </aside>
         )}
         {/* Away from the Visit button, so an ad is never clicked by mistake. */}
-        <AdSlot id="tool-detail-sidebar" className="hidden lg:block" />
+        {thin ? null : <AdSlot id="tool-detail-sidebar" className="hidden lg:block" />}
       </div>
     </div>
   );
@@ -798,7 +801,7 @@ export default async function ToolPage({ params }: Props) {
   if (tool.category === "skills") {
     return (
       <BookmarksProvider targetType="tool">
-      <main className="w-full">
+      <main className="w-full" data-no-ads={thin || undefined}>
         <RecordView targetType="tool" targetId={tool.id} slug={tool.slug} />
         <JsonLd
           data={[
@@ -843,7 +846,7 @@ export default async function ToolPage({ params }: Props) {
           keyInfo={
             <>
               {keyInfo}
-              <AdSlot id="tool-detail-body" />
+              {thin ? null : <AdSlot id="tool-detail-body" />}
             </>
           }
           more={
@@ -863,7 +866,7 @@ export default async function ToolPage({ params }: Props) {
                 </section>
               ) : null}
               {hasGuides ? guidesPanel : null}
-              <AdSlot id="tool-detail-sidebar" className="hidden lg:block" />
+              {thin ? null : <AdSlot id="tool-detail-sidebar" className="hidden lg:block" />}
             </>
           }
         />
@@ -925,7 +928,7 @@ export default async function ToolPage({ params }: Props) {
 
   return (
     <BookmarksProvider targetType="tool" includeModels>
-    <main className="w-full">
+    <main className="w-full" data-no-ads={thin || undefined}>
       <RecordView targetType="tool" targetId={tool.id} slug={tool.slug} />
       <JsonLd
         data={[

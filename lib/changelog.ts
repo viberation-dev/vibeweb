@@ -55,6 +55,12 @@ export const CHANGELOG_KIND_LABELS: Record<ChangelogKind, string> = {
  */
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    date: "2026-12-29",
+    kind: "improved",
+    title: "Affiliate links are labelled in the listings",
+    body: "If we may earn a commission from a tool, an Affiliate label now sits by its Visit button in the tools and skills listings and in the quick view. It never affects whether or how a tool is listed.",
+  },
+  {
     date: "2026-12-28",
     kind: "added",
     title: "An About page",

@@ -2049,18 +2049,6 @@ from (values
 where t.slug = v.slug;
 
 insert into content (type, title, slug, body, role_level, audience, status, pillar) values
-  ('guide', 'What an agent skill is', 'what-an-agent-skill-is',
-   'A skill is a folder with a SKILL.md file in it. The file starts with a name and a one-line description, followed by instructions written for the agent.
-
-Your agent reads only the descriptions up front. When a task matches one, it loads that skill''s full instructions, plus any scripts or reference files in the folder. So you can install dozens of skills without filling the context window.
-
-Why bother? A skill turns "how we do this here" into something the agent follows every time. A good design skill stops the generic look. A good debugging skill makes it find the cause before it edits anything. You stop re-explaining the same method each session.
-
-Skills started with Claude and are now an open format. Codex, Cursor, GitHub Copilot and other agents read the same SKILL.md, so one skill works across tools.
-
-Where to start: pick one skill for the thing your agent does worst, install it, and watch whether the results change. Add the next one only when that one earns its place.',
-   'beginner', null, 'published', 'context_engineering'),
-
   ('guide', 'Installing skills safely', 'installing-skills-safely',
    'A skill is instructions your agent will follow, and sometimes scripts it will run with your permissions. Treat installing one like adding a dependency, not like bookmarking a page.
 
@@ -2081,31 +2069,13 @@ npx skills add https://github.com/owner/repo --skill skill-name
 It asks which agents to add the skill to. Project skills live in the repository, so your team gets them through git and can review changes like any other code. Personal skills live in your home folder and only affect you.
 
 After an update, read the diff before you trust it again. The skill you checked is not automatically the skill you have today.',
-   'intermediate', null, 'published', 'context_engineering'),
-
-  ('guide', 'Writing your first skill', 'writing-your-first-skill',
-   'You already have a skill in you: the thing you keep typing into every session. Write it down once.
-
-1. Make a folder named after the job, such as release-notes, and put a SKILL.md inside it.
-
-2. Start the file with a short header: a name, and a description that says when to use it. The description is what the agent matches tasks against, so be specific. "Use when writing release notes from merged pull requests" beats "Helps with docs".
-
-3. Below the header, write the method as steps. Say what good output looks like, what to check before finishing, and what never to do. Write for a capable colleague who has never seen your project.
-
-4. Keep it short. Move long reference material into separate files in the folder and point to them, so the agent loads them only when it needs them.
-
-5. Test it on a real task. When the agent goes wrong, fix the instruction that let it, not just the output.
-
-Put project skills in the repository so the whole team shares them. Anthropic''s skills repository has well-written examples to copy, including a skill whose whole job is helping you write new skills.',
    'intermediate', null, 'published', 'context_engineering')
 on conflict (slug) do nothing;
 
 insert into content_tags (content_id, tag_id)
 select c.id, g.id
 from (values
-  ('what-an-agent-skill-is','skills-ecosystem'), ('what-an-agent-skill-is','beginner-friendly'),
-  ('installing-skills-safely','skills-ecosystem'),
-  ('writing-your-first-skill','skills-ecosystem'), ('writing-your-first-skill','automation')
+  ('installing-skills-safely','skills-ecosystem')
 ) as m(content_slug, tag_slug)
 join content c on c.slug = m.content_slug
 join tags    g on g.slug = m.tag_slug

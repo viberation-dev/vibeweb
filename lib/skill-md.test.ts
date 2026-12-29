@@ -45,6 +45,8 @@ test("excerpt: body only, cut at a line or a word, whole when short", () => {
   assert.deepEqual(skillExcerpt("---\nname: x\n---\n# Hi\n"), { text: "# Hi", cut: false });
   const lines = skillExcerpt(`${"a".repeat(400)}\n${"b".repeat(400)}`);
   assert.deepEqual(lines, { text: "a".repeat(400), cut: true });
+  const heading = skillExcerpt(`${"a".repeat(400)}\n\n## Next\n${"b".repeat(400)}`);
+  assert.equal(heading.text, "a".repeat(400));
   const words = skillExcerpt("word ".repeat(400));
   assert.ok(words.cut && words.text.length <= SKILL_EXCERPT && words.text.endsWith("word"));
 });

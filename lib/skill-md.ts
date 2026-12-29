@@ -260,7 +260,9 @@ export function skillExcerpt(text: string): { text: string; cut: boolean } {
   const head = body.slice(0, SKILL_EXCERPT);
   const line = head.lastIndexOf("\n");
   const end = line > SKILL_EXCERPT / 2 ? line : head.lastIndexOf(" ");
-  return { text: (end > 0 ? head.slice(0, end) : head).trimEnd(), cut: true };
+  const kept = (end > 0 ? head.slice(0, end) : head).trimEnd();
+  // Never end on a heading whose section was cut away.
+  return { text: kept.replace(/(?:\n+#{1,6} [^\n]*)+$/, "").trimEnd(), cut: true };
 }
 
 /**

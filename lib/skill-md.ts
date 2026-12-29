@@ -246,6 +246,23 @@ export function plainInline(text: string): string {
     .trim();
 }
 
+/** Characters of someone else's SKILL.md a page quotes. */
+export const SKILL_EXCERPT = 600;
+
+/**
+ * The opening of the body, cut at a line end where there is one in the second
+ * half, otherwise at a word. Short on purpose: the file is its author's
+ * writing, so the page quotes it and links to the rest.
+ */
+export function skillExcerpt(text: string): { text: string; cut: boolean } {
+  const body = splitSkillMd(text).body.trim();
+  if (body.length <= SKILL_EXCERPT) return { text: body, cut: false };
+  const head = body.slice(0, SKILL_EXCERPT);
+  const line = head.lastIndexOf("\n");
+  const end = line > SKILL_EXCERPT / 2 ? line : head.lastIndexOf(" ");
+  return { text: (end > 0 ? head.slice(0, end) : head).trimEnd(), cut: true };
+}
+
 /**
  * Headings, paragraphs, lists and code. Tables, HTML and anything else fall
  * through as the text they are, which is the point: nothing here can become

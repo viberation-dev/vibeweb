@@ -10,6 +10,7 @@ import { listAllTools } from "@/lib/queries/tools";
 import { listWalkthroughs } from "@/lib/queries/walkthroughs";
 import { siteUrl } from "@/lib/site-url";
 import { STATIC_PATHS } from "@/lib/static-routes";
+import { isThinTool } from "@/lib/thin-tools";
 
 /**
  * Every URL in sitemap.xml, cached for an hour (VIB-245): each crawler hit
@@ -38,7 +39,10 @@ async function buildSitemap(): Promise<MetadataRoute.Sitemap> {
 
   return [
     ...STATIC_PATHS.map((p) => entry(p)),
-    ...tools.map((t) => entry(`/tools/${t.slug}`, t.updated_at)),
+    // Thin pages are noindexed, so listing them would contradict that.
+    ...tools
+      .filter((t) => !isThinTool(t))
+      .map((t) => entry(`/tools/${t.slug}`, t.updated_at)),
     // listAllContent is the editor's list; staff RLS aside, only published rows belong here.
     ...content
       .filter((c) => c.status === "published")

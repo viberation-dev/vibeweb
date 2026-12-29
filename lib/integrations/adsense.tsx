@@ -2,12 +2,15 @@
 
 import { usePathname } from "next/navigation";
 import Script from "next/script";
-import { useEffect } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 
 import { isAdFreePath } from "@/lib/ad-free-paths";
 
 /** Google AdSense publisher ID. Public: it ships in the page and in public/ads.txt. */
 export const ADSENSE_CLIENT = "ca-pub-2430806558356508";
+
+const noSubscription = () => () => {};
+const pageRefusesAds = () => document.querySelector("[data-no-ads]") !== null;
 
 /**
  * Loads AdSense when `enabled` (the layout passes DEPLOY_ENV === "production",
@@ -18,6 +21,11 @@ export const ADSENSE_CLIENT = "ca-pub-2430806558356508";
  * so client-side navigation from an ad page into an ad-free route does a full
  * reload instead, giving that route a document AdSense never ran in.
  *
+ * A page can also opt out by rendering `data-no-ads` (thin tool pages, see
+ * lib/thin-tools.ts). That is about quality, not privacy, so it only keeps the
+ * script from loading there; it does not force a reload when a reader arrives
+ * from a page that already has it.
+ *
  * Consent for EU/UK and US-state visitors comes from Google's own messages
  * (AdSense, Privacy & messaging). Any change means updating the privacy page.
  */
@@ -25,12 +33,20 @@ export function AdSense({ enabled }: { enabled: boolean }) {
   const pathname = usePathname();
   const adFree = !enabled || isAdFreePath(pathname);
 
+  // React re-reads this after each navigation, once the new page is in the DOM.
+  // The server says "refused", so the script waits for the browser's answer.
+  const refused = useSyncExternalStore(
+    noSubscription,
+    pageRefusesAds,
+    () => true,
+  );
+
   useEffect(() => {
     // adsbygoogle exists only once the script has run in this document.
     if (adFree && enabled && "adsbygoogle" in window) window.location.reload();
   }, [adFree, enabled]);
 
-  if (adFree) return null;
+  if (adFree || refused) return null;
   return (
     <Script
       async

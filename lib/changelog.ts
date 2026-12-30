@@ -56,6 +56,12 @@ export const CHANGELOG_KIND_LABELS: Record<ChangelogKind, string> = {
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
     date: "2026-12-30",
+    kind: "fixed",
+    title: "Three more listings brought up to date",
+    body: "UI/UX Pro Max's paid version is paused, DigUp AI now names its company, and Firebase Hosting lists its current plan limits and database names.",
+  },
+  {
+    date: "2026-12-30",
     kind: "improved",
     title: "Jules removed from Agents",
     body: "Google closed its Jules coding agent on 31 December 2026, so we have taken the listing down. Google points people to Antigravity instead, and the old Jules page now leads there.",

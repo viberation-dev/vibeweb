@@ -1712,8 +1712,8 @@ insert into tools (name, slug, category, tagline, description, pricing_tier, out
    'Open source', 'https://github.com/Leonxlnx/taste-skill'),
   ('UI/UX Pro Max', 'ui-ux-pro-max', 'skills',
    'Searchable design knowledge your agent can draw on.',
-   'A skill that gives an agent databases of UI styles, colour palettes, font pairings and UX guidelines to choose from while building an interface. Free core, with a paid tier for brand assets.',
-   'Freemium', 'https://github.com/nextlevelbuilder/ui-ux-pro-max-skill'),
+   'A skill that gives an agent databases of UI styles, colour palettes, font pairings and UX guidelines to choose from while building an interface. The version you can install today is free and open source. A paid version with brand assets exists, but new sign-ups are paused while the makers rebuild it.',
+   'Open source', 'https://github.com/nextlevelbuilder/ui-ux-pro-max-skill'),
   ('gstack', 'gstack', 'skills',
    'Garry Tan''s Claude Code setup: a team of specialist roles.',
    'An open-source pack of slash-command skills that turn one agent into roles — product review, engineering planning, code review, QA with a real browser, release.',
@@ -2935,11 +2935,11 @@ from (values
     {"label": "Deploy from", "value": "GitHub, a file upload or the control panel"}
   ]'),
   ('firebase-hosting', '[
-    {"label": "Free plan", "value": "Spark plan covers small static sites"},
-    {"label": "Paid plans from", "value": "Pay as you go (Blaze), which App Hosting needs"},
+    {"label": "Free plan", "value": "Spark plan, with 10 GB of storage; the site pauses if you go over the traffic limit"},
+    {"label": "Paid plans from", "value": "Pay as you go (Blaze), which App Hosting needs; budget alerts do not cap the bill"},
     {"label": "Hosts", "value": "Static sites, plus server-rendered apps on App Hosting"},
     {"label": "Frameworks", "value": "Next.js, Angular, React and any static build"},
-    {"label": "Databases", "value": "Firestore, Realtime Database, and Postgres through Data Connect"},
+    {"label": "Databases", "value": "Firestore, Realtime Database, and Postgres through SQL Connect"},
     {"label": "Custom domains", "value": "Yes"},
     {"label": "Email hosting", "value": "No"},
     {"label": "Deploy from", "value": "GitHub or the Firebase CLI"}

@@ -56,6 +56,12 @@ export const CHANGELOG_KIND_LABELS: Record<ChangelogKind, string> = {
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
     date: "2026-12-30",
+    kind: "improved",
+    title: "Longer write-ups for Claude Code, Supabase and Grok Build",
+    body: "These three tool pages now explain who each tool suits, what it really costs and what to watch out for, including what we found using them ourselves.",
+  },
+  {
+    date: "2026-12-30",
     kind: "fixed",
     title: "Impeccable's Pro plan added to its page",
     body: "The Impeccable listing now says what is free and what the optional $20 a month Pro plan adds.",

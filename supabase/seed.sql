@@ -58,7 +58,7 @@ insert into tools (name, slug, category, tagline, description, pricing_tier, out
    'Freemium', 'https://cursor.com'),
   ('Visual Studio Code', 'vs-code', 'ides',
    'The editor most AI coding extensions target first.',
-   'Free, extensible, and the assumed baseline for nearly every AI coding plugin. A safe home base if you would rather add AI to a familiar editor than switch editors.',
+   'Free, extensible, and the assumed baseline for nearly every AI coding plugin. GitHub Copilot is built in, and you can add your own API key for chat or connect a model on your own computer. A safe home base if you would rather add AI to a familiar editor than switch editors.',
    'Free', 'https://code.visualstudio.com'),
 
   ('Claude Code', 'claude-code', 'clis',
@@ -67,7 +67,7 @@ insert into tools (name, slug, category, tagline, description, pricing_tier, out
    'Paid', 'https://claude.com/claude-code'),
   ('Aider', 'aider', 'clis',
    'Pair programming with an LLM in your terminal, git-native.',
-   'Aider edits files in your local git repo and commits as it goes, so every AI change is a reviewable commit.',
+   'Aider edits files in your local git repo and commits as it goes, so every AI change is a reviewable commit you can undo. It works with nearly any model, including ones running on your own computer. Development has slowed: the last release on its GitHub page is from August 2025, so you may need to type in the names of newer models yourself.',
    'Open source', 'https://aider.chat'),
 
   ('Agent Skills', 'agent-skills', 'utilities', -- docs, not a skill (VIB-133)
@@ -1648,7 +1648,7 @@ insert into tools (name, slug, category, tagline, description, pricing_tier, out
 
   ('Devin Desktop', 'devin-desktop', 'ides',
    'The AI editor formerly called Windsurf.',
-   'Windsurf, renamed by Cognition in June 2026. The same agentic editor with Cascade, now alongside Devin for running agents on whole tasks. Lets you pick between Claude, GPT and Gemini models.',
+   'Windsurf, renamed by Cognition in June 2026. An AI editor with a built-in agent, Devin Local, and access to Devin''s cloud agents on paid plans. Paid plans let you pick between Claude, GPT, Gemini and Grok models, as well as Cognition''s own SWE models.',
    'Freemium', 'https://devin.ai/desktop'),
   ('WebStorm', 'webstorm', 'ides',
    'JetBrains'' IDE for JavaScript and TypeScript.',
@@ -1659,8 +1659,8 @@ insert into tools (name, slug, category, tagline, description, pricing_tier, out
    'An agent that plans, writes and refactors code inside your editor. Pick from hundreds of models — Claude, GPT, Gemini, open models — and pay the provider''s rate, or bring your own key.',
    'Open source', 'https://kilo.ai'),
   ('OpenCode', 'opencode', 'clis',
-   'Open-source coding agent for the terminal, any provider.',
-   'A terminal-first agent with Plan and Build modes, LSP diagnostics and MCP support. Bring your own provider — Anthropic, OpenAI, Google and more — and pay only for what you use.',
+   'Open-source coding agent that works with nearly any provider.',
+   'An open-source agent with Plan and Build modes that runs in your terminal, a desktop app or the browser. Bring your own provider, such as OpenAI, Google or Anthropic, sign in with a ChatGPT or GitHub Copilot plan, or start with its free models. By default it edits files and runs commands without asking, so set its permissions before you use it on real work.',
    'Open source', 'https://opencode.ai'),
 
   ('OpenRouter', 'openrouter', 'utilities',
@@ -2421,7 +2421,7 @@ insert into tools (name, slug, category, tagline, description, pricing_tier, out
    'Freemium', 'https://base44.com'),
   ('v0', 'v0', 'app_builders',
    'Vercel''s app builder for React and Next.js.',
-   'Describe a page or app and v0 builds it in Next.js with shadcn/ui, then deploys it to Vercel. The natural choice if your project already lives on that stack.',
+   'Describe a page or app and v0 builds it in Next.js with shadcn/ui, then deploys it to Vercel. The natural choice if your project already lives on that stack. The free plan allows seven messages a day, and the $5 of credit new users get is given once, not every month.',
    'Freemium', 'https://v0.app'),
   ('Emergent', 'emergent', 'app_builders',
    'Build web and mobile apps by describing them.',
@@ -2433,7 +2433,7 @@ insert into tools (name, slug, category, tagline, description, pricing_tier, out
    'Freemium', 'https://getmocha.com'),
   ('Rork', 'rork', 'app_builders',
    'Describe a mobile app, get a native iOS and Android build.',
-   'Rork generates React Native (Expo) apps that compile to real native code rather than a web view, and can publish to the App Store for you. A separate Max plan builds native Swift apps for Apple devices.',
+   'Describe a phone app and Rork builds it: Swift for iPhone and Kotlin for Android, with a web version if you want one. You watch it run in a simulator in your browser, so you don''t need a Mac, and Rork can prepare and submit the store listing for you. New projects no longer use Expo, so older tutorials may not match. The free plan only lets you design; building, previewing and publishing need a paid plan.',
    'Freemium', 'https://rork.com'),
   ('Bubble', 'bubble', 'app_builders',
    'Visual no-code builder for web and mobile apps, with AI.',
@@ -3024,7 +3024,7 @@ from (values
   ('v0','nextjs'), ('v0','react'), ('v0','code-export'), ('v0','github-sync'),
   ('replit','web-apps'), ('replit','mobile-apps'), ('replit','database'), ('replit','code-export'), ('replit','github-sync'),
   ('emergent','mobile-apps'), ('emergent','database'), ('emergent','code-export'), ('emergent','github-sync'),
-  ('rork','mobile-apps'), ('rork','react-native'), ('rork','code-export'), ('rork','github-sync'),
+  ('rork','mobile-apps'), ('rork','code-export'), ('rork','github-sync'),
   ('bubble','mobile-apps'), ('bubble','no-code'),
   ('flutterflow','mobile-apps'), ('flutterflow','web-apps'), ('flutterflow','flutter'), ('flutterflow','code-export'), ('flutterflow','github-sync'),
   ('softr','no-code'),
@@ -3074,8 +3074,8 @@ from (values
     {"label": "Custom domains", "value": "On the Builder plan and above"}
   ]'),
   ('v0', '[
-    {"label": "Free plan", "value": "$5 of credits a month, 7 messages a day"},
-    {"label": "Paid plans from", "value": "$30 per user a month (Plus)"},
+    {"label": "Free plan", "value": "7 messages a day, plus $5 of credit once for new users"},
+    {"label": "Paid plans from", "value": "$30 per user a month (Plus); Business is $100"},
     {"label": "Builds", "value": "Web apps and pages"},
     {"label": "Code it writes", "value": "Next.js, React, Tailwind and shadcn/ui"},
     {"label": "Own your code", "value": "Yes, GitHub sync or download"},
@@ -3105,13 +3105,13 @@ from (values
     {"label": "Custom domains", "value": "On paid plans"}
   ]'),
   ('rork', '[
-    {"label": "Free plan", "value": "35 credits a month, 5 a day"},
-    {"label": "Paid plans from", "value": "About $25 a month"},
-    {"label": "Builds", "value": "Native iOS and Android apps"},
-    {"label": "Code it writes", "value": "React Native with Expo; Swift on Rork Max"},
-    {"label": "Own your code", "value": "Yes, through GitHub"},
-    {"label": "Hosting", "value": "Can publish to the App Store for you"},
-    {"label": "Custom domains", "value": "Not applicable for mobile apps"}
+    {"label": "Free plan", "value": "Design only; no building, preview or publishing"},
+    {"label": "Paid plans from", "value": "$20 a month (Starter, 100 credits); Pro is $50 and Ultra starts at $200"},
+    {"label": "Builds", "value": "Native iPhone and Android apps, plus web apps"},
+    {"label": "Code it writes", "value": "Swift for iPhone, Kotlin for Android and React for the web"},
+    {"label": "Own your code", "value": "Yes, through GitHub on paid plans"},
+    {"label": "Publishing", "value": "Sends your app to the App Store and Google Play; you need your own developer accounts"},
+    {"label": "Worth knowing", "value": "Unused plan credits do not carry over"}
   ]'),
   ('bubble', '[
     {"label": "Free plan", "value": "Build and test, but no live app"},
@@ -3228,7 +3228,7 @@ where tool_id = (select id from tools where slug = 'durable')
 insert into tools (name, slug, category, tagline, description, pricing_tier, outbound_url) values
   ('Google Antigravity', 'google-antigravity', 'ides',
    'Google''s agent-first IDE, built around Gemini.',
-   'A VS Code-style editor where agents plan, write and check code across your project while you review their work. The free Individual plan includes agent access with weekly limits, which makes it one of the cheapest ways to try an agentic IDE.',
+   'A VS Code-style editor where agents plan, write and check code across your project while you review their work. The free Individual plan includes agent access with weekly limits and runs on Google''s Gemini models, which makes it one of the cheapest ways to try an agentic IDE. Claude models need a paid plan. This is the editor: the standalone Antigravity app, listed here as Antigravity 2.0, is separate.',
    'Freemium', 'https://antigravity.google'),
   ('Kiro', 'kiro', 'ides',
    'AWS''s IDE that writes a spec before it writes code.',
@@ -3319,18 +3319,20 @@ from (values
     {"label": "Good for", "value": "Everyday AI coding on any stack"}
   ]'),
   ('devin-desktop', '[
-    {"label": "Free plan", "value": "A usage allowance that refreshes daily and weekly"},
-    {"label": "Paid plans from", "value": "$20 a month (Pro)"},
+    {"label": "Free plan", "value": "A light allowance that refreshes daily and weekly, with fewer models"},
+    {"label": "Paid plans from", "value": "$20 a month (Pro); Max is $200, Teams is $80 for up to 100 people"},
+    {"label": "Models", "value": "Claude, GPT, Gemini, Grok and SWE on paid plans"},
     {"label": "Built on", "value": "A fork of VS Code; renamed from Windsurf in June 2026"},
-    {"label": "Agent", "value": "Devin Local, which replaced Cascade in July 2026"},
+    {"label": "Agent", "value": "Devin Local; the older Cascade agent is now legacy"},
     {"label": "Good for", "value": "People moving over from Windsurf, or already using Devin"}
   ]'),
   ('vs-code', '[
-    {"label": "Free plan", "value": "The editor is free; GitHub Copilot Free adds 2,000 completions and 50 chat messages a month"},
+    {"label": "Free plan", "value": "The editor is free; GitHub Copilot Free adds 2,000 completions a month, with limited chat"},
     {"label": "Paid plans from", "value": "GitHub Copilot Pro, $10 a month"},
     {"label": "Built on", "value": "Code OSS, Microsoft''s open-source editor"},
-    {"label": "Models", "value": "Claude, GPT and Gemini through GitHub Copilot"},
-    {"label": "Your own API key", "value": "On Copilot Business and Enterprise"},
+    {"label": "Models", "value": "Claude, GPT, Gemini and others through GitHub Copilot"},
+    {"label": "Your own API key", "value": "Yes, for chat; on Copilot Business and Enterprise an admin has to allow it"},
+    {"label": "Local models", "value": "Yes, for chat, with no Copilot plan needed"},
     {"label": "Extensions", "value": "The largest marketplace, and the first place most AI tools ship"},
     {"label": "Good for", "value": "A free, flexible editor that works with every AI extension"}
   ]'),
@@ -3346,10 +3348,10 @@ from (values
   ]'),
   ('google-antigravity', '[
     {"label": "Free plan", "value": "Individual: agent access with weekly limits, unlimited Tab completions"},
-    {"label": "Paid plans from", "value": "$20 a month (Pro)"},
+    {"label": "Paid plans from", "value": "$19.99 a month (Google AI Pro); Ultra starts at $99.99"},
     {"label": "Built on", "value": "A fork of VS Code"},
-    {"label": "Models", "value": "Gemini, plus Claude Sonnet and GPT-OSS"},
-    {"label": "Your own API key", "value": "No"},
+    {"label": "Models", "value": "Gemini on every plan; Claude Sonnet and Opus on paid plans, not in trials"},
+    {"label": "Your own API key", "value": "Yes, a Gemini key on personal accounts"},
     {"label": "Good for", "value": "Handing whole tasks to agents and reviewing the result"}
   ]'),
   ('kiro', '[
@@ -3464,13 +3466,14 @@ from (values
     {"label": "Good for", "value": "Trying a terminal agent for free"}
   ]'),
   ('opencode', '[
-    {"label": "Free plan", "value": "Free and open source; bring your own provider"},
-    {"label": "Paid plans from", "value": "Optional: OpenCode Zen models from $10 a month"},
+    {"label": "Free plan", "value": "Free and open source, with some free models that need no account"},
+    {"label": "Paid plans from", "value": "Optional: OpenCode Go, $10 a month"},
     {"label": "Install", "value": "curl -fsSL https://opencode.ai/install | bash"},
-    {"label": "Models", "value": "75+ providers, including OpenAI, Google and open models"},
+    {"label": "Also runs as", "value": "A desktop app for Mac, Windows and Linux, a web version, and iPhone and Android apps"},
+    {"label": "Models", "value": "200+ providers, including OpenAI, Google and open models"},
     {"label": "Your own API key", "value": "Yes"},
-    {"label": "Local models", "value": "Yes, through Ollama"},
-    {"label": "Good for", "value": "One terminal agent that is not tied to a single model company"}
+    {"label": "Local models", "value": "Yes, through Ollama or LM Studio"},
+    {"label": "Good for", "value": "One coding agent that is not tied to a single model company"}
   ]'),
   ('aider', '[
     {"label": "Free plan", "value": "Free and open source; you pay your model provider"},
@@ -3479,6 +3482,7 @@ from (values
     {"label": "Your own API key", "value": "Yes, required"},
     {"label": "Local models", "value": "Yes, through Ollama"},
     {"label": "Git", "value": "Commits every change with a written message"},
+    {"label": "Last GitHub release", "value": "August 2025"},
     {"label": "Good for", "value": "Careful pair programming where every edit is a reviewable commit"}
   ]'),
   ('skills-cli', '[
@@ -3510,7 +3514,7 @@ where t.slug = v.slug;
 insert into tools (name, slug, category, tagline, description, pricing_tier, outbound_url) values
   ('Devin', 'devin', 'agents',
    'A cloud agent you assign tickets to, like a junior engineer.',
-   'Describe a task in the web app, Slack or Jira, and Devin plans it, writes the code and tests it on its own machine in the cloud, then opens a pull request. It answers review comments too. Billed by work done, so costs track how much you hand over.',
+   'Describe a task in the web app, Slack or Linear, and Devin plans it, writes the code and tests it on its own machine in the cloud, then opens a pull request. It answers review comments too. Paid plans include usage, and you can buy credits if you need more.',
    'Freemium', 'https://devin.ai'),
   ('Jules', 'jules', 'agents',
    'Google''s cloud coding agent that works on your GitHub repo.',
@@ -3518,7 +3522,7 @@ insert into tools (name, slug, category, tagline, description, pricing_tier, out
    'Freemium', 'https://jules.google.com'),
   ('GitHub Copilot coding agent', 'copilot-coding-agent', 'agents',
    'Assign a GitHub issue to Copilot and get a pull request back.',
-   'Copilot''s cloud agent picks up an issue, plans the work, writes the code, runs the tests and opens a pull request, then revises it from your review comments. Included with paid Copilot plans, and handy if your work already lives in GitHub issues.',
+   'GitHub now calls this Copilot in the cloud. It picks up an issue, plans the work, writes the code, runs the tests and opens a pull request, then revises it from your review comments. Included with paid Copilot plans, and handy if your work already lives in GitHub issues.',
    'Paid', 'https://docs.github.com/copilot/concepts/agents/coding-agent/about-coding-agent'),
   ('OpenAI Agents SDK', 'openai-agents-sdk', 'agents',
    'OpenAI''s lightweight framework for multi-agent workflows.',
@@ -3609,8 +3613,10 @@ from (values
     {"label": "What it is", "value": "A cloud agent: it works on its own computer while you do something else"},
     {"label": "Do you need to code?", "value": "No, but you should be able to review the code it writes"},
     {"label": "Free plan", "value": "A light agent allowance; Devin''s cloud agents need a paid plan"},
-    {"label": "Paid plans from", "value": "Core: pay as you go from $20, about $2.25 per unit of work (roughly 15 minutes)"},
-    {"label": "How you give it work", "value": "The web app, Slack or Jira"},
+    {"label": "Paid plans from", "value": "$20 a month (Pro); Max is $200, Teams is $80 for up to 100 people"},
+    {"label": "Beyond your plan", "value": "Prepaid credits, which roll over and don''t expire"},
+    {"label": "Free mode", "value": "On paid plans, 2 cloud sessions at a time at no cost (4 on Max), using Devin''s SWE-2 model"},
+    {"label": "How you give it work", "value": "The web app, Slack or Linear; Jira and Microsoft Teams need Enterprise"},
     {"label": "What you get back", "value": "A pull request on GitHub, and replies to your review comments"},
     {"label": "Good for", "value": "Handing off well-defined tickets"}
   ]'),
@@ -3627,9 +3633,11 @@ from (values
   ('copilot-coding-agent', '[
     {"label": "What it is", "value": "A cloud agent built into GitHub"},
     {"label": "Do you need to code?", "value": "No, but you should be able to review the code it writes"},
-    {"label": "Free plan", "value": "Not included in Copilot Free"},
-    {"label": "Paid plans from", "value": "GitHub Copilot Pro, $10 a month"},
-    {"label": "How you give it work", "value": "Assign a GitHub issue to Copilot, or mention @copilot on a pull request"},
+    {"label": "Free plan", "value": "Not included in Copilot Free; free for verified students"},
+    {"label": "Paid plans from", "value": "$10 a month (Pro); Pro+ is $39 and Max is $100"},
+    {"label": "Usage included", "value": "Monthly AI credits worth $15 on Pro, $70 on Pro+ and $200 on Max; you can pay for more"},
+    {"label": "Running time", "value": "Uses your GitHub account''s monthly compute allowance, separate from AI credits"},
+    {"label": "How you give it work", "value": "Assign a GitHub issue to Copilot, start from the Agents tab, or mention @copilot on a pull request"},
     {"label": "What you get back", "value": "A pull request, revised from your review comments"},
     {"label": "Good for", "value": "Projects that already track work in GitHub issues"}
   ]'),
@@ -3698,6 +3706,10 @@ from (values
   ]')
 ) as v(slug, facts)
 where t.slug = v.slug;
+
+-- Google closes Jules on 2026-12-31. Removed rather than left as a listing
+-- that sends readers to a dead product, as Mocha was.
+delete from tools where slug = 'jules';
 
 -- Skill tags, levels and key facts (VIB-146). "Official" means published by
 -- the company whose product the skill is for. Made by is the GitHub owner of
@@ -5162,7 +5174,7 @@ from (values
   ),
   (
     'cursor', 'devin-desktop',
-    'Grok Build, formerly Cursor, and Devin Desktop are both AI editors built on VS Code, and both are free to start. The main difference is the models. Grok Build''s paid plans start at $8 a month and include Grok and Composer, while Claude, GPT and Gemini need the $30 Premium plan and are billed on top. Devin Desktop, formerly Windsurf, has paid plans from $20 a month and lets you pick between Claude, GPT and Gemini.',
+    'Grok Build, formerly Cursor, and Devin Desktop are both AI editors built on VS Code, and both are free to start. The main difference is the models. Grok Build''s paid plans start at $8 a month and include Grok and Composer, while Claude, GPT and Gemini need the $30 Premium plan and are billed on top. Devin Desktop, formerly Windsurf, has paid plans from $20 a month, with Claude, GPT and Gemini included in the usage allowance.',
     'You want an AI editor for everyday coding with a low starting price, are happy with Grok and Composer models, or plan to use your own API key on the Premium plan.',
     'You want to choose between Claude, GPT and Gemini, are moving over from Windsurf, or already use Devin for agent work.',
     array[]::text[], array[]::text[]
@@ -5206,9 +5218,9 @@ insert into tools (name, slug, category, tagline, description, pricing_tier, out
    'DeepSeek''s chat app is free with no paid tier, and strong at code and maths for the price of nothing. Its models are open weights, so the same family turns up inside other tools and gateways.',
    'Free', 'https://chat.deepseek.com'),
   ('Qwen Chat', 'qwen-chat', 'chats',
-   'Alibaba''s free chat, over the open Qwen models.',
-   'A free chat app for the Qwen model family, which is open weights and widely used in other tools. Handy as a no-cost second opinion when your main tool is rate limited.',
-   'Free', 'https://chat.qwen.ai'),
+   'Alibaba''s chat app for its Qwen models.',
+   'A chat app for the Qwen model family, which is widely used in other tools. You can start for free, and there are paid plans with their own usage limits. Handy as a second opinion when your main tool is rate limited. Qwen''s privacy policy says your data is stored in Singapore, and its terms allow your content to be used for training unless you email to opt out.',
+   'Freemium', 'https://chat.qwen.ai'),
   ('Z.ai', 'z-ai', 'chats',
    'Free chat over the GLM models, with a cheap coding plan behind it.',
    'Z.ai runs a free chat on its GLM models. The reason coders know it is the GLM Coding Plan: a low monthly fee that lets GLM drive Claude Code, Cline and other tools instead of a pay-per-token API key.',
@@ -5304,10 +5316,11 @@ from (values
     {"label": "Good for", "value": "Code and maths questions at no cost"}
   ]'),
   ('qwen-chat', '[
-    {"label": "Free plan", "value": "Yes, the chat app is free"},
-    {"label": "Models", "value": "Qwen, open weights"},
-    {"label": "Where your data goes", "value": "China; check your employer''s rules before pasting work code in"},
-    {"label": "Good for", "value": "A free second opinion when your main tool hits its limit"}
+    {"label": "Free plan", "value": "Yes, free to start; paid plans are priced in the app"},
+    {"label": "Models", "value": "Qwen"},
+    {"label": "Where your data goes", "value": "Singapore; check your employer''s rules before pasting work code in"},
+    {"label": "Training on your content", "value": "Yes, unless you email Qwen to opt out"},
+    {"label": "Good for", "value": "A second opinion when your main tool hits its limit"}
   ]'),
   ('z-ai', '[
     {"label": "Free plan", "value": "Yes, chat at chat.z.ai is free"},
@@ -5717,16 +5730,16 @@ on conflict do nothing;
 insert into tools (name, slug, category, tagline, description, pricing_tier, outbound_url) values
   ('Claude for desktop', 'claude-desktop', 'desktop_apps',
    'Claude with your files, your apps and an agent that works.',
-   'The Claude app for Mac and Windows. It reads and edits files on your computer, connects to apps like GitHub, Notion and Slack through MCP servers you install in a click, and runs Cowork, the agent that goes away and does a whole task. Signed in with the same plan as the website.',
+   'The Claude app for Mac and Windows, with a beta for Ubuntu and Debian Linux. It works with files in the folders you choose and connects to apps like GitHub, Notion and Slack. On a paid plan it also runs Claude Code without a terminal, and Cowork, the agent that goes away and does a whole task. Signed in with the same plan as the website.',
    'Freemium', 'https://claude.com/download'),
   ('ChatGPT for desktop', 'chatgpt-desktop', 'desktop_apps',
    'ChatGPT on your machine, with Codex and voice.',
-   'The ChatGPT app for Mac and Windows. Beyond the chat you get Codex for work on local files, repositories and your terminal, voice on a hotkey while you work in other apps, and the agent features of ChatGPT Work.',
+   'The ChatGPT app for Mac and Windows, with an early Linux version. Beyond the chat you get Codex for work on local files, repositories and your terminal, Work for making documents and spreadsheets, and voice on paid plans from Plus up. It replaces an older app, now called ChatGPT Classic, which is due to be retired on 30 January 2027.',
    'Freemium', 'https://chatgpt.com/download/'),
   ('Qwen Studio', 'qwen-studio', 'desktop_apps',
-   'Alibaba''s free desktop app, which can see your screen.',
-   'The Qwen desktop app for Mac and Windows. It works with files on your computer and can read what is on screen, which makes it useful for asking about something you are looking at rather than describing it. Free, like the web chat.',
-   'Free', 'https://qwen.ai/download'),
+   'Alibaba''s desktop assistant, with an agent for your files.',
+   'The Qwen desktop app for Mac and Windows, which its download page now simply calls Qwen. Its agent can organise files on your computer, summarise your email and list what needs a follow-up. You can start for free, and there are paid plans with their own usage limits. Qwen''s privacy policy says your data is stored in Singapore, and its terms allow your content to be used for training unless you email to opt out.',
+   'Freemium', 'https://qwen.ai/download'),
   ('Kimi Work', 'kimi-work', 'desktop_apps',
    'Moonshot''s local agent, a separate app from Kimi Chat.',
    'Kimi Work is the desktop agent rather than the chat: it takes a task and works through it on your own machine. Windows and Apple silicon Macs run the full thing; Intel Macs get Kimi Chat only.',
@@ -5746,8 +5759,8 @@ on conflict (slug) do update set
 
 update tools t set platform = v.platform::text[], best_for = v.best_for::role_level
 from (values
-  ('claude-desktop',      '{macos,windows}',       'beginner'),
-  ('chatgpt-desktop',     '{macos,windows}',       'beginner'),
+  ('claude-desktop',      '{macos,windows,linux}',       'beginner'),
+  ('chatgpt-desktop',     '{macos,windows,linux}',       'beginner'),
   ('qwen-studio',         '{macos,windows}',       'beginner'),
   ('kimi-work',           '{macos,windows}',       'intermediate'),
   ('antigravity-desktop', '{macos,windows,linux}', 'intermediate')
@@ -5766,10 +5779,10 @@ select t.id, g.id
 from (values
   ('claude-desktop','local-files'), ('claude-desktop','mcp-client'),
   ('claude-desktop','coding-agent'), ('claude-desktop','voice-mode'),
-  ('claude-desktop','macos'), ('claude-desktop','windows'), ('claude-desktop','free-tier'),
+  ('claude-desktop','macos'), ('claude-desktop','windows'), ('claude-desktop','linux'), ('claude-desktop','free-tier'),
   ('chatgpt-desktop','local-files'), ('chatgpt-desktop','mcp-client'),
   ('chatgpt-desktop','coding-agent'), ('chatgpt-desktop','voice-mode'),
-  ('chatgpt-desktop','macos'), ('chatgpt-desktop','windows'), ('chatgpt-desktop','free-tier'),
+  ('chatgpt-desktop','macos'), ('chatgpt-desktop','windows'), ('chatgpt-desktop','linux'), ('chatgpt-desktop','free-tier'),
   ('qwen-studio','local-files'), ('qwen-studio','macos'), ('qwen-studio','windows'),
   ('qwen-studio','free-tier'), ('qwen-studio','open-weights'),
   ('kimi-work','local-files'), ('kimi-work','coding-agent'),
@@ -5786,28 +5799,30 @@ on conflict do nothing;
 update tools t set key_facts = v.facts::jsonb, updated_at = now()
 from (values
   ('claude-desktop', '[
-    {"label": "Runs on", "value": "macOS and Windows"},
+    {"label": "Runs on", "value": "macOS and Windows, with a beta for Ubuntu and Debian Linux"},
     {"label": "Cost", "value": "Free to install; it uses whichever Claude plan you are on"},
     {"label": "Your files", "value": "Reads and edits folders you give it access to"},
     {"label": "Connects to", "value": "GitHub, Notion, Slack and more, through MCP servers"},
     {"label": "Install an MCP server", "value": "One click, with a Desktop Extension (.mcpb) file"},
-    {"label": "Agent", "value": "Cowork takes a whole task and works through it"},
+    {"label": "Agent", "value": "Cowork and Claude Code, both on paid plans"},
     {"label": "Good for", "value": "Stopping the copy-and-paste between a chat and your project"}
   ]'),
   ('chatgpt-desktop', '[
-    {"label": "Runs on", "value": "macOS and Windows"},
+    {"label": "Runs on", "value": "macOS and Windows, with Linux in preview; Intel Mac support ends 15 January 2027"},
     {"label": "Cost", "value": "Free to install; it uses whichever ChatGPT plan you are on"},
-    {"label": "Includes", "value": "Codex, for local files, repositories and your terminal"},
-    {"label": "Voice", "value": "On a hotkey, while you work in another app"},
+    {"label": "Includes", "value": "Codex, for local files, repositories and your terminal; light use on Free and Go"},
+    {"label": "Voice", "value": "On Plus and above, with a hotkey you choose"},
+    {"label": "Share your screen", "value": "Appshots sends the window you are looking at into the chat"},
     {"label": "Good for", "value": "One app for everyday chat and for work on real code"}
   ]'),
   ('qwen-studio', '[
     {"label": "Runs on", "value": "macOS and Windows"},
-    {"label": "Cost", "value": "Free"},
-    {"label": "Your files", "value": "Yes, and it can read what is on your screen"},
-    {"label": "Models", "value": "Qwen, open weights"},
-    {"label": "Where your data goes", "value": "China; check your employer''s rules before pasting work code in"},
-    {"label": "Good for", "value": "Asking about something you are looking at, for nothing"}
+    {"label": "Cost", "value": "Free to start; paid plans are priced in the app"},
+    {"label": "Your files", "value": "Yes, its agent can organise files on your computer"},
+    {"label": "Models", "value": "Qwen"},
+    {"label": "Where your data goes", "value": "Singapore; check your employer''s rules before pasting work code in"},
+    {"label": "Training on your content", "value": "Yes, unless you email Qwen to opt out"},
+    {"label": "Good for", "value": "A second assistant that can sort files and email"}
   ]'),
   ('kimi-work', '[
     {"label": "Runs on", "value": "Windows and Apple silicon Macs; Intel Macs get Kimi Chat only"},
@@ -5838,9 +5853,9 @@ where t.slug = v.slug;
 insert into tool_links (tool_id, linked_tool_id, kind, note, sort_order)
 select a.id, b.id, v.kind::tool_link_kind, v.note, v.sort_order
 from (values
-  ('claude', 'claude-desktop', 'official', 'Mac and Windows', 3),
+  ('claude', 'claude-desktop', 'official', 'Mac, Windows and Linux', 3),
   ('claude-ai', 'claude-desktop', 'official', 'the same account, on your computer', 0),
-  ('gpt', 'chatgpt-desktop', 'official', 'Mac and Windows', 1),
+  ('gpt', 'chatgpt-desktop', 'official', 'Mac, Windows and Linux', 1),
   ('chatgpt', 'chatgpt-desktop', 'official', 'the same account, on your computer', 0),
   ('qwen-chat', 'qwen-studio', 'official', 'the desktop app', 0),
   ('kimi', 'kimi-work', 'official', 'the desktop agent', 0),
@@ -5858,20 +5873,20 @@ on conflict (tool_id, linked_tool_id) do update
 -- The two that keep their category, now that a namesake exists (VIB-191).
 update tools set
   tagline = 'Google''s agent-first IDE, built around Gemini.',
-  description = 'A VS Code-style editor where agents plan, write and check code across your project while you review their work. The free Individual plan includes agent access with weekly limits, which makes it one of the cheapest ways to try an agentic IDE. This is the editor: Antigravity 2.0, the standalone agent workspace, is a separate app.',
+  description = 'A VS Code-style editor where agents plan, write and check code across your project while you review their work. The free Individual plan includes agent access with weekly limits and runs on Google''s Gemini models, which makes it one of the cheapest ways to try an agentic IDE. Claude models need a paid plan. This is the editor: the standalone Antigravity app, listed here as Antigravity 2.0, is separate.',
   updated_at = now()
 where slug = 'google-antigravity';
 
 update tools t set key_facts = v.facts::jsonb, updated_at = now()
 from (values
   ('opencode', '[
-    {"label": "Free plan", "value": "Free and open source; bring your own provider"},
-    {"label": "Paid plans from", "value": "Optional: OpenCode Zen models from $10 a month"},
+    {"label": "Free plan", "value": "Free and open source, with some free models that need no account"},
+    {"label": "Paid plans from", "value": "Optional: OpenCode Go, $10 a month"},
     {"label": "Install", "value": "curl -fsSL https://opencode.ai/install | bash"},
-    {"label": "Also runs as", "value": "A desktop app for Mac, Windows and Linux, and extensions for VS Code, Cursor, Zed and Windsurf"},
-    {"label": "Models", "value": "75+ providers, including OpenAI, Google and open models"},
+    {"label": "Also runs as", "value": "A desktop app for Mac, Windows and Linux, a web version, and iPhone and Android apps"},
+    {"label": "Models", "value": "200+ providers, including OpenAI, Google and open models"},
     {"label": "Your own API key", "value": "Yes"},
-    {"label": "Local models", "value": "Yes, through Ollama"},
+    {"label": "Local models", "value": "Yes, through Ollama or LM Studio"},
     {"label": "Good for", "value": "One coding agent that is not tied to a single model company"}
   ]')
 ) as v(slug, facts)

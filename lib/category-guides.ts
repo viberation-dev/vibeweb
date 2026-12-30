@@ -51,7 +51,7 @@ export const CATEGORY_GUIDES: Readonly<Record<ToolCategory, CategoryGuide>> = {
       },
       {
         name: "Cloud agents",
-        body: "Devin, Jules and GitHub Copilot's coding agent. You hand over a task, close your laptop, and come back to a pull request to review. No coding needed, but you should check what it wrote.",
+        body: "Devin and GitHub Copilot's coding agent. You hand over a task, close your laptop, and come back to a pull request to review. No coding needed, but you should check what it wrote.",
         links: [{ label: "Show cloud agents", category: "agents", tag: "cloud-agent" }],
       },
       {

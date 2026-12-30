@@ -4,6 +4,7 @@ import {
   IconAdjustments,
   IconArrowLeft,
   IconPalette,
+  IconTemplate,
   IconWorldSearch,
   type Icon,
 } from "@tabler/icons-react";
@@ -31,6 +32,12 @@ const SETTINGS_AREAS = [
     href: "/admin/settings/badges",
   },
   { id: "seo", label: "SEO & Indexing", icon: IconWorldSearch, href: "/admin/settings/seo" },
+  {
+    id: "templates",
+    label: "Content Templates",
+    icon: IconTemplate,
+    href: "/admin/settings/templates",
+  },
 ] as const satisfies readonly { id: string; label: string; icon: Icon; href: string }[];
 
 export type SettingsAreaId = (typeof SETTINGS_AREAS)[number]["id"];

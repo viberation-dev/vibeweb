@@ -61,15 +61,15 @@ export function softwareApplicationLd(tool: Tool) {
   };
 }
 
-/** The site itself, under the brand name in force (Design & Style). */
-export const siteLd = (name: string) => [
+/** The site itself, under the brand name and share picture in force (Design & Style). */
+export const siteLd = (name: string, logo: string) => [
   {
     "@context": "https://schema.org",
     "@type": "Organization",
     "@id": `${siteUrl}/#organization`,
     name,
     url: siteUrl,
-    logo: `${siteUrl}/opengraph-image`,
+    logo,
   },
   {
     "@context": "https://schema.org",

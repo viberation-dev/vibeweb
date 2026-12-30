@@ -355,6 +355,62 @@ export type Database = {
           },
         ]
       }
+      content_template_defaults: {
+        Row: {
+          content_type: string
+          template_id: string
+        }
+        Insert: {
+          content_type: string
+          template_id: string
+        }
+        Update: {
+          content_type?: string
+          template_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "content_template_defaults_template_id_fkey"
+            columns: ["template_id"]
+            isOneToOne: false
+            referencedRelation: "content_templates"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      content_templates: {
+        Row: {
+          body: string
+          built_in: boolean
+          created_at: string
+          description: string
+          id: string
+          name: string
+          types: string[]
+          updated_at: string
+        }
+        Insert: {
+          body: string
+          built_in?: boolean
+          created_at?: string
+          description?: string
+          id?: string
+          name: string
+          types?: string[]
+          updated_at?: string
+        }
+        Update: {
+          body?: string
+          built_in?: boolean
+          created_at?: string
+          description?: string
+          id?: string
+          name?: string
+          types?: string[]
+          updated_at?: string
+        }
+        Relationships: []
+      }
       design_token_history: {
         Row: {
           actor_name: string

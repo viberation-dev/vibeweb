@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { BLANK_LEFT, unfilledBlank } from "../content-templates.ts";
 import { OPENROUTER_ID } from "../model-facts.ts";
 
 /**
@@ -45,6 +46,10 @@ export const comparisonEditorSchema = z
   .refine((v) => v.tool_a_id !== v.tool_b_id, {
     message: "A comparison needs two different tools.",
     path: ["tool_b_id"],
+  })
+  .refine((v) => !v.published || !unfilledBlank(v.intro), {
+    message: BLANK_LEFT,
+    path: ["intro"],
   });
 
 export type ComparisonEditorInput = z.infer<typeof comparisonEditorSchema>;

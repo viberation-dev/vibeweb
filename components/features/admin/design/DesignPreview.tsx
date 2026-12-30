@@ -71,7 +71,7 @@ export function DesignPreview({ draft }: { draft: DesignState }) {
               </p>
             </BrandProvider>
           </div>
-          <Badge variant="highlight">New</Badge>
+          <Badge variant="highlight">Live</Badge>
         </div>
 
         <div className="bg-card text-card-foreground border-border flex flex-col gap-gutter rounded-2xl border p-card">
@@ -91,9 +91,6 @@ export function DesignPreview({ draft }: { draft: DesignState }) {
           <p className="text-sm">
             Agentic coding tool that edits files, runs tests and opens PRs from your terminal.
           </p>
-          <code className="bg-secondary block truncate rounded-lg px-3 py-2 font-mono text-xs">
-            npm i -g @anthropic-ai/claude-code
-          </code>
           <div className="border-border flex flex-wrap items-center justify-between gap-2 border-t pt-3">
             <span className="gap-1.5 [display:var(--card-tags)]">
               <Badge variant="highlight">Staff pick</Badge>

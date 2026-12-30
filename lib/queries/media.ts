@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
+import { parseDesignTokens } from "@/lib/design-tokens";
 import { CODE_USES, type MediaSource } from "@/lib/media";
 import { TOOL_LOGOS } from "@/lib/tool-logos";
 import type { MediaEdit, MediaVariant, NewMedia } from "@/lib/validation/media";
@@ -82,13 +83,14 @@ export async function removeMediaFiles(client: Client, paths: string[]): Promise
  * a file an unpublished guide needs is still in use.
  */
 export async function listMediaSources(client: Client): Promise<MediaSource[]> {
-  const [content, wizards, tools] = await Promise.all([
+  const [content, wizards, tools, settings] = await Promise.all([
     client.from("content").select("id, title, body, blocks"),
     client.from("wizards").select("slug, title, steps"),
     client.from("tools").select("slug, name"),
+    client.from("site_settings").select("design_tokens"),
   ]);
 
-  for (const { data, error } of [content, wizards, tools]) {
+  for (const { data, error } of [content, wizards, tools, settings]) {
     if (error) throw new Error(`listMediaSources: ${error.message}`);
     // Deleting trusts this list, so a cut-off one must not pass for "unused".
     if (data.length >= ROW_CAP) throw new Error("listMediaSources: more rows than one page holds.");
@@ -112,6 +114,14 @@ export async function listMediaSources(client: Client): Promise<MediaSource[]> {
         href: `/tools/${row.slug}`,
         text: `/logos/${TOOL_LOGOS[row.slug]}`,
       })),
+    ...(settings.data ?? []).map((row) => ({
+      label: "Site settings, Identity",
+      href: "/admin/settings",
+      // With the slash in front that findUses looks for.
+      text: Object.values(parseDesignTokens(row.design_tokens).media ?? {})
+        .map((path) => `/${path}`)
+        .join("\n"),
+    })),
     ...Object.entries(CODE_USES).map(([text, label]) => ({ label, text })),
   ];
 }

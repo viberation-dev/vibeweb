@@ -28,13 +28,15 @@ type Props = {
   useCases: Tag[];
   /** Ids of the use cases this tool already has. */
   selectedUseCases: string[];
+  /** What a new tool's description opens with. */
+  starter?: string | null;
 };
 
 /** Native selects, same as ProfileForm: keyboard and screen-reader behaviour for free. */
 const selectClass =
   "border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full rounded-md border px-3 py-1 text-base md:text-sm outline-none placeholder:text-muted-foreground focus-visible:ring-3";
 
-export function ToolForm({ tool, action, useCases, selectedUseCases }: Props) {
+export function ToolForm({ tool, action, useCases, selectedUseCases, starter }: Props) {
   const [state, formAction, pending] = useActionState(action, {});
 
   return (
@@ -174,7 +176,7 @@ export function ToolForm({ tool, action, useCases, selectedUseCases }: Props) {
         <textarea
           id="description"
           name="description"
-          defaultValue={tool?.description ?? ""}
+          defaultValue={tool ? (tool.description ?? "") : (starter ?? "")}
           rows={10}
           className={`${selectClass} h-auto leading-relaxed`}
         />

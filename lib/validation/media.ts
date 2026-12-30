@@ -4,6 +4,7 @@ import {
   FOCAL_POINTS,
   MAX_MEDIA_BYTES,
   MEDIA_COLLECTIONS,
+  MEDIA_PATH,
   MEDIA_TYPES,
   type FocalPoint,
   type MediaCollection,
@@ -13,7 +14,7 @@ import {
 const values = <T extends string>(list: readonly { value: T }[]) =>
   list.map((item) => item.value) as [T, ...T[]];
 
-const path = z.string().regex(/^[0-9a-f-]{36}\/[a-z0-9._-]+$/);
+const path = z.string().regex(MEDIA_PATH);
 const pixels = z.number().int().positive().max(20_000);
 const bytes = z.number().int().positive().max(MAX_MEDIA_BYTES);
 

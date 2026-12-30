@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 
-import { AdSlotsForm } from "@/components/features/admin/AdSlotsForm";
-import { BadgesForm } from "@/components/features/admin/BadgesForm";
-import { SettingsShell } from "@/components/features/admin/SettingsShell";
+import { BadgesWorkspace } from "@/components/features/admin/BadgesWorkspace";
 import { createClient } from "@/lib/integrations/supabase/server";
 import { getSiteSettings } from "@/lib/queries/settings";
 import { requireSuperAdmin } from "@/lib/staff";
@@ -22,14 +20,10 @@ export default async function BadgeSettingsPage() {
   const settings = await getSiteSettings(await createClient());
 
   return (
-    <SettingsShell
-      area="badges"
-      description="Card badges and ad placements. Changes apply as soon as they are saved."
-    >
-      <div className="grid items-start gap-gutter-xl @4xl:grid-cols-2">
-        <BadgesForm settings={settings} action={saveBadgesAction} />
-        <AdSlotsForm adSlots={settings.ad_slots} action={saveAdSlotsAction} />
-      </div>
-    </SettingsShell>
+    <BadgesWorkspace
+      settings={settings}
+      saveBadges={saveBadgesAction}
+      saveAdSlots={saveAdSlotsAction}
+    />
   );
 }

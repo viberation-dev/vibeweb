@@ -83,6 +83,8 @@ import { platformSummary } from "@/lib/tool-platforms";
 import { ROLE_LEVELS } from "@/lib/role-level";
 import { hasFreeTier, isOpenSource } from "@/lib/tool-facts";
 import { isThinTool } from "@/lib/thin-tools";
+import { resolveDesignMedia } from "@/lib/design-tokens";
+import { getDesignTokens } from "@/lib/queries/settings";
 import { splitWriteUp } from "@/lib/tool-write-up";
 import { fromToolPagePath, toolsHref } from "@/lib/tools-url";
 import { cn } from "@/lib/utils";
@@ -169,6 +171,7 @@ export default async function ToolPage({ params }: Props) {
     liveModels,
     skillFacts,
     comparisons,
+    design,
   ] = await Promise.all([
     getToolTags(supabase, tool.id),
     countCollectionsContaining(supabase, {
@@ -194,6 +197,7 @@ export default async function ToolPage({ params }: Props) {
     // cached, and null rather than throwing.
     getSkillPageFacts(tool),
     listComparisonsForTool(supabase, tool.id),
+    getDesignTokens(),
   ]);
 
   const related = sameCategory
@@ -1099,7 +1103,7 @@ export default async function ToolPage({ params }: Props) {
               <div className="relative min-h-40 flex-1 md:min-h-56">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src="/images/tool-hero.webp"
+                  src={resolveDesignMedia(design, "tool-hero")}
                   alt=""
                   className="absolute inset-0 size-full object-cover"
                 />

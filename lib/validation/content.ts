@@ -4,6 +4,7 @@ import { z } from "zod";
  * this module is loaded by a plain `node --test` test, which does not
  * resolve the `@/` alias. */
 import { PERSON_KEYS } from "../byline.ts";
+import { BLANK_LEFT, unfilledBlank } from "../content-templates.ts";
 import {
   ANNOUNCE_CONFLICT_ISSUE,
   ANNOUNCE_FIELDS,
@@ -90,6 +91,11 @@ export const contentEditorSchema = z.object({
     .transform((value) => value || null),
   ...ANNOUNCE_FIELDS,
 })
+  // A draft may keep them: an unfinished piece is what a draft is.
+  .refine((value) => value.status === "draft" || !unfilledBlank(value.body), {
+    message: BLANK_LEFT,
+    path: ["body"],
+  })
   .refine(announceAndClearAgree, ANNOUNCE_CONFLICT_ISSUE)
   // Resolve the pair, then check it: the refinement sees the resolved values
   // and the error lands on the field the editor typed into. Mirrors the

@@ -4,13 +4,14 @@
  * STOCK restates a few values from globals.css, so the first tests read the
  * stylesheet and fail when the two disagree.
  */
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import {
   DESIGN_CHOICES,
   DESIGN_CHOICE_NAMES,
+  DESIGN_MEDIA,
   DESIGN_MODES,
   DESIGN_TOKENS,
   DESIGN_TOKEN_NAMES,
@@ -22,8 +23,10 @@ import {
   parseDesignTokens,
   resolveBrand,
   resolveDesignColours,
+  resolveDesignMedia,
   withAlpha,
   withDesignChoice,
+  withDesignMedia,
   withDesignText,
   withDesignToken,
 } from "./design-tokens.ts";
@@ -278,4 +281,27 @@ test("a half-typed name survives other edits, and trailing space is no change", 
 
 test("a mark alone writes no CSS", () => {
   assert.equal(designTokensCss(withDesignChoice({}, "brand-mark", "hub")), "");
+});
+
+test("a picture is kept only as a path in the media bucket", () => {
+  const path = "0b9d7a52-6a5e-4c43-9a0e-3f0f6f6d9c11/hero.webp";
+  assert.deepEqual(parseDesignTokens({ media: { "tool-hero": path, nope: path } }), {
+    media: { "tool-hero": path },
+  });
+  for (const bad of ["https://evil.example/x.png", `${path}?x`, "../secret", "javascript:alert(1)"]) {
+    assert.deepEqual(parseDesignTokens({ media: { "tool-hero": bad } }), {});
+  }
+  const picked = withDesignMedia({}, "tool-hero", path);
+  assert.ok(resolveDesignMedia(picked, "tool-hero").endsWith(`/media/${path}`));
+  assert.equal(resolveDesignMedia(picked, "share-image"), "/opengraph-image.png");
+  assert.equal(
+    describeDesignChange({ tokens: {}, defaults: {} }, { tokens: picked, defaults: {} }),
+    "Tool page picture: original to hero.webp",
+  );
+});
+
+test("the shipped pictures exist in public/", () => {
+  for (const { stock } of Object.values(DESIGN_MEDIA)) {
+    assert.ok(existsSync(new URL(`../public${stock}`, import.meta.url)), stock);
+  }
 });

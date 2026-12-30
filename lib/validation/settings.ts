@@ -4,6 +4,7 @@ import { z } from "zod";
 // which resolves no "@/" alias.
 import {
   DESIGN_CHOICE_NAMES,
+  DESIGN_MEDIA_NAMES,
   DESIGN_TEXTS,
   DESIGN_TOKEN_NAMES,
   HEX_COLOUR,
@@ -55,6 +56,8 @@ const designShape = z
         tagline: designText(DESIGN_TEXTS.tagline),
       })
       .default({}),
+    // Shape only, by parseDesignTokens. That the file exists is checked on save.
+    media: z.partialRecord(z.enum(DESIGN_MEDIA_NAMES), z.string()).default({}),
   })
   .transform(parseDesignTokens);
 

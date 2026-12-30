@@ -4,6 +4,8 @@ import { DesignWorkspace } from "@/components/features/admin/design/DesignWorksp
 import { SettingsHistory } from "@/components/features/admin/SettingsHistory";
 import { parseDesignTokens } from "@/lib/design-tokens";
 import { createClient } from "@/lib/integrations/supabase/server";
+import { toPictureChoices } from "@/lib/media-choices";
+import { listMedia } from "@/lib/queries/media";
 import { getSiteSettings, listDesignHistory } from "@/lib/queries/settings";
 import { requireSuperAdmin } from "@/lib/staff";
 
@@ -20,9 +22,10 @@ export default async function DesignSettingsPage() {
   await requireSuperAdmin("/admin/settings");
 
   const client = await createClient();
-  const [settings, history] = await Promise.all([
+  const [settings, history, media] = await Promise.all([
     getSiteSettings(client),
     listDesignHistory(client),
+    listMedia(client),
   ]);
 
   return (
@@ -31,6 +34,7 @@ export default async function DesignSettingsPage() {
         tokens: parseDesignTokens(settings.design_tokens),
         defaults: parseDesignTokens(settings.design_token_defaults),
       }}
+      pictures={toPictureChoices(media)}
       action={saveDesignAction}
       history={
         <SettingsHistory

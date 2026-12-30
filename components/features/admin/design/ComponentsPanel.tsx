@@ -63,14 +63,16 @@ const KIT = [
   },
 ] as const;
 
-export function ComponentsPanel({ draft, onChange }: DesignPanelProps) {
+export function ComponentsPanel(props: DesignPanelProps) {
+  const { draft } = props;
+
   return (
     <div className="space-y-6">
       <div role="group" aria-label="Directory cards" className="space-y-2">
         <h3 className="text-sm font-semibold">Directory cards</h3>
         <div className="grid gap-2 @2xl:grid-cols-3">
           {TOGGLES.map((toggle) => (
-            <ChoiceToggle key={toggle.name} {...toggle} draft={draft} onChange={onChange} />
+            <ChoiceToggle key={toggle.name} {...toggle} {...props} />
           ))}
         </div>
       </div>

@@ -3321,7 +3321,7 @@ from (values
   ('devin-desktop', '[
     {"label": "Free plan", "value": "A light allowance that refreshes daily and weekly, with fewer models"},
     {"label": "Paid plans from", "value": "$20 a month (Pro); Max is $200, Teams is $80 for up to 100 people"},
-    {"label": "Models", "value": "Claude, GPT, Gemini, Grok and SWE, included in the paid allowance"},
+    {"label": "Models", "value": "Claude, GPT, Gemini, Grok and SWE on paid plans"},
     {"label": "Built on", "value": "A fork of VS Code; renamed from Windsurf in June 2026"},
     {"label": "Agent", "value": "Devin Local; the older Cascade agent is now legacy"},
     {"label": "Good for", "value": "People moving over from Windsurf, or already using Devin"}
@@ -3512,7 +3512,7 @@ where t.slug = v.slug;
 insert into tools (name, slug, category, tagline, description, pricing_tier, outbound_url) values
   ('Devin', 'devin', 'agents',
    'A cloud agent you assign tickets to, like a junior engineer.',
-   'Describe a task in the web app, Slack or Jira, and Devin plans it, writes the code and tests it on its own machine in the cloud, then opens a pull request. It answers review comments too. Billed by work done, so costs track how much you hand over.',
+   'Describe a task in the web app, Slack or Linear, and Devin plans it, writes the code and tests it on its own machine in the cloud, then opens a pull request. It answers review comments too. Paid plans include usage, and you can buy credits if you need more.',
    'Freemium', 'https://devin.ai'),
   ('Jules', 'jules', 'agents',
    'Google''s cloud coding agent that works on your GitHub repo.',
@@ -3611,8 +3611,10 @@ from (values
     {"label": "What it is", "value": "A cloud agent: it works on its own computer while you do something else"},
     {"label": "Do you need to code?", "value": "No, but you should be able to review the code it writes"},
     {"label": "Free plan", "value": "A light agent allowance; Devin''s cloud agents need a paid plan"},
-    {"label": "Paid plans from", "value": "Core: pay as you go from $20, about $2.25 per unit of work (roughly 15 minutes)"},
-    {"label": "How you give it work", "value": "The web app, Slack or Jira"},
+    {"label": "Paid plans from", "value": "$20 a month (Pro); Max is $200, Teams is $80 for up to 100 people"},
+    {"label": "Beyond your plan", "value": "Prepaid credits, which roll over and don''t expire"},
+    {"label": "Free mode", "value": "On paid plans, 2 cloud sessions at a time at no cost (4 on Max), using Devin''s SWE-2 model"},
+    {"label": "How you give it work", "value": "The web app, Slack or Linear; Jira and Microsoft Teams need Enterprise"},
     {"label": "What you get back", "value": "A pull request on GitHub, and replies to your review comments"},
     {"label": "Good for", "value": "Handing off well-defined tickets"}
   ]'),

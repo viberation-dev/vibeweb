@@ -20,18 +20,21 @@ import {
 import { Button } from "@/components/ui/button";
 import {
   DESIGN_CHOICE_NAMES,
+  DESIGN_MEDIA_NAMES,
   DESIGN_MODES,
   DESIGN_TEXT_NAMES,
   DESIGN_TOKEN_NAMES,
   describeDesignChange,
   designChoiceFieldName,
   designFieldName,
+  designMediaFieldName,
   designTextFieldName,
   resolveDesignChoice,
   resolveDesignText,
   resolveDesignToken,
   type DesignState,
 } from "@/lib/design-tokens";
+import type { PictureChoice } from "@/lib/media-choices";
 import { cn } from "@/lib/utils";
 
 import { DESIGN_CATEGORIES } from "./categories";
@@ -41,6 +44,7 @@ const FORM_ID = "design-settings";
 
 type Props = {
   saved: DesignState;
+  pictures: PictureChoice[];
   action: (state: SettingsFormState, formData: FormData) => Promise<SettingsFormState>;
   /** The history card, rendered on the server. */
   history: ReactNode;
@@ -74,6 +78,10 @@ function DraftFields({ draft }: { draft: DesignState }) {
         designTextFieldName(group, name),
         resolveDesignText(tokens, name),
       ]),
+      ...DESIGN_MEDIA_NAMES.map((name) => [
+        designMediaFieldName(group, name),
+        tokens.media?.[name] ?? "",
+      ]),
     ])
     .map(([field, value]) => <input key={field} type="hidden" name={field} value={value} />);
 }
@@ -82,7 +90,7 @@ function DraftFields({ draft }: { draft: DesignState }) {
  * The Design & Style area. Holds the unsaved design; the category panels edit
  * it, the preview paints it, and nothing reaches the site until Save.
  */
-export function DesignWorkspace({ saved, action, history }: Props) {
+export function DesignWorkspace({ saved, pictures, action, history }: Props) {
   const [state, formAction, pending] = useActionState(action, {});
   const [draft, setDraft] = useState(saved);
   const [category, setCategory] = useState(DESIGN_CATEGORIES[0].id);
@@ -198,7 +206,7 @@ export function DesignWorkspace({ saved, action, history }: Props) {
                       value={id}
                       className="outline-none"
                     >
-                      <Panel draft={draft} onChange={setDraft} />
+                      <Panel draft={draft} onChange={setDraft} pictures={pictures} />
                     </Tabs.Panel>
                   ) : null,
                 )}

@@ -7,12 +7,16 @@ import {
   describeDesignChange,
   designContrastProblem,
   designTokensFromForm,
+  DESIGN_MEDIA,
+  DESIGN_MEDIA_NAMES,
   parseDesignTokens,
   resolveBrand,
   type DesignState,
 } from "@/lib/design-tokens";
 import { adSlotsFromForm } from "@/lib/ad-slots";
 import { createClient } from "@/lib/integrations/supabase/server";
+import { toPictureChoices } from "@/lib/media-choices";
+import { listMedia } from "@/lib/queries/media";
 import type { Profile } from "@/lib/queries/profiles";
 import {
   DESIGN_TOKENS_TAG,
@@ -41,6 +45,18 @@ const designStateOf = (settings: SiteSettings): DesignState => ({
   tokens: parseDesignTokens(settings.design_tokens),
   defaults: parseDesignTokens(settings.design_token_defaults),
 });
+
+/** The slots pointing at a picture that is no longer in the media library. */
+async function missingPictures(client: Awaited<ReturnType<typeof createClient>>, state: DesignState) {
+  const picked = (name: (typeof DESIGN_MEDIA_NAMES)[number]) =>
+    [state.tokens.media?.[name], state.defaults.media?.[name]].filter((path) => path !== undefined);
+  if (!DESIGN_MEDIA_NAMES.some((name) => picked(name).length)) return [];
+
+  const known = new Set(
+    toPictureChoices(await listMedia(client)).flatMap(({ paths }) => Object.values(paths)),
+  );
+  return DESIGN_MEDIA_NAMES.filter((name) => picked(name).some((path) => !known.has(path)));
+}
 
 /**
  * Records a design change (VIB-247) and drops the cached tokens, when the
@@ -127,12 +143,19 @@ export async function saveDesignAction(
 
   const client = await createClient();
   const before = designStateOf(await getSiteSettings(client));
-
-  await updateSiteSettings(client, parsed.data);
-  await recordDesignChange(client, staff, before, {
+  const after: DesignState = {
     tokens: parsed.data.design_tokens,
     defaults: parsed.data.design_token_defaults,
-  });
+  };
+  const [missing] = await missingPictures(client, after);
+  if (missing) {
+    return {
+      error: `${DESIGN_MEDIA[missing].label}: that file is no longer in the media library. Pick another.`,
+    };
+  }
+
+  await updateSiteSettings(client, parsed.data);
+  await recordDesignChange(client, staff, before, after);
 
   return { saved: true };
 }
@@ -162,6 +185,11 @@ export async function restoreDesignAction(formData: FormData): Promise<void> {
   const problem = designContrastProblem(after.tokens);
   if (problem) {
     throw new Error(`Cannot restore: ${problem}`);
+  }
+  // A picture deleted since then goes back to the shipped one, not to a gap.
+  for (const name of await missingPictures(client, after)) {
+    delete after.tokens.media?.[name];
+    delete after.defaults.media?.[name];
   }
 
   const before = designStateOf(await getSiteSettings(client));

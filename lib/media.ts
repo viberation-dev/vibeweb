@@ -45,11 +45,14 @@ export function mediaUrl(path: string): string {
   return `${process.env.NEXT_PUBLIC_SUPABASE_URL}${PUBLIC_PREFIX}${path}`;
 }
 
+/** `<asset id>/<file>`, the shape the media_assets table holds every path to. */
+export const MEDIA_PATH = /^[0-9a-f-]{36}\/[a-z0-9._-]+$/;
+
 /** True for a file in this project's own media bucket and nowhere else. */
 export function isMediaUrl(url: string): boolean {
   const origin = process.env.NEXT_PUBLIC_SUPABASE_URL;
   if (!origin || !url.startsWith(origin + PUBLIC_PREFIX)) return false;
-  return /^[0-9a-f-]{36}\/[a-z0-9._-]+$/.test(url.slice((origin + PUBLIC_PREFIX).length));
+  return MEDIA_PATH.test(url.slice((origin + PUBLIC_PREFIX).length));
 }
 
 /** "Hero Shot (1).PNG" → "hero-shot-1". Safe as a Storage key and a URL. */

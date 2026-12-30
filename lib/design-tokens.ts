@@ -19,6 +19,7 @@
  * the same reason lib/theme.ts is.
  */
 import { contrastRatio, hexToRgb, rgbToHex } from "./color-contrast.ts";
+import { MEDIA_PATH, mediaUrl } from "./media.ts";
 
 export const DESIGN_MODES = ["light", "dark"] as const;
 export type DesignMode = (typeof DESIGN_MODES)[number];
@@ -311,6 +312,33 @@ export const DESIGN_TEXT_NAMES = Object.keys(DESIGN_TEXTS) as [
   ...DesignTextName[],
 ];
 
+/**
+ * Pictures the site shows in one fixed place, picked from the media library.
+ * Stored as the file's path in the media bucket; absent means `stock`, a file
+ * in public/. Rendered as an image URL only, never in the style block.
+ */
+export const DESIGN_MEDIA = {
+  "share-image": {
+    label: "Social share picture",
+    size: "1200 × 630",
+    usedIn: "Shown when any page is shared",
+    stock: "/opengraph-image.png",
+  },
+  "tool-hero": {
+    label: "Tool page picture",
+    size: "1600 × 900",
+    usedIn: "On every tool page, behind its logo",
+    stock: "/images/tool-hero.webp",
+  },
+} as const;
+
+export type DesignMediaName = keyof typeof DESIGN_MEDIA;
+
+export const DESIGN_MEDIA_NAMES = Object.keys(DESIGN_MEDIA) as [
+  DesignMediaName,
+  ...DesignMediaName[],
+];
+
 const cleanText = (value: string) => value.replace(/\s+/g, " ").trim();
 
 /** Overrides only: a token left at its stock value is absent. */
@@ -320,6 +348,8 @@ export type DesignTokens = Partial<
   /** Option ids, for both modes. */
   choices?: Partial<Record<DesignChoiceName, string>>;
   text?: Partial<Record<DesignTextName, string>>;
+  /** Paths in the media bucket. */
+  media?: Partial<Record<DesignMediaName, string>>;
 };
 
 /** The two things a save can change: the colours in force, and the defaults. */
@@ -369,11 +399,16 @@ export function designTextFieldName(group: DesignFieldGroup, name: DesignTextNam
   return `${group}.text.${name}`;
 }
 
+/** The form field for one picture. */
+export function designMediaFieldName(group: DesignFieldGroup, name: DesignMediaName): string {
+  return `${group}.media.${name}`;
+}
+
 /** One group's fields out of a submitted form, as the shape the schema takes. */
 export function designTokensFromForm(
   form: { get(key: string): unknown },
   group: DesignFieldGroup,
-): Record<DesignMode | "choices" | "text", Record<string, unknown>> {
+): Record<DesignMode | "choices" | "text" | "media", Record<string, unknown>> {
   const choices = Object.fromEntries(
     DESIGN_CHOICE_NAMES.map((name) => [
       name,
@@ -394,7 +429,13 @@ export function designTokensFromForm(
   const text = Object.fromEntries(
     DESIGN_TEXT_NAMES.map((name) => [name, form.get(designTextFieldName(group, name)) ?? undefined]),
   );
-  return { ...colours, choices, text };
+  const media = Object.fromEntries(
+    DESIGN_MEDIA_NAMES.map((name) => [
+      name,
+      form.get(designMediaFieldName(group, name)) ?? undefined,
+    ]),
+  );
+  return { ...colours, choices, text, media };
 }
 
 /**
@@ -443,6 +484,14 @@ export function parseDesignTokens(value: unknown): DesignTokens {
       (out.text ??= {})[name] = clean;
     }
   }
+
+  const media = (value as Record<string, unknown>).media;
+  if (media && typeof media === "object") {
+    for (const name of DESIGN_MEDIA_NAMES) {
+      const path = (media as Record<string, unknown>)[name];
+      if (typeof path === "string" && MEDIA_PATH.test(path)) (out.media ??= {})[name] = path;
+    }
+  }
   return out;
 }
 
@@ -461,6 +510,24 @@ export function withDesignText(
   value: string,
 ): DesignTokens {
   return { ...tokens, text: { ...tokens.text, [name]: value } };
+}
+
+/** The URL of the picture in force: a pick from the library, or the shipped file. */
+export function resolveDesignMedia(tokens: DesignTokens, name: DesignMediaName): string {
+  const path = tokens.media?.[name];
+  return path ? mediaUrl(path) : DESIGN_MEDIA[name].stock;
+}
+
+/** The same overrides with one picture changed. Null goes back to the shipped one. */
+export function withDesignMedia(
+  tokens: DesignTokens,
+  name: DesignMediaName,
+  path: string | null,
+): DesignTokens {
+  const media = { ...tokens.media };
+  if (path) media[name] = path;
+  else delete media[name];
+  return { ...tokens, media };
 }
 
 /** Who the site says it is, for the logo, footer and page titles. */
@@ -695,6 +762,13 @@ export function describeDesignChange(before: DesignState, after: DesignState): s
       const now = cleanText(resolveDesignText(after[group], name));
       if (was !== now) {
         changes.push(`${DESIGN_TEXTS[name].label}${suffix}: ${was} to ${now}`);
+      }
+    }
+    for (const name of DESIGN_MEDIA_NAMES) {
+      const [was, now] = [before[group], after[group]].map((tokens) => tokens.media?.[name]);
+      if (was !== now) {
+        const file = (path?: string) => path?.split("/")[1] ?? "original";
+        changes.push(`${DESIGN_MEDIA[name].label}${suffix}: ${file(was)} to ${file(now)}`);
       }
     }
   }

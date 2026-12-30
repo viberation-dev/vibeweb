@@ -84,7 +84,7 @@ const MODULES = [
   {
     id: "settings",
     title: "Site settings",
-    blurb: "Site colours, card badges and ad slots.",
+    blurb: "Design, badges, ad slots, SEO and content templates.",
     category: "system",
     action: "Open settings",
     href: "/admin/settings",

@@ -2,7 +2,7 @@
 
 import { IconCheck } from "@tabler/icons-react";
 import Link from "next/link";
-import { useActionState, useState } from "react";
+import { useActionState, useRef, useState } from "react";
 
 import type { ContentFormState } from "@/app/(site)/admin/content/actions";
 import { Button, ButtonIcon, buttonVariants } from "@/components/ui/button";
@@ -17,6 +17,10 @@ import { keepTyped } from "@/lib/keep-typed";
 type Props = {
   /** Null when creating. Its presence is what makes this an edit form. */
   content: Content | null;
+  /** What a new piece opens with, by where it is published. */
+  starters?: { learn: string | null; announcements: string | null };
+  /** The type a new piece opens on. */
+  initialType?: "article" | "announcement";
   action: (
     state: ContentFormState,
     formData: FormData,
@@ -51,13 +55,24 @@ const CONTRIBUTORS = [
 const selectClass =
   "border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full rounded-md border px-3 py-1 text-base md:text-sm outline-none focus-visible:ring-3";
 
-export function ContentForm({ content, action }: Props) {
+export function ContentForm({ content, starters, initialType = "article", action }: Props) {
   const [state, formAction, pending] = useActionState(action, {});
   /*
    * Follows the select rather than the saved row, so switching the type to
    * Announcement updates the hint before saving rather than after.
    */
-  const [type, setType] = useState<string>(content?.type ?? "article");
+  const [type, setType] = useState<string>(content?.type ?? initialType);
+  const body = useRef<HTMLTextAreaElement>(null);
+  const starterFor = (value: string) =>
+    (content ? null : starters?.[value === "announcement" ? "announcements" : "learn"]) ?? "";
+
+  function changeType(next: string) {
+    // An untouched starter follows the type. Anything typed stays.
+    if (!content && body.current?.value === starterFor(type)) {
+      body.current.value = starterFor(next);
+    }
+    setType(next);
+  }
   const urlPrefix = type === "announcement" ? "/blog" : "/learn";
 
   return (
@@ -96,8 +111,8 @@ export function ContentForm({ content, action }: Props) {
           <select
             id="type"
             name="type"
-            defaultValue={content?.type ?? "article"}
-            onChange={(event) => setType(event.target.value)}
+            defaultValue={content?.type ?? initialType}
+            onChange={(event) => changeType(event.target.value)}
             className={selectClass}
           >
             {CONTENT_TYPES.map((value) => (
@@ -198,7 +213,8 @@ export function ContentForm({ content, action }: Props) {
         <textarea
           id="body"
           name="body"
-          defaultValue={content?.body ?? ""}
+          ref={body}
+          defaultValue={content ? (content.body ?? "") : starterFor(initialType)}
           rows={20}
           className={`${selectClass} h-auto font-mono leading-relaxed`}
         />

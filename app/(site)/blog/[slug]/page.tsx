@@ -2,6 +2,7 @@ import { AdSlot } from "@/components/features/ads/AdSlot";
 import { splitAfterParagraph } from "@/lib/ad-slots";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import type { ReactNode } from "react";
 
 import { BookmarkButton } from "@/components/features/bookmarks/BookmarkButton";
 import { BookmarksProvider } from "@/components/features/bookmarks/BookmarksProvider";
@@ -11,6 +12,7 @@ import {
 } from "@/components/features/discussion/LiveDiscussion";
 import { RecordView } from "@/components/features/history/RecordView";
 import { Prose } from "@/components/features/resource/ArticleBody";
+import { ArticleCover, HtmlBody } from "@/components/features/resource/ContentBody";
 import { CopyLinkButton } from "@/components/features/resource/CopyLinkButton";
 import { ArticleFooter } from "@/components/features/resource/ArticleFooter";
 import { Breadcrumb } from "@/components/features/resource/Breadcrumb";
@@ -18,6 +20,8 @@ import { ArticleHeader } from "@/components/features/resource/ArticleHeader";
 import { ArticleShell } from "@/components/features/resource/ArticleShell";
 import { JsonLd } from "@/components/features/seo/JsonLd";
 import { person } from "@/lib/byline";
+import { cleanHtml, splitHtmlAfterParagraph } from "@/lib/content-html";
+import { contentMetadata } from "@/lib/content-meta";
 import { readingTimeLabel } from "@/lib/reading-time";
 import { breadcrumbLd, plainSummary } from "@/lib/structured-data";
 import { createAnonClient } from "@/lib/integrations/supabase/anon";
@@ -28,6 +32,7 @@ import { listComments } from "@/lib/queries/comments";
 import {
   getContentBySlug,
   getContentTags,
+  type Content,
 } from "@/lib/queries/content";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -47,7 +52,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!item || item.type !== "announcement") {
     return { title: "Not found" };
   }
-  return { title: item.title, description: plainSummary(item.body) };
+  return contentMetadata(item);
 }
 
 /**
@@ -140,15 +145,9 @@ export default async function BlogPostPage({ params }: Props) {
         commentCount={commentCount}
       />
 
-      {item.body ? (
-        /*
-         * Preformatted text, not Markdown — the same call /learn/[slug]
-         * makes, for the same reason: no parser, no sanitiser, no new
-         * dependency, and nothing an author types becomes HTML. Both swap
-         * together when authored content needs headings and links.
-         */
-        <PostBody body={item.body} />
-      ) : null}
+      <ArticleCover item={item} />
+
+      <PostBody item={item} />
 
       <AdSlot id="blog-post-end" />
 
@@ -175,15 +174,26 @@ export default async function BlogPostPage({ params }: Props) {
  * The post, split after the 3rd paragraph for the in-article ad. The split is
  * invisible when the slot is off or the post is shorter than that.
  */
-function PostBody({ body }: { body: string }) {
-  const [head, tail] = splitAfterParagraph(body, 3);
+function PostBody({ item }: { item: Content }) {
+  if (item.body_html) {
+    const [head, tail] = splitHtmlAfterParagraph(cleanHtml(item.body_html), 3);
+    return <WithAd head={<HtmlBody html={head} />} tail={tail ? <HtmlBody html={tail} /> : null} />;
+  }
+  if (!item.body) return null;
+  const [head, tail] = splitAfterParagraph(item.body, 3);
+  return (
+    <WithAd head={<Prose body={head} lead />} tail={tail ? <Prose body={tail} lead continued /> : null} />
+  );
+}
+
+function WithAd({ head, tail }: { head: ReactNode; tail: ReactNode }) {
   return (
     <div className="flex flex-col gap-3">
-      <Prose body={head} lead />
+      {head}
       {tail ? (
         <>
           <AdSlot id="blog-post-in-article" className="my-4" />
-          <Prose body={tail} lead continued />
+          {tail}
         </>
       ) : null}
     </div>

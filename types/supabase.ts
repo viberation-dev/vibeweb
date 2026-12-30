@@ -264,15 +264,21 @@ export type Database = {
           audience: Database["public"]["Enums"]["docs_audience"] | null
           blocks: Json | null
           body: string | null
+          body_html: string | null
           contributor_key: string | null
+          cover_alt: string
+          cover_image: string | null
           created_at: string
           id: string
+          noindex: boolean
           pillar: Database["public"]["Enums"]["content_pillar"] | null
           published_at: string | null
           revised_at: string | null
           revision_note: string | null
           role_level: Database["public"]["Enums"]["role_level"] | null
           search_vector: unknown
+          seo_description: string | null
+          seo_title: string | null
           slug: string
           status: Database["public"]["Enums"]["content_status"]
           surfaced_at: string | null
@@ -285,15 +291,21 @@ export type Database = {
           audience?: Database["public"]["Enums"]["docs_audience"] | null
           blocks?: Json | null
           body?: string | null
+          body_html?: string | null
           contributor_key?: string | null
+          cover_alt?: string
+          cover_image?: string | null
           created_at?: string
           id?: string
+          noindex?: boolean
           pillar?: Database["public"]["Enums"]["content_pillar"] | null
           published_at?: string | null
           revised_at?: string | null
           revision_note?: string | null
           role_level?: Database["public"]["Enums"]["role_level"] | null
           search_vector?: unknown
+          seo_description?: string | null
+          seo_title?: string | null
           slug: string
           status?: Database["public"]["Enums"]["content_status"]
           surfaced_at?: string | null
@@ -306,15 +318,21 @@ export type Database = {
           audience?: Database["public"]["Enums"]["docs_audience"] | null
           blocks?: Json | null
           body?: string | null
+          body_html?: string | null
           contributor_key?: string | null
+          cover_alt?: string
+          cover_image?: string | null
           created_at?: string
           id?: string
+          noindex?: boolean
           pillar?: Database["public"]["Enums"]["content_pillar"] | null
           published_at?: string | null
           revised_at?: string | null
           revision_note?: string | null
           role_level?: Database["public"]["Enums"]["role_level"] | null
           search_vector?: unknown
+          seo_description?: string | null
+          seo_title?: string | null
           slug?: string
           status?: Database["public"]["Enums"]["content_status"]
           surfaced_at?: string | null

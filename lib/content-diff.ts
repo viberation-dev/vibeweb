@@ -14,6 +14,8 @@ export type ContentComparable = {
   title: string;
   slug: string;
   body: string | null;
+  body_html?: string | null;
+  cover_image?: string | null;
   role_level: string | null;
   audience: string | null;
   pillar: string | null;
@@ -27,6 +29,8 @@ const REVISION_FIELDS = [
   "title",
   "slug",
   "body",
+  "body_html",
+  "cover_image",
   "role_level",
   "audience",
   "pillar",
@@ -40,7 +44,7 @@ const REVISION_FIELDS = [
  * either, and treating the difference as an edit would stamp "Updated" on a
  * save that changed nothing a reader can see.
  */
-function same(a: string | null, b: string | null): boolean {
+function same(a: string | null | undefined, b: string | null | undefined): boolean {
   return (a ?? "") === (b ?? "");
 }
 

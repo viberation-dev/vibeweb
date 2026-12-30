@@ -46,7 +46,7 @@ async function buildSitemap(): Promise<MetadataRoute.Sitemap> {
     // listAllContent is the editor's list; staff RLS aside, only published rows belong here.
     // Course pages only point at someone else's course, so they are noindexed.
     ...content
-      .filter((c) => c.status === "published" && c.type !== "course_link")
+      .filter((c) => c.status === "published" && c.type !== "course_link" && !c.noindex)
       .map((c) => entry(contentHref(c.type, c.slug), c.updated_at)),
     ...walkthroughs.map((w) => entry(`/walkthroughs/${w.slug}`, w.updated_at)),
     ...collections.map((c) => entry(`/collections/${c.slug}`, c.created_at)),

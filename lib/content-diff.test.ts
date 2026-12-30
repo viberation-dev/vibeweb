@@ -52,6 +52,8 @@ test("any other single field changing is a revision", () => {
     { title: "Row level security is the boundary" },
     { slug: "rls" },
     { body: "Rewritten." },
+    { body_html: "<p><strong>Same words</strong></p>" },
+    { cover_image: "/images/cover.webp" },
     { type: "guide" },
     { role_level: "beginner" },
     { audience: "admin" },

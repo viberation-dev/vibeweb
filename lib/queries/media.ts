@@ -84,7 +84,7 @@ export async function removeMediaFiles(client: Client, paths: string[]): Promise
  */
 export async function listMediaSources(client: Client): Promise<MediaSource[]> {
   const [content, wizards, tools, settings] = await Promise.all([
-    client.from("content").select("id, title, body, blocks"),
+    client.from("content").select("id, title, body, body_html, cover_image, blocks"),
     client.from("wizards").select("slug, title, steps"),
     client.from("tools").select("slug, name"),
     client.from("site_settings").select("design_tokens"),
@@ -100,7 +100,7 @@ export async function listMediaSources(client: Client): Promise<MediaSource[]> {
     ...(content.data ?? []).map((row) => ({
       label: row.title,
       href: `/admin/content/${row.id}`,
-      text: `${row.body ?? ""}\n${JSON.stringify(row.blocks)}`,
+      text: `${row.body ?? ""}\n${row.body_html ?? ""}\n${row.cover_image ?? ""}\n${JSON.stringify(row.blocks)}`,
     })),
     ...(wizards.data ?? []).map((row) => ({
       label: `Walkthrough: ${row.title}`,

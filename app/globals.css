@@ -492,6 +492,87 @@ html[data-reading="l"] [data-own-text-size] {
   }
 }
 
+/*
+ * HTML written in the staff article editor (lib/content-html.ts lists the
+ * tags). Used by the public page and the editor itself, so both look the same.
+ */
+@layer components {
+  .content-html {
+    font-size: var(--reading-size);
+    line-height: var(--reading-leading);
+    overflow-wrap: break-word;
+  }
+  .content-html > * + * { margin-top: 0.9em; }
+  .content-html[data-placeholder]:empty::before {
+    content: attr(data-placeholder);
+    color: var(--muted-foreground);
+    pointer-events: none;
+  }
+  .content-html :is(h1, h2, h3, h4) {
+    font-family: var(--font-heading);
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  .content-html h1 { font-size: 1.75em; }
+  .content-html h2 { font-size: 1.45em; }
+  .content-html h3 { font-size: 1.2em; }
+  .content-html h4 { font-size: 1em; }
+  .content-html > * + :is(h1, h2, h3, h4) { margin-top: 1.6em; }
+  .content-html a { color: var(--primary); text-decoration: underline; text-underline-offset: 2px; }
+  .content-html ul { list-style: disc; padding-left: 1.4em; }
+  .content-html ol { list-style: decimal; padding-left: 1.4em; }
+  .content-html li + li { margin-top: 0.3em; }
+  .content-html dl { border-left: 2px solid var(--border); padding-left: 1em; }
+  .content-html dt { font-weight: 600; }
+  .content-html dd + dt { margin-top: 0.6em; }
+  .content-html dd { color: var(--muted-foreground); }
+  .content-html blockquote {
+    border-left: 2px solid var(--primary);
+    padding-left: 1em;
+    color: var(--muted-foreground);
+    font-style: italic;
+  }
+  .content-html small { font-size: 0.86em; color: var(--muted-foreground); }
+  .content-html abbr { text-decoration: underline dotted; cursor: help; }
+  .content-html mark { background: var(--highlight); color: var(--highlight-foreground); padding-inline: 0.2em; }
+  .content-html :is(code, kbd) {
+    font-family: var(--font-mono);
+    font-size: 0.86em;
+    background: var(--muted);
+    border-radius: 4px;
+    padding: 0.15em 0.4em;
+  }
+  .content-html kbd { border: 1px solid var(--border); border-bottom-width: 2px; }
+  .content-html pre {
+    background: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+    padding: 1em;
+    overflow-x: auto;
+    line-height: 1.6;
+  }
+  .content-html pre code { background: none; padding: 0; }
+  .content-html hr { border-top: 1px solid var(--border); margin-block: 1.6em; }
+  .content-html table { display: block; width: 100%; overflow-x: auto; border-collapse: collapse; }
+  .content-html :is(th, td) { border: 1px solid var(--border); padding: 0.5em 0.75em; text-align: left; }
+  .content-html th { background: var(--muted); font-weight: 600; }
+  .content-html :is(img, video) { max-width: 100%; height: auto; border-radius: 0.75rem; border: 1px solid var(--border); }
+  .content-html iframe { width: 100%; aspect-ratio: 16 / 9; border: 1px solid var(--border); border-radius: 0.75rem; }
+  .content-html figcaption { margin-top: 0.4em; font-size: 0.9em; color: var(--muted-foreground); }
+  .content-html details { border: 1px solid var(--border); border-radius: 0.75rem; padding: 0.75em 1em; }
+  .content-html summary { font-weight: 600; cursor: pointer; }
+  .content-html details > * + * { margin-top: 0.6em; }
+  .content-html aside {
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--primary);
+    border-radius: 0.75rem;
+    background: color-mix(in oklab, var(--primary) 6%, var(--card));
+    padding: 0.75em 1em;
+  }
+}
+
 /* Members get their shell from SiteChrome; hide the visitor chrome until it does. */
 html[data-member] [data-visitor-chrome] {
   display: none;

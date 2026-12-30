@@ -333,7 +333,7 @@ export default function PrivacyPage() {
       <Section title="10. Links to other sites">
         <p className="text-muted-foreground">
           The directory links out to third-party tools, and some of those links
-          are affiliate links — see our{" "}
+          may be affiliate links — see our{" "}
           <Link
             className="underline underline-offset-4"
             href="/terms#affiliate-disclosure"

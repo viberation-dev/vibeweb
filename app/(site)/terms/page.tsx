@@ -64,7 +64,7 @@ export default function TermsPage() {
         <h2 className="text-xl font-semibold">1. Affiliate disclosure</h2>
         <p className="text-muted-foreground">
           <strong className="text-foreground">
-            Some links out of Viberation are affiliate links.
+            Some links out of Viberation may be affiliate links.
           </strong>{" "}
           If you follow one and then sign up or buy something, we may earn a
           commission from that company. It never costs you anything extra — the

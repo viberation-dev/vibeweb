@@ -142,7 +142,7 @@ export function VisitorFooter({
               tools themselves, see countAffiliateTools.
             */}
             {hasAffiliateLinks ? (
-              <span>Some links are affiliate links</span>
+              <span>Some links may be affiliate links</span>
             ) : null}
           </p>
           <div className="flex items-center gap-4">

@@ -5,6 +5,7 @@ import { z } from "zod";
  * resolve the `@/` alias. */
 import { PERSON_KEYS } from "../byline.ts";
 import { BLANK_LEFT, unfilledBlank } from "../content-templates.ts";
+import { isMediaUrl } from "../media.ts";
 import {
   ANNOUNCE_CONFLICT_ISSUE,
   ANNOUNCE_FIELDS,
@@ -22,6 +23,15 @@ import {
  * a value added there surfaces as a type error where this feeds the query
  * layer, which is the boundary that has the generated Database type.
  */
+
+/** Trimmed, capped, and null when left empty. */
+const optionalText = (max: number, label: string) =>
+  z
+    .string()
+    .trim()
+    .max(max, `${label} can be up to ${max} characters.`)
+    .nullish()
+    .transform((value) => value || null);
 
 export const contentEditorSchema = z.object({
   type: z.enum([
@@ -50,6 +60,20 @@ export const contentEditorSchema = z.object({
     ),
   /** Empty body is allowed — an outline saved as a draft is a real state. */
   body: z.string().transform((value) => (value.trim() === "" ? null : value)),
+  /** Already cleaned by bodyColumns() in the action. */
+  body_html: z.string().max(500_000, "This body is too long.").nullish().transform((value) => value || null),
+  cover_image: z
+    .string()
+    .nullish()
+    .transform((value) => value || null)
+    .refine(
+      (src) => src === null || /^\/(?!\/)[\w./-]+$/.test(src) || isMediaUrl(src),
+      "Pick the cover from the media library.",
+    ),
+  cover_alt: z.string().trim().max(500).nullish().transform((value) => value ?? ""),
+  seo_title: optionalText(200, "The meta title"),
+  seo_description: optionalText(400, "The meta description"),
+  noindex: z.literal("on").nullish().transform((value) => value === "on"),
   /*
    * Empty select → null, because both columns are nullable. Written out per
    * field rather than through a shared helper: anything that takes the value

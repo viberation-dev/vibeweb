@@ -57,6 +57,12 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
   {
     date: "2026-12-30",
     kind: "improved",
+    title: "Cover pictures and richer formatting in articles",
+    body: "Articles, guides and announcements can now open with a cover picture and include tables, callouts, video and live demos.",
+  },
+  {
+    date: "2026-12-30",
+    kind: "improved",
     title: "Longer write-ups for Claude Code, Supabase and Grok Build",
     body: "These three tool pages now explain who each tool suits, what it really costs and what to watch out for, including what we found using them ourselves.",
   },

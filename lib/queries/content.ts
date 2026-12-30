@@ -339,6 +339,12 @@ export type ContentWrite = Pick<
   | "pillar"
   | "status"
   | "contributor_key"
+  | "body_html"
+  | "cover_image"
+  | "cover_alt"
+  | "seo_title"
+  | "seo_description"
+  | "noindex"
 >
   & Partial<Pick<TablesInsert<"content">, "revised_at" | "revision_note">>;
 
@@ -383,6 +389,28 @@ export async function updateContent(
     throw new Error(`updateContent(${id}): ${error.message}`);
   }
   return data;
+}
+
+/** Publish or unpublish one row from the staff list. */
+export async function setContentStatus(
+  client: Client,
+  id: string,
+  status: Content["status"],
+): Promise<void> {
+  const { error } = await client
+    .from("content")
+    .update({ status, updated_at: new Date().toISOString() })
+    .eq("id", id)
+    // .single() turns "no row matched" into an error instead of a silent no-op.
+    .select("id")
+    .single();
+
+  if (error) throw new Error(`setContentStatus(${id}): ${error.message}`);
+}
+
+export async function deleteContent(client: Client, id: string): Promise<void> {
+  const { error } = await client.from("content").delete().eq("id", id).select("id").single();
+  if (error) throw new Error(`deleteContent(${id}): ${error.message}`);
 }
 
 /**

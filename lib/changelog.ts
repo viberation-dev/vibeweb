@@ -57,6 +57,12 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
   {
     date: "2026-12-30",
     kind: "fixed",
+    title: "Rork, v0 and Qwen Studio listings brought up to date",
+    body: "Rork's free plan is now for design only and its new apps use Swift and Kotlin, v0's free credit is given once instead of monthly, and Qwen Studio stores your data in Singapore and has paid plans.",
+  },
+  {
+    date: "2026-12-30",
+    kind: "fixed",
     title: "Qoder, Verboo Code and Aider listings brought up to date",
     body: "Qoder has a cheaper Lite plan and has retired Quest mode from its editor, Verboo Code has new prices and limits, and Aider's page now says how long it has been since its last release.",
   },

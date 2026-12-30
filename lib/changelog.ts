@@ -55,6 +55,12 @@ export const CHANGELOG_KIND_LABELS: Record<ChangelogKind, string> = {
  */
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    date: "2026-12-30",
+    kind: "fixed",
+    title: "Qoder, Verboo Code and Aider listings brought up to date",
+    body: "Qoder has a cheaper Lite plan and has retired Quest mode from its editor, Verboo Code has new prices and limits, and Aider's page now says how long it has been since its last release.",
+  },
+  {
     date: "2026-12-29",
     kind: "fixed",
     title: "Cursor, Replit and Grok listings brought up to date",

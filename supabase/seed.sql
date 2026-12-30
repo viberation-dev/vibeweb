@@ -2551,7 +2551,7 @@ on conflict do nothing;
 insert into tools (name, slug, category, tagline, description, pricing_tier, outbound_url) values
   ('Impeccable', 'impeccable', 'skills',
    'Design, critique and polish an interface with one skill.',
-   'Paul Bakaus''s design skill. Your agent can design or redesign a UI, then critique, audit, polish, simplify or animate it, working through the craft steps that make an interface feel finished.',
+   'Paul Bakaus''s design skill. Your agent can design or redesign a UI, then critique, audit, polish, simplify or animate it, working through the craft steps that make an interface feel finished. The skill, its commands and its built-in checker are free and open source. An optional Pro plan at $20 a month adds ready-made design directions, extra checks and simulated visitors who test your site.',
    'Open source', 'https://github.com/pbakaus/impeccable'),
   ('Emil Design Engineering', 'emil-design-eng', 'skills',
    'Emil Kowalski''s eye for UI polish and animation.',
@@ -3779,7 +3779,7 @@ update tools t set key_facts = v.facts::jsonb, updated_at = now()
 from (values
   ('emil-design-eng', '[{"label":"Made by","value":"Emil Kowalski, design engineer (community)"},{"label":"Use it when","value":"Your UI works but feels flat, and you want polish and motion"}]'),
   ('frontend-design', '[{"label":"Made by","value":"Anthropic"},{"label":"Use it when","value":"You are building a page or component and want it to look designed, not generated"}]'),
-  ('impeccable', '[{"label":"Made by","value":"Paul Bakaus (community)"},{"label":"Use it when","value":"You want your agent to design, critique and refine an interface in one pass"}]'),
+  ('impeccable', '[{"label":"Made by","value":"Paul Bakaus (community)"},{"label":"Free version","value":"Every design command and the checker, open source"},{"label":"Paid plan","value":"Optional: Pro, $20 a month, with a 14-day trial that needs a card"},{"label":"Use it when","value":"You want your agent to design, critique and refine an interface in one pass"}]'),
   ('taste-skill', '[{"label":"Made by","value":"Leonxlnx (community)"},{"label":"Use it when","value":"Your agent keeps producing the same generic-looking layouts"}]'),
   ('ui-ux-pro-max', '[{"label":"Made by","value":"nextlevelbuilder (community)"},{"label":"Use it when","value":"You want your agent to pick styles, palettes and fonts from a large design library"}]'),
   ('react-native-best-practices', '[{"label":"Made by","value":"Vercel"},{"label":"Use it when","value":"You are building a React Native or Expo app and want it fast"}]'),

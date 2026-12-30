@@ -57,6 +57,12 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
   {
     date: "2026-12-30",
     kind: "fixed",
+    title: "Three more listings brought up to date",
+    body: "UI/UX Pro Max's paid version is paused, DigUp AI now names its company, and Firebase Hosting lists its current plan limits and database names.",
+  },
+  {
+    date: "2026-12-30",
+    kind: "fixed",
     title: "Seven more listings brought up to date",
     body: "New prices, plan limits, platforms and data details for Qwen Chat, Google Antigravity, Sixth, OpenCode, VS Code and the ChatGPT and Claude desktop apps.",
   },

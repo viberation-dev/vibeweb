@@ -3703,6 +3703,10 @@ from (values
 ) as v(slug, facts)
 where t.slug = v.slug;
 
+-- Google closes Jules on 2026-12-31. Removed rather than left as a listing
+-- that sends readers to a dead product, as Mocha was.
+delete from tools where slug = 'jules';
+
 -- Skill tags, levels and key facts (VIB-146). "Official" means published by
 -- the company whose product the skill is for. Made by is the GitHub owner of
 -- the skills.sh source. Needs lists only real requirements.

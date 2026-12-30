@@ -135,7 +135,6 @@ export const TOOL_LOGOS: Record<string, string> = {
   "intellij-idea": "intellijidea.svg",
   "internal-comms": "anthropic.svg",
   iterm2: "iterm2.svg",
-  jules: "jules.png",
   "jupyter-vscode": "jupyter.svg",
   "just-scrape": "scrapegraphai.png",
   "kilo-code": "kilocode.svg",

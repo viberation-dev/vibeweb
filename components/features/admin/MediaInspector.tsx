@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 
 import {
   deleteMediaAction,
@@ -8,6 +8,7 @@ import {
   saveMediaAction,
   type MediaResult,
 } from "@/app/(site)/admin/media/actions";
+import { DeleteDialog } from "@/components/features/admin/DeleteDialog";
 import {
   collectionLabel,
   CopyUrl,
@@ -76,7 +77,7 @@ export function MediaInspector({ item }: { item: MediaItem }) {
   const [note, setNote] = useState("");
   const [error, setError] = useState("");
   const [pending, startTransition] = useTransition();
-  const confirmDelete = useRef<HTMLDialogElement>(null);
+  const [confirming, setConfirming] = useState(false);
 
   const isPicture = item.type !== "SVG" && item.type !== "MP4";
 
@@ -280,53 +281,20 @@ export function MediaInspector({ item }: { item: MediaItem }) {
                 size="lg"
                 className="rounded-chip"
                 disabled={pending || item.uses.length > 0}
-                onClick={() => confirmDelete.current?.showModal()}
+                onClick={() => setConfirming(true)}
               >
                 {pending ? "Deleting…" : "Delete asset"}
               </Button>
-              <dialog
-                ref={confirmDelete}
-                role="alertdialog"
-                aria-labelledby="media-delete-title"
-                aria-describedby="media-delete-text"
-                onClick={(event) => {
-                  // Clicking the backdrop closes; clicking the panel does not.
-                  if (event.target === event.currentTarget) event.currentTarget.close();
-                }}
-                className="bg-card text-foreground m-auto w-[calc(100%-2rem)] max-w-sm rounded-2xl border p-0 backdrop:bg-black/40"
-              >
-                <div className="flex flex-col gap-3 p-6">
-                  <h2 id="media-delete-title" className="font-heading text-lg font-semibold">
-                    Delete this asset?
-                  </h2>
-                  <p id="media-delete-text" className="text-muted-foreground text-sm">
-                    <span className="text-foreground font-medium break-all">{item.filename}</span>{" "}
-                    and all its sizes will be deleted for good. This cannot be undone.
-                  </p>
-                  {/* Cancel comes first, so it is what showModal() focuses. */}
-                  <div className="mt-2 grid grid-cols-2 gap-2">
-                    <Button
-                      variant="outline"
-                      size="lg"
-                      className="rounded-chip"
-                      onClick={() => confirmDelete.current?.close()}
-                    >
-                      Cancel
-                    </Button>
-                    <Button
-                      variant="destructive"
-                      size="lg"
-                      className="rounded-chip"
-                      onClick={() => {
-                        confirmDelete.current?.close();
-                        run(() => deleteMediaAction(item.id), "Deleted.");
-                      }}
-                    >
-                      Delete
-                    </Button>
-                  </div>
-                </div>
-              </dialog>
+              {confirming ? (
+                <DeleteDialog
+                  title="Delete this asset?"
+                  onDelete={() => run(() => deleteMediaAction(item.id), "Deleted.")}
+                  onClose={() => setConfirming(false)}
+                >
+                  <span className="text-foreground font-medium break-all">{item.filename}</span> and
+                  all its sizes will be deleted for good. This cannot be undone.
+                </DeleteDialog>
+              ) : null}
               {item.uses.length ? (
                 <p className="text-muted-foreground text-xs">
                   Remove it from the pages above before deleting it.

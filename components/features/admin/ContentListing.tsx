@@ -10,6 +10,7 @@ import {
   type ContentFormState,
 } from "@/app/(site)/admin/content/actions";
 import { chipButtonClass, contentCardClass } from "@/components/features/admin/content-styles";
+import { DeleteDialog } from "@/components/features/admin/DeleteDialog";
 import { pillTab } from "@/components/features/admin/MediaParts";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -59,6 +60,7 @@ export function ContentListing({
   const [pillar, setPillar] = useState<ContentPillar | "all">("all");
   const [showAll, setShowAll] = useState(false);
   const [message, setMessage] = useState<{ text: string; error: boolean } | null>(null);
+  const [deleting, setDeleting] = useState<ContentRow | null>(null);
   const [pending, startTransition] = useTransition();
 
   const q = query.trim().toLowerCase();
@@ -223,15 +225,7 @@ export function ContentListing({
                     type="button"
                     disabled={pending}
                     aria-label={`Delete ${item.title}`}
-                    onClick={() => {
-                      if (
-                        window.confirm(
-                          `Delete "${item.title}" for good? This can't be undone, and links to it will stop working. To hide it instead, unpublish it.`,
-                        )
-                      ) {
-                        run(() => deleteContentAction(item.id), `Deleted "${item.title}".`);
-                      }
-                    }}
+                    onClick={() => setDeleting(item)}
                     className={cn(chipButtonClass, "text-destructive-ink hover:border-destructive")}
                   >
                     Delete
@@ -257,6 +251,20 @@ export function ContentListing({
           {showAll ? "Show fewer" : `Show all ${matching.length}`}
           <IconChevronDown aria-hidden className={cn(showAll && "rotate-180")} />
         </button>
+      ) : null}
+
+      {deleting ? (
+        <DeleteDialog
+          title="Delete this article?"
+          onDelete={() => run(() => deleteContentAction(deleting.id), `Deleted "${deleting.title}".`)}
+          onClose={() => setDeleting(null)}
+        >
+          <span className="text-foreground font-medium break-words">{deleting.title}</span> will be
+          deleted for good. This cannot be undone.
+          {deleting.status === "published"
+            ? " Links to it will stop working. To hide it instead, unpublish it."
+            : null}
+        </DeleteDialog>
       ) : null}
     </section>
   );

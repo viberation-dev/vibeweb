@@ -14,6 +14,7 @@ import {
 } from "@/components/features/tools/FilterDimension";
 import { FilterDisplaySettings } from "@/components/features/tools/FilterDisplaySettings";
 import { KeepFilterFocus } from "@/components/features/tools/KeepFilterFocus";
+import { ToolFilterLink } from "@/components/features/tools/ToolFiltersProvider";
 import type { Tag } from "@/lib/queries/tags";
 import { PRICING_FILTERS, type PricingFilter } from "@/lib/tool-facts";
 import {
@@ -27,7 +28,7 @@ import {
   toolSortOrder,
   type ToolSort,
 } from "@/lib/tool-sorts";
-import { parseTags, toggleTag, toolsHref } from "@/lib/tools-url";
+import { parseTags, toolsHref } from "@/lib/tools-url";
 import { cn } from "@/lib/utils";
 
 type Props = {
@@ -92,22 +93,19 @@ export function DirectoryFilters({
   total,
 }: Props) {
   const activeSort = sort ?? DEFAULT_TOOL_SORT;
-  const current = { category, tag, use, sort, q, pricing, saved };
   const tagList = parseTags(tag);
-  const href = (change: Partial<typeof current>) =>
-    toolsHref({ ...current, ...change });
 
-  const clearDimension = { category: undefined, use: undefined };
+  const clearDimension = { category: null, use: null };
   const options: Record<"category" | "use", FilterOption[]> = {
     category: [
       {
-        href: href(clearDimension),
+        change: clearDimension,
         label: "All categories",
         active: !category,
         count: counts.total,
       },
       ...TOOL_CATEGORIES.map((c) => ({
-        href: href({ category: c.value, use: undefined }),
+        change: { category: c.value, use: null },
         label: c.label,
         active: category === c.value,
         count: counts.categories[c.value] ?? 0,
@@ -115,13 +113,13 @@ export function DirectoryFilters({
     ],
     use: [
       {
-        href: href(clearDimension),
+        change: clearDimension,
         label: "All use cases",
         active: !use,
         count: counts.total,
       },
       ...useCases.map((u) => ({
-        href: href({ use: u.slug, category: undefined }),
+        change: { use: u.slug, category: null },
         label: u.name,
         active: use === u.slug,
         count: counts.useCases[u.slug] ?? 0,
@@ -135,45 +133,45 @@ export function DirectoryFilters({
     saved && {
       key: "saved",
       label: "Saved only",
-      href: href({ saved: undefined }),
+      change: { saved: null },
     },
     category && {
       key: "category",
       label: toolCategoryLabel(category),
-      href: href({ category: undefined }),
+      change: { category: null },
     },
-    q && { key: "q", label: `“${q}”`, href: href({ q: undefined }) },
-    use && { key: "use", label: useName, href: href({ use: undefined }) },
+    q && { key: "q", label: `“${q}”`, change: { q: null } },
+    use && { key: "use", label: useName, change: { use: null } },
     ...tagList.map((slug) => ({
       key: `tag-${slug}`,
       label: `#${slug}`,
-      href: href({ tag: toggleTag(tag, slug) }),
+      change: { removeTag: slug },
     })),
     pricingLabel && {
       key: "pricing",
       label: pricingLabel,
-      href: href({ pricing: undefined }),
+      change: { pricing: null },
     },
-  ].filter((f): f is { key: string; label: string; href: string } => !!f);
+  ].filter((f) => !!f);
 
   const chipLink = (t: Tag, axis: "tag" | "use", label: string) => {
     // Tags stack (any number at once); a use case is one at a time.
     const on =
-      axis === "tag" ? tagList.includes(t.slug) : current.use === t.slug;
+      axis === "tag" ? tagList.includes(t.slug) : use === t.slug;
     return (
-      <Link
+      <ToolFilterLink
         key={t.id}
-        href={
+        change={
           axis === "tag"
-            ? href({ tag: toggleTag(tag, t.slug) })
-            : href({ use: on ? undefined : t.slug })
+            ? on ? { removeTag: t.slug } : { addTag: t.slug }
+            : { use: on ? null : t.slug }
         }
         data-keep-focus={`${axis}-${t.slug}`}
         aria-current={on ? "page" : undefined}
         className={cn(chip, on ? chipActive : chipIdle)}
       >
         {label}
-      </Link>
+      </ToolFilterLink>
     );
   };
 
@@ -184,13 +182,11 @@ export function DirectoryFilters({
       data-keep-focus="filter-bar"
       className="border-border bg-secondary/40 flex flex-col gap-3 rounded-2xl border p-3 md:px-4"
     >
-      <KeepFilterFocus key={href({})} />
+      <KeepFilterFocus
+        key={toolsHref({ category, tag, use, sort, q, pricing, saved })}
+      />
       <div className="flex flex-wrap items-center gap-2">
-        <FilterDimension
-          options={options}
-          active={use ? "use" : category ? "category" : undefined}
-          clearHref={href(clearDimension)}
-        />
+        <FilterDimension options={options} />
 
         {/*
             Pricing reads `pricing_tier`, set on every row, rather than the
@@ -205,9 +201,9 @@ export function DirectoryFilters({
             (option) => {
               const on = pricing === option.value;
               return (
-                <Link
+                <ToolFilterLink
                   key={option.label}
-                  href={href({ pricing: option.value })}
+                  change={{ pricing: option.value ?? null }}
                   data-keep-focus={`pricing-${option.label}`}
                   aria-current={on ? "page" : undefined}
                   className={cn(
@@ -218,7 +214,7 @@ export function DirectoryFilters({
                   )}
                 >
                   {option.label}
-                </Link>
+                </ToolFilterLink>
               );
             },
           )}
@@ -263,11 +259,11 @@ export function DirectoryFilters({
           <ul className="bg-card border-border absolute right-0 z-20 mt-2 w-44 rounded-xl border p-1 shadow-md">
             {TOOL_SORTS.map(({ value, label }) => (
               <li key={value}>
-                <Link
+                <ToolFilterLink
                   // The default sort omits ?sort= so plain /tools stays canonical.
-                  href={href({
-                    sort: value === DEFAULT_TOOL_SORT ? undefined : value,
-                  })}
+                  change={{
+                    sort: value === DEFAULT_TOOL_SORT ? null : value,
+                  }}
                   data-keep-focus={`sort-${value}`}
                   aria-current={activeSort === value ? "page" : undefined}
                   className={cn(
@@ -276,7 +272,7 @@ export function DirectoryFilters({
                   )}
                 >
                   {label}
-                </Link>
+                </ToolFilterLink>
               </li>
             ))}
           </ul>
@@ -311,28 +307,34 @@ export function DirectoryFilters({
           <ul className="flex flex-wrap items-center gap-1">
             {active.map((f) => (
               <li key={f.key}>
-                <Link
-                  href={f.href}
+                <ToolFilterLink
+                  change={f.change}
                   data-keep-focus={`remove-${f.key}`}
                   className="bg-primary/10 text-primary-ink hover:bg-primary/15 inline-flex items-center gap-1 rounded-chip px-3 py-0.5 text-xs font-medium"
                 >
                   {f.label}
                   <IconX aria-hidden className="size-3.5" />
                   <span className="sr-only">Remove filter</span>
-                </Link>
+                </ToolFilterLink>
               </li>
             ))}
           </ul>
         ) : null}
 
         {active.length ? (
-          <Link
-            href={toolsHref({ sort })}
+          <ToolFilterLink
+            change={{
+              ...clearDimension,
+              tag: null,
+              q: null,
+              pricing: null,
+              saved: null,
+            }}
             data-keep-focus="clear"
             className="text-primary text-xs font-medium hover:underline"
           >
             Clear filters
-          </Link>
+          </ToolFilterLink>
         ) : null}
       </div>
     </section>

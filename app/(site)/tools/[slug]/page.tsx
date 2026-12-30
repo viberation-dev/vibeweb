@@ -22,6 +22,7 @@ import { SkillDetail } from "@/components/features/skills/SkillDetail";
 import { StarterPrompts } from "@/components/features/tools/StarterPrompts";
 import { ToolIcon } from "@/components/features/tools/ToolIcon";
 import { ToolLinks } from "@/components/features/tools/ToolLinks";
+import { ToolWriteUp } from "@/components/features/tools/ToolWriteUp";
 import {
   IconAdjustmentsHorizontal,
   IconAffiliate,
@@ -81,6 +82,10 @@ import { toolCategoryLabel } from "@/lib/tool-categories";
 import { platformSummary } from "@/lib/tool-platforms";
 import { ROLE_LEVELS } from "@/lib/role-level";
 import { hasFreeTier, isOpenSource } from "@/lib/tool-facts";
+import { isThinTool } from "@/lib/thin-tools";
+import { resolveDesignMedia } from "@/lib/design-tokens";
+import { getDesignTokens } from "@/lib/queries/settings";
+import { splitWriteUp } from "@/lib/tool-write-up";
 import { fromToolPagePath, toolsHref } from "@/lib/tools-url";
 import { cn } from "@/lib/utils";
 import { breadcrumbLd, softwareApplicationLd } from "@/lib/structured-data";
@@ -138,6 +143,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: tool.name,
     description: tool.tagline ?? undefined,
+    ...(isThinTool(tool) ? { robots: { index: false } } : {}),
   };
 }
 
@@ -152,6 +158,8 @@ export default async function ToolPage({ params }: Props) {
     notFound();
   }
 
+  const thin = isThinTool(tool);
+  const writeUp = splitWriteUp(tool.description);
   const family = tool.openrouter_family;
   const [
     tags,
@@ -163,6 +171,7 @@ export default async function ToolPage({ params }: Props) {
     liveModels,
     skillFacts,
     comparisons,
+    design,
   ] = await Promise.all([
     getToolTags(supabase, tool.id),
     countCollectionsContaining(supabase, {
@@ -188,6 +197,7 @@ export default async function ToolPage({ params }: Props) {
     // cached, and null rather than throwing.
     getSkillPageFacts(tool),
     listComparisonsForTool(supabase, tool.id),
+    getDesignTokens(),
   ]);
 
   const related = sameCategory
@@ -585,8 +595,9 @@ export default async function ToolPage({ params }: Props) {
             basePath={`/tools/${tool.slug}`}
           />
         ) : null}
+        <ToolWriteUp name={tool.name} paragraphs={writeUp.rest} />
         {keyInfo}
-        <AdSlot id="tool-detail-body" />
+        {thin ? null : <AdSlot id="tool-detail-body" />}
       </div>
 
       {/* The inspector, sticky beside the models (or the actions, elsewhere). */}
@@ -643,7 +654,7 @@ export default async function ToolPage({ params }: Props) {
           </aside>
         )}
         {/* Away from the Visit button, so an ad is never clicked by mistake. */}
-        <AdSlot id="tool-detail-sidebar" className="hidden lg:block" />
+        {thin ? null : <AdSlot id="tool-detail-sidebar" className="hidden lg:block" />}
       </div>
     </div>
   );
@@ -798,7 +809,7 @@ export default async function ToolPage({ params }: Props) {
   if (tool.category === "skills") {
     return (
       <BookmarksProvider targetType="tool">
-      <main className="w-full">
+      <main className="w-full" data-no-ads={thin || undefined}>
         <RecordView targetType="tool" targetId={tool.id} slug={tool.slug} />
         <JsonLd
           data={[
@@ -843,7 +854,7 @@ export default async function ToolPage({ params }: Props) {
           keyInfo={
             <>
               {keyInfo}
-              <AdSlot id="tool-detail-body" />
+              {thin ? null : <AdSlot id="tool-detail-body" />}
             </>
           }
           more={
@@ -863,7 +874,7 @@ export default async function ToolPage({ params }: Props) {
                 </section>
               ) : null}
               {hasGuides ? guidesPanel : null}
-              <AdSlot id="tool-detail-sidebar" className="hidden lg:block" />
+              {thin ? null : <AdSlot id="tool-detail-sidebar" className="hidden lg:block" />}
             </>
           }
         />
@@ -925,7 +936,7 @@ export default async function ToolPage({ params }: Props) {
 
   return (
     <BookmarksProvider targetType="tool" includeModels>
-    <main className="w-full">
+    <main className="w-full" data-no-ads={thin || undefined}>
       <RecordView targetType="tool" targetId={tool.id} slug={tool.slug} />
       <JsonLd
         data={[
@@ -1044,9 +1055,9 @@ export default async function ToolPage({ params }: Props) {
                       ? ` — ${tool.tagline.replace(/\.$/, "")}`
                       : null}
                   </h1>
-                  {tool.description ? (
+                  {writeUp.intro ? (
                     <p className="text-muted-foreground max-w-2xl text-sm leading-[1.3125rem] text-pretty md:text-base md:leading-6 whitespace-pre-line">
-                      {tool.description}
+                      {writeUp.intro}
                     </p>
                   ) : null}
                 </div>
@@ -1092,7 +1103,7 @@ export default async function ToolPage({ params }: Props) {
               <div className="relative min-h-40 flex-1 md:min-h-56">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src="/images/tool-hero.webp"
+                  src={resolveDesignMedia(design, "tool-hero")}
                   alt=""
                   className="absolute inset-0 size-full object-cover"
                 />

@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { BLANK_LEFT, unfilledBlank } from "../content-templates.ts";
+
 // Relative, with the extension: this module is imported by a plain
 // `node --test` file, which resolves no "@/" alias.
 import {
@@ -67,6 +69,7 @@ export const toolEditorSchema = z
       .transform((value) => (value === "" ? null : value)),
     description: z
       .string()
+      .refine((value) => !unfilledBlank(value), BLANK_LEFT)
       .transform((value) => (value.trim() === "" ? null : value)),
     /*
      * A closed list, not free text: `hasFreeTier` and the directory's pricing

@@ -24,11 +24,10 @@ import type { ReactNode } from "react";
 import { choiceClass, pillClass } from "@/components/features/resource/pill";
 import { SkillBody } from "@/components/features/skills/SkillBody";
 import { SkillInstall } from "@/components/features/skills/SkillInstall";
-import { SkillManifest } from "@/components/features/skills/SkillManifest";
 import { SkillSwitcher } from "@/components/features/skills/SkillSwitcher";
 import { Fact } from "@/components/features/tools/Fact";
 import { ToolIcon } from "@/components/features/tools/ToolIcon";
-import { CopyButton } from "@/components/features/walkthroughs/CopyButton";
+import { ToolWriteUp } from "@/components/features/tools/ToolWriteUp";
 import { buttonVariants } from "@/components/ui/button";
 import { countLabel } from "@/lib/plural";
 import type { Tool } from "@/lib/queries/tools";
@@ -39,6 +38,7 @@ import {
   parseSkillFrontmatter,
   scriptFiles,
   skillAccess,
+  skillExcerpt,
   type AccessKind,
 } from "@/lib/skill-md";
 import {
@@ -48,6 +48,7 @@ import {
   skillCategoryLabel,
   skillsHref,
 } from "@/lib/skill-taxonomy";
+import { splitWriteUp } from "@/lib/tool-write-up";
 import { cn } from "@/lib/utils";
 
 const STATUS: Record<AuditStatus, { label: string; icon: Icon; text: string; plate: string }> = {
@@ -86,8 +87,8 @@ const card = "bg-card border-border min-w-0 rounded-2xl border";
 const cardTitle = "font-heading text-lg font-semibold tracking-tight";
 
 /**
- * A skill's page (2026-12 redesign): who made it, what it can do, the
- * SKILL.md itself, and an install card beside it.
+ * A skill's page (2026-12 redesign): who made it, what it can do, how its
+ * SKILL.md starts, and an install card beside it.
  *
  * Everything on it is read from the skill, its repository or an independent
  * scanner. A fact nobody published drops its row; it is never filled in.
@@ -118,6 +119,7 @@ export function SkillDetail({
   const detail = facts?.detail ?? null;
   const skillMd = detail?.skillMd ?? null;
   const meta = skillMd ? parseSkillFrontmatter(skillMd) : null;
+  const excerpt = skillMd && !isFrontmatterCut(skillMd) ? skillExcerpt(skillMd) : null;
   // The preview can stop before the tool list, and then the page says nothing about it.
   const toolsKnown = skillMd !== null && !isFrontmatterCut(skillMd);
   const audits = facts?.audits ?? [];
@@ -138,11 +140,13 @@ export function SkillDetail({
 
   const agents = agentsFor(tool.skill_agents_excluded);
 
+  const writeUp = splitWriteUp(tool.description);
+
   const jumps = [
     facts?.source ? { href: "#install", label: "Install" } : null,
     access.length ? { href: "#permissions", label: "Permissions" } : null,
     audits.length ? { href: "#checks", label: "Security checks" } : null,
-    skillMd ? { href: "#skill-md", label: "SKILL.md" } : null,
+    excerpt?.text ? { href: "#skill-md", label: "SKILL.md" } : null,
     facts ? { href: "#provenance", label: "Source" } : null,
   ].filter((jump) => jump !== null);
 
@@ -210,7 +214,7 @@ export function SkillDetail({
             </div>
 
             <p className="text-muted-foreground text-sm text-pretty whitespace-pre-line md:text-base">
-              {tool.description ?? tool.tagline}
+              {writeUp.intro ?? tool.tagline}
             </p>
 
             <ul aria-label="Works in" className="flex flex-wrap items-center gap-1">
@@ -337,6 +341,8 @@ export function SkillDetail({
         </aside>
 
         <div className="flex min-w-0 flex-col gap-4 md:gap-6 lg:col-start-1">
+          <ToolWriteUp name={tool.name} paragraphs={writeUp.rest} />
+
           {access.length ? (
             <section
               id="permissions"
@@ -404,30 +410,17 @@ export function SkillDetail({
             </section>
           ) : null}
 
-          {skillMd && meta ? (
+          {excerpt?.text ? (
             <section id="skill-md" aria-labelledby="skill-md-title" className={cn(card, "scroll-mt-20 overflow-hidden")}>
-              <h2 id="skill-md-title" className="sr-only">
-                SKILL.md
+              <h2 id="skill-md-title" className={cn(cardTitle, "px-card-sm pt-card-sm md:px-card md:pt-card")}>
+                {excerpt.cut ? "How the SKILL.md starts" : "SKILL.md"}
               </h2>
-              <SkillManifest
-                action={
-                  <CopyButton
-                    text={skillMd}
-                    // The page holds a preview, so the button does not claim the whole file.
-                    label={detail?.skillMdTruncated ? "Copy this part" : "Copy SKILL.md"}
-                    className="bg-card hover:border-primary rounded-chip px-3 text-xs"
-                  />
-                }
-                rendered={<SkillBody text={skillMd} />}
-                raw={
-                  <pre className="font-mono text-xs leading-relaxed [overflow-wrap:anywhere] whitespace-pre-wrap">
-                    {skillMd}
-                  </pre>
-                }
-              />
+              <div className="p-card-sm md:p-card">
+                <SkillBody text={excerpt.text} />
+              </div>
               <footer className="bg-secondary border-border text-muted-foreground flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t px-card-sm py-3 text-xs md:px-card">
                 <span>
-                  {detail?.skillMdTruncated ? "This is the first part of the file." : "This is the whole file."}
+                  {excerpt.cut ? "A short excerpt, in the author's words." : "In the author's words."}
                   {detail?.files.length ? ` The skill has ${countLabel(detail.files.length, "file")}.` : ""}
                 </span>
                 {sourceUrl ? (
@@ -438,7 +431,7 @@ export function SkillDetail({
                     className="text-primary-ink inline-flex items-center gap-1 font-medium hover:underline"
                   >
                     <IconBrandGithub aria-hidden className="size-4" />
-                    {detail?.skillMdTruncated ? "Read the rest on GitHub" : "Open on GitHub"}
+                    {excerpt.cut ? "Read the full file on GitHub" : "Open on GitHub"}
                   </a>
                 ) : null}
               </footer>

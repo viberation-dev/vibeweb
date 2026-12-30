@@ -42,6 +42,29 @@ export const pillTab = (active: boolean) =>
       : "bg-secondary text-muted-foreground hover:text-foreground",
   );
 
+/** One figure in the strip under a staff page's title. Sits in a <dl>. */
+export function Stat({
+  label,
+  value,
+  note,
+  noteClassName,
+}: {
+  label: string;
+  value: string;
+  note: string;
+  noteClassName?: string;
+}) {
+  return (
+    <div className="bg-card rounded-2xl border p-4">
+      <dt className="text-muted-foreground text-xs font-medium">{label}</dt>
+      <dd className="mt-1 flex flex-wrap items-baseline justify-between gap-x-2">
+        <span className="font-heading text-xl font-semibold tabular-nums">{value}</span>
+        <span className={cn("text-muted-foreground font-mono text-[11px]", noteClassName)}>{note}</span>
+      </dd>
+    </div>
+  );
+}
+
 /** The picture itself. Logos sit whole on white, as they do across the site. */
 export function MediaThumb({ item, className }: { item: MediaItem; className?: string }) {
   if (item.type === "MP4") {

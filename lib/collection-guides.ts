@@ -50,7 +50,7 @@ export const COLLECTION_GUIDES: Readonly<Record<string, CollectionGuide>> = {
     livesIn: "Your own files and repo",
     steps: {
       title: "Plan it, build it, put it online",
-      body: "Open one tool at a time. Settle the plan in Claude, build it in Cursor, then let Vercel turn it into a link.",
+      body: "Open one tool at a time. Settle the plan in Claude, build it with Grok Build (formerly Cursor), then let Vercel turn it into a link.",
       tools: [
         {
           slug: "claude",
@@ -81,7 +81,7 @@ export const COLLECTION_GUIDES: Readonly<Record<string, CollectionGuide>> = {
           note: "Use the starter prompt here and answer its questions.",
         },
         {
-          label: "Build the first version in Cursor",
+          label: "Build the first version with Grok Build",
           note: "Run it on your own computer and click through it.",
         },
         {
@@ -97,7 +97,7 @@ export const COLLECTION_GUIDES: Readonly<Record<string, CollectionGuide>> = {
 Before you write any code:
 1. Ask me three short questions about what it should do and who it is for.
 2. Suggest the smallest version worth putting online, and list what we are leaving out.
-3. Write it up as a one-page brief I can paste into Cursor, with the build split into small steps I can check one at a time.`,
+3. Write it up as a one-page brief I can paste into Grok Build, with the build split into small steps I can check one at a time.`,
       note: "Works on Claude's free plan",
     },
     reads: [],
@@ -663,7 +663,7 @@ Once I agree, work on a new branch. Run the existing tests after each step. If o
 4. Draft the copy. Mark anything you had to assume, and do not invent numbers, quotes or customers.`,
       note: "Works in any AI assistant",
     },
-    reads: ["what-an-agent-skill-is", "installing-skills-safely"],
+    reads: ["skills-explained", "installing-skills-safely"],
     walkthrough: "build-an-agency-website",
     next: {
       slug: "visual-launch-studio",
@@ -871,7 +871,7 @@ After I set it up, run one harmless check to prove that it works.`,
 4. List every asset I need, with the size for each place it will be posted.`,
       note: "Works in any AI assistant",
     },
-    reads: ["what-an-agent-skill-is", "installing-skills-safely"],
+    reads: ["skills-explained", "installing-skills-safely"],
     next: {
       slug: "marketing-growth-stack",
       title: "Give the visuals a page to live on",
@@ -938,7 +938,7 @@ After I set it up, run one harmless check to prove that it works.`,
 Keep text readable, keep focus outlines visible, and check it at phone width.`,
       note: "Works in any coding agent",
     },
-    reads: ["what-an-agent-skill-is", "prompts-for-better-code"],
+    reads: ["skills-explained", "prompts-for-better-code"],
     next: {
       slug: "visual-launch-studio",
       title: "Take the look beyond the app",

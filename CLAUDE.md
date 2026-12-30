@@ -103,6 +103,10 @@ When Ali gives feedback on one walkthrough, turn it into a general rule in that 
 
 Keep answers short and plain. Report what changed and what it means in a few lines — no walkthroughs, no design notes, no reasoning tours unless Ali asks for them or a decision genuinely needs explaining (a real trade-off, a risk, or something that changes what he'd choose). Technical terms are fine where they're the actual name of a thing; explain them when they carry the point. When more depth would help, offer it in one line rather than delivering it unasked. This holds until Ali says otherwise.
 
+## Thin tool pages
+
+Tool and skill pages whose `description` is under 150 words are noindexed, left out of `sitemap.xml` and carry no ads (`lib/thin-tools.ts`), after AdSense rejected the site for "Low value content" on 2026-12-29. Writing a proper description (aim for 300 original words) brings a page back by itself. Never quote more than a short excerpt of someone else's SKILL.md.
+
 ## Documentation
 
 No separate docs system — migration 03's `content` table already covers it:

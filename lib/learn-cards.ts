@@ -37,10 +37,6 @@ export const LEARN_BLURBS: Readonly<Record<string, string>> = {
     "Let your AI read your schema and logs, with the two settings that keep it safe.",
   "playwright-mcp-guide":
     "Give your AI a real browser, plus four habits that keep page data small.",
-  "what-an-agent-skill-is":
-    "What is inside a SKILL.md folder, and when your agent decides to load it.",
-  "writing-your-first-skill":
-    "Turn the thing you keep typing into every session into a skill, step by step.",
   "installing-skills-safely":
     "What to read and what to check before a skill runs with your permissions.",
   "choosing-your-first-setup":

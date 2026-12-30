@@ -16,7 +16,7 @@ import { JS_COOKIE } from "@/lib/crawl-guard";
 import { FILTER_LAYOUT_INIT_SCRIPT } from "@/lib/filter-layout";
 import { AdSense } from "@/lib/integrations/adsense";
 import { JsonLd } from "@/components/features/seo/JsonLd";
-import { designTokensCss, resolveBrand } from "@/lib/design-tokens";
+import { designTokensCss, resolveBrand, resolveDesignMedia } from "@/lib/design-tokens";
 import { UmamiAnalytics } from "@/lib/integrations/umami";
 import { getDesignTokens, getSeoSettings } from "@/lib/queries/settings";
 import { isIndexed } from "@/lib/seo-settings";
@@ -124,8 +124,22 @@ export async function generateMetadata(): Promise<Metadata> {
     },
     // Absent means "index, follow". A page that sets its own noindex keeps it.
     ...(isIndexed(seo.robots) ? {} : { robots: seo.robots }),
-    // The image itself comes from app/opengraph-image.png (VIB-166).
-    openGraph: { siteName: name, type: "website" },
+    /*
+     * Not an app/opengraph-image file: Next.js puts those above anything set
+     * here, so the picture picked in Design & Style would never show.
+     */
+    openGraph: {
+      siteName: name,
+      type: "website",
+      images: [
+        {
+          url: resolveDesignMedia(design, "share-image"),
+          width: 1200,
+          height: 630,
+          alt: design.media?.["share-image"] ? name : "Viberation. Ship your first app with AI.",
+        },
+      ],
+    },
     /*
      * Every page sets just its own name; the suffix is applied here (VIB-119).
      * It used to be hand-written on all 41 of them, with an em dash Ali does
@@ -217,7 +231,9 @@ export default async function RootLayout({
          */
         suppressHydrationWarning
       >
-        <JsonLd data={siteLd(brand.name)} />
+        <JsonLd
+          data={siteLd(brand.name, new URL(resolveDesignMedia(design, "share-image"), siteUrl).href)}
+        />
         <BrandProvider brand={brand}>{children}</BrandProvider>
         {/* Cookieless page counts, so no consent banner (VIB-171). */}
         <UmamiAnalytics />

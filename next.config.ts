@@ -20,7 +20,16 @@ const nextConfig: NextConfig = {
     serverActions: { bodySizeLimit: "3mb" },
   },
   async redirects() {
-    return toolsListingRedirects();
+    return [
+      ...toolsListingRedirects(),
+      // The feedback page is now part of the contact form.
+      { source: "/feedback", destination: "/contact", permanent: true },
+      // Two short skill pieces merged into the longer guides on the same subject.
+      { source: "/learn/what-an-agent-skill-is", destination: "/learn/skills-explained", permanent: true },
+      { source: "/learn/writing-your-first-skill", destination: "/learn/writing-skills", permanent: true },
+      // Google closed Jules at the end of 2026 and points people to Antigravity.
+      { source: "/tools/jules", destination: "/tools/google-antigravity", permanent: true },
+    ];
   },
   // beforeFiles, because /tools and /blog are real pages and would otherwise win.
   async rewrites() {

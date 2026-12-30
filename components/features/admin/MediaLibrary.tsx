@@ -15,7 +15,7 @@ import { useRef, useState } from "react";
 
 import { createMediaAction } from "@/app/(site)/admin/media/actions";
 import { MediaInspector } from "@/components/features/admin/MediaInspector";
-import { MediaThumb, pillTab, type MediaItem } from "@/components/features/admin/MediaParts";
+import { MediaThumb, pillTab, Stat, type MediaItem } from "@/components/features/admin/MediaParts";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -51,18 +51,6 @@ type Format = (typeof FORMATS)[number]["value"];
 
 /** Built-in files get their alt text from the page that shows them. */
 const missingAlt = (item: MediaItem) => !item.builtIn && !item.alt;
-
-function Stat({ label, value, note }: { label: string; value: string; note: string }) {
-  return (
-    <div className="bg-card rounded-2xl border p-4">
-      <dt className="text-muted-foreground text-xs font-medium">{label}</dt>
-      <dd className="mt-1 flex flex-wrap items-baseline justify-between gap-x-2">
-        <span className="font-heading text-xl font-semibold tabular-nums">{value}</span>
-        <span className="text-muted-foreground font-mono text-[11px]">{note}</span>
-      </dd>
-    </div>
-  );
-}
 
 /** Converts, stores and records one file. Nothing is left behind on failure. */
 async function uploadOne(file: File, collection: MediaCollection): Promise<string> {

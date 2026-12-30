@@ -18,6 +18,8 @@ type Props = {
   comparison: Comparison | null;
   /** Every tool; grouped by category here, in directory order. */
   tools: ToolOption[];
+  /** What a new comparison's intro opens with. */
+  starter?: string | null;
   action: (
     state: ComparisonFormState,
     formData: FormData,
@@ -65,7 +67,7 @@ function TextArea({ name, value, rows, hint }: { name: string; value?: string; r
   );
 }
 
-export function ComparisonForm({ comparison, tools, action }: Props) {
+export function ComparisonForm({ comparison, tools, starter, action }: Props) {
   const [state, formAction, pending] = useActionState(action, {});
 
   return (
@@ -90,7 +92,7 @@ export function ComparisonForm({ comparison, tools, action }: Props) {
         <Label htmlFor="intro">Intro</Label>
         <TextArea
           name="intro"
-          value={comparison?.intro}
+          value={comparison?.intro ?? starter ?? undefined}
           rows={5}
           hint="The direct answer in two or three sentences: what both share, and which to pick. Search engines and AI assistants quote this part."
         />

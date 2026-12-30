@@ -38,12 +38,13 @@ const COLUMNS = [
       { label: "Blog", href: "/blog" },
       { label: "Docs and support", href: "/docs" },
       { label: "Changelog", href: "/changelog" },
-      { label: "Send feedback", href: "/feedback" },
+      { label: "Contact us", href: "/contact" },
     ],
   },
   {
-    heading: "Legal",
+    heading: "Company",
     links: [
+      { label: "About", href: "/about" },
       { label: "Privacy", href: "/privacy" },
       { label: "Terms", href: "/terms" },
       { label: "Affiliate disclosure", href: "/terms#affiliate-disclosure" },

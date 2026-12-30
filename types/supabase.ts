@@ -264,15 +264,21 @@ export type Database = {
           audience: Database["public"]["Enums"]["docs_audience"] | null
           blocks: Json | null
           body: string | null
+          body_html: string | null
           contributor_key: string | null
+          cover_alt: string
+          cover_image: string | null
           created_at: string
           id: string
+          noindex: boolean
           pillar: Database["public"]["Enums"]["content_pillar"] | null
           published_at: string | null
           revised_at: string | null
           revision_note: string | null
           role_level: Database["public"]["Enums"]["role_level"] | null
           search_vector: unknown
+          seo_description: string | null
+          seo_title: string | null
           slug: string
           status: Database["public"]["Enums"]["content_status"]
           surfaced_at: string | null
@@ -285,15 +291,21 @@ export type Database = {
           audience?: Database["public"]["Enums"]["docs_audience"] | null
           blocks?: Json | null
           body?: string | null
+          body_html?: string | null
           contributor_key?: string | null
+          cover_alt?: string
+          cover_image?: string | null
           created_at?: string
           id?: string
+          noindex?: boolean
           pillar?: Database["public"]["Enums"]["content_pillar"] | null
           published_at?: string | null
           revised_at?: string | null
           revision_note?: string | null
           role_level?: Database["public"]["Enums"]["role_level"] | null
           search_vector?: unknown
+          seo_description?: string | null
+          seo_title?: string | null
           slug: string
           status?: Database["public"]["Enums"]["content_status"]
           surfaced_at?: string | null
@@ -306,15 +318,21 @@ export type Database = {
           audience?: Database["public"]["Enums"]["docs_audience"] | null
           blocks?: Json | null
           body?: string | null
+          body_html?: string | null
           contributor_key?: string | null
+          cover_alt?: string
+          cover_image?: string | null
           created_at?: string
           id?: string
+          noindex?: boolean
           pillar?: Database["public"]["Enums"]["content_pillar"] | null
           published_at?: string | null
           revised_at?: string | null
           revision_note?: string | null
           role_level?: Database["public"]["Enums"]["role_level"] | null
           search_vector?: unknown
+          seo_description?: string | null
+          seo_title?: string | null
           slug?: string
           status?: Database["public"]["Enums"]["content_status"]
           surfaced_at?: string | null
@@ -354,6 +372,62 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      content_template_defaults: {
+        Row: {
+          content_type: string
+          template_id: string
+        }
+        Insert: {
+          content_type: string
+          template_id: string
+        }
+        Update: {
+          content_type?: string
+          template_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "content_template_defaults_template_id_fkey"
+            columns: ["template_id"]
+            isOneToOne: false
+            referencedRelation: "content_templates"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      content_templates: {
+        Row: {
+          body: string
+          built_in: boolean
+          created_at: string
+          description: string
+          id: string
+          name: string
+          types: string[]
+          updated_at: string
+        }
+        Insert: {
+          body: string
+          built_in?: boolean
+          created_at?: string
+          description?: string
+          id?: string
+          name: string
+          types?: string[]
+          updated_at?: string
+        }
+        Update: {
+          body?: string
+          built_in?: boolean
+          created_at?: string
+          description?: string
+          id?: string
+          name?: string
+          types?: string[]
+          updated_at?: string
+        }
+        Relationships: []
       }
       design_token_history: {
         Row: {

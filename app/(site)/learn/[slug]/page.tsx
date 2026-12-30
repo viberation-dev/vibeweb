@@ -9,17 +9,19 @@ import {
   LiveCommentThread,
 } from "@/components/features/discussion/LiveDiscussion";
 import { RecordView } from "@/components/features/history/RecordView";
-import { ArticleBody, Prose } from "@/components/features/resource/ArticleBody";
+import { ArticleBody } from "@/components/features/resource/ArticleBody";
 import { Breadcrumb } from "@/components/features/resource/Breadcrumb";
 import { ArticleFooter } from "@/components/features/resource/ArticleFooter";
 import { ArticleBadge, ArticleHeader } from "@/components/features/resource/ArticleHeader";
 import { ArticleContents, ArticleShell } from "@/components/features/resource/ArticleShell";
+import { ArticleCover, ContentBody } from "@/components/features/resource/ContentBody";
 import { CopyLinkButton } from "@/components/features/resource/CopyLinkButton";
 import { RelatedGuides, type RelatedItem } from "@/components/features/resource/RelatedGuides";
 import { JsonLd } from "@/components/features/seo/JsonLd";
 import { includedMedia, layoutArticle, linkKind, type ArticleLink } from "@/lib/article-layout";
 import { articleOutline } from "@/lib/article-outline";
 import { person } from "@/lib/byline";
+import { contentMetadata } from "@/lib/content-meta";
 import { readingMinutes, readingTimeLabel } from "@/lib/reading-time";
 import { breadcrumbLd, plainSummary } from "@/lib/structured-data";
 import { createAnonClient } from "@/lib/integrations/supabase/anon";
@@ -55,7 +57,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!item || item.type === "announcement") {
     return { title: "Not found" };
   }
-  return { title: item.title, description: plainSummary(item.body) };
+  return contentMetadata(item);
 }
 
 /**
@@ -105,6 +107,7 @@ export default async function ContentPage({ params }: Props) {
     <BookmarksProvider targetType="content">
     <ArticleShell outline={outline} included={included}>
       <RecordView targetType="content" targetId={item.id} slug={item.slug} />
+      {item.type === "course_link" ? <span hidden data-no-ads /> : null}
       <JsonLd
         data={[
           {
@@ -189,25 +192,15 @@ export default async function ContentPage({ params }: Props) {
         }
       />
 
+      <ArticleCover item={item} />
+
       <ArticleContents outline={outline} included={included} />
 
       {blocks ? (
         <ArticleBody sections={layout.sections} ids={layout.ids} />
-      ) : item.body ? (
-        item.type === "cheatsheet" ? (
-          /*
-           * Preformatted: a cheatsheet lines its columns up with runs of
-           * spaces, which only works unwrapped in a fixed-width font. It keeps
-           * its own size too, since scaling it is how columns start to wrap.
-           */
-          <div className="bg-card overflow-x-auto rounded-xl border p-4 font-mono text-[13px] leading-6 whitespace-pre-wrap">
-            {item.body}
-          </div>
-        ) : (
-          // Plain text, not Markdown: nothing an author types becomes HTML.
-          <Prose body={item.body} lead />
-        )
-      ) : null}
+      ) : (
+        <ContentBody item={item} />
+      )}
 
       <RelatedGuides items={related} />
 

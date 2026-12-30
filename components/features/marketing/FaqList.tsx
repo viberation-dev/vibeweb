@@ -1,13 +1,18 @@
 "use client";
 
 import { IconChevronDown } from "@tabler/icons-react";
+import type { ReactNode } from "react";
 
 /**
  * The homepage FAQ. Native <details> with a shared name, so opening one
  * closes the last. The click guard is the part the platform lacks: the open
  * question stays open, so there is always one answer showing.
  */
-export function FaqList({ items }: { items: readonly { q: string; a: string }[] }) {
+export function FaqList({
+  items,
+}: {
+  items: readonly { q: string; a: ReactNode }[];
+}) {
   return (
     <div className="bg-card border-border divide-border divide-y overflow-hidden rounded-2xl border">
       {items.map((faq, i) => (

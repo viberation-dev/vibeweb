@@ -10,6 +10,7 @@ import {
 import type { ComponentType } from "react";
 
 import type { DesignState } from "@/lib/design-tokens";
+import type { PictureChoice } from "@/lib/media-choices";
 
 import { ColourPanel } from "./ColourPanel";
 import { ComponentsPanel } from "./ComponentsPanel";
@@ -22,6 +23,8 @@ import { TypographyPanel } from "./TypographyPanel";
 export type DesignPanelProps = {
   draft: DesignState;
   onChange: (next: DesignState) => void;
+  /** The media library's pictures, newest first. */
+  pictures: PictureChoice[];
 };
 
 export type DesignCategory = {

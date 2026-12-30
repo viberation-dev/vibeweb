@@ -55,6 +55,90 @@ export const CHANGELOG_KIND_LABELS: Record<ChangelogKind, string> = {
  */
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    date: "2026-12-30",
+    kind: "improved",
+    title: "Cover pictures and richer formatting in articles",
+    body: "Articles, guides and announcements can now open with a cover picture and include tables, callouts, video and live demos.",
+  },
+  {
+    date: "2026-12-30",
+    kind: "improved",
+    title: "Longer write-ups for Claude Code, Supabase and Grok Build",
+    body: "These three tool pages now explain who each tool suits, what it really costs and what to watch out for, including what we found using them ourselves.",
+  },
+  {
+    date: "2026-12-30",
+    kind: "fixed",
+    title: "Impeccable's Pro plan added to its page",
+    body: "The Impeccable listing now says what is free and what the optional $20 a month Pro plan adds.",
+  },
+  {
+    date: "2026-12-30",
+    kind: "fixed",
+    title: "Three more listings brought up to date",
+    body: "UI/UX Pro Max's paid version is paused, DigUp AI now names its company, and Firebase Hosting lists its current plan limits and database names.",
+  },
+  {
+    date: "2026-12-30",
+    kind: "fixed",
+    title: "Seven more listings brought up to date",
+    body: "New prices, plan limits, platforms and data details for Qwen Chat, Google Antigravity, Sixth, OpenCode, VS Code and the ChatGPT and Claude desktop apps.",
+  },
+  {
+    date: "2026-12-30",
+    kind: "improved",
+    title: "Jules removed from Agents",
+    body: "Google closed its Jules coding agent on 31 December 2026, so we have taken the listing down. Google points people to Antigravity instead, and the old Jules page now leads there.",
+  },
+  {
+    date: "2026-12-30",
+    kind: "fixed",
+    title: "Rork, v0 and Qwen Studio listings brought up to date",
+    body: "Rork's free plan is now for design only and its new apps use Swift and Kotlin, v0's free credit is given once instead of monthly, and Qwen Studio stores your data in Singapore and has paid plans.",
+  },
+  {
+    date: "2026-12-30",
+    kind: "fixed",
+    title: "Qoder, Verboo Code and Aider listings brought up to date",
+    body: "Qoder has a cheaper Lite plan and has retired Quest mode from its editor, Verboo Code has new prices and limits, and Aider's page now says how long it has been since its last release.",
+  },
+  {
+    date: "2026-12-29",
+    kind: "fixed",
+    title: "Cursor, Replit and Grok listings brought up to date",
+    body: "Cursor is now called Grok Build and shares new plans with the Grok chat app, and Replit has closed its free plan to new users. Their listings and comparison pages now say so.",
+  },
+  {
+    date: "2026-12-29",
+    kind: "improved",
+    title: "Fuller guides in Learn",
+    body: "The short pieces on Git, prompts, first setup, context, code review, row level security and installing skills are now full guides with examples and prompts to copy. Two short skill pieces moved into the longer skill guides.",
+  },
+  {
+    date: "2026-12-29",
+    kind: "improved",
+    title: "Shorter SKILL.md previews",
+    body: "A skill page now quotes the start of its SKILL.md and links to the full file on GitHub, so the install steps, permissions and security checks are easier to find.",
+  },
+  {
+    date: "2026-12-29",
+    kind: "improved",
+    title: "Affiliate links are labelled in the listings",
+    body: "If we may earn a commission from a tool, an Affiliate label now sits by its Visit button in the tools and skills listings and in the quick view. It never affects whether or how a tool is listed.",
+  },
+  {
+    date: "2026-12-28",
+    kind: "added",
+    title: "An About page",
+    body: "See how a tool gets listed, how the site makes money and what you can expect from every page. It is linked from the footer.",
+  },
+  {
+    date: "2026-12-28",
+    kind: "added",
+    title: "A contact page",
+    body: "Ask a question, report a mistake, share an idea or suggest a tool from one page, with quick answers to common questions. It replaces the Send feedback page, and you can still leave your email off when you don't need a reply.",
+  },
+  {
     date: "2026-12-28",
     kind: "fixed",
     title: "Compare updates when you change tools",

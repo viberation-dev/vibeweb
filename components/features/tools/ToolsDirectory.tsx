@@ -1,5 +1,5 @@
 import { AdSlot } from "@/components/features/ads/AdSlot";
-import { Fragment, Suspense } from "react";
+import { Fragment } from "react";
 import {
   IconArrowsLeftRight,
   IconArrowUpRight,
@@ -20,7 +20,8 @@ import { CategoryIcon } from "@/components/features/tools/CategoryIcon";
 import { ToolIcon } from "@/components/features/tools/ToolIcon";
 import { DirectoryFilters } from "@/components/features/tools/DirectoryFilters";
 import { PricingBadge } from "@/components/features/tools/PricingBadge";
-import { LiveSearchInput } from "@/components/features/tools/LiveSearchInput";
+import { ToolFiltersProvider } from "@/components/features/tools/ToolFiltersProvider";
+import { ToolSearchInput } from "@/components/features/tools/ToolSearchInput";
 import {
   CompareProvider,
   CompareToggle,
@@ -32,6 +33,7 @@ import {
   ToolQuickView,
   type QuickViewTool,
 } from "@/components/features/tools/ToolQuickView";
+import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { getOpenRouterModels } from "@/lib/integrations/openrouter";
 import { createAnonClient } from "@/lib/integrations/supabase/anon";
@@ -39,6 +41,7 @@ import { createClient } from "@/lib/integrations/supabase/server";
 import { listBookmarks } from "@/lib/queries/bookmarks";
 import { CATEGORY_GUIDES } from "@/lib/category-guides";
 import { familyLine, familyMembers } from "@/lib/model-facts";
+import { outboundRel } from "@/lib/outbound";
 import { toPageNumber } from "@/lib/pagination";
 import { cardBadges } from "@/lib/card-badges";
 import { getSiteSettingsCached } from "@/lib/queries/settings";
@@ -64,6 +67,7 @@ import {
 import { getSkillCardLines } from "@/lib/skill-live";
 import { skillCardExtras } from "@/lib/skill-taxonomy";
 import { toToolSort } from "@/lib/tool-sorts";
+import { splitWriteUp } from "@/lib/tool-write-up";
 import { parseTags, toolsHref } from "@/lib/tools-url";
 
 const SEARCH_INPUT_CLASS =
@@ -304,9 +308,12 @@ export async function ToolsDirectory({ params }: { params: ToolsParams }) {
             affiliate attribution with it. The outbound variant
             keeps it visually distinct from in-product actions.
           */}
+          {tool.is_affiliate ? (
+            <Badge variant="secondary">Affiliate</Badge>
+          ) : null}
           <a
             href={`/go/${tool.slug}`}
-            rel="sponsored noopener"
+            rel={outboundRel(tool.is_affiliate)}
             target="_blank"
             className={buttonVariants({
               variant: "outbound-soft",
@@ -362,7 +369,8 @@ export async function ToolsDirectory({ params }: { params: ToolsParams }) {
     pricing: tool.pricing_tier ? (
       <PricingBadge tier={tool.pricing_tier} />
     ) : null,
-    description: tool.description ?? tool.tagline,
+    affiliate: tool.is_affiliate,
+    description: splitWriteUp(tool.description).intro ?? tool.tagline,
     tags: [
       toolCategoryLabel(tool.category),
       ...(toolTags.get(tool.id) ?? []).map((t) => t.name),
@@ -377,6 +385,9 @@ export async function ToolsDirectory({ params }: { params: ToolsParams }) {
     <BookmarksProvider targetType="tool">
       <CompareProvider>
         <ToolQuickView tools={quickView} returnTo={returnTo}>
+          <ToolFiltersProvider
+            loaded={{ category, tag, use, sort, q, pricing, saved }}
+          >
           <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 p-6 md:py-8">
             <section className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
               <div className="flex max-w-xl flex-col gap-1">
@@ -420,31 +431,11 @@ export async function ToolsDirectory({ params }: { params: ToolsParams }) {
                       aria-hidden
                       className="text-muted-foreground size-4.5 shrink-0"
                     />
-                    {/*
-                LiveSearchInput reads useSearchParams, which needs a Suspense
-                boundary on the cached /tools/directory route or the render
-                fails with a 500. The fallback is the plain GET-form input.
-              */}
-                    <Suspense
-                      fallback={
-                        <input
-                          id="filter-tools"
-                          type="search"
-                          name="q"
-                          defaultValue={q ?? ""}
-                          placeholder="Search tools, tags or workflows…"
-                          autoComplete="off"
-                          className={SEARCH_INPUT_CLASS}
-                        />
-                      }
-                    >
-                      <LiveSearchInput
-                        id="filter-tools"
-                        defaultValue={q ?? ""}
-                        placeholder="Search tools, tags or workflows…"
-                        className={SEARCH_INPUT_CLASS}
-                      />
-                    </Suspense>
+                    <ToolSearchInput
+                      id="filter-tools"
+                      placeholder="Search tools, tags or workflows…"
+                      className={SEARCH_INPUT_CLASS}
+                    />
                     <kbd className="bg-secondary border-border text-muted-foreground rounded-md border px-2 py-0.5 text-[0.6875rem] font-medium max-sm:hidden">
                       /
                     </kbd>
@@ -464,18 +455,7 @@ export async function ToolsDirectory({ params }: { params: ToolsParams }) {
                     <input type="hidden" name="saved" value="1" />
                   ) : null}
                 </form>
-                <SavedFilterLink
-                  on={saved}
-                  href={toolsHref({
-                    category,
-                    tag,
-                    use,
-                    sort,
-                    q,
-                    pricing,
-                    saved: !saved,
-                  })}
-                />
+                <SavedFilterLink on={saved} />
               </div>
               <SlashToFocus targetId="filter-tools" />
             </section>
@@ -634,6 +614,7 @@ export async function ToolsDirectory({ params }: { params: ToolsParams }) {
             )}
             <BuilderQuotes quotes={quotes} />
           </main>
+          </ToolFiltersProvider>
         </ToolQuickView>
       </CompareProvider>
     </BookmarksProvider>

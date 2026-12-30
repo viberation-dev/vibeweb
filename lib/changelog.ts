@@ -57,6 +57,12 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
   {
     date: "2026-12-30",
     kind: "fixed",
+    title: "Impeccable's Pro plan added to its page",
+    body: "The Impeccable listing now says what is free and what the optional $20 a month Pro plan adds.",
+  },
+  {
+    date: "2026-12-30",
+    kind: "fixed",
     title: "Three more listings brought up to date",
     body: "UI/UX Pro Max's paid version is paused, DigUp AI now names its company, and Firebase Hosting lists its current plan limits and database names.",
   },

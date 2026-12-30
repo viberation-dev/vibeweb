@@ -2421,7 +2421,7 @@ insert into tools (name, slug, category, tagline, description, pricing_tier, out
    'Freemium', 'https://base44.com'),
   ('v0', 'v0', 'app_builders',
    'Vercel''s app builder for React and Next.js.',
-   'Describe a page or app and v0 builds it in Next.js with shadcn/ui, then deploys it to Vercel. The natural choice if your project already lives on that stack.',
+   'Describe a page or app and v0 builds it in Next.js with shadcn/ui, then deploys it to Vercel. The natural choice if your project already lives on that stack. The free plan allows seven messages a day, and the $5 of credit new users get is given once, not every month.',
    'Freemium', 'https://v0.app'),
   ('Emergent', 'emergent', 'app_builders',
    'Build web and mobile apps by describing them.',
@@ -2433,7 +2433,7 @@ insert into tools (name, slug, category, tagline, description, pricing_tier, out
    'Freemium', 'https://getmocha.com'),
   ('Rork', 'rork', 'app_builders',
    'Describe a mobile app, get a native iOS and Android build.',
-   'Rork generates React Native (Expo) apps that compile to real native code rather than a web view, and can publish to the App Store for you. A separate Max plan builds native Swift apps for Apple devices.',
+   'Describe a phone app and Rork builds it: Swift for iPhone and Kotlin for Android, with a web version if you want one. You watch it run in a simulator in your browser, so you don''t need a Mac, and Rork can prepare and submit the store listing for you. New projects no longer use Expo, so older tutorials may not match. The free plan only lets you design; building, previewing and publishing need a paid plan.',
    'Freemium', 'https://rork.com'),
   ('Bubble', 'bubble', 'app_builders',
    'Visual no-code builder for web and mobile apps, with AI.',
@@ -3024,7 +3024,7 @@ from (values
   ('v0','nextjs'), ('v0','react'), ('v0','code-export'), ('v0','github-sync'),
   ('replit','web-apps'), ('replit','mobile-apps'), ('replit','database'), ('replit','code-export'), ('replit','github-sync'),
   ('emergent','mobile-apps'), ('emergent','database'), ('emergent','code-export'), ('emergent','github-sync'),
-  ('rork','mobile-apps'), ('rork','react-native'), ('rork','code-export'), ('rork','github-sync'),
+  ('rork','mobile-apps'), ('rork','code-export'), ('rork','github-sync'),
   ('bubble','mobile-apps'), ('bubble','no-code'),
   ('flutterflow','mobile-apps'), ('flutterflow','web-apps'), ('flutterflow','flutter'), ('flutterflow','code-export'), ('flutterflow','github-sync'),
   ('softr','no-code'),
@@ -3074,8 +3074,8 @@ from (values
     {"label": "Custom domains", "value": "On the Builder plan and above"}
   ]'),
   ('v0', '[
-    {"label": "Free plan", "value": "$5 of credits a month, 7 messages a day"},
-    {"label": "Paid plans from", "value": "$30 per user a month (Plus)"},
+    {"label": "Free plan", "value": "7 messages a day, plus $5 of credit once for new users"},
+    {"label": "Paid plans from", "value": "$30 per user a month (Plus); Business is $100"},
     {"label": "Builds", "value": "Web apps and pages"},
     {"label": "Code it writes", "value": "Next.js, React, Tailwind and shadcn/ui"},
     {"label": "Own your code", "value": "Yes, GitHub sync or download"},
@@ -3105,13 +3105,13 @@ from (values
     {"label": "Custom domains", "value": "On paid plans"}
   ]'),
   ('rork', '[
-    {"label": "Free plan", "value": "35 credits a month, 5 a day"},
-    {"label": "Paid plans from", "value": "About $25 a month"},
-    {"label": "Builds", "value": "Native iOS and Android apps"},
-    {"label": "Code it writes", "value": "React Native with Expo; Swift on Rork Max"},
-    {"label": "Own your code", "value": "Yes, through GitHub"},
-    {"label": "Hosting", "value": "Can publish to the App Store for you"},
-    {"label": "Custom domains", "value": "Not applicable for mobile apps"}
+    {"label": "Free plan", "value": "Design only; no building, preview or publishing"},
+    {"label": "Paid plans from", "value": "$20 a month (Starter, 100 credits); Pro is $50 and Ultra starts at $200"},
+    {"label": "Builds", "value": "Native iPhone and Android apps, plus web apps"},
+    {"label": "Code it writes", "value": "Swift for iPhone, Kotlin for Android and React for the web"},
+    {"label": "Own your code", "value": "Yes, through GitHub on paid plans"},
+    {"label": "Publishing", "value": "Sends your app to the App Store and Google Play; you need your own developer accounts"},
+    {"label": "Worth knowing", "value": "Unused plan credits do not carry over"}
   ]'),
   ('bubble', '[
     {"label": "Free plan", "value": "Build and test, but no live app"},
@@ -5732,9 +5732,9 @@ insert into tools (name, slug, category, tagline, description, pricing_tier, out
    'The ChatGPT app for Mac and Windows. Beyond the chat you get Codex for work on local files, repositories and your terminal, voice on a hotkey while you work in other apps, and the agent features of ChatGPT Work.',
    'Freemium', 'https://chatgpt.com/download/'),
   ('Qwen Studio', 'qwen-studio', 'desktop_apps',
-   'Alibaba''s free desktop app, which can see your screen.',
-   'The Qwen desktop app for Mac and Windows. It works with files on your computer and can read what is on screen, which makes it useful for asking about something you are looking at rather than describing it. Free, like the web chat.',
-   'Free', 'https://qwen.ai/download'),
+   'Alibaba''s desktop assistant, with an agent for your files.',
+   'The Qwen desktop app for Mac and Windows, which its download page now simply calls Qwen. Its agent can organise files on your computer, summarise your email and list what needs a follow-up. You can start for free, and there are paid plans with their own usage limits. Qwen''s privacy policy says your data is stored in Singapore, and its terms allow your content to be used for training unless you email to opt out.',
+   'Freemium', 'https://qwen.ai/download'),
   ('Kimi Work', 'kimi-work', 'desktop_apps',
    'Moonshot''s local agent, a separate app from Kimi Chat.',
    'Kimi Work is the desktop agent rather than the chat: it takes a task and works through it on your own machine. Windows and Apple silicon Macs run the full thing; Intel Macs get Kimi Chat only.',
@@ -5811,11 +5811,12 @@ from (values
   ]'),
   ('qwen-studio', '[
     {"label": "Runs on", "value": "macOS and Windows"},
-    {"label": "Cost", "value": "Free"},
-    {"label": "Your files", "value": "Yes, and it can read what is on your screen"},
-    {"label": "Models", "value": "Qwen, open weights"},
-    {"label": "Where your data goes", "value": "China; check your employer''s rules before pasting work code in"},
-    {"label": "Good for", "value": "Asking about something you are looking at, for nothing"}
+    {"label": "Cost", "value": "Free to start; paid plans are priced in the app"},
+    {"label": "Your files", "value": "Yes, its agent can organise files on your computer"},
+    {"label": "Models", "value": "Qwen"},
+    {"label": "Where your data goes", "value": "Singapore; check your employer''s rules before pasting work code in"},
+    {"label": "Training on your content", "value": "Yes, unless you email Qwen to opt out"},
+    {"label": "Good for", "value": "A second assistant that can sort files and email"}
   ]'),
   ('kimi-work', '[
     {"label": "Runs on", "value": "Windows and Apple silicon Macs; Intel Macs get Kimi Chat only"},

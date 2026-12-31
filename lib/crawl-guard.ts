@@ -8,8 +8,10 @@
  * Netlify credits in a day. /skills mixes its filters the same way.
  *
  * So these URLs are only rendered for a browser that has run JavaScript (the
- * root layout sets JS_COOKIE) or a signed-in member. Anyone else is sent to
- * the one-filter page, which is cached.
+ * root layout sets JS_COOKIE) or a signed-in member. A crawler that says it is
+ * one is sent to the one-filter page. Anything else gets checkPage, answered
+ * at the edge: the redirect alone still cost a render each time, and on
+ * 2026-12-30 a scraper posing as Chrome followed it about 1,500 times.
  */
 export const JS_COOKIE = "vb_js";
 
@@ -50,4 +52,24 @@ export function crawlTrimmed(url: URL): URL | null {
   }
 
   return null;
+}
+
+/** Search engines and link previews name themselves; browsers never do this. */
+export function isDeclaredBot(userAgent: string | null): boolean {
+  return /bot|crawl|spider|slurp|facebookexternalhit|preview|embed|whatsapp/i.test(
+    userAgent ?? "",
+  );
+}
+
+/**
+ * A page that sets JS_COOKIE and reloads, so a real browser's first visit
+ * opens the filters it asked for. Without cookies it goes to `fallback`
+ * instead of reloading forever; without JavaScript there is a link.
+ */
+export function checkPage(fallback: URL): string {
+  const href = (fallback.pathname + fallback.search)
+    .replaceAll("&", "&amp;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("<", "&lt;");
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="robots" content="noindex"><meta name="color-scheme" content="light dark"><title>Viberation</title></head><body><noscript><a href="${href}">Continue to Viberation</a></noscript><a id="f" href="${href}" hidden></a><script>document.cookie="${JS_COOKIE}=1;path=/;max-age=31536000;samesite=lax";if(/(?:^|; )${JS_COOKIE}=1/.test(document.cookie))location.reload();else location.replace(document.getElementById("f").href)</script></body></html>`;
 }

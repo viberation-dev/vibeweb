@@ -10,7 +10,10 @@ import {
 import { buttonVariants } from "@/components/ui/button";
 import { keepTyped } from "@/lib/keep-typed";
 import { cn } from "@/lib/utils";
-import { SUGGESTION_PRICING } from "@/lib/validation/tool-suggestion";
+import {
+  LISTING_CRITERIA,
+  SUGGESTION_PRICING,
+} from "@/lib/validation/tool-suggestion";
 
 const field =
   "border-border bg-background focus-visible:border-primary focus-visible:ring-primary/15 w-full rounded-xl border px-3 py-2 text-sm outline-none focus-visible:ring-2";
@@ -134,6 +137,7 @@ export function SubmitToolButton({
                 We review every suggestion. Tools we add are tagged by category
                 and pricing model.
               </p>
+              <p className="text-muted-foreground text-sm">{LISTING_CRITERIA}</p>
             </div>
             <button
               type="button"

@@ -6020,7 +6020,13 @@ from (values
   ('xpage', array['free-trial', 'no-code', 'websites']),
   ('youmind', array['image-generation', 'mcp-client', 'search', 'video-generation']),
   ('zapier', array['workflow-automation']),
-  ('zoom-out', array['agent-workflows'])
+  ('zoom-out', array['agent-workflows']),
+  -- Security tools, 31 December 2026.
+  ('semgrep', array['security', 'security-checks', 'testing-review', 'free-tier', 'remote-mcp']),
+  ('snyk', array['security', 'security-checks', 'testing-review', 'free-tier', 'local-mcp', 'containers']),
+  ('socket', array['security', 'security-checks', 'free-tier', 'beginner-friendly', 'remote-mcp']),
+  ('trufflehog', array['security', 'security-checks', 'open-source', 'local-files']),
+  ('aikido', array['security', 'security-checks', 'testing-review', 'free-tier', 'github-sync', 'opens-prs'])
 ) as m(slug, tag_slugs)
 join tools t on t.slug = m.slug
 join tags  g on g.slug = any (m.tag_slugs)
@@ -6047,6 +6053,16 @@ on conflict do nothing;
 insert into tool_links (tool_id, linked_tool_id, kind, note, sort_order)
 select a.id, b.id, v.kind::tool_link_kind, v.note, v.sort_order
 from (values
+  ('semgrep', 'claude-code', 'pairs_with', 'runs its checks as Claude writes code', 0),
+  ('semgrep', 'coderabbit', 'pairs_with', 'for bugs and style, where Semgrep covers security', 1),
+  ('snyk', 'claude-code', 'pairs_with', 'runs Snyk scans through its MCP server', 0),
+  ('snyk', 'cursor', 'pairs_with', 'the same scans from your editor', 1),
+  ('socket', 'claude-code', 'pairs_with', 'looks up packages through its MCP server', 0),
+  ('socket', 'supply-chain-risk-auditor', 'pairs_with', 'the skill that reviews the packages you already have', 1),
+  ('trufflehog', 'claude-code', 'pairs_with', 'can run the scan and help you clean up', 0),
+  ('trufflehog', 'aws-secrets', 'pairs_with', 'where to keep AWS keys instead', 1),
+  ('aikido', 'claude-code', 'pairs_with', 'connects through its MCP plugin', 0),
+  ('aikido', 'coderabbit', 'pairs_with', 'for bugs and style on the same pull requests', 1),
   ('adalo', 'flutterflow', 'pairs_with', 'the more technical route to native apps', 0),
   ('adalo', 'rork', 'pairs_with', 'native apps from a prompt', 1),
   ('agents-md', 'claude-code', 'pairs_with', 'reads it where there is no CLAUDE.md', 0),

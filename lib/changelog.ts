@@ -55,6 +55,12 @@ export const CHANGELOG_KIND_LABELS: Record<ChangelogKind, string> = {
  */
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    date: "2026-12-31",
+    kind: "added",
+    title: "Five security tools in the directory",
+    body: "Semgrep, Snyk, Socket, TruffleHog and Aikido check your code, your packages and your leaked keys. Each page covers what the free plan includes and what to watch out for.",
+  },
+  {
     date: "2026-12-30",
     kind: "improved",
     title: "Cover pictures and richer formatting in articles",

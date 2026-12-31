@@ -13,8 +13,11 @@
 import type { FeedbackKind } from "../validation/feedback.ts";
 import { escapeHtml, type RenderedEmail } from "./welcome.ts";
 
+/** The contact form's kinds, plus the skill form, which stores what it is sent. */
+export type NotificationKind = FeedbackKind | "skill";
+
 export type FeedbackNotification = {
-  kind: FeedbackKind;
+  kind: NotificationKind;
   /** Already trimmed and length-checked by the schema. */
   message: string;
   /** The address they gave for a reply, or null. */
@@ -29,11 +32,12 @@ const FONT =
   "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
 
 /** What each kind is called in the subject line and the eyebrow. */
-export const KIND_LABELS: Record<FeedbackKind, string> = {
+export const KIND_LABELS: Record<NotificationKind, string> = {
   improvement: "Improvement",
   feature: "Feature idea",
   broken: "Something's broken",
   tool: "Tool suggestion",
+  skill: "Skill submission",
   other: "Feedback",
   correction: "Correction",
   partnership: "Partnership",
@@ -47,7 +51,7 @@ function fromLabel(username: string | null): string {
   return username?.trim() ? username.trim() : "a visitor";
 }
 
-export function feedbackSubject(kind: FeedbackKind, username: string | null): string {
+export function feedbackSubject(kind: NotificationKind, username: string | null): string {
   return `${KIND_LABELS[kind]} from ${fromLabel(username)}`;
 }
 
@@ -67,6 +71,11 @@ export function renderFeedbackEmail(input: FeedbackNotification): RenderedEmail 
     ? `Reply to: ${replyTo}`
     : "No reply address given — they did not ask for one.";
 
+  const footer =
+    kind === "skill"
+      ? `Review it at ${origin}/admin#review`
+      : "Nothing about this submission is stored.";
+
   const html = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><meta name="color-scheme" content="light only" /><title>${escapeHtml(subject)}</title></head>
 <body style="margin:0;padding:0;background-color:#fffff2;">
@@ -84,7 +93,7 @@ export function renderFeedbackEmail(input: FeedbackNotification): RenderedEmail 
 </td></tr></table>
 </td></tr>
 <tr><td align="center" style="padding:28px 16px 0 16px;font-family:${FONT};font-size:12px;line-height:20px;color:#5a5a54;">
-You are getting this because you run Viberation. Nothing about this submission is stored.
+You are getting this because you run Viberation. ${footer}
 </td></tr>
 </table></td></tr></table>
 </body></html>`;
@@ -96,6 +105,7 @@ You are getting this because you run Viberation. Nothing about this submission i
     message,
     "",
     replyLine,
+    ...(kind === "skill" ? ["", footer] : []),
   ].join("\n");
 
   return { subject, html, text };

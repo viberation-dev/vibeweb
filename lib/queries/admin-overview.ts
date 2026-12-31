@@ -2,6 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 import type { AdminModuleId } from "@/lib/admin-modules";
 import { displayName } from "@/lib/comment-tree";
+import { listPendingSkillSubmissions } from "@/lib/queries/skill-submissions";
 import type { Database } from "@/types/supabase";
 
 type Client = SupabaseClient<Database>;
@@ -11,7 +12,7 @@ const since = (days: number) => new Date(Date.now() - days * DAY).toISOString();
 
 /** Something on the dashboard a staff member may want to act on. */
 export type ReviewItem = {
-  kind: "comment" | "testimonial";
+  kind: "comment" | "testimonial" | "skill";
   id: string;
   title: string;
   detail: string;
@@ -54,13 +55,14 @@ async function count(
 const HEAD = { count: "exact", head: true } as const;
 
 /**
- * This week's comments and every unpublished testimonial, newest first.
+ * This week's comments, every unpublished testimonial and every skill
+ * submission waiting for a decision, newest first.
  *
  * Comments go live when posted, so there is nothing to approve: they are here
  * to be read, and leave after a week. The full list is /admin/comments.
  */
 async function listReviewItems(client: Client): Promise<AdminOverview["review"]> {
-  const [comments, drafts] = await Promise.all([
+  const [comments, drafts, skills] = await Promise.all([
     client
       .from("comments")
       .select("id, body, created_at, hidden_at, author:profiles!comments_user_id_fkey(username)")
@@ -71,6 +73,7 @@ async function listReviewItems(client: Client): Promise<AdminOverview["review"]>
       .select("id, quote, author_name, updated_at")
       .eq("published", false)
       .order("updated_at", { ascending: false }),
+    listPendingSkillSubmissions(client),
   ]);
   if (comments.error) throw new Error(comments.error.message);
   if (drafts.error) throw new Error(drafts.error.message);
@@ -90,6 +93,14 @@ async function listReviewItems(client: Client): Promise<AdminOverview["review"]>
       title: row.author_name,
       detail: row.quote,
       at: row.updated_at,
+      hidden: false,
+    })),
+    ...skills.map((row) => ({
+      kind: "skill" as const,
+      id: row.id,
+      title: row.name,
+      detail: row.description,
+      at: row.created_at,
       hidden: false,
     })),
   ].sort((a, b) => b.at.localeCompare(a.at));

@@ -100,8 +100,10 @@ const FAQS = [
         </TopicLink>{" "}
         in the form and tell us what your guide covers. For an open-source
         skill, use{" "}
-        <SubmitToolLink className={FAQ_LINK}>Submit a tool</SubmitToolLink> and
-        send the GitHub link.
+        <Link href="/skills/submit" className={FAQ_LINK}>
+          Submit a skill
+        </Link>
+        .
       </>
     ),
   },

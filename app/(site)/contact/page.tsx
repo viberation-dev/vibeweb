@@ -74,7 +74,7 @@ const FAQS = [
   },
   {
     q: "Can I pay for a better spot or a review?",
-    a: "No. Where a tool appears and what we say about it are not for sale. Some links are affiliate links, and those are always labelled. The ads on the site are served by Google and have no effect on the directory.",
+    a: "No. Where a tool appears and what we say about it are not for sale. Some links may be affiliate links, and those are always labelled. The ads on the site are served by Google and have no effect on the directory.",
   },
   {
     q: "Can I share a guide or a skill?",

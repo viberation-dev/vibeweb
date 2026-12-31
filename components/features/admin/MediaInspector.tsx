@@ -8,6 +8,7 @@ import {
   saveMediaAction,
   type MediaResult,
 } from "@/app/(site)/admin/media/actions";
+import { DeleteDialog } from "@/components/features/admin/DeleteDialog";
 import {
   collectionLabel,
   CopyUrl,
@@ -76,6 +77,7 @@ export function MediaInspector({ item }: { item: MediaItem }) {
   const [note, setNote] = useState("");
   const [error, setError] = useState("");
   const [pending, startTransition] = useTransition();
+  const [confirming, setConfirming] = useState(false);
 
   const isPicture = item.type !== "SVG" && item.type !== "MP4";
 
@@ -279,14 +281,20 @@ export function MediaInspector({ item }: { item: MediaItem }) {
                 size="lg"
                 className="rounded-chip"
                 disabled={pending || item.uses.length > 0}
-                onClick={() => {
-                  if (window.confirm(`Delete ${item.filename} for good? This cannot be undone.`)) {
-                    run(() => deleteMediaAction(item.id), "Deleted.");
-                  }
-                }}
+                onClick={() => setConfirming(true)}
               >
                 {pending ? "Deleting…" : "Delete asset"}
               </Button>
+              {confirming ? (
+                <DeleteDialog
+                  title="Delete this asset?"
+                  onDelete={() => run(() => deleteMediaAction(item.id), "Deleted.")}
+                  onClose={() => setConfirming(false)}
+                >
+                  <span className="text-foreground font-medium break-all">{item.filename}</span> and
+                  all its sizes will be deleted for good. This cannot be undone.
+                </DeleteDialog>
+              ) : null}
               {item.uses.length ? (
                 <p className="text-muted-foreground text-xs">
                   Remove it from the pages above before deleting it.

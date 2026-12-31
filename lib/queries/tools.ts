@@ -337,7 +337,7 @@ export async function listAllTools(client: Client): Promise<Tool[]> {
 /**
  * How many tools actually carry an affiliate link.
  *
- * The footer's "Some links are affiliate links" line is derived from this
+ * The footer's "Some links may be affiliate links" line is derived from this
  * rather than hardcoded. As of 2026-09-11 the answer is 0: affiliate
  * programmes require a live site with real content before they approve an
  * application, so the /go redirect and the disclosure page are plumbing built

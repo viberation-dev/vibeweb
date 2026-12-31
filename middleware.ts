@@ -4,7 +4,12 @@ import {
   hasAuthCookie,
   updateSession,
 } from "@/lib/integrations/supabase/middleware";
-import { crawlTrimmed, JS_COOKIE } from "@/lib/crawl-guard";
+import {
+  checkPage,
+  crawlTrimmed,
+  isDeclaredBot,
+  JS_COOKIE,
+} from "@/lib/crawl-guard";
 
 /*
  * Next 16 calls this file proxy.ts and warns about the old name at build. Do
@@ -15,7 +20,17 @@ export async function middleware(request: NextRequest) {
   // See lib/crawl-guard: filter combinations only for real browsers.
   if (!request.cookies.has(JS_COOKIE) && !hasAuthCookie(request)) {
     const trimmed = crawlTrimmed(request.nextUrl);
-    if (trimmed) return NextResponse.redirect(trimmed, 307);
+    if (trimmed && isDeclaredBot(request.headers.get("user-agent"))) {
+      return NextResponse.redirect(trimmed, 307);
+    }
+    if (trimmed) {
+      return new NextResponse(checkPage(trimmed), {
+        headers: {
+          "content-type": "text/html; charset=utf-8",
+          "cache-control": "private, no-store",
+        },
+      });
+    }
   }
   return updateSession(request, cachedRoute(request));
 }

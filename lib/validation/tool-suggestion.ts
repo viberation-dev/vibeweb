@@ -12,6 +12,10 @@ import { feedbackSchema } from "./feedback.ts";
 
 export const SUGGESTION_PRICING = ["Free or open source", "Freemium", "Paid", "Not sure"] as const;
 
+/** What gets listed. Shown in the submit dialog and the /contact FAQ. */
+export const LISTING_CRITERIA =
+  "We list tools that help people build, ship or maintain apps with AI. You should be able to try them without a sales call.";
+
 export const toolSuggestionSchema = z.object({
   name: z
     .string()

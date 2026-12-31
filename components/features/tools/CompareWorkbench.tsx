@@ -186,8 +186,19 @@ export function CompareWorkbench({
   const [flash, setFlash] = useState<"copy" | "share" | null>(null);
   const railOpener = useRef<HTMLElement | null>(null);
   const toolbar = useRef<HTMLDivElement>(null);
-  /** The last pick asked for, which may still be loading. */
-  const wanted = useRef(slugs);
+  /**
+   * The last pick asked for, which may still be loading. One place per tool on
+   * screen, null once removed, then any added: a second choice made mid-load is
+   * about the tool on screen, whatever its place holds by now.
+   */
+  const places = useRef<(string | null)[]>(slugs);
+  const wanted = () => places.current.filter((slug) => slug !== null);
+  const wantedQuery = (view: View) =>
+    viewQuery(wanted(), {
+      ...view,
+      // The top pick is a place too, so a swapped-in tool takes it over.
+      pin: places.current[slugs.indexOf(view.pin)] ?? "",
+    });
 
   const { pin, hide, highlight, diffOnly } = view;
   const allRows = groups.flatMap((g) => g.rows);
@@ -207,18 +218,24 @@ export function CompareWorkbench({
   function update(patch: Partial<View>) {
     const next = { ...view, ...patch };
     setView(next);
-    window.history.replaceState(null, "", `/compare?${viewQuery(wanted.current, next)}`);
+    // Rewriting the URL cancels a pick that is still loading, so ask again.
+    if (wanted().join() !== slugs.join()) loadTools(next);
+    else window.history.replaceState(null, "", `/compare?${viewQuery(slugs, next)}`);
   }
 
-  function setTools(change: (slugs: string[]) => string[], nextPin = pin) {
-    const next = change(wanted.current);
-    wanted.current = next;
+  function loadTools(next: View) {
+    keepScroll();
+    router.push(workbenchHref(wantedQuery(next)), { scroll: false });
+  }
+
+  function setTools(next: (string | null)[]) {
+    places.current = next;
     try {
       // Keep the directory's compare dock on the same pick.
       localStorage.setItem(
         "viberation_compare",
         JSON.stringify(
-          next.map((slug) => ({
+          wanted().map((slug) => ({
             slug,
             name: options.find((o) => o.slug === slug)?.name ?? slug,
           })),
@@ -227,11 +244,11 @@ export function CompareWorkbench({
     } catch {
       // The dock just won't match; the comparison itself is in the URL.
     }
-    keepScroll();
-    router.push(workbenchHref(viewQuery(next, { ...view, pin: nextPin })), {
-      scroll: false,
-    });
+    loadTools(view);
   }
+  /** Puts `to` where `slug` is on screen, or empties the place. */
+  const setPlace = (slug: string, to: string | null) =>
+    setTools(places.current.with(slugs.indexOf(slug), to));
 
   const toggleRow = (label: string) => {
     const next = new Set(hide);
@@ -279,11 +296,10 @@ export function CompareWorkbench({
   };
 
   async function copy(kind: "copy" | "share") {
-    // The starting pair opens on a bare /compare, so name its tools first.
-    if (kind === "share") update({});
     const text =
       kind === "share"
-        ? window.location.href
+        ? // Not the address bar: the starting pair opens on a bare /compare.
+          `${window.location.origin}/compare?${viewQuery(slugs, view)}`
         : [
             markdownRow(["Criteria", ...tools.map((t) => t.name)]),
             markdownRow(["---", ...tools.map(() => "---")]),
@@ -348,7 +364,9 @@ export function CompareWorkbench({
     // A comparison needs two sides, so the last two stay.
     onRemove:
       slugs.length > 2
-        ? () => setTools((now) => now.filter((s) => s !== tool.slug))
+        ? () => {
+            if (wanted().length > 2) setPlace(tool.slug, null);
+          }
         : undefined,
     swap: (className: string, label: ReactNode) => (
       <span className={cn(smallPill, className)}>
@@ -358,11 +376,7 @@ export function CompareWorkbench({
           value={tool.slug}
           onChange={(e) => {
             const to = e.target.value;
-            // The new tool takes the old one's place, top pick included.
-            setTools(
-              (now) => now.map((s) => (s === tool.slug ? to : s)),
-              tool.slug === pin ? to : pin,
-            );
+            if (!wanted().includes(to)) setPlace(tool.slug, to);
           }}
           aria-label={`Swap ${tool.name} for another tool`}
           // By place, not tool: after a swap, the same spot has a new tool.
@@ -455,6 +469,7 @@ export function CompareWorkbench({
           <button
             type="button"
             aria-pressed={diffOnly}
+            data-keep-focus="diff"
             onClick={() => update({ diffOnly: !diffOnly })}
             className={pill}
           >
@@ -464,6 +479,7 @@ export function CompareWorkbench({
           <button
             type="button"
             aria-pressed={highlight}
+            data-keep-focus="highlight"
             onClick={() => update({ highlight: !highlight })}
             className={pill}
           >
@@ -520,10 +536,9 @@ export function CompareWorkbench({
               data-keep-focus={full ? undefined : "add"}
               onChange={(e) => {
                 const added = e.target.value;
-                if (added)
-                  setTools((now) =>
-                    [...new Set([...now, added])].slice(0, COMPARE_MAX),
-                  );
+                const now = wanted();
+                if (added && !now.includes(added) && now.length < COMPARE_MAX)
+                  setTools([...places.current, added]);
               }}
               className="absolute inset-0 h-full w-full cursor-pointer opacity-0 disabled:cursor-not-allowed"
             >

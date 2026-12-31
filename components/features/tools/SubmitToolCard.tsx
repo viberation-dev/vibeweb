@@ -16,6 +16,8 @@ const field =
   "border-border bg-background focus-visible:border-primary focus-visible:ring-primary/15 w-full rounded-xl border px-3 py-2 text-sm outline-none focus-visible:ring-2";
 const label = "text-muted-foreground text-xs font-medium";
 
+const DIALOG_ID = "submit-tool-dialog";
+
 /**
  * The grid's last cell, after the sample (2026-12 listing redesign).
  */
@@ -57,6 +59,31 @@ export function SubmitToolCard({
 }
 
 /**
+ * Opens the dialog of the SubmitToolButton on the same page. For a mention in
+ * running text, where a <dialog> cannot go.
+ */
+export function SubmitToolLink({
+  className,
+  children,
+}: {
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        const dialog = document.getElementById(DIALOG_ID);
+        if (dialog instanceof HTMLDialogElement) dialog.showModal();
+      }}
+      className={className}
+    >
+      {children}
+    </button>
+  );
+}
+
+/**
  * A button and the "Submit a tool" dialog it opens. Native <dialog>: Escape,
  * focus and the backdrop come free. The suggestion is emailed, never stored.
  */
@@ -88,6 +115,7 @@ export function SubmitToolButton({
 
       <dialog
         ref={dialog}
+        id={DIALOG_ID}
         aria-labelledby="submit-tool-title"
         // Click on the backdrop closes it: the backdrop is the dialog itself.
         onClick={(e) => e.target === e.currentTarget && dialog.current?.close()}

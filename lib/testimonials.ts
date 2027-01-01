@@ -45,13 +45,14 @@ export function initialsFrom(
   override?: string | null,
 ): string {
   const chosen = override?.trim();
-  if (chosen) return chosen.toUpperCase().slice(0, 3);
+  // Spread, not index: an emoji is two code units, and half of one is "\ufffd".
+  if (chosen) return [...chosen.toUpperCase()].slice(0, 3).join("");
 
   const parts = authorName.trim().split(/\s+/).filter(Boolean);
   if (parts.length === 0) return "?";
   const letters =
     parts.length > 1
-      ? parts[0][0] + parts[parts.length - 1][0]
-      : parts[0].slice(0, 2);
+      ? [...parts[0]][0] + [...parts[parts.length - 1]][0]
+      : [...parts[0]].slice(0, 2).join("");
   return letters.toUpperCase();
 }

@@ -26,6 +26,12 @@ test("a blank override falls back to the guess rather than rendering empty", () 
   assert.equal(initialsFrom("Maya Chen", null), "MC");
 });
 
+test("an emoji in a name is kept whole, never cut in half", () => {
+  assert.equal(initialsFrom("\u{1F680} Chen"), "\u{1F680}C");
+  assert.equal(initialsFrom("A\u{1F680}"), "A\u{1F680}");
+  assert.equal(initialsFrom("Maya Chen", "AB\u{1F680}"), "AB\u{1F680}");
+});
+
 test("an empty name renders a placeholder, never an empty circle", () => {
   assert.equal(initialsFrom(""), "?");
   assert.equal(initialsFrom("   "), "?");

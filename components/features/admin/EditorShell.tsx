@@ -28,16 +28,23 @@ export function EditorShell({
 }: {
   title: string;
   blurb: string;
-  /** "13 collections", for the chip at the top. */
-  synced?: string;
-  /** The whole chip, when "synced" is not what it should say. */
-  status?: string;
   actions: ReactNode;
   /** `Stat`s, four across. */
   stats: ReactNode;
   tabs: Tab[];
   children: ReactNode;
-}) {
+} & (
+  | {
+      /** "13 collections", for the chip at the top. */
+      synced: string;
+      status?: undefined;
+    }
+  | {
+      synced?: undefined;
+      /** The whole chip, when "synced" is not what it should say. */
+      status: string;
+    }
+)) {
   return (
     <main>
       <div className="bg-secondary/60 border-b">

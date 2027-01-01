@@ -46,6 +46,15 @@ const MODULES = [
     noun: ["article", "articles"],
   },
   {
+    id: "announcements",
+    title: "Announcements",
+    blurb: "Release notes, changelogs and blog posts behind /blog.",
+    category: "content",
+    action: "Open posts",
+    href: "/admin/announcements",
+    noun: ["post", "posts"],
+  },
+  {
     id: "tools",
     title: "Tools",
     blurb: "Every directory entry, its category, links and affiliate flag.",

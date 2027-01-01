@@ -13,7 +13,7 @@ export const TEMPLATE_TYPES = [
   {
     id: "announcements",
     label: "Announcements",
-    composer: "/admin/content/new?type=announcement",
+    composer: "/admin/announcements/new",
   },
 ] as const satisfies readonly { id: string; label: string; composer: string }[];
 

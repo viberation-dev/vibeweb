@@ -55,6 +55,7 @@ function readForm(formData: FormData, before: Content | null) {
     seo_title: formData.get("seo_title"),
     seo_description: formData.get("seo_description"),
     noindex: formData.get("noindex"),
+    announcement_kind: formData.get("announcement_kind"),
     announce_revision: formData.get("announce_revision"),
     clear_announcement: formData.get("clear_announcement"),
     revision_note: formData.get("revision_note"),
@@ -72,6 +73,7 @@ function revalidateContent() {
   revalidatePath("/");
   revalidatePath("/new");
   revalidatePath("/admin/content", "layout");
+  revalidatePath("/admin/announcements", "layout");
 }
 
 /** `slug` is unique on `content`, so a collision must be a form error, not a 500. */
@@ -81,7 +83,7 @@ function slugTaken(error: unknown): boolean {
 }
 
 /**
- * Create or update one Learn article (VIB-59).
+ * Create or update one Learn article (VIB-59) or announcement.
  *
  * `requireStaff()` runs first so a member gets the same answer here as on the
  * page — it is not the boundary, RLS is: `content` is staff-write under
@@ -128,7 +130,7 @@ export async function saveContentAction(
   revalidateContent();
 
   // redirect() throws, so it must sit outside the try above.
-  redirect("/admin/content");
+  redirect(parsed.data.type === "announcement" ? "/admin/announcements" : "/admin/content");
 }
 
 const listStatus = z.enum(["draft", "published"]);

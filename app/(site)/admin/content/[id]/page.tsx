@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 
 import { ContentComposer } from "@/components/features/admin/ContentComposer";
 import { isSuperAdmin } from "@/lib/app-role";
@@ -15,6 +15,8 @@ export default async function EditContentPage({ params }: { params: Promise<{ id
 
   const content = await getContentById(await createClient(), id);
   if (!content) notFound();
+  // Links to a row by id (recent edits, media uses, previews) all come through here.
+  if (content.type === "announcement") redirect(`/admin/announcements/${id}`);
 
   return <ContentComposer content={content} canManageTemplates={isSuperAdmin(staff.app_role)} />;
 }

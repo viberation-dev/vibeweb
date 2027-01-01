@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { AdSlot } from "@/components/features/ads/AdSlot";
 import { DirectoryPager } from "@/components/features/resource/DirectoryPager";
+import { announcementKind } from "@/lib/announcement-kind";
 import { toPageNumber } from "@/lib/pagination";
 import { listContentCached } from "@/lib/queries/content";
 
@@ -70,6 +71,8 @@ export default async function BlogPage({ params }: Props) {
                   <time dateTime={item.created_at}>
                     {formatPostDate(item.created_at)}
                   </time>
+                  {" · "}
+                  {announcementKind(item.announcement_kind).label}
                 </p>
                 <h2 className="font-heading mt-3 text-2xl font-bold tracking-tight">
                   <Link

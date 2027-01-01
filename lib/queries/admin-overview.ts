@@ -189,6 +189,7 @@ export async function getAdminOverview(
     toolsThisMonth,
     content,
     contentDrafts,
+    announcements,
     comparisons,
     comparisonDrafts,
     testimonials,
@@ -202,8 +203,21 @@ export async function getAdminOverview(
       "toolsThisMonth",
       count(client.from("tools").select("id", HEAD).gte("created_at", since(30))),
     ),
-    orNull("content", count(client.from("content").select("id", HEAD))),
-    orNull("contentDrafts", count(client.from("content").select("id", HEAD).eq("status", "draft"))),
+    orNull("content", count(client.from("content").select("id", HEAD).neq("type", "announcement"))),
+    orNull(
+      "contentDrafts",
+      count(
+        client
+          .from("content")
+          .select("id", HEAD)
+          .neq("type", "announcement")
+          .eq("status", "draft"),
+      ),
+    ),
+    orNull(
+      "announcements",
+      count(client.from("content").select("id", HEAD).eq("type", "announcement")),
+    ),
     orNull("comparisons", count(client.from("tool_comparisons").select("id", HEAD))),
     orNull(
       "comparisonDrafts",
@@ -220,7 +234,7 @@ export async function getAdminOverview(
   ]);
 
   return {
-    counts: { tools, content, comparisons, testimonials, comments, collections },
+    counts: { tools, content, announcements, comparisons, testimonials, comments, collections },
     toolsThisMonth,
     contentDrafts,
     comparisonDrafts,

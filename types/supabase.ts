@@ -288,6 +288,7 @@ export type Database = {
       }
       content: {
         Row: {
+          announcement_kind: string | null
           audience: Database["public"]["Enums"]["docs_audience"] | null
           blocks: Json | null
           body: string | null
@@ -315,6 +316,7 @@ export type Database = {
           view_count: number
         }
         Insert: {
+          announcement_kind?: string | null
           audience?: Database["public"]["Enums"]["docs_audience"] | null
           blocks?: Json | null
           body?: string | null
@@ -342,6 +344,7 @@ export type Database = {
           view_count?: number
         }
         Update: {
+          announcement_kind?: string | null
           audience?: Database["public"]["Enums"]["docs_audience"] | null
           blocks?: Json | null
           body?: string | null

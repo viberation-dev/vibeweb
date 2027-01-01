@@ -14,6 +14,7 @@ import { DeleteDialog } from "@/components/features/admin/DeleteDialog";
 import { pillTab } from "@/components/features/admin/MediaParts";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
+import { ANNOUNCEMENT_KINDS, announcementKind } from "@/lib/announcement-kind";
 import {
   CONTENT_PILLARS,
   CONTENT_TYPES,
@@ -32,6 +33,8 @@ export type ContentRow = {
   type: ContentType;
   pillar: ContentPillar | null;
   status: "draft" | "published";
+  /** Announcements only. */
+  announcement_kind?: string | null;
 };
 
 /** Rows shown before "Show all". */
@@ -46,18 +49,41 @@ const STATUSES = [
 const selectClass =
   "border-input bg-secondary focus-visible:border-ring focus-visible:ring-ring/50 h-9 min-w-0 rounded-chip border px-3 text-xs font-medium outline-none focus-visible:ring-3";
 
+/** What the two lists call things. Both are rows of `content`. */
+const LEARN = {
+  noun: "article",
+  base: "/admin/content",
+  search: "Search title, /slug, or pillar...",
+  types: CONTENT_TYPES.filter((value) => value !== "announcement").map((value) => ({
+    value: value as string,
+    label: contentTypeLabel(value),
+  })),
+  typeOf: (item: ContentRow) => ({ value: item.type as string, label: contentTypeLabel(item.type) }),
+  noPillar: null,
+};
+const ANNOUNCEMENTS = {
+  noun: "announcement",
+  base: "/admin/announcements",
+  search: "Search title, /slug, or release...",
+  types: ANNOUNCEMENT_KINDS,
+  typeOf: (item: ContentRow) => announcementKind(item.announcement_kind),
+  // Most posts are about the product, not one of the Learn pillars.
+  noPillar: "Announcement",
+};
+
 export function ContentListing({
   items,
-  initialType,
+  announcements = false,
 }: {
   items: ContentRow[];
-  /** From `?type=`, which the Announcements button sets. */
-  initialType: ContentType | "all";
+  /** The list at /admin/announcements, filtered by kind of post. */
+  announcements?: boolean;
 }) {
+  const { noun, base, search, types, typeOf, noPillar } = announcements ? ANNOUNCEMENTS : LEARN;
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState<(typeof STATUSES)[number]["value"]>("all");
-  const [type, setType] = useState<ContentType | "all">(initialType);
-  const [pillar, setPillar] = useState<ContentPillar | "all">("all");
+  const [type, setType] = useState("all");
+  const [pillar, setPillar] = useState<ContentPillar | "all" | "none">("all");
   const [showAll, setShowAll] = useState(false);
   const [message, setMessage] = useState<{ text: string; error: boolean } | null>(null);
   const [deleting, setDeleting] = useState<ContentRow | null>(null);
@@ -67,12 +93,15 @@ export function ContentListing({
   const matching = items.filter(
     (item) =>
       (status === "all" || item.status === status) &&
-      (type === "all" || item.type === type) &&
-      (pillar === "all" || item.pillar === pillar) &&
+      (type === "all" || typeOf(item).value === type) &&
+      (pillar === "all" || (item.pillar ?? "none") === pillar) &&
       (!q ||
-        [item.title, contentHref(item.type, item.slug), item.pillar ? contentPillarLabel(item.pillar) : ""].some(
-          (text) => text.toLowerCase().includes(q),
-        )),
+        [
+          item.title,
+          contentHref(item.type, item.slug),
+          item.pillar ? contentPillarLabel(item.pillar) : "",
+          announcements ? typeOf(item).label : "",
+        ].some((text) => text.toLowerCase().includes(q))),
   );
   const visible = showAll ? matching : matching.slice(0, FIRST_ROWS);
 
@@ -84,7 +113,7 @@ export function ContentListing({
   }
 
   return (
-    <section aria-label="Articles" className={cn(contentCardClass, "flex flex-col gap-4")}>
+    <section aria-label={`All ${noun}s`} className={cn(contentCardClass, "flex flex-col gap-4")}>
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div className="relative w-full sm:max-w-sm">
           <IconSearch
@@ -95,28 +124,28 @@ export function ContentListing({
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search title, /slug, or pillar..."
-            aria-label="Search articles"
+            placeholder={search}
+            aria-label={`Search ${noun}s`}
             className="h-9 rounded-chip pl-10"
           />
         </div>
         <div className="flex items-center gap-1">
           <select
             value={type}
-            onChange={(event) => setType(event.target.value as ContentType | "all")}
+            onChange={(event) => setType(event.target.value)}
             aria-label="Filter by type"
             className={selectClass}
           >
             <option value="all">All types</option>
-            {CONTENT_TYPES.map((value) => (
+            {types.map(({ value, label }) => (
               <option key={value} value={value}>
-                {contentTypeLabel(value)}
+                {label}
               </option>
             ))}
           </select>
           <select
             value={pillar}
-            onChange={(event) => setPillar(event.target.value as ContentPillar | "all")}
+            onChange={(event) => setPillar(event.target.value as ContentPillar | "all" | "none")}
             aria-label="Filter by pillar"
             className={selectClass}
           >
@@ -126,12 +155,13 @@ export function ContentListing({
                 {label}
               </option>
             ))}
+            {noPillar ? <option value="none">{noPillar}</option> : null}
           </select>
         </div>
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div role="group" aria-label="Article status" className="flex flex-wrap gap-1">
+        <div role="group" aria-label="Status" className="flex flex-wrap gap-1">
           {STATUSES.map(({ value, label }) => (
             <button
               key={value}
@@ -168,7 +198,7 @@ export function ContentListing({
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-1.5">
                     <Link
-                      href={`/admin/content/${item.id}`}
+                      href={`${base}/${item.id}`}
                       className="font-heading font-semibold hover:underline"
                     >
                       {item.title}
@@ -183,8 +213,8 @@ export function ContentListing({
                   <p className="text-muted-foreground truncate font-mono text-[11px]">
                     {[
                       contentHref(item.type, item.slug),
-                      contentTypeLabel(item.type),
-                      item.pillar ? contentPillarLabel(item.pillar) : null,
+                      typeOf(item).label,
+                      item.pillar ? contentPillarLabel(item.pillar) : noPillar,
                     ]
                       .filter(Boolean)
                       .join(" · ")}
@@ -215,7 +245,7 @@ export function ContentListing({
                     {live ? "Unpublish" : "Publish"}
                   </button>
                   <Link
-                    href={`/admin/content/${item.id}`}
+                    href={`${base}/${item.id}`}
                     aria-label={`Edit ${item.title}`}
                     className={cn(chipButtonClass, "text-primary")}
                   >
@@ -255,7 +285,7 @@ export function ContentListing({
 
       {deleting ? (
         <DeleteDialog
-          title="Delete this article?"
+          title={`Delete this ${noun}?`}
           onDelete={() => run(() => deleteContentAction(deleting.id), `Deleted "${deleting.title}".`)}
           onClose={() => setDeleting(null)}
         >

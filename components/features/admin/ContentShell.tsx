@@ -24,12 +24,12 @@ export function ContentShell({
   return (
     <EditorShell
       title="Learn content"
-      blurb="Create, organize, and publish articles, guides, cheatsheets, courses, and announcements across /learn and /blog."
+      blurb="Create, organize, and publish articles, guides, cheatsheets, courses, and help pages across /learn and /docs."
       synced={countLabel(items.length, "article")}
       actions={
         <>
           <Link
-            href="/admin/content?type=announcement"
+            href="/admin/announcements"
             className={buttonVariants({ variant: "outline", className: "bg-card rounded-chip px-4" })}
           >
             <IconSpeakerphone aria-hidden />

@@ -89,8 +89,8 @@ export default async function AdminPage() {
               </h1>
               <p className="text-muted-foreground mt-1.5 max-w-2xl text-pretty">
                 {superAdmin
-                  ? "Tools, learn content, comparisons, testimonials, comments and site settings, in one place."
-                  : "Tools, learn content, comparisons, testimonials and comments, in one place."}
+                  ? "Tools, learn content, announcements, comparisons, testimonials, comments and site settings, in one place."
+                  : "Tools, learn content, announcements, comparisons, testimonials and comments, in one place."}
               </p>
             </div>
             <div className="flex flex-wrap gap-2">

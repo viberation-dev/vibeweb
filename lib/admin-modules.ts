@@ -55,6 +55,15 @@ const MODULES = [
     noun: ["tool", "tools"],
   },
   {
+    id: "submissions",
+    title: "Submissions",
+    blurb: "Tools and skills visitors sent in, waiting to be checked and listed.",
+    category: "moderation",
+    action: "Review submissions",
+    href: "/admin/submissions",
+    noun: ["waiting", "waiting"],
+  },
+  {
     id: "testimonials",
     title: "Testimonials",
     blurb: "Real quotes from real people, or the homepage shows none.",

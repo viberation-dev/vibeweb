@@ -13,8 +13,8 @@
 import type { FeedbackKind } from "../validation/feedback.ts";
 import { escapeHtml, type RenderedEmail } from "./welcome.ts";
 
-/** The contact form's kinds, plus the skill form, which stores what it is sent. */
-export type NotificationKind = FeedbackKind | "skill";
+/** The contact form's kinds, plus the two submit forms, which store what they are sent. */
+export type NotificationKind = FeedbackKind | "skill" | "tool_submission";
 
 export type FeedbackNotification = {
   kind: NotificationKind;
@@ -38,6 +38,7 @@ export const KIND_LABELS: Record<NotificationKind, string> = {
   broken: "Something's broken",
   tool: "Tool suggestion",
   skill: "Skill submission",
+  tool_submission: "Tool submission",
   other: "Feedback",
   correction: "Correction",
   partnership: "Partnership",
@@ -71,9 +72,10 @@ export function renderFeedbackEmail(input: FeedbackNotification): RenderedEmail 
     ? `Reply to: ${replyTo}`
     : "No reply address given — they did not ask for one.";
 
+  const stored = kind === "skill" || kind === "tool_submission";
   const footer =
-    kind === "skill"
-      ? `Review it at ${origin}/admin#review`
+    stored
+      ? `Review it at ${origin}/admin/submissions`
       : "Nothing about this submission is stored.";
 
   const html = `<!doctype html>
@@ -105,7 +107,7 @@ You are getting this because you run Viberation. ${footer}
     message,
     "",
     replyLine,
-    ...(kind === "skill" ? ["", footer] : []),
+    ...(stored ? ["", footer] : []),
   ].join("\n");
 
   return { subject, html, text };

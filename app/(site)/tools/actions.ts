@@ -1,10 +1,14 @@
 "use server";
 
+import { after } from "next/server";
+
 import { sendFeedback } from "@/lib/feedback";
 import { isBotSubmission, usernameOrNull } from "@/lib/feedback-guard";
 import { createClient } from "@/lib/integrations/supabase/server";
 import { getCurrentProfile } from "@/lib/queries/profiles";
+import { createToolSubmission } from "@/lib/queries/submissions";
 import { siteUrl } from "@/lib/site-url";
+import { TOOL_CATEGORIES } from "@/lib/tool-categories";
 import {
   suggestionMessage,
   toolSuggestionSchema,
@@ -13,9 +17,9 @@ import {
 export type SubmitToolState = { error?: string; sent?: string };
 
 /**
- * "Submit a tool" on the directory. Emailed through the feedback path,
- * defended the same way (honeypot, zod, nothing stored), and awaited so
- * "thanks" is only said once the email has left. See submitContactAction.
+ * "Submit a tool". Stored, so it can wait for review on /admin/submissions.
+ * The email is only a heads-up: once the row is saved the submission has gone
+ * through, whatever happens to the email. See submitSkillAction.
  */
 export async function submitToolAction(
   _previous: SubmitToolState,
@@ -34,29 +38,34 @@ export async function submitToolAction(
   });
   if (!parsed.success) return { error: parsed.error.issues[0].message };
 
+  const tool = parsed.data;
+
   const supabase = await createClient();
-  const username = await usernameOrNull(() => getCurrentProfile(supabase));
-
-  const result = await sendFeedback(
-    {
-      kind: "tool",
-      message: suggestionMessage(parsed.data),
-      email: parsed.data.email,
-      username,
-    },
-    siteUrl,
-  );
-
-  switch (result.status) {
-    case "sent":
-      return { sent: parsed.data.name };
-    case "not_configured":
-      return {
-        error:
-          "Suggestions are not switched on here yet. Email hello@viberation.dev instead.",
-      };
-    case "failed":
-      console.error(`submitToolAction: ${result.detail}`);
-      return { error: "Something went wrong. Try again in a moment." };
+  try {
+    await createToolSubmission(supabase, {
+      name: tool.name,
+      url: tool.url,
+      // The form offers the labels. Anything else reads as "not sure".
+      category: TOOL_CATEGORIES.find(({ label }) => label === tool.category)?.value ?? null,
+      pricing: tool.pricing,
+      description: tool.description,
+      email: tool.email,
+    });
+  } catch (error) {
+    console.error("submitToolAction:", error);
+    return {
+      error: "Your tool did not send. Try again in a moment, or email hello@viberation.dev.",
+    };
   }
+
+  const username = await usernameOrNull(() => getCurrentProfile(supabase));
+  after(async () => {
+    const result = await sendFeedback(
+      { kind: "tool_submission", message: suggestionMessage(tool), email: tool.email, username },
+      siteUrl,
+    );
+    if (result.status === "failed") console.error(`submitToolAction: ${result.detail}`);
+  });
+
+  return { sent: tool.name };
 }

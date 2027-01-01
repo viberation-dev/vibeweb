@@ -5,9 +5,9 @@ import type { FeedbackInput } from "@/lib/validation/feedback";
 /**
  * Sends one feedback submission to staff (VIB-237).
  *
- * Nothing is written to the database here. For the contact and tool forms the
- * email is the whole submission, so the worst a flood can do is waste Resend
- * calls. The skill form stores its own row first and uses this as a heads-up.
+ * Nothing is written to the database here. For the contact form the email
+ * is the whole submission, so the worst a flood can do is waste Resend calls.
+ * The tool and skill forms store their own row first and use this as a heads-up.
  *
  * ponytail: no rate limit, because the app has none anywhere. A flood costs
  * Resend quota and an annoying inbox day, not data. The upgrade is a Netlify

@@ -1,20 +1,22 @@
 import Link from "next/link";
 
 import { publishTestimonialAction } from "@/app/(site)/admin/testimonials/actions";
-import { declineSkillAction } from "@/app/(site)/admin/tools/actions";
+import { rejectSubmissionAction } from "@/app/(site)/admin/submissions/actions";
 import { moderateCommentAction } from "@/app/(site)/discussion-actions";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import type { AdminOverview, ReviewItem } from "@/lib/queries/admin-overview";
+import { submissionHref } from "@/lib/submissions";
 import { timeAgo } from "@/lib/time-ago";
 
 const KIND_LABELS: Record<ReviewItem["kind"], string> = {
   comment: "Comment",
   testimonial: "Testimonial",
+  tool: "Tool submission",
   skill: "Skill submission",
 };
 
-/** New comments, draft testimonials and submitted skills, each with its one-click action. */
+/** New comments, draft testimonials and submitted tools and skills, each with its one-click action. */
 export function ReviewQueue({ review }: { review: AdminOverview["review"] }) {
   return (
     <section
@@ -28,7 +30,7 @@ export function ReviewQueue({ review }: { review: AdminOverview["review"] }) {
             To review
           </h2>
           <p className="text-muted-foreground text-sm">
-            Comments from the last 7 days, testimonials not published yet and submitted skills.
+            Comments from the last 7 days, testimonials not published yet and new submissions.
           </p>
         </div>
         {review ? <Badge variant="secondary">{review.open} open</Badge> : null}
@@ -80,19 +82,27 @@ function ItemActions({ item }: { item: ReviewItem }) {
       </form>
     );
   }
-  if (item.kind === "skill") {
+  if (item.kind === "tool" || item.kind === "skill") {
+    const { kind, id } = item;
     return (
       <div className="flex shrink-0 gap-1.5">
         <Link
-          href={`/admin/tools/new?skill=${item.id}`}
+          href={submissionHref({ kind, id })}
           className={buttonVariants({ size: "sm" })}
         >
           Review
         </Link>
-        <form action={declineSkillAction}>
-          <input type="hidden" name="id" value={item.id} />
+        <form
+          action={async (formData) => {
+            "use server";
+            // The list reloads either way, which shows whether it worked.
+            await rejectSubmissionAction(formData);
+          }}
+        >
+          <input type="hidden" name="kind" value={kind} />
+          <input type="hidden" name="id" value={id} />
           <Button type="submit" size="sm" variant="outline">
-            Decline
+            Reject
           </Button>
         </form>
       </div>

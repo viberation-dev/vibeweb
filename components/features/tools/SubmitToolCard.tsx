@@ -88,7 +88,7 @@ export function SubmitToolLink({
 
 /**
  * A button and the "Submit a tool" dialog it opens. Native <dialog>: Escape,
- * focus and the backdrop come free. The suggestion is emailed, never stored.
+ * focus and the backdrop come free. The suggestion waits on /admin/submissions.
  */
 export function SubmitToolButton({
   categories,

@@ -204,6 +204,8 @@ export function BodyEditor({
   value,
   onChange,
   title,
+  label = "Body",
+  noun = "article",
   templates,
   templateType,
   canManageTemplates,
@@ -211,8 +213,11 @@ export function BodyEditor({
 }: {
   value: string;
   onChange: (html: string) => void;
-  /** The article's title, to suggest a template name. */
+  /** The page's title, to suggest a template name. */
   title: string;
+  label?: string;
+  /** What is being written, for the labels inside. */
+  noun?: string;
   templates: StarterTemplate[];
   /** What a template saved here is attached to. */
   templateType: TemplateType;
@@ -468,7 +473,7 @@ export function BodyEditor({
     <div className="flex min-w-0 flex-col gap-1.5">
       <div className="flex items-center justify-between gap-2">
         <span className="flex items-center gap-1.5 text-xs font-medium">
-          Body
+          {label}
           <span className="bg-primary/10 text-primary-ink rounded-chip px-2 py-0.5 font-mono text-[11px]">HTML</span>
         </span>
         <span className="text-muted-foreground font-mono text-[11px] tabular-nums">{countLabel(words, "word")}</span>
@@ -607,7 +612,7 @@ export function BodyEditor({
               value={templateName}
               onChange={(event) => setTemplateName(event.target.value)}
               onKeyDown={(event) => {
-                // Inside the article's form, where Enter would save the article.
+                // Inside the page's form, where Enter would save the page.
                 if (event.key === "Enter") {
                   event.preventDefault();
                   saveTemplate();
@@ -723,8 +728,8 @@ export function BodyEditor({
             suppressContentEditableWarning
             role="textbox"
             aria-multiline="true"
-            aria-label="Article body"
-            data-placeholder="Write the article here..."
+            aria-label={label}
+            data-placeholder={`Write the ${noun} here...`}
             onInput={(event) => onChange(event.currentTarget.innerHTML)}
             className="content-html bg-card min-h-[340px] p-4 outline-none"
             dangerouslySetInnerHTML={{ __html: seed.html }}
@@ -735,7 +740,7 @@ export function BodyEditor({
             rows={18}
             value={value}
             onChange={(event) => onChange(event.target.value)}
-            aria-label="Article body as HTML"
+            aria-label={`${label} as HTML`}
             spellCheck={false}
             className="bg-card block min-h-[340px] w-full p-4 font-mono text-sm leading-relaxed outline-none"
           />
@@ -762,7 +767,7 @@ export function BodyEditor({
       {picking ? (
         <MediaPicker
           items={media.filter((item) => (item.type === "MP4") === (picking === "video"))}
-          hint={picking === "video" ? "Pick a clip to put in the article." : "Pick a picture to put in the article."}
+          hint={picking === "video" ? `Pick a clip to put in the ${noun}.` : `Pick a picture to put in the ${noun}.`}
           onPick={insertMedia}
           onClose={() => setPicking(null)}
         />

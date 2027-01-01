@@ -45,7 +45,7 @@ export async function getPendingSkillSubmission(
 export async function decideSkillSubmission(
   client: Client,
   id: string,
-  status: "approved" | "declined",
+  status: "pending" | "approved" | "declined",
 ): Promise<void> {
   const { error } = await client.from("skill_submissions").update({ status }).eq("id", id);
   if (error) throw new Error(`decideSkillSubmission: ${error.message}`);

@@ -6,6 +6,7 @@ import { moderateCommentAction } from "@/app/(site)/discussion-actions";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import type { AdminOverview, ReviewItem } from "@/lib/queries/admin-overview";
+import { moderationHref } from "@/lib/moderation";
 import { timeAgo } from "@/lib/time-ago";
 
 const KIND_LABELS: Record<ReviewItem["kind"], string> = {
@@ -31,7 +32,12 @@ export function ReviewQueue({ review }: { review: AdminOverview["review"] }) {
             Comments from the last 7 days, testimonials not published yet and submitted skills.
           </p>
         </div>
-        {review ? <Badge variant="secondary">{review.open} open</Badge> : null}
+        <div className="flex items-center gap-3">
+          {review ? <Badge variant="secondary">{review.open} open</Badge> : null}
+          <Link href="/admin/moderation" className="text-primary text-sm font-medium hover:underline">
+            Open moderation
+          </Link>
+        </div>
       </header>
 
       {!review ? (
@@ -53,7 +59,15 @@ export function ReviewQueue({ review }: { review: AdminOverview["review"] }) {
                   <span className="text-muted-foreground">{timeAgo(item.at)}</span>
                   {item.hidden ? <Badge variant="outline">Hidden</Badge> : null}
                 </p>
-                <p className="text-sm font-semibold">{item.title}</p>
+                <Link
+                  href={moderationHref({
+                    kind: item.kind === "skill" ? "submission" : item.kind,
+                    id: item.id,
+                  })}
+                  className="text-sm font-semibold hover:underline"
+                >
+                  {item.title}
+                </Link>
                 <p className="text-muted-foreground line-clamp-2 text-sm break-words">
                   {item.detail}
                 </p>

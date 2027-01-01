@@ -177,7 +177,7 @@ export function TemplatesWorkspace({
             </div>
 
             <div className="grid gap-3 @lg:grid-cols-2">
-              {TEMPLATE_TYPES.map(({ id, label, composer }) => {
+              {TEMPLATE_TYPES.map(({ id, label }) => {
                 const TypeIcon = TYPE_ICONS[id];
                 const attached = templates.filter(({ types }) => types.includes(id));
                 return (
@@ -209,11 +209,6 @@ export function TemplatesWorkspace({
                         </option>
                       ))}
                     </select>
-                    {composer ? null : (
-                      <p className="text-muted-foreground text-xs">
-                        Used once collections have an editor.
-                      </p>
-                    )}
                   </div>
                 );
               })}
@@ -413,7 +408,7 @@ function TemplateCard({
         <div className="flex flex-wrap items-center gap-1.5">
           {target ? (
             <Link
-              href={composerHref(target.composer!, template.id)}
+              href={composerHref(target.composer, template.id)}
               className={cn(buttonVariants({ size: "sm" }), "rounded-chip px-3")}
             >
               <IconPlus aria-hidden />
@@ -670,7 +665,7 @@ function TemplatePreview({ template }: { template: ContentTemplate }) {
         <CopyButton text={template.body} label="Copy text" className="rounded-chip px-3" />
         {target ? (
           <Link
-            href={composerHref(target.composer!, template.id)}
+            href={composerHref(target.composer, template.id)}
             className={cn(buttonVariants({ size: "sm" }), "rounded-chip px-3")}
           >
             <IconExternalLink aria-hidden />

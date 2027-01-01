@@ -33,17 +33,8 @@ const optionalText = (max: number, label: string) =>
     .nullish()
     .transform((value) => value || null);
 
-export const contentEditorSchema = z.object({
-  type: z.enum([
-    "article",
-    "guide",
-    "cheatsheet",
-    "course_link",
-    "help_article",
-    "role_guide",
-    "announcement",
-  ]),
-  title: z.string().trim().min(1, "Give the article a title."),
+/** What every editor with a page of its own saves: articles and collections. */
+export const PAGE_FIELDS = {
   /*
    * Matches what the router can actually address: `/learn/[slug]` with
    * anything else in it either double-encodes or collides with a path
@@ -58,8 +49,6 @@ export const contentEditorSchema = z.object({
       /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
       "Slugs are lowercase letters, numbers and single hyphens.",
     ),
-  /** Empty body is allowed — an outline saved as a draft is a real state. */
-  body: z.string().transform((value) => (value.trim() === "" ? null : value)),
   /** Already cleaned by bodyColumns() in the action. */
   body_html: z.string().max(500_000, "This body is too long.").nullish().transform((value) => value || null),
   cover_image: z
@@ -74,6 +63,22 @@ export const contentEditorSchema = z.object({
   seo_title: optionalText(200, "The meta title"),
   seo_description: optionalText(400, "The meta description"),
   noindex: z.literal("on").nullish().transform((value) => value === "on"),
+};
+
+export const contentEditorSchema = z.object({
+  type: z.enum([
+    "article",
+    "guide",
+    "cheatsheet",
+    "course_link",
+    "help_article",
+    "role_guide",
+    "announcement",
+  ]),
+  title: z.string().trim().min(1, "Give the article a title."),
+  ...PAGE_FIELDS,
+  /** Empty body is allowed — an outline saved as a draft is a real state. */
+  body: z.string().transform((value) => (value.trim() === "" ? null : value)),
   /*
    * Empty select → null, because both columns are nullable. Written out per
    * field rather than through a shared helper: anything that takes the value

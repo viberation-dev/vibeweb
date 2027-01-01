@@ -107,12 +107,17 @@ async function listActivity(
   limit = 6,
 ): Promise<ActivityItem[]> {
   const newest = { ascending: false } as const;
-  const [tools, content, comparisons, design] = await Promise.all([
+  const [tools, content, comparisons, collections, design] = await Promise.all([
     client.from("tools").select("id, name, updated_at").order("updated_at", newest).limit(limit),
     client.from("content").select("id, title, updated_at").order("updated_at", newest).limit(limit),
     client
       .from("tool_comparisons")
       .select("id, slug, updated_at")
+      .order("updated_at", newest)
+      .limit(limit),
+    client
+      .from("collections")
+      .select("id, title, updated_at")
       .order("updated_at", newest)
       .limit(limit),
     includeSettings
@@ -123,7 +128,8 @@ async function listActivity(
           .limit(limit)
       : { data: [], error: null },
   ]);
-  const error = tools.error ?? content.error ?? comparisons.error ?? design.error;
+  const error =
+    tools.error ?? content.error ?? comparisons.error ?? collections.error ?? design.error;
   if (error) throw new Error(error.message);
 
   return [
@@ -143,6 +149,12 @@ async function listActivity(
       key: `comparison-${row.id}`,
       title: row.slug.replaceAll("-", " "),
       href: `/admin/comparisons/${row.id}`,
+      at: row.updated_at,
+    })),
+    ...(collections.data ?? []).map((row) => ({
+      key: `collection-${row.id}`,
+      title: row.title,
+      href: `/admin/collections/${row.id}`,
       at: row.updated_at,
     })),
     ...(design.data ?? []).map((row) => ({

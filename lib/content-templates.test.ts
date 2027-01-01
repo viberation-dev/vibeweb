@@ -17,9 +17,9 @@ test("the database allows exactly the types the app offers", () => {
   assert.ok(migration.includes(`content_type in (${list})`));
 });
 
-test("a template opens in the first attached type that has an editor", () => {
-  assert.equal(composerFor(["collections"]), null);
-  assert.equal(composerFor(["collections", "comparisons"])?.id, "comparisons");
+test("a template opens in the editor of its first attached type", () => {
+  assert.equal(composerFor([]), null);
+  assert.equal(composerFor(["comparisons", "collections"])?.id, "collections");
   assert.equal(composerHref("/a/new", "x"), "/a/new?template=x");
   assert.equal(composerHref("/a/new?type=b", "x"), "/a/new?type=b&template=x");
 });

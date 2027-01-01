@@ -83,14 +83,15 @@ export async function removeMediaFiles(client: Client, paths: string[]): Promise
  * a file an unpublished guide needs is still in use.
  */
 export async function listMediaSources(client: Client): Promise<MediaSource[]> {
-  const [content, wizards, tools, settings] = await Promise.all([
+  const [content, collections, wizards, tools, settings] = await Promise.all([
     client.from("content").select("id, title, body, body_html, cover_image, blocks"),
+    client.from("collections").select("id, title, body_html, cover_image"),
     client.from("wizards").select("slug, title, steps"),
     client.from("tools").select("slug, name"),
     client.from("site_settings").select("design_tokens"),
   ]);
 
-  for (const { data, error } of [content, wizards, tools, settings]) {
+  for (const { data, error } of [content, collections, wizards, tools, settings]) {
     if (error) throw new Error(`listMediaSources: ${error.message}`);
     // Deleting trusts this list, so a cut-off one must not pass for "unused".
     if (data.length >= ROW_CAP) throw new Error("listMediaSources: more rows than one page holds.");
@@ -101,6 +102,11 @@ export async function listMediaSources(client: Client): Promise<MediaSource[]> {
       label: row.title,
       href: `/admin/content/${row.id}`,
       text: `${row.body ?? ""}\n${row.body_html ?? ""}\n${row.cover_image ?? ""}\n${JSON.stringify(row.blocks)}`,
+    })),
+    ...(collections.data ?? []).map((row) => ({
+      label: `Collection: ${row.title}`,
+      href: `/admin/collections/${row.id}`,
+      text: `${row.body_html ?? ""}\n${row.cover_image ?? ""}`,
     })),
     ...(wizards.data ?? []).map((row) => ({
       label: `Walkthrough: ${row.title}`,

@@ -104,7 +104,7 @@ const MODULES = [
     blurb: "Curated tool stacks, featured picks and cover artwork.",
     category: "directory",
     action: "Edit stacks",
-    href: null,
+    href: "/admin/collections",
     noun: ["stack", "stacks"],
   },
 ] as const satisfies readonly ModuleShape[];

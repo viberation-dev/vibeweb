@@ -20,6 +20,13 @@ test("the subject names the kind, so an inbox can tell them apart", () => {
   );
 });
 
+test("only a skill submission points at the review list", () => {
+  const skill = renderFeedbackEmail({ ...base, kind: "skill" });
+  assert.ok(skill.html.includes("/admin#review") && skill.text.includes("/admin#review"));
+  assert.ok(!skill.html.includes("Nothing about this submission is stored"));
+  assert.ok(!renderFeedbackEmail(base).html.includes("/admin#review"));
+});
+
 test("a signed-out submission is attributed to a visitor, not to nobody", () => {
   const mail = renderFeedbackEmail(base);
   assert.ok(mail.text.includes("a visitor"));

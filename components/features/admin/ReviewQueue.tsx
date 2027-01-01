@@ -1,13 +1,20 @@
 import Link from "next/link";
 
 import { publishTestimonialAction } from "@/app/(site)/admin/testimonials/actions";
+import { declineSkillAction } from "@/app/(site)/admin/tools/actions";
 import { moderateCommentAction } from "@/app/(site)/discussion-actions";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import type { AdminOverview, ReviewItem } from "@/lib/queries/admin-overview";
 import { timeAgo } from "@/lib/time-ago";
 
-/** New comments and draft testimonials, each with its one-click action. */
+const KIND_LABELS: Record<ReviewItem["kind"], string> = {
+  comment: "Comment",
+  testimonial: "Testimonial",
+  skill: "Skill submission",
+};
+
+/** New comments, draft testimonials and submitted skills, each with its one-click action. */
 export function ReviewQueue({ review }: { review: AdminOverview["review"] }) {
   return (
     <section
@@ -21,7 +28,7 @@ export function ReviewQueue({ review }: { review: AdminOverview["review"] }) {
             To review
           </h2>
           <p className="text-muted-foreground text-sm">
-            Comments from the last 7 days and testimonials not published yet.
+            Comments from the last 7 days, testimonials not published yet and submitted skills.
           </p>
         </div>
         {review ? <Badge variant="secondary">{review.open} open</Badge> : null}
@@ -42,7 +49,7 @@ export function ReviewQueue({ review }: { review: AdminOverview["review"] }) {
             >
               <div className="min-w-0">
                 <p className="text-primary flex items-center gap-2 font-mono text-[0.6875rem]">
-                  {item.kind === "comment" ? "Comment" : "Testimonial"}
+                  {KIND_LABELS[item.kind]}
                   <span className="text-muted-foreground">{timeAgo(item.at)}</span>
                   {item.hidden ? <Badge variant="outline">Hidden</Badge> : null}
                 </p>
@@ -71,6 +78,24 @@ function ItemActions({ item }: { item: ReviewItem }) {
           {item.hidden ? "Restore" : "Hide"}
         </Button>
       </form>
+    );
+  }
+  if (item.kind === "skill") {
+    return (
+      <div className="flex shrink-0 gap-1.5">
+        <Link
+          href={`/admin/tools/new?skill=${item.id}`}
+          className={buttonVariants({ size: "sm" })}
+        >
+          Review
+        </Link>
+        <form action={declineSkillAction}>
+          <input type="hidden" name="id" value={item.id} />
+          <Button type="submit" size="sm" variant="outline">
+            Decline
+          </Button>
+        </form>
+      </div>
     );
   }
   return (

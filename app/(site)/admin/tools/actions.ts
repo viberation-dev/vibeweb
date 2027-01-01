@@ -2,8 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { z } from "zod";
 
 import { createClient } from "@/lib/integrations/supabase/server";
+import { decideSkillSubmission } from "@/lib/queries/skill-submissions";
 import { listTags } from "@/lib/queries/tags";
 import { createTool, setToolUseCases, updateTool } from "@/lib/queries/tools";
 import { requireStaff } from "@/lib/staff";
@@ -87,6 +89,18 @@ export async function saveToolAction(
     throw error;
   }
 
+  // A new listing made from a submission takes it off the review list. The
+  // listing is already saved, so a failure here must not look like a failed save.
+  const submission = z.uuid().safeParse(formData.get("submission_id"));
+  if (!id && submission.success) {
+    try {
+      await decideSkillSubmission(supabase, submission.data, "approved");
+    } catch (error) {
+      console.error("saveToolAction:", error);
+    }
+    revalidatePath("/admin");
+  }
+
   // The directory, the tool's own page and the home feed can all show it.
   revalidatePath("/tools", "layout");
   // "layout" also clears the cached filter pages under /skills/directory.
@@ -98,4 +112,14 @@ export async function saveToolAction(
 
   // redirect() throws, so it must sit outside the try above.
   redirect("/admin/tools");
+}
+
+/** Take a submitted skill off the dashboard's review list without listing it. */
+export async function declineSkillAction(formData: FormData): Promise<void> {
+  await requireStaff("/admin");
+
+  const id = z.uuid().parse(formData.get("id"));
+  await decideSkillSubmission(await createClient(), id, "declined");
+
+  revalidatePath("/admin");
 }

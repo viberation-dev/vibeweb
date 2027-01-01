@@ -1,15 +1,13 @@
-import { renderFeedbackEmail } from "@/lib/emails/feedback";
+import { renderFeedbackEmail, type NotificationKind } from "@/lib/emails/feedback";
 import { sendEmail } from "@/lib/integrations/resend";
 import type { FeedbackInput } from "@/lib/validation/feedback";
 
 /**
  * Sends one feedback submission to staff (VIB-237).
  *
- * Nothing is written to the database — not here and not anywhere in this
- * feature. That is the point: `app/(site)/actions.ts` notes that the only
- * public write path in the app writes nothing to our own tables, so the worst
- * a flood can do is waste Resend calls rather than fill one. This keeps that
- * true for a second public form.
+ * Nothing is written to the database here. For the contact and tool forms the
+ * email is the whole submission, so the worst a flood can do is waste Resend
+ * calls. The skill form stores its own row first and uses this as a heads-up.
  *
  * ponytail: no rate limit, because the app has none anywhere. A flood costs
  * Resend quota and an annoying inbox day, not data. The upgrade is a Netlify
@@ -37,7 +35,10 @@ export type FeedbackOutcome =
  * action turns each of these into a sentence they can act on.
  */
 export async function sendFeedback(
-  input: FeedbackInput & { username: string | null },
+  input: Omit<FeedbackInput, "kind"> & {
+    kind: NotificationKind;
+    username: string | null;
+  },
   origin: string,
 ): Promise<FeedbackOutcome> {
   const mail = renderFeedbackEmail({

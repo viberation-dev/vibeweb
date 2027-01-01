@@ -18,6 +18,7 @@ import {
 import { LEGAL_CONTACT_EMAIL } from "@/lib/legal";
 import { TOOL_CATEGORIES } from "@/lib/tool-categories";
 import type { FeedbackKind } from "@/lib/validation/feedback";
+import { LISTING_CRITERIA } from "@/lib/validation/tool-suggestion";
 
 export const metadata: Metadata = {
   title: "Contact us",
@@ -81,7 +82,7 @@ const FAQS = [
         Use <SubmitToolLink className={FAQ_LINK}>Submit a tool</SubmitToolLink>{" "}
         on this page. Send us the link, what it does and how it is priced. We
         read every suggestion and add the ones that are useful to people
-        building with AI. Being listed is free.
+        building with AI. {LISTING_CRITERIA} Being listed is free.
       </>
     ),
   },
@@ -99,8 +100,10 @@ const FAQS = [
         </TopicLink>{" "}
         in the form and tell us what your guide covers. For an open-source
         skill, use{" "}
-        <SubmitToolLink className={FAQ_LINK}>Submit a tool</SubmitToolLink> and
-        send the GitHub link.
+        <Link href="/skills/submit" className={FAQ_LINK}>
+          Submit a skill
+        </Link>
+        .
       </>
     ),
   },

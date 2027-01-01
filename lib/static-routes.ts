@@ -14,6 +14,7 @@ export const STATIC_PATHS = [
   "",
   "/tools",
   "/skills",
+  "/skills/submit",
   "/learn",
   "/walkthroughs",
   "/collections",

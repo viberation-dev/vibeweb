@@ -95,6 +95,14 @@ export default function PrivacyPage() {
           email, not in the site&rsquo;s database.
         </p>
         <p className="text-muted-foreground">
+          <strong className="text-foreground">Skills you submit.</strong> What
+          you enter on the Submit a skill form, including your email address if
+          you give one, is stored in our database and emailed to us with your
+          username if you are signed in. Only our staff can read it. We use it
+          to review the skill and to contact you about it. Your email address
+          is never shown on the site.
+        </p>
+        <p className="text-muted-foreground">
           <strong className="text-foreground">Welcome emails.</strong> After
           you join we send a short series of emails with tips for getting
           started. Every one has an unsubscribe link, and unsubscribing stops

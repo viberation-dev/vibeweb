@@ -61,6 +61,19 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
     body: "A collection's page can now open with a cover picture and carry a full written guide on how its tools fit together.",
   },
   {
+    date: "2027-01-01",
+    kind: "added",
+    feature: true,
+    title: "Submit a skill",
+    body: "Made or found a good agent skill? Send it to us from the Skills page, with a live preview of its card as you type. We check the permissions it asks for before listing it.",
+  },
+  {
+    date: "2026-12-31",
+    kind: "improved",
+    title: "What we list, stated on the Submit a tool form",
+    body: "The form and the contact page now say which tools we add: ones that help you build, ship or maintain apps with AI, and that you can try without a sales call.",
+  },
+  {
     date: "2026-12-30",
     kind: "improved",
     title: "Cover pictures and richer formatting in articles",

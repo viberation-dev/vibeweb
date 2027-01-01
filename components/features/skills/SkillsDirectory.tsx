@@ -1,6 +1,7 @@
 import {
   IconArrowDown,
   IconArrowUpRight,
+  IconPlus,
   IconPuzzleOff,
   IconSearch,
   IconShieldCheck,
@@ -205,6 +206,16 @@ export async function SkillsDirectory({ params }: { params: SkillsParams }) {
                 Skill safety guide
               </Link>
             ) : null}
+            <Link
+              href="/skills/submit"
+              className={buttonVariants({
+                variant: "secondary",
+                className: "border-border hover:border-primary rounded-chip px-4",
+              })}
+            >
+              <IconPlus aria-hidden />
+              Submit a skill
+            </Link>
             {guides.length ? (
               <a href="#skills-guides" className={buttonVariants({ className: "rounded-chip px-4" })}>
                 Browse skill guides

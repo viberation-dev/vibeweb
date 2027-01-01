@@ -777,6 +777,48 @@ export type Database = {
         }
         Relationships: []
       }
+      skill_submissions: {
+        Row: {
+          agents: string[]
+          category: Database["public"]["Enums"]["skill_category"]
+          created_at: string
+          description: string
+          email: string | null
+          id: string
+          license: string
+          manifest: string | null
+          name: string
+          status: string
+          url: string
+        }
+        Insert: {
+          agents: string[]
+          category: Database["public"]["Enums"]["skill_category"]
+          created_at?: string
+          description: string
+          email?: string | null
+          id?: string
+          license: string
+          manifest?: string | null
+          name: string
+          status?: string
+          url: string
+        }
+        Update: {
+          agents?: string[]
+          category?: Database["public"]["Enums"]["skill_category"]
+          created_at?: string
+          description?: string
+          email?: string | null
+          id?: string
+          license?: string
+          manifest?: string | null
+          name?: string
+          status?: string
+          url?: string
+        }
+        Relationships: []
+      }
       tags: {
         Row: {
           id: string

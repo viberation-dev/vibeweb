@@ -2,6 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 import type { Database, Tables, TablesInsert } from "@/types/supabase";
 import { publicCached } from "@/lib/queries/public-cache";
+import { HOMEPAGE_SLOTS } from "@/lib/testimonials";
 
 export type Testimonial = Tables<"testimonials">;
 
@@ -23,7 +24,7 @@ type Client = SupabaseClient<Database>;
  */
 export async function listPublishedTestimonials(
   client: Client,
-  limit = 3,
+  limit = HOMEPAGE_SLOTS,
 ): Promise<Testimonial[]> {
   const { data, error } = await client
     .from("testimonials")
@@ -39,14 +40,15 @@ export async function listPublishedTestimonials(
   return data;
 }
 
-/** Every testimonial, drafts included — the staff list. Newest edit first. */
+/** Every testimonial, drafts included: the staff list, in the homepage's own order. */
 export async function listAllTestimonials(
   client: Client,
 ): Promise<Testimonial[]> {
   const { data, error } = await client
     .from("testimonials")
     .select("*")
-    .order("updated_at", { ascending: false });
+    .order("sort_order", { ascending: true })
+    .order("created_at", { ascending: true });
 
   if (error) {
     throw new Error(`listAllTestimonials: ${error.message}`);
@@ -74,10 +76,11 @@ export async function getTestimonialById(
 export type TestimonialWrite = Pick<
   TablesInsert<"testimonials">,
   | "quote"
+  | "quote_html"
   | "author_name"
   | "location"
   | "initials"
-  | "role_level"
+  | "speaking_as"
   | "source_url"
   | "consent_at"
   | "published"
@@ -110,8 +113,7 @@ export async function updateTestimonial(
   const { data, error } = await client
     .from("testimonials")
     // No updated_at trigger on this table, same as `content` — an edit would
-    // otherwise keep its original timestamp and the editor's most-recently-
-    // edited list would be a lie.
+    // otherwise keep its original timestamp, which the review queue sorts by.
     .update({ ...values, updated_at: new Date().toISOString() })
     .eq("id", id)
     .select("*")

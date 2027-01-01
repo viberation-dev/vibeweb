@@ -4,12 +4,38 @@
  * of lib/nav.ts.
  */
 
+/** How many quotes the homepage and /tools show: the lowest-order published ones. */
+export const HOMEPAGE_SLOTS = 3;
+
+/** Who someone is speaking as. Stored as written here; null is "not tied to a level". */
+export const SPEAKING_AS = [
+  "First-time builder",
+  "Indie hacker",
+  "Engineering lead",
+  "Agency founder",
+] as const;
+
 /**
- * Up to two letters for a testimonial avatar.
+ * A formatted quote with its quote marks inside the first and last elements, so
+ * they sit against the words instead of on lines of their own. Takes HTML that
+ * cleanHtml() has already been through.
+ */
+export function quotedHtml(html: string): string {
+  // Browsers leave empty paragraphs at the end of what was typed.
+  const trimmed = html.replace(/(?:\s*<p>(?:\s|&nbsp;|\u00a0|<br \/>)*<\/p>)+\s*$/, "").trim();
+  const open = trimmed.match(/^(?:<[a-z][^>]*>\s*)*/)![0];
+  const rest = trimmed.slice(open.length);
+  const close = rest.match(/(?:\s*<\/[a-z0-9]+>)*$/)![0];
+  const words = rest.slice(0, rest.length - close.length);
+  return words ? `${open}\u201c${words}\u201d${close}` : trimmed;
+}
+
+/**
+ * Up to three letters for a testimonial avatar; the guess is always two.
  *
  * `override` is the row's `initials` column and always wins. It exists for
  * the names this guess gets wrong, which is most names that are not
- * "First Last": particles ("de Sousa" → DS, not DE), mononyms, handles.
+ * "First Last": particles ("Ana de Sousa" → ADS, not AS), mononyms, handles.
  * Deliberately not clever about those — it takes the obvious guess and the
  * editor corrects it, rather than encoding one culture's name shape as if it
  * were the rule.
@@ -19,7 +45,7 @@ export function initialsFrom(
   override?: string | null,
 ): string {
   const chosen = override?.trim();
-  if (chosen) return chosen.toUpperCase().slice(0, 2);
+  if (chosen) return chosen.toUpperCase().slice(0, 3);
 
   const parts = authorName.trim().split(/\s+/).filter(Boolean);
   if (parts.length === 0) return "?";

@@ -204,19 +204,34 @@ export function BodyEditor({
   value,
   onChange,
   title,
+  label = "Body",
+  noun = "article",
+  hint = "Text, lists, tables, pictures, video and embeds. Scripts and styles are removed.",
+  sample = SAMPLE,
+  paneClassName = "min-h-[340px]",
   templates,
   templateType,
-  canManageTemplates,
+  canManageTemplates = false,
   media,
 }: {
   value: string;
   onChange: (html: string) => void;
-  /** The article's title, to suggest a template name. */
+  /** The page's title, to suggest a template name. */
   title: string;
-  templates: StarterTemplate[];
+  label?: string;
+  /** What is being written, for the labels inside. */
+  noun?: string;
+  /** The line under the text. */
+  hint?: string;
+  /** What the Sample button fills in. */
+  sample?: string;
+  /** The height of the writing area. */
+  paneClassName?: string;
+  /** Left out where templates do not apply, which hides their buttons. */
+  templates?: StarterTemplate[];
   /** What a template saved here is attached to. */
-  templateType: TemplateType;
-  canManageTemplates: boolean;
+  templateType?: TemplateType;
+  canManageTemplates?: boolean;
   media: MediaItem[];
 }) {
   const [mode, setMode] = useState<Mode>("visual");
@@ -451,7 +466,7 @@ export function BodyEditor({
         name: templateName,
         description: "",
         body: text,
-        types: [templateType],
+        types: templateType ? [templateType] : [],
       });
       if (error) {
         setMessage({ error });
@@ -468,7 +483,7 @@ export function BodyEditor({
     <div className="flex min-w-0 flex-col gap-1.5">
       <div className="flex items-center justify-between gap-2">
         <span className="flex items-center gap-1.5 text-xs font-medium">
-          Body
+          {label}
           <span className="bg-primary/10 text-primary-ink rounded-chip px-2 py-0.5 font-mono text-[11px]">HTML</span>
         </span>
         <span className="text-muted-foreground font-mono text-[11px] tabular-nums">{countLabel(words, "word")}</span>
@@ -493,18 +508,20 @@ export function BodyEditor({
             ))}
           </div>
           <div className="flex flex-wrap items-center gap-1">
-            <button
-              type="button"
-              aria-expanded={bar === "templates"}
-              onClick={() => {
-                setReplacing(null);
-                setBar(bar === "templates" ? null : "templates");
-              }}
-              className={cn(chipButtonClass, "bg-primary/10 text-primary-ink border-transparent")}
-            >
-              <IconTemplate aria-hidden />
-              Load template
-            </button>
+            {templates ? (
+              <button
+                type="button"
+                aria-expanded={bar === "templates"}
+                onClick={() => {
+                  setReplacing(null);
+                  setBar(bar === "templates" ? null : "templates");
+                }}
+                className={cn(chipButtonClass, "bg-primary/10 text-primary-ink border-transparent")}
+              >
+                <IconTemplate aria-hidden />
+                Load template
+              </button>
+            ) : null}
             {canManageTemplates ? (
               <button
                 type="button"
@@ -526,13 +543,13 @@ export function BodyEditor({
               className={cn(chipButtonClass, "text-muted-foreground hover:text-destructive-ink border-transparent")}
             >
               <IconEraser aria-hidden />
-              Clear body
+              Clear {label.toLowerCase()}
             </button>
             <button
               type="button"
               // Fills an empty body only, so it can never wipe what is written.
               disabled={hasBody}
-              onClick={() => replaceBody(SAMPLE)}
+              onClick={() => replaceBody(sample)}
               className={cn(chipButtonClass, "text-primary border-transparent")}
             >
               <IconWand aria-hidden />
@@ -555,7 +572,7 @@ export function BodyEditor({
                 </a>
               ) : null}
             </span>
-            {templates.length ? (
+            {templates?.length ? (
               <ul className="flex flex-col gap-1">
                 {templates.map((template) => (
                   <li
@@ -607,7 +624,7 @@ export function BodyEditor({
               value={templateName}
               onChange={(event) => setTemplateName(event.target.value)}
               onKeyDown={(event) => {
-                // Inside the article's form, where Enter would save the article.
+                // Inside the page's form, where Enter would save the page.
                 if (event.key === "Enter") {
                   event.preventDefault();
                   saveTemplate();
@@ -636,7 +653,7 @@ export function BodyEditor({
 
         {bar === "clear" ? (
           <div className={barClass}>
-            <span>Clear the whole body?</span>
+            <span>Clear the whole {label.toLowerCase()}?</span>
             <span className="flex gap-1">
               <button type="button" onClick={() => setBar(null)} className={chipButtonClass}>
                 Cancel
@@ -650,7 +667,7 @@ export function BodyEditor({
                 }}
                 className={cn(chipButtonClass, "bg-destructive/10 text-destructive-ink")}
               >
-                Clear body
+                Clear {label.toLowerCase()}
               </button>
             </span>
           </div>
@@ -658,7 +675,7 @@ export function BodyEditor({
 
         {cleared !== null && !hasBody ? (
           <div className={barClass}>
-            <span>Body cleared.</span>
+            <span>{label} cleared.</span>
             <button
               type="button"
               onClick={() => {
@@ -723,10 +740,10 @@ export function BodyEditor({
             suppressContentEditableWarning
             role="textbox"
             aria-multiline="true"
-            aria-label="Article body"
-            data-placeholder="Write the article here..."
+            aria-label={label}
+            data-placeholder={`Write the ${noun} here...`}
             onInput={(event) => onChange(event.currentTarget.innerHTML)}
-            className="content-html bg-card min-h-[340px] p-4 outline-none"
+            className={cn("content-html bg-card p-4 outline-none", paneClassName)}
             dangerouslySetInnerHTML={{ __html: seed.html }}
           />
         ) : mode === "html" ? (
@@ -735,19 +752,19 @@ export function BodyEditor({
             rows={18}
             value={value}
             onChange={(event) => onChange(event.target.value)}
-            aria-label="Article body as HTML"
+            aria-label={`${label} as HTML`}
             spellCheck={false}
-            className="bg-card block min-h-[340px] w-full p-4 font-mono text-sm leading-relaxed outline-none"
+            className={cn("bg-card block w-full p-4 font-mono text-sm leading-relaxed outline-none", paneClassName)}
           />
         ) : clean ? (
-          <div className="content-html bg-card min-h-[340px] p-4" dangerouslySetInnerHTML={{ __html: clean }} />
+          <div className={cn("content-html bg-card p-4", paneClassName)} dangerouslySetInnerHTML={{ __html: clean }} />
         ) : (
-          <p className="bg-card text-muted-foreground min-h-[340px] p-4 text-sm">Nothing to preview yet.</p>
+          <p className={cn("bg-card text-muted-foreground p-4 text-sm", paneClassName)}>Nothing to preview yet.</p>
         )}
 
         <div className="bg-card flex items-center justify-between gap-3 border-t px-3 py-1.5 font-mono text-[11px]">
           <span className="text-muted-foreground min-w-0 truncate">
-            Text, lists, tables, pictures, video and embeds. Scripts and styles are removed.
+            {hint}
           </span>
           <span className={cn("shrink-0", dropsTags ? "text-destructive-ink" : "text-success")}>
             {dropsTags ? "Some tags will be removed" : "Valid HTML"}
@@ -762,7 +779,7 @@ export function BodyEditor({
       {picking ? (
         <MediaPicker
           items={media.filter((item) => (item.type === "MP4") === (picking === "video"))}
-          hint={picking === "video" ? "Pick a clip to put in the article." : "Pick a picture to put in the article."}
+          hint={picking === "video" ? `Pick a clip to put in the ${noun}.` : `Pick a picture to put in the ${noun}.`}
           onPick={insertMedia}
           onClose={() => setPicking(null)}
         />

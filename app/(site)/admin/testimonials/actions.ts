@@ -4,10 +4,13 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
+import { cleanHtml, htmlToText } from "@/lib/content-html";
+import { unfilledBlank } from "@/lib/content-templates";
 import { createClient } from "@/lib/integrations/supabase/server";
 import {
   createTestimonial,
   deleteTestimonial,
+  getTestimonialById,
   publishTestimonial,
   updateTestimonial,
 } from "@/lib/queries/testimonials";
@@ -17,17 +20,27 @@ import { testimonialEditorSchema } from "@/lib/validation/testimonial";
 export type TestimonialFormState = { error?: string };
 
 function readForm(formData: FormData) {
+  const html = cleanHtml(String(formData.get("quote_html") ?? ""));
   return testimonialEditorSchema.safeParse({
-    quote: formData.get("quote"),
+    quote: htmlToText(html),
+    quote_html: html,
     author_name: formData.get("author_name"),
     location: formData.get("location"),
     initials: formData.get("initials"),
-    role_level: formData.get("role_level"),
+    speaking_as: formData.get("speaking_as"),
     source_url: formData.get("source_url"),
     consent_at: formData.get("consent_at"),
     published: formData.get("published") ?? "",
     sort_order: formData.get("sort_order"),
   });
+}
+
+/** Everywhere a quote shows: the homepage, /tools, the staff list and the dashboard. */
+function revalidateTestimonials() {
+  revalidatePath("/");
+  revalidatePath("/tools", "layout");
+  revalidatePath("/admin/testimonials", "layout");
+  revalidatePath("/admin");
 }
 
 /**
@@ -57,10 +70,7 @@ export async function saveTestimonialAction(
     await createTestimonial(supabase, parsed.data);
   }
 
-  // The homepage is the only place these render.
-  revalidatePath("/");
-  revalidatePath("/tools", "layout");
-  revalidatePath("/admin/testimonials");
+  revalidateTestimonials();
 
   // redirect() throws, so it sits outside any try above it.
   redirect("/admin/testimonials");
@@ -71,12 +81,13 @@ export async function publishTestimonialAction(formData: FormData): Promise<void
   await requireStaff("/admin");
 
   const id = z.uuid().parse(formData.get("id"));
-  await publishTestimonial(await createClient(), id);
+  const supabase = await createClient();
+  const item = await getTestimonialById(supabase, id);
+  // The editor refuses to publish sample text, so this button opens it there.
+  if (unfilledBlank(item?.quote ?? null)) redirect(`/admin/testimonials/${id}`);
+  await publishTestimonial(supabase, id);
 
-  revalidatePath("/");
-  revalidatePath("/tools", "layout");
-  revalidatePath("/admin/testimonials");
-  revalidatePath("/admin");
+  revalidateTestimonials();
 }
 
 /**
@@ -92,8 +103,6 @@ export async function deleteTestimonialAction(id: string): Promise<void> {
   const supabase = await createClient();
   await deleteTestimonial(supabase, id);
 
-  revalidatePath("/");
-  revalidatePath("/tools", "layout");
-  revalidatePath("/admin/testimonials");
+  revalidateTestimonials();
   redirect("/admin/testimonials");
 }

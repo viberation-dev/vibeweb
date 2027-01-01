@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { initialsFrom } from "./testimonials.ts";
+import { initialsFrom, quotedHtml } from "./testimonials.ts";
 
 test("takes the first and last name", () => {
   assert.equal(initialsFrom("Maya Chen"), "MC");
@@ -16,8 +16,8 @@ test("a mononym gives two letters, not one", () => {
   assert.equal(initialsFrom("Prince"), "PR");
 });
 
-test("the override always wins, and is capped at two letters", () => {
-  assert.equal(initialsFrom("Ana de Sousa", "AdS"), "AD");
+test("the override always wins, and is capped at three letters", () => {
+  assert.equal(initialsFrom("Ana de Sousa", "AdSx"), "ADS");
   assert.equal(initialsFrom("Maya Chen", "x"), "X");
 });
 
@@ -29,4 +29,22 @@ test("a blank override falls back to the guess rather than rendering empty", () 
 test("an empty name renders a placeholder, never an empty circle", () => {
   assert.equal(initialsFrom(""), "?");
   assert.equal(initialsFrom("   "), "?");
+});
+
+test("quote marks go inside the first and last elements", () => {
+  assert.equal(quotedHtml("<p>One.</p>\n<p>Two.</p>"), "<p>\u201cOne.</p>\n<p>Two.\u201d</p>");
+  assert.equal(quotedHtml("<p><strong>Half</strong> the time</p>"), "<p><strong>\u201cHalf</strong> the time\u201d</p>");
+});
+
+test("a first line the browser left outside any tag is still quoted", () => {
+  assert.equal(quotedHtml("One.<p>Two.</p>"), "\u201cOne.<p>Two.\u201d</p>");
+});
+
+test("empty paragraphs at the end do not strand the closing mark", () => {
+  assert.equal(quotedHtml("<p>One.</p><p><br /></p>"), "<p>\u201cOne.\u201d</p>");
+});
+
+test("nothing to quote gets no marks", () => {
+  assert.equal(quotedHtml(""), "");
+  assert.equal(quotedHtml("<p></p>"), "");
 });

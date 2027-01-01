@@ -30,6 +30,7 @@ import {
   WRAP,
 } from "@/components/features/marketing/parts";
 import { Workbench } from "@/components/features/marketing/Workbench";
+import { QuoteText } from "@/components/features/resource/QuoteText";
 import { CategoryIcon } from "@/components/features/tools/CategoryIcon";
 import { PricingBadge } from "@/components/features/tools/PricingBadge";
 import { ToolIcon } from "@/components/features/tools/ToolIcon";
@@ -811,7 +812,8 @@ function Quotes({ testimonials }: { testimonials: Testimonial[] }) {
           className="flex flex-col justify-between gap-4 rounded-2xl border border-current/15 bg-current/5 p-card-sm md:p-card"
         >
           <blockquote className="text-sm leading-relaxed">
-            &ldquo;{t.quote}&rdquo;
+            {/* The ink band sets the colour; only the highlight keeps its own. */}
+            <QuoteText quote={t.quote} html={t.quote_html} className="[&_:is(a,small,dd,figcaption)]:text-inherit" />
           </blockquote>
           <p className="flex items-center gap-3 text-[0.8125rem]">
             <span

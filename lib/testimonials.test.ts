@@ -50,6 +50,18 @@ test("empty paragraphs at the end do not strand the closing mark", () => {
   assert.equal(quotedHtml("<p>One.</p><p><br /></p>"), "<p>\u201cOne.\u201d</p>");
 });
 
+test("a line break at the end does not strand the closing mark", () => {
+  assert.equal(quotedHtml("<p>One.<br /></p>"), "<p>\u201cOne.\u201d<br /></p>");
+  assert.equal(quotedHtml("<p>One.</p><div><br /></div>"), "<p>\u201cOne.\u201d</p>");
+});
+
+test("a picture before or after the words keeps the marks out of its caption", () => {
+  const picture = '<figure><img src="https://a.b/c.png" /><figcaption>Caption</figcaption></figure>';
+  assert.equal(quotedHtml(`<p>One.</p>${picture}`), `<p>\u201cOne.\u201d</p>${picture}`);
+  assert.equal(quotedHtml(`${picture}<p>One.</p>`), `${picture}<p>\u201cOne.\u201d</p>`);
+  assert.equal(quotedHtml(picture), picture);
+});
+
 test("nothing to quote gets no marks", () => {
   assert.equal(quotedHtml(""), "");
   assert.equal(quotedHtml("<p></p>"), "");

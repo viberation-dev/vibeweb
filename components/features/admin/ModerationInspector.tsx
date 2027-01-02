@@ -214,7 +214,11 @@ export function ModerationInspector({ item, when }: { item: ModerationItem; when
                 <Button
                   size="lg"
                   disabled={pending}
-                  onClick={() => decide({ kind, id, decision: "approve", quote: text })}
+                  onClick={() => {
+                    // Only when corrected: this page may be older than the saved quote.
+                    const quote = text === item.body ? undefined : text;
+                    decide({ kind, id, decision: "approve", quote });
+                  }}
                   className="w-full rounded-chip"
                 >
                   Approve quote

@@ -12,7 +12,7 @@ export function QuoteText({
   html: string | null;
   className?: string;
 }) {
-  if (!html) return <>&ldquo;{quote}&rdquo;</>;
+  if (!html) return <span className="whitespace-pre-line">&ldquo;{quote}&rdquo;</span>;
   return (
     <div
       // The card sets the size; content-html would use the article's.

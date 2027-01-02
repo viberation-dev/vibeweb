@@ -16,18 +16,27 @@ export const SPEAKING_AS = [
 ] as const;
 
 /**
- * A formatted quote with its quote marks inside the first and last elements, so
- * they sit against the words instead of on lines of their own. Takes HTML that
- * cleanHtml() has already been through.
+ * A formatted quote with its quote marks against its first and last words, so
+ * they never sit on lines of their own or in a picture's caption. Takes HTML
+ * that cleanHtml() has already been through.
  */
 export function quotedHtml(html: string): string {
   // Browsers leave empty paragraphs at the end of what was typed.
-  const trimmed = html.replace(/(?:\s*<p>(?:\s|&nbsp;|\u00a0|<br \/>)*<\/p>)+\s*$/, "").trim();
-  const open = trimmed.match(/^(?:<[a-z][^>]*>\s*)*/)![0];
-  const rest = trimmed.slice(open.length);
-  const close = rest.match(/(?:\s*<\/[a-z0-9]+>)*$/)![0];
-  const words = rest.slice(0, rest.length - close.length);
-  return words ? `${open}\u201c${words}\u201d${close}` : trimmed;
+  const trimmed = html.replace(/(?:\s*<(p|div)>(?:\s|&nbsp;|<br \/>)*<\/\1>)+\s*$/, "").trim();
+  // Text at even places, tags at odd ones. cleanHtml() escapes ">" in attributes.
+  const parts = trimmed.split(/(<[^>]*>)/);
+  const words: number[] = [];
+  let figures = 0;
+  parts.forEach((part, i) => {
+    if (part === "<figure>") figures++;
+    else if (part === "</figure>") figures--;
+    else if (i % 2 === 0 && !figures && part.trim()) words.push(i);
+  });
+  if (!words.length) return trimmed;
+  const last = words[words.length - 1];
+  parts[words[0]] = parts[words[0]].replace(/\S/, "\u201c$&");
+  parts[last] = parts[last].replace(/\s*$/, "\u201d$&");
+  return parts.join("");
 }
 
 /**

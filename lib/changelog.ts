@@ -63,6 +63,12 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
   },
   {
     date: "2026-12-31",
+    kind: "added",
+    title: "Five security tools in the directory",
+    body: "Semgrep, Snyk, Socket, TruffleHog and Aikido check your code, your packages and your leaked keys. Each page covers what the free plan includes and what to watch out for.",
+  },
+  {
+    date: "2026-12-31",
     kind: "improved",
     title: "What we list, stated on the Submit a tool form",
     body: "The form and the contact page now say which tools we add: ones that help you build, ship or maintain apps with AI, and that you can try without a sales call.",

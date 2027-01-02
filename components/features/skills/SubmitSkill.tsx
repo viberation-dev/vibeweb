@@ -324,7 +324,7 @@ function Sent({ name, staff }: { name: string; staff: boolean }) {
         </Link>
         {staff ? (
           <Link
-            href="/admin#review"
+            href="/admin/submissions"
             className={buttonVariants({ size: "lg", variant: "secondary", className: PILL })}
           >
             View in admin queue

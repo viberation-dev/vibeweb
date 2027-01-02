@@ -97,7 +97,7 @@ export function ModerationShell({
               note={waiting ? "Action needed" : "All clear"}
               noteClassName={waiting ? "text-primary" : "text-success-ink"}
             />
-            <Stat label="Submissions" value={formatCount(queue("submission").length)} note="/skills/submit" />
+            <Stat label="Submissions" value={formatCount(queue("submission").length)} note="Tools and skills" />
             <Stat
               label="Reader comments"
               value={formatCount(queue("comment").length)}

@@ -3,6 +3,8 @@
  * under plain `node --test`, like lib/admin-modules.ts.
  */
 
+import type { SubmissionKind } from "./submissions.ts";
+
 export const MODERATION_KINDS = ["submission", "comment", "testimonial"] as const;
 export type ModerationKind = (typeof MODERATION_KINDS)[number];
 
@@ -24,6 +26,8 @@ export type ModerationItem = {
   at: string;
   facts: { label: string; value: string; href?: string }[];
   checks: { ok: boolean; text: string }[];
+  /** Which table a submission is in. Set on submissions only. */
+  submissionKind?: SubmissionKind;
   /** The SKILL.md a visitor pasted. */
   manifest?: string;
 };

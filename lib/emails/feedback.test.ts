@@ -20,11 +20,13 @@ test("the subject names the kind, so an inbox can tell them apart", () => {
   );
 });
 
-test("only a skill submission points at the review list", () => {
-  const skill = renderFeedbackEmail({ ...base, kind: "skill" });
-  assert.ok(skill.html.includes("/admin#review") && skill.text.includes("/admin#review"));
-  assert.ok(!skill.html.includes("Nothing about this submission is stored"));
-  assert.ok(!renderFeedbackEmail(base).html.includes("/admin#review"));
+test("only the stored submissions point at the review queue", () => {
+  for (const kind of ["skill", "tool_submission"] as const) {
+    const mail = renderFeedbackEmail({ ...base, kind });
+    assert.ok(mail.html.includes("/admin/submissions") && mail.text.includes("/admin/submissions"));
+    assert.ok(!mail.html.includes("Nothing about this submission is stored"));
+  }
+  assert.ok(!renderFeedbackEmail(base).html.includes("/admin/submissions"));
 });
 
 test("a signed-out submission is attributed to a visitor, not to nobody", () => {

@@ -4,63 +4,59 @@ import { slugifyHeading } from "@/lib/article-outline";
 import { contentHref } from "@/lib/learn";
 import { submissionChecks, type ModerationItem } from "@/lib/moderation";
 import { listCommentsForModeration } from "@/lib/queries/comments";
+import { listSubmissions } from "@/lib/queries/submissions";
 import { listAllTestimonials } from "@/lib/queries/testimonials";
+import { listToolLinkTargets } from "@/lib/queries/tools";
 import { parseSkillFrontmatter } from "@/lib/skill-md";
-import { skillCategoryLabel } from "@/lib/skill-taxonomy";
+import { submissionCategoryLabel } from "@/lib/submission-category";
+import { STATUS_LABELS } from "@/lib/submissions";
 import { timeAgo } from "@/lib/time-ago";
 import type { Database } from "@/types/supabase";
 
 type Client = SupabaseClient<Database>;
 
-/** The newest rows read per queue. */
+/** The newest comments read. */
 export const QUEUE_LIMIT = 200;
 
-async function listSubmissions(client: Client): Promise<ModerationItem[]> {
-  const { data, error } = await client
-    .from("skill_submissions")
-    .select("*")
-    // Waiting rows first ("pending" sorts last), so the limit never drops one for a decided row.
-    .order("status", { ascending: false })
-    .order("created_at", { ascending: false })
-    .limit(QUEUE_LIMIT);
-  if (error) throw new Error(`listSubmissions: ${error.message}`);
-  if (!data.length) return [];
+async function listSubmissionItems(client: Client): Promise<ModerationItem[]> {
+  const [submissions, listed] = await Promise.all([listSubmissions(client), listToolLinkTargets(client)]);
 
-  const listed = await client.from("tools").select("slug, outbound_url").eq("category", "skills");
-  if (listed.error) throw new Error(`listSubmissions(tools): ${listed.error.message}`);
-
-  return data.map((row) => {
+  return submissions.map((row) => {
+    const skill = row.kind === "skill";
     const tools = row.manifest ? parseSkillFrontmatter(row.manifest).allowedTools : null;
-    const category = skillCategoryLabel(row.category);
+    const category = submissionCategoryLabel(row);
     return {
       kind: "submission",
+      submissionKind: row.kind,
       id: row.id,
-      kindLabel: "Skill submission",
+      kindLabel: skill ? "Skill submission" : "Tool submission",
       title: row.name,
       body: row.description,
-      meta: [category, row.license, row.url].join(" · "),
-      status:
-        row.status === "approved" ? "approved" : row.status === "declined" ? "hidden" : "pending",
-      statusLabel:
-        row.status === "approved" ? "Approved" : row.status === "declined" ? "Rejected" : "Pending",
-      at: row.created_at,
+      meta: [category, row.terms, row.url].join(" · "),
+      // "Needs info" is still waiting for a decision.
+      status: row.status === "approved" ? "approved" : row.status === "declined" ? "hidden" : "pending",
+      statusLabel: STATUS_LABELS[row.status],
+      at: row.createdAt,
       facts: [
         { label: "Category", value: category },
-        { label: "License", value: row.license },
+        { label: skill ? "License" : "Pricing", value: row.terms },
         row.email
           ? { label: "Submitter", value: row.email, href: `mailto:${encodeURIComponent(row.email)}` }
           : { label: "Submitter", value: "No email given" },
         { label: "Link", value: row.url, href: row.url },
-        {
-          label: "Asks to use",
-          value: tools ? tools.join(", ") || "No tools" : "Not stated in what they pasted",
-        },
+        ...(skill
+          ? [
+              {
+                label: "Asks to use",
+                value: tools ? tools.join(", ") || "No tools" : "Not stated in what they pasted",
+              },
+            ]
+          : []),
+        ...(row.note ? [{ label: "Moderator note", value: row.note }] : []),
       ],
       // Once it is listed, its own listing would fail the "already listed" check.
       checks:
-        row.status === "approved"
-          ? []
-          : submissionChecks({ url: row.url, slug: slugifyHeading(row.name) }, listed.data),
+        row.status === "approved" ? [] : submissionChecks({ url: row.url, slug: slugifyHeading(row.name) }, listed),
       manifest: row.manifest ?? undefined,
     };
   });
@@ -139,7 +135,7 @@ async function listTestimonials(client: Client): Promise<ModerationItem[]> {
  */
 export async function listModerationItems(client: Client): Promise<ModerationItem[]> {
   const queues = await Promise.all([
-    listSubmissions(client),
+    listSubmissionItems(client),
     listComments(client),
     listTestimonials(client),
   ]);

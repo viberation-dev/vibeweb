@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/integrations/supabase/server";
 import { setCommentHidden } from "@/lib/queries/comments";
 import { moderateTestimonial } from "@/lib/queries/moderation";
-import { decideSkillSubmission } from "@/lib/queries/skill-submissions";
+import { updateSubmission } from "@/lib/queries/submissions";
 import { requireStaff } from "@/lib/staff";
 import { moderationDecisionSchema, type ModerationDecision } from "@/lib/validation/moderation";
 
@@ -29,7 +29,10 @@ export async function moderateAction(input: ModerationDecision): Promise<{ error
         revalidatePath(`/(site)/${section}/[slug]`, "page");
       }
     } else if (item.kind === "submission") {
-      await decideSkillSubmission(supabase, item.id, item.decision === "hide" ? "declined" : "pending");
+      const changed = await updateSubmission(supabase, item.submissionKind, item.id, {
+        status: item.decision === "hide" ? "declined" : "pending",
+      });
+      if (!changed) return { error: "This submission is gone or already approved. Refresh to see where it stands." };
     } else {
       await moderateTestimonial(supabase, item.id, {
         quote: item.quote,

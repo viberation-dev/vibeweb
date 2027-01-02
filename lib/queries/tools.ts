@@ -280,6 +280,18 @@ export async function getToolsByIds(
   return data;
 }
 
+/** Every tool's name, slug and link, to spot one that is already listed. */
+export async function listToolLinkTargets(
+  client: Client,
+): Promise<Pick<Tool, "slug" | "name" | "outbound_url">[]> {
+  const { data, error } = await client.from("tools").select("slug, name, outbound_url");
+
+  if (error) {
+    throw new Error(`listToolLinkTargets: ${error.message}`);
+  }
+  return data;
+}
+
 /** Every tool's slug and name, A to Z: the comparison's add and swap menus. */
 export async function listToolOptions(
   client: Client,
@@ -426,7 +438,7 @@ export type ToolWrite = Pick<
   | "skill_category"
   | "skill_agents_excluded"
 > &
-  Partial<Pick<TablesInsert<"tools">, "revised_at" | "revision_note">>;
+  Partial<Pick<TablesInsert<"tools">, "description_html" | "revised_at" | "revision_note">>;
 
 export async function createTool(
   client: Client,
@@ -442,6 +454,12 @@ export async function createTool(
     throw new Error(`createTool(${values.slug}): ${error.message}`);
   }
   return data;
+}
+
+/** Staff only, by RLS. Takes back a listing that was only just made. */
+export async function deleteTool(client: Client, id: string): Promise<void> {
+  const { error } = await client.from("tools").delete().eq("id", id);
+  if (error) throw new Error(`deleteTool: ${error.message}`);
 }
 
 export async function updateTool(

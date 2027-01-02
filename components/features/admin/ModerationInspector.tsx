@@ -11,6 +11,7 @@ import { ModerationStatusBadge } from "@/components/features/admin/ModerationShe
 import { Button, buttonVariants } from "@/components/ui/button";
 import type { ModerationItem } from "@/lib/moderation";
 import { countLabel } from "@/lib/plural";
+import { submissionHref } from "@/lib/submissions";
 import { cn } from "@/lib/utils";
 import type { ModerationDecision } from "@/lib/validation/moderation";
 
@@ -24,7 +25,8 @@ const outlineAction = "bg-secondary/60 w-full rounded-chip";
 
 /** One item in full, with everything staff can do to it. */
 export function ModerationInspector({ item, when }: { item: ModerationItem; when: string }) {
-  const { kind, id, status } = item;
+  // Always set on a submission. The default only satisfies the other kinds, which ignore it.
+  const { kind, submissionKind = "tool", id, status } = item;
   const router = useRouter();
   const [text, setText] = useState(item.body);
   const [error, setError] = useState<string | null>(null);
@@ -88,7 +90,7 @@ export function ModerationInspector({ item, when }: { item: ModerationItem; when
                 ? "Plain text. Their words, not a paraphrase. The site adds the quote marks."
                 : kind === "comment"
                   ? "Comments stay as the reader wrote them. Hide one if it should not be on the site."
-                  : "As it was sent. You can change the wording on the listing form when you approve it."}
+                  : "As it was sent. You can change the wording in the Review Studio when you approve it."}
             </p>
           </div>
 
@@ -164,16 +166,16 @@ export function ModerationInspector({ item, when }: { item: ModerationItem; when
             status === "pending" ? (
               <>
                 <Link
-                  href={`/admin/tools/new?skill=${id}`}
+                  href={submissionHref({ kind: submissionKind, id })}
                   className={buttonVariants({ size: "lg", className: "w-full rounded-chip" })}
                 >
-                  Approve to /skills
+                  {submissionKind === "skill" ? "Approve to /skills" : "Approve to /tools"}
                 </Link>
                 <Button
                   variant="outline"
                   size="lg"
                   disabled={pending}
-                  onClick={() => decide({ kind, id, decision: "hide" })}
+                  onClick={() => decide({ kind, submissionKind, id, decision: "hide" })}
                   className={cn(outlineAction, "text-destructive-ink")}
                 >
                   Reject
@@ -183,7 +185,7 @@ export function ModerationInspector({ item, when }: { item: ModerationItem; when
               <Button
                 size="lg"
                 disabled={pending}
-                onClick={() => decide({ kind, id, decision: "reopen" })}
+                onClick={() => decide({ kind, submissionKind, id, decision: "reopen" })}
                 className="w-full rounded-chip"
               >
                 Reopen for review

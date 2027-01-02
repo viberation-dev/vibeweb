@@ -16,6 +16,7 @@ import {
   type ModerationKind,
   type ModerationStatus,
 } from "@/lib/moderation";
+import { submissionHref } from "@/lib/submissions";
 import { cn } from "@/lib/utils";
 import type { ModerationDecision } from "@/lib/validation/moderation";
 
@@ -154,7 +155,8 @@ function RowActions({
   pending: boolean;
   decide: (input: ModerationDecision, done: string) => void;
 }) {
-  const { kind, id, title, status } = item;
+  // Always set on a submission. The default only satisfies the other kinds, which ignore it.
+  const { kind, submissionKind = "tool", id, title, status } = item;
   // Listed: from here on it is a tool, and /admin/tools manages it.
   if (kind === "submission" && status === "approved") return null;
 
@@ -171,7 +173,7 @@ function RowActions({
           Approve
         </button>
       ) : status === "pending" ? (
-        <Link href={`/admin/tools/new?skill=${id}`} aria-label={`Approve ${title}`} className={approveClass}>
+        <Link href={submissionHref({ kind: submissionKind, id })} aria-label={`Approve ${title}`} className={approveClass}>
           Approve
         </Link>
       ) : (
@@ -179,7 +181,7 @@ function RowActions({
           type="button"
           disabled={pending}
           aria-label={`Reopen ${title}`}
-          onClick={() => decide({ kind, id, decision: "reopen" }, `"${title}" is waiting for review again.`)}
+          onClick={() => decide({ kind, submissionKind, id, decision: "reopen" }, `"${title}" is waiting for review again.`)}
           className={chipButtonClass}
         >
           Reopen
@@ -192,7 +194,7 @@ function RowActions({
         aria-label={`Hide ${title}`}
         onClick={() =>
           decide(
-            { kind, id, decision: "hide" },
+            { kind, submissionKind, id, decision: "hide" },
             kind === "testimonial"
               ? `"${title}" is off the site and back to pending.`
               : `${kind === "submission" ? "Rejected" : "Hid"} "${title}".`,

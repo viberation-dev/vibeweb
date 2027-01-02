@@ -114,6 +114,25 @@ export function textToHtml(text: string, preformatted: boolean): string {
     .join("\n");
 }
 
+/** False for plain paragraphs, which a plain-text description shows just as well. */
+export function needsHtml(html: string): boolean {
+  return /<(?!\/?(?:p|br)\b)/.test(cleanHtml(html));
+}
+
+/**
+ * A tool's formatted description as its page shows it: the first paragraph is
+ * the intro at the top, the rest gets its own section. See splitWriteUp for
+ * the plain-text version.
+ */
+export function splitHtmlIntro(html: string): { intro: string | null; html: string } {
+  const clean = cleanHtml(html);
+  // Headings above the first paragraph stay with the rest.
+  const match = clean.match(/^((?:<h[1-4]>[\s\S]*?<\/h[1-4]>\s*)*)<p>([\s\S]*?)<\/p>/);
+  // A picture in the opening paragraph would be lost in the intro's plain text.
+  if (!match || /<(?:img|video|iframe)\b/.test(match[2])) return { intro: null, html: clean };
+  return { intro: htmlToText(match[2]) || null, html: (match[1] + clean.slice(match[0].length)).trim() };
+}
+
 const VOID_TAGS = new Set(["br", "hr", "img", "source"]);
 
 /**

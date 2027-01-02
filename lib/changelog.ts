@@ -57,6 +57,12 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
   {
     date: "2027-01-01",
     kind: "improved",
+    title: "Room for more in collections",
+    body: "A collection's page can now open with a cover picture and carry a full written guide on how its tools fit together.",
+  },
+  {
+    date: "2027-01-01",
+    kind: "improved",
     title: "Submitted tools go into a review queue",
     body: "A tool you send with Submit a tool is now saved and checked before it is listed. If we need to know more, we email you at the address you gave.",
   },

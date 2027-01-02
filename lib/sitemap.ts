@@ -49,7 +49,9 @@ async function buildSitemap(): Promise<MetadataRoute.Sitemap> {
       .filter((c) => c.status === "published" && c.type !== "course_link" && !c.noindex)
       .map((c) => entry(contentHref(c.type, c.slug), c.updated_at)),
     ...walkthroughs.map((w) => entry(`/walkthroughs/${w.slug}`, w.updated_at)),
-    ...collections.map((c) => entry(`/collections/${c.slug}`, c.created_at)),
+    ...collections
+      .filter((c) => !c.noindex)
+      .map((c) => entry(`/collections/${c.slug}`, c.updated_at)),
     ...comparisons.map((c) => entry(`/compare/${c.slug}`, c.updated_at)),
   ];
 }

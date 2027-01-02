@@ -111,7 +111,7 @@ export async function listWhatsNew(
       kind: "collection" as const,
       title: collection.title,
       href: `/collections/${collection.slug}`,
-      addedAt: collection.created_at,
+      addedAt: collection.published_at,
       revisedAt: null,
       note: null,
     })),

@@ -10,7 +10,7 @@ import {
   type TestimonialFormState,
 } from "@/app/(site)/admin/testimonials/actions";
 import { BodyEditor } from "@/components/features/admin/BodyEditor";
-import { useLeaveWarning } from "@/components/features/admin/ContentForm";
+import { useLeaveWarning } from "@/components/features/admin/EditorParts";
 import { chipButtonClass, contentCardClass, contentFieldClass } from "@/components/features/admin/content-styles";
 import { DeleteDialog } from "@/components/features/admin/DeleteDialog";
 import { pillTab, type MediaItem } from "@/components/features/admin/MediaParts";

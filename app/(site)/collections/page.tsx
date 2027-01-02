@@ -4,7 +4,6 @@ import { BookmarksProvider } from "@/components/features/bookmarks/BookmarksProv
 import { CollectionCard } from "@/components/features/collections/CollectionCard";
 import { CollectionsBrowser } from "@/components/features/collections/CollectionsBrowser";
 import { CollectionSpotlight } from "@/components/features/collections/CollectionSpotlight";
-import { SPOTLIGHT_SLUG } from "@/lib/collections";
 import { createAnonClient } from "@/lib/integrations/supabase/anon";
 import {
   getEntriesByCollection,
@@ -28,7 +27,7 @@ export default async function CollectionsPage() {
     collections.map((collection) => collection.id),
   );
   const spotlight =
-    collections.find(({ slug }) => slug === SPOTLIGHT_SLUG) ?? collections[0];
+    collections.find((collection) => collection.is_spotlight) ?? collections[0];
 
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-col gap-4 p-4 md:gap-8 md:p-6 md:py-8">

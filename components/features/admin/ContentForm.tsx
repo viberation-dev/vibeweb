@@ -1,14 +1,23 @@
 "use client";
 
-import { IconCheck, IconExternalLink, IconPhoto, IconWorldSearch } from "@tabler/icons-react";
+import { IconCheck, IconExternalLink } from "@tabler/icons-react";
 import Link from "next/link";
-import { useActionState, useEffect, useState, type ReactNode } from "react";
+import { useActionState, useState } from "react";
 
 import type { ContentFormState } from "@/app/(site)/admin/content/actions";
 import { BodyEditor, type StarterTemplate } from "@/components/features/admin/BodyEditor";
 import { chipButtonClass, contentCardClass, contentFieldClass } from "@/components/features/admin/content-styles";
+import {
+  CONTENT_STATUSES,
+  CoverField,
+  coverOf,
+  SelectField,
+  SeoFields,
+  slugify,
+  useLeaveWarning,
+  type Option,
+} from "@/components/features/admin/EditorParts";
 import type { MediaItem } from "@/components/features/admin/MediaParts";
-import { MediaPicker } from "@/components/features/admin/MediaPicker";
 import { StarterNote } from "@/components/features/admin/StarterNote";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -42,13 +51,6 @@ type Props = {
   titleTemplate: string;
 };
 
-type Option = { value: string; label: string };
-
-const STATUSES: Option[] = [
-  { value: "draft", label: "Draft — staff only" },
-  { value: "published", label: "Published" },
-];
-
 const AUDIENCES: Option[] = [
   { value: "", label: "None — not a role guide" },
   { value: "enduser", label: "End user" },
@@ -66,43 +68,9 @@ const CONTRIBUTORS: Option[] = [
   ...Object.entries(PEOPLE).map(([value, p]) => ({ value, label: p.name })),
 ];
 
-const slugify = (title: string) =>
-  title
-    .normalize("NFKD")
-    .replace(/\p{M}/gu, "")
-    .toLowerCase()
-    .replace(/['\u2019]/g, "")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
-
 /** What the editor opens with: the saved HTML, or the plain text made into it. */
 function startingBody(content: Content): string {
   return content.body_html ?? textToHtml(content.body ?? "", content.type === "cheatsheet");
-}
-
-/** Asks before a closed tab or a clicked link throws away typing. */
-export function useLeaveWarning(unsaved: boolean) {
-  useEffect(() => {
-    if (!unsaved) return;
-    const onUnload = (event: BeforeUnloadEvent) => event.preventDefault();
-    const onClick = (event: MouseEvent) => {
-      const link = event.target instanceof Element ? event.target.closest("a[href]") : null;
-      if (!link || link.getAttribute("target") === "_blank" || event.ctrlKey || event.metaKey) return;
-      // A link being written in the article goes nowhere when clicked.
-      if (link.closest("[contenteditable]")) return;
-      if (!window.confirm("Leave without saving your changes?")) {
-        event.preventDefault();
-        event.stopPropagation();
-      }
-    };
-    window.addEventListener("beforeunload", onUnload);
-    // Capture, so it runs before the router's own click handler.
-    document.addEventListener("click", onClick, true);
-    return () => {
-      window.removeEventListener("beforeunload", onUnload);
-      document.removeEventListener("click", onClick, true);
-    };
-  }, [unsaved]);
 }
 
 export function ContentForm({
@@ -126,13 +94,7 @@ export function ContentForm({
   // Bumped to refill the editor when a new piece changes to a type with another starter.
   const [editorKey, setEditorKey] = useState(0);
   const [html, setHtml] = useState(initialHtml);
-  const [cover, setCover] = useState(
-    content?.cover_image ? { url: content.cover_image, alt: content.cover_alt } : null,
-  );
-  const [seoTitle, setSeoTitle] = useState(content?.seo_title ?? "");
-  const [seoDescription, setSeoDescription] = useState(content?.seo_description ?? "");
-  const [noindex, setNoindex] = useState(content?.noindex ?? false);
-  const [pickingCover, setPickingCover] = useState(false);
+  const [cover, setCover] = useState(coverOf(content));
   const [edited, setEdited] = useState(false);
   useLeaveWarning(edited && !pending);
 
@@ -148,7 +110,6 @@ export function ContentForm({
   // Built from sections in a migration; only its plain intro is edited here.
   const structured = Boolean(content?.blocks);
   const path = contentHref(type, slug || "your-slug");
-  const snippet = seoDescription.trim() || plainSummary(bodyColumns(html).body);
 
   return (
     <section aria-label={content ? "Edit article" : "New article"} className={contentCardClass}>
@@ -227,7 +188,7 @@ export function ContentForm({
             onChange={(value) => changeType(value as ContentType)}
             options={CONTENT_TYPES.map((value) => ({ value, label: contentTypeLabel(value) }))}
           />
-          <SelectField name="status" label="Status" defaultValue={content?.status ?? "draft"} options={STATUSES} />
+          <SelectField name="status" label="Status" defaultValue={content?.status ?? "draft"} options={CONTENT_STATUSES} />
           <SelectField
             name="pillar"
             label="Pillar"
@@ -292,115 +253,22 @@ export function ContentForm({
           )}
 
           <div className="flex min-w-0 flex-col gap-4">
-            <div className="space-y-1.5">
-              <span className="text-sm font-medium">Cover image</span>
-              <input type="hidden" name="cover_image" value={cover?.url ?? ""} />
-              <input type="hidden" name="cover_alt" value={cover?.alt ?? ""} />
-              <div className="bg-secondary/60 space-y-2 rounded-xl border p-2">
-                {cover ? (
-                  // Already compressed; next/image would only re-encode it.
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={cover.url} alt={cover.alt} className="aspect-video w-full rounded-lg object-cover" />
-                ) : null}
-                <div className="flex items-center justify-between gap-2">
-                  <span className="flex min-w-0 items-center gap-2">
-                    <IconPhoto aria-hidden className="text-primary size-5 shrink-0" />
-                    <span className="min-w-0">
-                      <span className="block truncate text-xs font-medium">
-                        {cover ? cover.url.split("/").pop() : "No cover attached"}
-                      </span>
-                      <span className="text-muted-foreground block truncate font-mono text-[11px]">
-                        {cover ? cover.alt || "No alt text" : "From the media library"}
-                      </span>
-                    </span>
-                  </span>
-                  <span className="flex shrink-0 gap-1">
-                    {cover ? (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setCover(null);
-                          setEdited(true);
-                        }}
-                        className={cn(chipButtonClass, "text-muted-foreground")}
-                      >
-                        Remove
-                      </button>
-                    ) : null}
-                    <button
-                      type="button"
-                      onClick={() => setPickingCover(true)}
-                      className={cn(chipButtonClass, "text-primary")}
-                    >
-                      {cover ? "Change" : "Choose"}
-                    </button>
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <details open className="bg-secondary/60 rounded-xl border p-3">
-              <summary className="cursor-pointer text-sm font-medium">
-                <IconWorldSearch aria-hidden className="text-primary mr-1.5 inline size-4 align-text-bottom" />
-                SEO &amp; Open Graph
-              </summary>
-              <div className="mt-3 space-y-3 border-t pt-3">
-                <SeoField id="seo_title" label="Meta title" length={seoTitle.length} ideal={60}>
-                  <input
-                    id="seo_title"
-                    name="seo_title"
-                    maxLength={200}
-                    value={seoTitle}
-                    onChange={(event) => setSeoTitle(event.target.value)}
-                    placeholder="Same as the article title"
-                    className={cn(contentFieldClass, "bg-card h-9")}
-                  />
-                </SeoField>
-                <SeoField id="seo_description" label="Meta description" length={seoDescription.length} ideal={160}>
-                  <textarea
-                    id="seo_description"
-                    name="seo_description"
-                    rows={3}
-                    maxLength={400}
-                    value={seoDescription}
-                    onChange={(event) => setSeoDescription(event.target.value)}
-                    placeholder="Taken from the first paragraph"
-                    className={cn(contentFieldClass, "bg-card py-1.5")}
-                  />
-                </SeoField>
-                <label className="text-muted-foreground flex items-center gap-2 text-sm">
-                  <input
-                    type="checkbox"
-                    name="noindex"
-                    checked={noindex}
-                    onChange={(event) => setNoindex(event.target.checked)}
-                    className="size-4 shrink-0"
-                  />
-                  Exclude from search (noindex)
-                </label>
-                <div className="space-y-1.5 border-t pt-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-medium">Search preview</span>
-                    <span
-                      className={cn("font-mono text-[11px]", noindex ? "text-muted-foreground" : "text-success")}
-                    >
-                      {noindex ? "noindex" : "index, follow"}
-                    </span>
-                  </div>
-                  <div className="bg-card rounded-lg border p-3">
-                    <p className="text-muted-foreground truncate font-mono text-[11px]">
-                      viberation.dev{path.replaceAll("/", " › ")}
-                    </p>
-                    <p className="font-heading text-primary truncate font-semibold">
-                      {seoTitle.trim() || fillTitle(titleTemplate, title.trim() || "Article title")}
-                    </p>
-                    <p className="text-muted-foreground line-clamp-2 text-sm">
-                      {snippet || "The first paragraph shows here."}
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </details>
+            <CoverField
+              cover={cover}
+              onChange={(next) => {
+                setCover(next);
+                setEdited(true);
+              }}
+              media={media}
+              hint="Pick a cover for this article. It also becomes its social card."
+            />
+            <SeoFields
+              row={content}
+              path={path}
+              title={fillTitle(titleTemplate, title.trim() || "Article title")}
+              summary={plainSummary(bodyColumns(html).body)}
+              titleHint="Same as the article title"
+            />
           </div>
         </div>
 
@@ -495,86 +363,6 @@ export function ContentForm({
           ) : null}
         </div>
       </form>
-
-      {pickingCover ? (
-        <MediaPicker
-          items={media.filter((item) => item.type !== "MP4")}
-          hint="Pick a cover for this article. It also becomes its social card."
-          onPick={(item) => {
-            setCover({ url: item.url, alt: item.alt });
-            setEdited(true);
-          }}
-          onClose={() => setPickingCover(false)}
-        />
-      ) : null}
     </section>
-  );
-}
-
-function SelectField({
-  name,
-  label,
-  defaultValue,
-  options,
-  onChange,
-}: {
-  name: string;
-  label: string;
-  defaultValue: string;
-  options: readonly Option[];
-  onChange?: (value: string) => void;
-}) {
-  return (
-    <div className="min-w-0 space-y-1.5">
-      <Label htmlFor={name}>{label}</Label>
-      {/* Native selects: keyboard and screen-reader behaviour for free. */}
-      <select
-        id={name}
-        name={name}
-        defaultValue={defaultValue}
-        onChange={(event) => onChange?.(event.target.value)}
-        className={cn(contentFieldClass, "h-10")}
-      >
-        {options.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </select>
-    </div>
-  );
-}
-
-/** A search field with how long it is against what search results usually show. */
-function SeoField({
-  id,
-  label,
-  length,
-  ideal,
-  children,
-}: {
-  id: string;
-  label: string;
-  length: number;
-  ideal: number;
-  children: ReactNode;
-}) {
-  return (
-    <div className="space-y-1">
-      <div className="flex items-center justify-between">
-        <Label htmlFor={id} className="text-xs">
-          {label}
-        </Label>
-        <span
-          className={cn(
-            "font-mono text-[11px] tabular-nums",
-            length > ideal ? "text-destructive-ink" : "text-muted-foreground",
-          )}
-        >
-          {length}/{ideal}
-        </span>
-      </div>
-      {children}
-    </div>
   );
 }

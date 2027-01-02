@@ -8,15 +8,14 @@
 export const TEMPLATE_TYPES = [
   { id: "learn", label: "Learn guides", composer: "/admin/content/new" },
   { id: "tools", label: "Tool reviews", composer: "/admin/tools/new" },
-  // No editor yet; see the Collections entry in lib/admin-modules.ts.
-  { id: "collections", label: "Collections", composer: null },
+  { id: "collections", label: "Collections", composer: "/admin/collections/new" },
   { id: "comparisons", label: "Comparisons", composer: "/admin/comparisons/new" },
   {
     id: "announcements",
     label: "Announcements",
     composer: "/admin/content/new?type=announcement",
   },
-] as const satisfies readonly { id: string; label: string; composer: string | null }[];
+] as const satisfies readonly { id: string; label: string; composer: string }[];
 
 export type TemplateType = (typeof TEMPLATE_TYPES)[number]["id"];
 
@@ -33,12 +32,9 @@ export function composerHref(composer: string, template: string): string {
   return `${composer}${composer.includes("?") ? "&" : "?"}template=${template}`;
 }
 
-/** The first attached type that has an editor, for "New from template". */
+/** The first attached type, for "New from template". */
 export function composerFor(types: readonly string[]) {
-  for (const type of TEMPLATE_TYPES) {
-    if (types.includes(type.id) && type.composer) return type;
-  }
-  return null;
+  return TEMPLATE_TYPES.find((type) => types.includes(type.id)) ?? null;
 }
 
 /** The first [[blank]] still in a text, or null. */

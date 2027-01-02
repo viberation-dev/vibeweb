@@ -87,7 +87,7 @@ export function ModerationInspector({ item, when }: { item: ModerationItem; when
             />
             <p id="copy-note" className="text-muted-foreground text-xs">
               {kind === "testimonial"
-                ? "Plain text. Their words, not a paraphrase. The site adds the quote marks."
+                ? "Plain text. Their words, not a paraphrase. Changing them here removes any bold or links; use the full editor to keep those."
                 : kind === "comment"
                   ? "Comments stay as the reader wrote them. Hide one if it should not be on the site."
                   : "As it was sent. You can change the wording in the Review Studio when you approve it."}
@@ -214,7 +214,11 @@ export function ModerationInspector({ item, when }: { item: ModerationItem; when
                 <Button
                   size="lg"
                   disabled={pending}
-                  onClick={() => decide({ kind, id, decision: "approve", quote: text })}
+                  onClick={() => {
+                    // Only when corrected: this page may be older than the saved quote.
+                    const quote = text === item.body ? undefined : text;
+                    decide({ kind, id, decision: "approve", quote });
+                  }}
                   className="w-full rounded-chip"
                 >
                   Approve quote

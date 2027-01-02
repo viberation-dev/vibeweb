@@ -151,7 +151,7 @@ export async function listModerationItems(client: Client): Promise<ModerationIte
 export async function moderateTestimonial(
   client: Client,
   id: string,
-  values: { published?: boolean; quote?: string },
+  values: { published?: boolean; quote?: string; quote_html?: null },
 ): Promise<void> {
   const { error } = await client
     .from("testimonials")

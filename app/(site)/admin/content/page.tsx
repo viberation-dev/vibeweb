@@ -17,9 +17,10 @@ export default async function AdminContentPage({
 }) {
   await requireStaff("/admin/content");
 
-  const [{ type }, rows] = await Promise.all([searchParams, listAllContent(await createClient())]);
   // Where this page listed announcements before they had their own section.
-  if (type === "announcement") redirect("/admin/announcements");
+  if ((await searchParams).type === "announcement") redirect("/admin/announcements");
+
+  const rows = await listAllContent(await createClient());
   // Only what the list shows: the bodies would be most of the page's weight.
   const items = rows
     .filter((row) => row.type !== "announcement")

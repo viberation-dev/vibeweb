@@ -81,7 +81,7 @@ function startingBody(content: Content): string {
 }
 
 /** Asks before a closed tab or a clicked link throws away typing. */
-function useLeaveWarning(unsaved: boolean) {
+export function useLeaveWarning(unsaved: boolean) {
   useEffect(() => {
     if (!unsaved) return;
     const onUnload = (event: BeforeUnloadEvent) => event.preventDefault();

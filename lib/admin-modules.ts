@@ -65,12 +65,12 @@ const MODULES = [
   },
   {
     id: "comments",
-    title: "Comments",
-    blurb: "What readers are saying, and the one control that hides a comment.",
+    title: "Moderation",
+    blurb: "Skill submissions, reader comments and testimonials, in one list.",
     category: "moderation",
     action: "Moderate",
-    href: "/admin/comments",
-    noun: ["new this week", "new this week"],
+    href: "/admin/moderation",
+    noun: ["new comment this week", "new comments this week"],
   },
   {
     id: "comparisons",

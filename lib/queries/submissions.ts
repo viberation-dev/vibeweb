@@ -59,30 +59,40 @@ const fromSkill = (row: Tables<"skill_submissions">): Submission => ({
   manifest: row.manifest,
 });
 
-/**
- * Tools and skills together, newest first. Staff only, by RLS.
- *
- * ponytail: reads every row, and the API stops at 1,000 per table. Page it
- * when a table gets near that.
- */
+/** The most rows the API returns at once. */
+const PAGE = 1000;
+
+/** Every row, a page at a time: one request would stop at PAGE without saying so. */
+async function allRows<Row>(
+  page: (from: number, to: number) => PromiseLike<{ data: Row[] | null; error: { message: string } | null }>,
+): Promise<Row[]> {
+  const rows: Row[] = [];
+  for (;;) {
+    const { data, error } = await page(rows.length, rows.length + PAGE - 1);
+    if (error) throw new Error(`listSubmissions: ${error.message}`);
+    rows.push(...(data ?? []));
+    if ((data?.length ?? 0) < PAGE) return rows;
+  }
+}
+
+/** Tools and skills together, newest first. Staff only, by RLS. */
 export async function listSubmissions(
   client: Client,
   status?: SubmissionStatus,
 ): Promise<Submission[]> {
   const newest = { ascending: false } as const;
-  let toolRows = client.from("tool_submissions").select("*").order("created_at", newest);
-  let skillRows = client.from("skill_submissions").select("*").order("created_at", newest);
-  if (status) {
-    toolRows = toolRows.eq("status", status);
-    skillRows = skillRows.eq("status", status);
-  }
-  const [tools, skills] = await Promise.all([toolRows, skillRows]);
-  const error = tools.error ?? skills.error;
-  if (error) throw new Error(`listSubmissions: ${error.message}`);
+  const [tools, skills] = await Promise.all([
+    allRows((from, to) => {
+      const rows = client.from("tool_submissions").select("*");
+      return (status ? rows.eq("status", status) : rows).order("created_at", newest).order("id").range(from, to);
+    }),
+    allRows((from, to) => {
+      const rows = client.from("skill_submissions").select("*");
+      return (status ? rows.eq("status", status) : rows).order("created_at", newest).order("id").range(from, to);
+    }),
+  ]);
 
-  return [...(tools.data ?? []).map(fromTool), ...(skills.data ?? []).map(fromSkill)].sort((a, b) =>
-    b.createdAt.localeCompare(a.createdAt),
-  );
+  return [...tools.map(fromTool), ...skills.map(fromSkill)].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
 
 /** One submission, or null when it does not exist. */

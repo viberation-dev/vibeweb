@@ -8,7 +8,7 @@ import { renderSubmissionInfoEmail } from "@/lib/emails/submission-info";
 import { sendEmail } from "@/lib/integrations/resend";
 import { createClient } from "@/lib/integrations/supabase/server";
 import { getSubmission, updateSubmission } from "@/lib/queries/submissions";
-import { createTool } from "@/lib/queries/tools";
+import { createTool, deleteTool } from "@/lib/queries/tools";
 import { requireStaff } from "@/lib/staff";
 import { listingInput, SUBMISSION_KINDS } from "@/lib/submissions";
 import { toolEditorSchema } from "@/lib/validation/tool";
@@ -73,6 +73,26 @@ export async function approveSubmissionAction(
     return { error: "It could not be listed. Try again in a moment." };
   }
 
+  // Both or neither: a listing whose submission could not be marked approved is taken back.
+  let failure: string | null = null;
+  try {
+    const approved = await updateSubmission(client, kind, id, { status: "approved", note: note.data, tool_id: toolId });
+    // Somebody else approved it in the meantime.
+    if (!approved) failure = GONE;
+  } catch (error) {
+    console.error("approveSubmissionAction:", error);
+    failure = "It could not be approved, so nothing was listed. Try again in a moment.";
+  }
+  if (failure) {
+    try {
+      await deleteTool(client, toolId);
+      return { error: failure };
+    } catch (error) {
+      console.error("approveSubmissionAction:", error);
+      failure = `/tools/${parsed.data.slug} was listed, but this submission was not marked approved. Rejecting it clears it from here and leaves the listing up.`;
+    }
+  }
+
   // The same pages saveToolAction clears.
   revalidatePath("/tools", "layout");
   revalidatePath("/skills", "layout");
@@ -81,15 +101,8 @@ export async function approveSubmissionAction(
   revalidatePath("/");
   revalidatePath("/admin/tools");
 
-  // The listing is live by now, so a failure here must not read as "not listed".
-  try {
-    await updateSubmission(client, kind, id, { status: "approved", note: note.data, tool_id: toolId });
-  } catch (error) {
-    console.error("approveSubmissionAction:", error);
-    return { error: `It is live at /tools/${parsed.data.slug}, but still shows as waiting here. Reject it to clear it.` };
-  }
   revalidateQueue();
-  return { done: "Approved and listed." };
+  return failure ? { error: failure } : { done: "Approved and listed." };
 }
 
 /** Parks the submission until the sender answers, and emails them the note when there is one. */

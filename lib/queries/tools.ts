@@ -456,6 +456,12 @@ export async function createTool(
   return data;
 }
 
+/** Staff only, by RLS. Takes back a listing that was only just made. */
+export async function deleteTool(client: Client, id: string): Promise<void> {
+  const { error } = await client.from("tools").delete().eq("id", id);
+  if (error) throw new Error(`deleteTool: ${error.message}`);
+}
+
 export async function updateTool(
   client: Client,
   id: string,

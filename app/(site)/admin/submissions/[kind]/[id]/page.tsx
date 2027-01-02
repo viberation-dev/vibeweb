@@ -132,7 +132,7 @@ async function Approved({ submission }: { submission: Submission }) {
           ? `Listed at /tools/${tool.slug}. Platforms, use cases and everything else are set on the listing.`
           : "This was approved, but its listing has since been deleted."}
       </p>
-      <p className="text-muted-foreground text-sm break-words">{submission.description}</p>
+      <p className="text-muted-foreground text-sm break-words whitespace-pre-line">{submission.description}</p>
       {submission.note ? (
         <p className="bg-secondary/60 rounded-xl border p-3 text-sm break-words whitespace-pre-line">
           {submission.note}

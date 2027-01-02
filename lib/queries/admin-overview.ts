@@ -3,6 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { AdminModuleId } from "@/lib/admin-modules";
 import { displayName } from "@/lib/comment-tree";
 import { listSubmissions } from "@/lib/queries/submissions";
+import type { Submission } from "@/lib/submissions";
 import type { Database } from "@/types/supabase";
 
 type Client = SupabaseClient<Database>;
@@ -61,7 +62,10 @@ const HEAD = { count: "exact", head: true } as const;
  * Comments go live when posted, so there is nothing to approve: they are here
  * to be read, and leave after a week. The full list is /admin/comments.
  */
-async function listReviewItems(client: Client): Promise<AdminOverview["review"]> {
+async function listReviewItems(
+  client: Client,
+  pending: Promise<Submission[]>,
+): Promise<AdminOverview["review"]> {
   const [comments, drafts, submissions] = await Promise.all([
     client
       .from("comments")
@@ -73,7 +77,7 @@ async function listReviewItems(client: Client): Promise<AdminOverview["review"]>
       .select("id, quote, author_name, updated_at")
       .eq("published", false)
       .order("updated_at", { ascending: false }),
-    listSubmissions(client, "pending"),
+    pending,
   ]);
   if (comments.error) throw new Error(comments.error.message);
   if (drafts.error) throw new Error(drafts.error.message);
@@ -172,6 +176,8 @@ export async function getAdminOverview(
   client: Client,
   superAdmin: boolean,
 ): Promise<AdminOverview> {
+  // Shared, so the count still shows when another part of the review list fails.
+  const pending = listSubmissions(client, "pending");
   const [
     tools,
     toolsThisMonth,
@@ -182,6 +188,7 @@ export async function getAdminOverview(
     testimonials,
     comments,
     collections,
+    submissions,
     review,
     activity,
   ] = await Promise.all([
@@ -203,7 +210,8 @@ export async function getAdminOverview(
       count(client.from("comments").select("id", HEAD).gte("created_at", since(7))),
     ),
     orNull("collections", count(client.from("collections").select("id", HEAD))),
-    orNull("review", listReviewItems(client)),
+    orNull("submissions", pending.then((rows) => rows.length)),
+    orNull("review", listReviewItems(client, pending)),
     orNull("activity", listActivity(client, superAdmin)),
   ]);
 
@@ -215,7 +223,7 @@ export async function getAdminOverview(
       testimonials,
       comments,
       collections,
-      submissions: review?.items.filter(({ kind }) => kind === "tool" || kind === "skill").length ?? null,
+      submissions,
     },
     toolsThisMonth,
     contentDrafts,

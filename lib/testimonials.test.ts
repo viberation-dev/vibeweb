@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { initialsFrom, quotedHtml } from "./testimonials.ts";
+import { initialsFrom, quoteCorrection, quotedHtml } from "./testimonials.ts";
 
 test("takes the first and last name", () => {
   assert.equal(initialsFrom("Maya Chen"), "MC");
@@ -53,4 +53,10 @@ test("empty paragraphs at the end do not strand the closing mark", () => {
 test("nothing to quote gets no marks", () => {
   assert.equal(quotedHtml(""), "");
   assert.equal(quotedHtml("<p></p>"), "");
+});
+
+test("correcting a quote drops the formatted copy, and leaving it alone keeps it", () => {
+  assert.deepEqual(quoteCorrection("Old words", "New words"), { quote: "New words", quote_html: null });
+  assert.deepEqual(quoteCorrection("Same", "Same"), {});
+  assert.deepEqual(quoteCorrection("Same", undefined), {});
 });

@@ -7,7 +7,7 @@ import { sendFeedback } from "@/lib/feedback";
 import { isBotSubmission } from "@/lib/feedback-guard";
 import { createClient } from "@/lib/integrations/supabase/server";
 import { getCurrentProfile } from "@/lib/queries/profiles";
-import { createSkillSubmission } from "@/lib/queries/skill-submissions";
+import { createSkillSubmission } from "@/lib/queries/submissions";
 import { siteUrl } from "@/lib/site-url";
 import { skillSubmissionSchema } from "@/lib/validation/skill-submission";
 
@@ -17,8 +17,8 @@ export type SubmitSkillState = {
 };
 
 /**
- * "Submit a skill". Stored, unlike Submit a tool, so it can wait in the
- * review list on /admin. The email is only a heads-up: once the row is saved
+ * "Submit a skill". Stored, so it can wait for review on
+ * /admin/submissions. The email is only a heads-up: once the row is saved
  * the submission has gone through, whatever happens to the email.
  */
 export async function submitSkillAction(

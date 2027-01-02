@@ -755,42 +755,59 @@ export type Database = {
           agents: string[]
           category: Database["public"]["Enums"]["skill_category"]
           created_at: string
+          decided_at: string | null
           description: string
           email: string | null
           id: string
           license: string
           manifest: string | null
           name: string
+          note: string | null
           status: string
+          tool_id: string | null
           url: string
         }
         Insert: {
           agents: string[]
           category: Database["public"]["Enums"]["skill_category"]
           created_at?: string
+          decided_at?: string | null
           description: string
           email?: string | null
           id?: string
           license: string
           manifest?: string | null
           name: string
+          note?: string | null
           status?: string
+          tool_id?: string | null
           url: string
         }
         Update: {
           agents?: string[]
           category?: Database["public"]["Enums"]["skill_category"]
           created_at?: string
+          decided_at?: string | null
           description?: string
           email?: string | null
           id?: string
           license?: string
           manifest?: string | null
           name?: string
+          note?: string | null
           status?: string
+          tool_id?: string | null
           url?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "skill_submissions_tool_id_fkey"
+            columns: ["tool_id"]
+            isOneToOne: false
+            referencedRelation: "tools"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       tags: {
         Row: {
@@ -989,6 +1006,59 @@ export type Database = {
           },
         ]
       }
+      tool_submissions: {
+        Row: {
+          category: Database["public"]["Enums"]["tool_category"] | null
+          created_at: string
+          decided_at: string | null
+          description: string
+          email: string | null
+          id: string
+          name: string
+          note: string | null
+          pricing: string
+          status: string
+          tool_id: string | null
+          url: string
+        }
+        Insert: {
+          category?: Database["public"]["Enums"]["tool_category"] | null
+          created_at?: string
+          decided_at?: string | null
+          description: string
+          email?: string | null
+          id?: string
+          name: string
+          note?: string | null
+          pricing: string
+          status?: string
+          tool_id?: string | null
+          url: string
+        }
+        Update: {
+          category?: Database["public"]["Enums"]["tool_category"] | null
+          created_at?: string
+          decided_at?: string | null
+          description?: string
+          email?: string | null
+          id?: string
+          name?: string
+          note?: string | null
+          pricing?: string
+          status?: string
+          tool_id?: string | null
+          url?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tool_submissions_tool_id_fkey"
+            columns: ["tool_id"]
+            isOneToOne: false
+            referencedRelation: "tools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       tool_tags: {
         Row: {
           tag_id: string
@@ -1028,6 +1098,7 @@ export type Database = {
           comparison_ready: boolean
           created_at: string
           description: string | null
+          description_html: string | null
           editor_pick: boolean
           github_repo: string | null
           id: string
@@ -1060,6 +1131,7 @@ export type Database = {
           comparison_ready?: boolean
           created_at?: string
           description?: string | null
+          description_html?: string | null
           editor_pick?: boolean
           github_repo?: string | null
           id?: string
@@ -1092,6 +1164,7 @@ export type Database = {
           comparison_ready?: boolean
           created_at?: string
           description?: string | null
+          description_html?: string | null
           editor_pick?: boolean
           github_repo?: string | null
           id?: string

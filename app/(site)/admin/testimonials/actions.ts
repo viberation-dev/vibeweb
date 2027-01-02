@@ -35,12 +35,11 @@ function readForm(formData: FormData) {
   });
 }
 
-/** Everywhere a quote shows: the homepage, /tools, the staff list and the dashboard. */
+/** Everywhere a quote shows: the homepage, /tools and the staff screens. */
 function revalidateTestimonials() {
   revalidatePath("/");
   revalidatePath("/tools", "layout");
-  revalidatePath("/admin/testimonials", "layout");
-  revalidatePath("/admin");
+  revalidatePath("/admin", "layout");
 }
 
 /**

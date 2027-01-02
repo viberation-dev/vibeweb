@@ -34,7 +34,7 @@ export function TestimonialShell({
       actions={
         <>
           <Link
-            href="/admin#review"
+            href="/admin/moderation?queue=testimonial"
             className={buttonVariants({ variant: "outline", className: "bg-card rounded-chip px-4" })}
           >
             <IconChecklist aria-hidden />

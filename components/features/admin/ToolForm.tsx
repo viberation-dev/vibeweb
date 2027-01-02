@@ -30,42 +30,28 @@ type Props = {
   selectedUseCases: string[];
   /** What a new tool's description opens with. */
   starter?: string | null;
-  /** What a new tool's fields open with, from a submitted skill. */
-  prefill?: Partial<Tool>;
-  /** The submission this listing answers, marked approved on save. */
-  submissionId?: string;
 };
 
 /** Native selects, same as ProfileForm: keyboard and screen-reader behaviour for free. */
 const selectClass =
   "border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full rounded-md border px-3 py-1 text-base md:text-sm outline-none placeholder:text-muted-foreground focus-visible:ring-3";
 
-export function ToolForm({
-  tool,
-  action,
-  useCases,
-  selectedUseCases,
-  starter,
-  prefill,
-  submissionId,
-}: Props) {
-  const initial = tool ?? prefill;
+export function ToolForm({ tool, action, useCases, selectedUseCases, starter }: Props) {
   const [state, formAction, pending] = useActionState(action, {});
 
   return (
     <form action={formAction} onSubmit={keepTyped(formAction)} className="space-y-6">
-      {submissionId ? <input type="hidden" name="submission_id" value={submissionId} /> : null}
       <div className="space-y-2">
         <Label htmlFor="name">Name</Label>
-        <Input id="name" name="name" defaultValue={initial?.name ?? ""} required />
+        <Input id="name" name="name" defaultValue={tool?.name ?? ""} required />
       </div>
 
       <div className="space-y-2">
         <Label htmlFor="slug">Slug</Label>
-        <Input id="slug" name="slug" defaultValue={initial?.slug ?? ""} required />
+        <Input id="slug" name="slug" defaultValue={tool?.slug ?? ""} required />
         <p className="text-muted-foreground text-sm">
-          The URL: <code>/tools/{initial?.slug ?? "your-slug"}</code>, and the
-          outbound redirect <code>/go/{initial?.slug ?? "your-slug"}</code>.
+          The URL: <code>/tools/{tool?.slug ?? "your-slug"}</code>, and the
+          outbound redirect <code>/go/{tool?.slug ?? "your-slug"}</code>.
           Changing it breaks existing links.
         </p>
       </div>
@@ -76,7 +62,7 @@ export function ToolForm({
           <select
             id="category"
             name="category"
-            defaultValue={initial?.category ?? "tools"}
+            defaultValue={tool?.category ?? "tools"}
             className={selectClass}
           >
             {TOOL_CATEGORIES.map((option) => (
@@ -92,7 +78,7 @@ export function ToolForm({
           <select
             id="pricing_tier"
             name="pricing_tier"
-            defaultValue={initial?.pricing_tier ?? ""}
+            defaultValue={tool?.pricing_tier ?? ""}
             className={selectClass}
           >
             <option value="">Not set</option>
@@ -113,7 +99,7 @@ export function ToolForm({
         <select
           id="best_for"
           name="best_for"
-          defaultValue={initial?.best_for ?? ""}
+          defaultValue={tool?.best_for ?? ""}
           className={selectClass}
         >
           <option value="">Not stated</option>
@@ -142,7 +128,7 @@ export function ToolForm({
                 name="platform"
                 value={platform.value}
                 defaultChecked={
-                  initial?.platform?.includes(platform.value) ?? false
+                  tool?.platform?.includes(platform.value) ?? false
                 }
                 className="border-input size-4 shrink-0 rounded border"
               />
@@ -179,7 +165,7 @@ export function ToolForm({
 
       <div className="space-y-2">
         <Label htmlFor="tagline">Tagline</Label>
-        <Input id="tagline" name="tagline" defaultValue={initial?.tagline ?? ""} />
+        <Input id="tagline" name="tagline" defaultValue={tool?.tagline ?? ""} />
         <p className="text-muted-foreground text-sm">
           One line, shown on the card.
         </p>
@@ -194,6 +180,11 @@ export function ToolForm({
           rows={10}
           className={`${selectClass} h-auto leading-relaxed`}
         />
+        {tool?.description_html ? (
+          <p className="text-muted-foreground text-sm">
+            This description has formatting. Changing its text here turns it into plain text.
+          </p>
+        ) : null}
       </div>
 
       <div className="space-y-2">
@@ -203,7 +194,7 @@ export function ToolForm({
           name="outbound_url"
           type="url"
           inputMode="url"
-          defaultValue={initial?.outbound_url ?? ""}
+          defaultValue={tool?.outbound_url ?? ""}
           placeholder="https://example.com"
         />
         <p className="text-muted-foreground text-sm">
@@ -218,7 +209,7 @@ export function ToolForm({
           <Input
             id="openrouter_family"
             name="openrouter_family"
-            defaultValue={initial?.openrouter_family ?? ""}
+            defaultValue={tool?.openrouter_family ?? ""}
             placeholder="anthropic/claude"
             spellCheck={false}
             autoCapitalize="none"
@@ -235,7 +226,7 @@ export function ToolForm({
           <Input
             id="openrouter_id"
             name="openrouter_id"
-            defaultValue={initial?.openrouter_id ?? ""}
+            defaultValue={tool?.openrouter_id ?? ""}
             placeholder="anthropic/claude-sonnet-5"
             spellCheck={false}
             autoCapitalize="none"
@@ -253,7 +244,7 @@ export function ToolForm({
         <textarea
           id="model_best_for"
           name="model_best_for"
-          defaultValue={formatModelBestFor(initial?.model_best_for)}
+          defaultValue={formatModelBestFor(tool?.model_best_for)}
           rows={5}
           spellCheck={false}
           placeholder={
@@ -273,7 +264,7 @@ export function ToolForm({
         <Input
           id="skills_sh_source"
           name="skills_sh_source"
-          defaultValue={initial?.skills_sh_source ?? ""}
+          defaultValue={tool?.skills_sh_source ?? ""}
           placeholder="anthropics/skills/frontend-design"
           spellCheck={false}
           autoCapitalize="none"
@@ -291,7 +282,7 @@ export function ToolForm({
         <Input
           id="github_repo"
           name="github_repo"
-          defaultValue={initial?.github_repo ?? ""}
+          defaultValue={tool?.github_repo ?? ""}
           placeholder="cline/cline"
           spellCheck={false}
           autoCapitalize="none"
@@ -308,7 +299,7 @@ export function ToolForm({
         <select
           id="skill_category"
           name="skill_category"
-          defaultValue={initial?.skill_category ?? ""}
+          defaultValue={tool?.skill_category ?? ""}
           className={selectClass}
         >
           <option value="">Not filed</option>
@@ -333,7 +324,7 @@ export function ToolForm({
                 name="skill_agents_excluded"
                 value={agent.id}
                 defaultChecked={
-                  initial?.skill_agents_excluded?.includes(agent.id) ?? false
+                  tool?.skill_agents_excluded?.includes(agent.id) ?? false
                 }
                 className="border-input size-4 shrink-0 rounded border"
               />
@@ -352,7 +343,7 @@ export function ToolForm({
           id="is_affiliate"
           name="is_affiliate"
           type="checkbox"
-          defaultChecked={initial?.is_affiliate ?? false}
+          defaultChecked={tool?.is_affiliate ?? false}
           className="border-input mt-0.5 size-4 shrink-0 rounded border"
         />
         <div className="space-y-1">
@@ -369,7 +360,7 @@ export function ToolForm({
           id="editor_pick"
           name="editor_pick"
           type="checkbox"
-          defaultChecked={initial?.editor_pick ?? false}
+          defaultChecked={tool?.editor_pick ?? false}
           className="border-input mt-0.5 size-4 shrink-0 rounded border"
         />
         <div className="space-y-1">
@@ -386,7 +377,7 @@ export function ToolForm({
         <select
           id="badge"
           name="badge"
-          defaultValue={initial?.badge ?? ""}
+          defaultValue={tool?.badge ?? ""}
           className={selectClass}
         >
           <option value="">None</option>

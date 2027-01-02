@@ -56,3 +56,15 @@ export function initialsFrom(
       : [...parts[0]].slice(0, 2).join("");
   return letters.toUpperCase();
 }
+
+/**
+ * What to store when staff correct a quote as plain text. The site shows
+ * `quote_html` when there is one, so new words must clear it or the old ones
+ * stay up. Words left alone keep their formatting.
+ */
+export function quoteCorrection(
+  current: string,
+  next: string | undefined,
+): { quote?: string; quote_html?: null } {
+  return next === undefined || next === current ? {} : { quote: next, quote_html: null };
+}

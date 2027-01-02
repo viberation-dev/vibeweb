@@ -48,6 +48,7 @@ import {
   skillCategoryLabel,
   skillsHref,
 } from "@/lib/skill-taxonomy";
+import { splitHtmlIntro } from "@/lib/content-html";
 import { splitWriteUp } from "@/lib/tool-write-up";
 import { cn } from "@/lib/utils";
 
@@ -140,7 +141,8 @@ export function SkillDetail({
 
   const agents = agentsFor(tool.skill_agents_excluded);
 
-  const writeUp = splitWriteUp(tool.description);
+  const formatted = tool.description_html ? splitHtmlIntro(tool.description_html) : null;
+  const writeUp = { ...splitWriteUp(tool.description), ...formatted };
 
   const jumps = [
     facts?.source ? { href: "#install", label: "Install" } : null,
@@ -341,7 +343,7 @@ export function SkillDetail({
         </aside>
 
         <div className="flex min-w-0 flex-col gap-4 md:gap-6 lg:col-start-1">
-          <ToolWriteUp name={tool.name} paragraphs={writeUp.rest} />
+          <ToolWriteUp name={tool.name} paragraphs={writeUp.rest} html={formatted?.html} />
 
           {access.length ? (
             <section

@@ -89,17 +89,17 @@ export default function PrivacyPage() {
         </p>
         <p className="text-muted-foreground">
           <strong className="text-foreground">Messages you send us.</strong>{" "}
-          When you use the contact or Submit a tool form, what you type is
+          When you use the contact form, what you type is
           emailed to us, along with your username if you are signed
           in. We use it to read and answer your message. It is kept in our
           email, not in the site&rsquo;s database.
         </p>
         <p className="text-muted-foreground">
-          <strong className="text-foreground">Skills you submit.</strong> What
-          you enter on the Submit a skill form, including your email address if
+          <strong className="text-foreground">Tools and skills you submit.</strong> What
+          you enter on the Submit a tool or Submit a skill form, including your email address if
           you give one, is stored in our database and emailed to us with your
           username if you are signed in. Only our staff can read it. We use it
-          to review the skill and to contact you about it. Your email address
+          to review what you sent and to contact you about it. Your email address
           is never shown on the site.
         </p>
         <p className="text-muted-foreground">

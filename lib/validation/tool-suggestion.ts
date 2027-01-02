@@ -4,8 +4,9 @@ import { feedbackSchema } from "./feedback.ts";
 
 /**
  * Server-side validation for "Submit a tool" on the directory (2026-12
- * listing redesign). The suggestion is emailed through the feedback path, so
- * nothing is stored and the reply address gets the feedback form's checks.
+ * listing redesign). The same limits are CHECKs on `tool_submissions`, because
+ * the table takes inserts from anyone. The reply address gets the feedback
+ * form's checks.
  *
  * Relative imports with the extension so `node --test` can load it.
  */

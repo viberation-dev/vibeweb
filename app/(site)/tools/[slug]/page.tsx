@@ -85,6 +85,7 @@ import { hasFreeTier, isOpenSource } from "@/lib/tool-facts";
 import { isThinTool } from "@/lib/thin-tools";
 import { resolveDesignMedia } from "@/lib/design-tokens";
 import { getDesignTokens } from "@/lib/queries/settings";
+import { splitHtmlIntro } from "@/lib/content-html";
 import { splitWriteUp } from "@/lib/tool-write-up";
 import { fromToolPagePath, toolsHref } from "@/lib/tools-url";
 import { cn } from "@/lib/utils";
@@ -159,7 +160,8 @@ export default async function ToolPage({ params }: Props) {
   }
 
   const thin = isThinTool(tool);
-  const writeUp = splitWriteUp(tool.description);
+  const formatted = tool.description_html ? splitHtmlIntro(tool.description_html) : null;
+  const writeUp = { ...splitWriteUp(tool.description), ...formatted };
   const family = tool.openrouter_family;
   const [
     tags,
@@ -595,7 +597,7 @@ export default async function ToolPage({ params }: Props) {
             basePath={`/tools/${tool.slug}`}
           />
         ) : null}
-        <ToolWriteUp name={tool.name} paragraphs={writeUp.rest} />
+        <ToolWriteUp name={tool.name} paragraphs={writeUp.rest} html={formatted?.html} />
         {keyInfo}
         {thin ? null : <AdSlot id="tool-detail-body" />}
       </div>

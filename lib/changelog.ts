@@ -68,6 +68,12 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
   },
   {
     date: "2027-01-01",
+    kind: "improved",
+    title: "Submitted tools go into a review queue",
+    body: "A tool you send with Submit a tool is now saved and checked before it is listed. If we need to know more, we email you at the address you gave.",
+  },
+  {
+    date: "2027-01-01",
     kind: "added",
     feature: true,
     title: "Submit a skill",

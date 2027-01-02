@@ -87,7 +87,7 @@ export async function listMediaSources(client: Client): Promise<MediaSource[]> {
     client.from("content").select("id, title, body, body_html, cover_image, blocks"),
     client.from("collections").select("id, title, body_html, cover_image"),
     client.from("wizards").select("slug, title, steps"),
-    client.from("tools").select("slug, name"),
+    client.from("tools").select("slug, name, description_html"),
     client.from("site_settings").select("design_tokens"),
   ]);
 
@@ -114,11 +114,11 @@ export async function listMediaSources(client: Client): Promise<MediaSource[]> {
       text: JSON.stringify(row.steps),
     })),
     ...(tools.data ?? [])
-      .filter((row) => TOOL_LOGOS[row.slug])
+      .filter((row) => TOOL_LOGOS[row.slug] || row.description_html)
       .map((row) => ({
         label: row.name,
         href: `/tools/${row.slug}`,
-        text: `/logos/${TOOL_LOGOS[row.slug]}`,
+        text: `${TOOL_LOGOS[row.slug] ? `/logos/${TOOL_LOGOS[row.slug]}` : ""}\n${row.description_html ?? ""}`,
       })),
     ...(settings.data ?? []).map((row) => ({
       label: "Site settings, Identity",

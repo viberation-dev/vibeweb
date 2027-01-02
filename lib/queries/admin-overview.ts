@@ -2,7 +2,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 import type { AdminModuleId } from "@/lib/admin-modules";
 import { displayName } from "@/lib/comment-tree";
-import { listPendingSkillSubmissions } from "@/lib/queries/skill-submissions";
+import { listSubmissions } from "@/lib/queries/submissions";
+import type { Submission } from "@/lib/submissions";
 import type { Database } from "@/types/supabase";
 
 type Client = SupabaseClient<Database>;
@@ -12,7 +13,7 @@ const since = (days: number) => new Date(Date.now() - days * DAY).toISOString();
 
 /** Something on the dashboard a staff member may want to act on. */
 export type ReviewItem = {
-  kind: "comment" | "testimonial" | "skill";
+  kind: "comment" | "testimonial" | "tool" | "skill";
   id: string;
   title: string;
   detail: string;
@@ -55,14 +56,17 @@ async function count(
 const HEAD = { count: "exact", head: true } as const;
 
 /**
- * This week's comments, every unpublished testimonial and every skill
- * submission waiting for a decision, newest first.
+ * This week's comments, every unpublished testimonial and every submitted tool
+ * or skill nobody has looked at yet, newest first.
  *
  * Comments go live when posted, so there is nothing to approve: they are here
- * to be read, and leave after a week. The full list is /admin/comments.
+ * to be read, and leave after a week. The full list is /admin/moderation.
  */
-async function listReviewItems(client: Client): Promise<AdminOverview["review"]> {
-  const [comments, drafts, skills] = await Promise.all([
+async function listReviewItems(
+  client: Client,
+  pending: Promise<Submission[]>,
+): Promise<AdminOverview["review"]> {
+  const [comments, drafts, submissions] = await Promise.all([
     client
       .from("comments")
       .select("id, body, created_at, hidden_at, author:profiles!comments_user_id_fkey(username)")
@@ -73,7 +77,7 @@ async function listReviewItems(client: Client): Promise<AdminOverview["review"]>
       .select("id, quote, author_name, updated_at")
       .eq("published", false)
       .order("updated_at", { ascending: false }),
-    listPendingSkillSubmissions(client),
+    pending,
   ]);
   if (comments.error) throw new Error(comments.error.message);
   if (drafts.error) throw new Error(drafts.error.message);
@@ -95,12 +99,12 @@ async function listReviewItems(client: Client): Promise<AdminOverview["review"]>
       at: row.updated_at,
       hidden: false,
     })),
-    ...skills.map((row) => ({
-      kind: "skill" as const,
+    ...submissions.map((row) => ({
+      kind: row.kind,
       id: row.id,
       title: row.name,
       detail: row.description,
-      at: row.created_at,
+      at: row.createdAt,
       hidden: false,
     })),
   ].sort((a, b) => b.at.localeCompare(a.at));
@@ -184,6 +188,8 @@ export async function getAdminOverview(
   client: Client,
   superAdmin: boolean,
 ): Promise<AdminOverview> {
+  // Shared, so the count still shows when another part of the review list fails.
+  const pending = listSubmissions(client, "pending");
   const [
     tools,
     toolsThisMonth,
@@ -195,6 +201,7 @@ export async function getAdminOverview(
     testimonials,
     comments,
     collections,
+    submissions,
     review,
     activity,
   ] = await Promise.all([
@@ -229,12 +236,22 @@ export async function getAdminOverview(
       count(client.from("comments").select("id", HEAD).gte("created_at", since(7))),
     ),
     orNull("collections", count(client.from("collections").select("id", HEAD))),
-    orNull("review", listReviewItems(client)),
+    orNull("submissions", pending.then((rows) => rows.length)),
+    orNull("review", listReviewItems(client, pending)),
     orNull("activity", listActivity(client, superAdmin)),
   ]);
 
   return {
-    counts: { tools, content, announcements, comparisons, testimonials, comments, collections },
+    counts: {
+      tools,
+      content,
+      announcements,
+      comparisons,
+      testimonials,
+      comments,
+      collections,
+      submissions,
+    },
     toolsThisMonth,
     contentDrafts,
     comparisonDrafts,

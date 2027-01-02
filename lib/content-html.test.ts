@@ -6,6 +6,8 @@ import {
   cleanHtml,
   embedUrl,
   htmlToText,
+  needsHtml,
+  splitHtmlIntro,
   splitHtmlAfterParagraph,
   textToHtml,
 } from "./content-html.ts";
@@ -76,4 +78,22 @@ test("video links become embeds and unknown sites are refused", () => {
   assert.equal(embedUrl("https://youtu.be/abc"), embed);
   assert.equal(embedUrl("https://example.com/embed"), null);
   assert.equal(embedUrl("not a url"), null);
+});
+
+test("a tool's first paragraph becomes its intro and the rest keeps its formatting", () => {
+  assert.deepEqual(splitHtmlIntro("<p>One &amp; <strong>two</strong>.</p><ul><li>a</li></ul>"), {
+    intro: "One & two.",
+    html: "<ul><li>a</li></ul>",
+  });
+  // A heading above it stays with the rest.
+  assert.deepEqual(splitHtmlIntro("<h2>What</h2><p>One.</p><p>Two.</p>"), { intro: "One.", html: "<h2>What</h2><p>Two.</p>" });
+  assert.deepEqual(splitHtmlIntro("<ul><li>a</li></ul>"), { intro: null, html: "<ul><li>a</li></ul>" });
+  const picture = '<p><img src="https://x.dev/a.png" alt="A" loading="lazy" /></p>';
+  assert.deepEqual(splitHtmlIntro(picture), { intro: null, html: picture });
+});
+
+test("plain paragraphs need no formatted copy", () => {
+  assert.equal(needsHtml("<p>One.<br />Two.</p>\n<p>Three.</p>"), false);
+  assert.equal(needsHtml("<p>One <em>two</em>.</p>"), true);
+  assert.equal(needsHtml("<pre><code>x</code></pre>"), true);
 });

@@ -2,12 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { z } from "zod";
 
 import { createClient } from "@/lib/integrations/supabase/server";
-import { decideSkillSubmission } from "@/lib/queries/skill-submissions";
 import { listTags } from "@/lib/queries/tags";
-import { createTool, setToolUseCases, updateTool } from "@/lib/queries/tools";
+import { createTool, getToolById, setToolUseCases, updateTool } from "@/lib/queries/tools";
 import { requireStaff } from "@/lib/staff";
 import { toolEditorSchema } from "@/lib/validation/tool";
 
@@ -17,6 +15,17 @@ export type ToolFormState = { error?: string };
 function slugTaken(error: unknown): boolean {
   const message = error instanceof Error ? error.message : "";
   return /duplicate key|unique/i.test(message);
+}
+
+/** This form edits plain text, so changing the words drops the formatted copy rather than leave it out of date. */
+async function sameDescription(
+  client: Awaited<ReturnType<typeof createClient>>,
+  id: string,
+  description: string | null,
+): Promise<boolean> {
+  // A browser textarea sends CRLF line breaks.
+  const plain = (text: string | null | undefined) => (text ?? "").replace(/\r\n/g, "\n").trim();
+  return plain((await getToolById(client, id))?.description) === plain(description);
 }
 
 /**
@@ -79,7 +88,10 @@ export async function saveToolAction(
 
   try {
     const tool = id
-      ? await updateTool(supabase, id, parsed.data)
+      ? await updateTool(supabase, id, {
+          ...parsed.data,
+          ...((await sameDescription(supabase, id, parsed.data.description)) ? {} : { description_html: null }),
+        })
       : await createTool(supabase, parsed.data);
     await setToolUseCases(supabase, tool.id, picked, useCaseIds);
   } catch (error) {
@@ -87,18 +99,6 @@ export async function saveToolAction(
       return { error: `The slug "${parsed.data.slug}" is already taken.` };
     }
     throw error;
-  }
-
-  // A new listing made from a submission takes it off the review list. The
-  // listing is already saved, so a failure here must not look like a failed save.
-  const submission = z.uuid().safeParse(formData.get("submission_id"));
-  if (!id && submission.success) {
-    try {
-      await decideSkillSubmission(supabase, submission.data, "approved");
-    } catch (error) {
-      console.error("saveToolAction:", error);
-    }
-    revalidatePath("/admin");
   }
 
   // The directory, the tool's own page and the home feed can all show it.
@@ -112,14 +112,4 @@ export async function saveToolAction(
 
   // redirect() throws, so it must sit outside the try above.
   redirect("/admin/tools");
-}
-
-/** Take a submitted skill off the dashboard's review list without listing it. */
-export async function declineSkillAction(formData: FormData): Promise<void> {
-  await requireStaff("/admin");
-
-  const id = z.uuid().parse(formData.get("id"));
-  await decideSkillSubmission(await createClient(), id, "declined");
-
-  revalidatePath("/admin");
 }

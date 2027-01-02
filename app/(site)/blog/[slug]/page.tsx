@@ -19,6 +19,7 @@ import { Breadcrumb } from "@/components/features/resource/Breadcrumb";
 import { ArticleHeader } from "@/components/features/resource/ArticleHeader";
 import { ArticleShell } from "@/components/features/resource/ArticleShell";
 import { JsonLd } from "@/components/features/seo/JsonLd";
+import { announcementKind } from "@/lib/announcement-kind";
 import { person } from "@/lib/byline";
 import { cleanHtml, splitHtmlAfterParagraph } from "@/lib/content-html";
 import { contentMetadata } from "@/lib/content-meta";
@@ -135,7 +136,7 @@ export default async function BlogPostPage({ params }: Props) {
             <CopyLinkButton url={url} />
           </>
         }
-        kicker="Announcement"
+        kicker={announcementKind(item.announcement_kind).label}
         title={item.title}
         contributor={person(item.contributor_key)}
         publishedAt={item.created_at}

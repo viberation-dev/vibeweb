@@ -341,7 +341,7 @@ on conflict do nothing;
 -- onboarding's reveal hands a new member, so it is the one collection that
 -- must always exist — keep it featured and keep it first.
 
-insert into collections (title, slug, description, is_featured) values
+insert into collections (title, slug, description, is_featured, status) values
   -- One per tier (VIB-94). Same title on all three: the reveal shows exactly
   -- one of them, and "Your starter set (intermediate)" would be labelling the
   -- reader rather than the shelf.
@@ -351,22 +351,22 @@ insert into collections (title, slug, description, is_featured) values
   -- the reveal in production for as long as it took to put back.
   ('Your starter set', 'starter-set',
    'Three tools and two reads that get a first project from idea to live.',
-   true),
+   true, 'published'),
   ('Your starter set', 'starter-set-intermediate',
    'The stack for someone who has shipped before: agentic editing, a real backend, and the reads that stop the second project repeating the first.',
-   false),
+   false, 'published'),
   ('Your starter set', 'starter-set-expert',
    'Terminal-first tooling, an agent SDK to build on, and the security reading most vibe-coded projects skip.',
-   false),
+   false, 'published'),
   ('Ship your first web project', 'ship-your-first-web-project',
    'Everything needed to get a real URL in front of a real person, in the order you need it.',
-   true),
+   true, 'published'),
   ('Set up your local AI stack', 'local-ai-stack',
    'The editor, the CLI agent and the extensions that turn a plain project folder into something an agent can work in.',
-   true),
+   true, 'published'),
   ('Free tier only', 'free-tier-only',
    'Tools with a genuinely usable free tier, for building something before you spend anything.',
-   false)
+   false, 'published')
 on conflict (slug) do update set
   title       = excluded.title,
   description = excluded.description,

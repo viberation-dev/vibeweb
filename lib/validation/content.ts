@@ -3,6 +3,7 @@ import { z } from "zod";
 /* Relative, with the extension, for the same reason `./announce.ts` is:
  * this module is loaded by a plain `node --test` test, which does not
  * resolve the `@/` alias. */
+import { ANNOUNCEMENT_KIND_VALUES } from "../announcement-kind.ts";
 import { PERSON_KEYS } from "../byline.ts";
 import { BLANK_LEFT, unfilledBlank } from "../content-templates.ts";
 import { isMediaUrl } from "../media.ts";
@@ -33,17 +34,8 @@ const optionalText = (max: number, label: string) =>
     .nullish()
     .transform((value) => value || null);
 
-export const contentEditorSchema = z.object({
-  type: z.enum([
-    "article",
-    "guide",
-    "cheatsheet",
-    "course_link",
-    "help_article",
-    "role_guide",
-    "announcement",
-  ]),
-  title: z.string().trim().min(1, "Give the article a title."),
+/** What every editor with a page of its own saves: articles and collections. */
+export const PAGE_FIELDS = {
   /*
    * Matches what the router can actually address: `/learn/[slug]` with
    * anything else in it either double-encodes or collides with a path
@@ -58,8 +50,6 @@ export const contentEditorSchema = z.object({
       /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
       "Slugs are lowercase letters, numbers and single hyphens.",
     ),
-  /** Empty body is allowed — an outline saved as a draft is a real state. */
-  body: z.string().transform((value) => (value.trim() === "" ? null : value)),
   /** Already cleaned by bodyColumns() in the action. */
   body_html: z.string().max(500_000, "This body is too long.").nullish().transform((value) => value || null),
   cover_image: z
@@ -74,6 +64,22 @@ export const contentEditorSchema = z.object({
   seo_title: optionalText(200, "The meta title"),
   seo_description: optionalText(400, "The meta description"),
   noindex: z.literal("on").nullish().transform((value) => value === "on"),
+};
+
+export const contentEditorSchema = z.object({
+  type: z.enum([
+    "article",
+    "guide",
+    "cheatsheet",
+    "course_link",
+    "help_article",
+    "role_guide",
+    "announcement",
+  ]),
+  title: z.string().trim().min(1, "Give the article a title."),
+  ...PAGE_FIELDS,
+  /** Empty body is allowed — an outline saved as a draft is a real state. */
+  body: z.string().transform((value) => (value.trim() === "" ? null : value)),
   /*
    * Empty select → null, because both columns are nullable. Written out per
    * field rather than through a shared helper: anything that takes the value
@@ -113,6 +119,8 @@ export const contentEditorSchema = z.object({
     // null for a field the submitted form never had, which is what a browser
     // holding an older version of the editor sends.
     .transform((value) => value || null),
+  /** Only the announcements editor sends one. */
+  announcement_kind: z.enum(ANNOUNCEMENT_KIND_VALUES).nullish(),
   ...ANNOUNCE_FIELDS,
 })
   // A draft may keep them: an unfinished piece is what a draft is.
@@ -124,8 +132,10 @@ export const contentEditorSchema = z.object({
   // Resolve the pair, then check it: the refinement sees the resolved values
   // and the error lands on the field the editor typed into. Mirrors the
   // database's check constraint, but gives a message instead of a 500.
-  .transform(({ announce_revision, clear_announcement, revision_note, ...rest }) => ({
+  .transform(({ announce_revision, clear_announcement, revision_note, announcement_kind, ...rest }) => ({
     ...rest,
+    // Left out, not nulled, so a save without the field keeps the stored kind.
+    ...(rest.type === "announcement" && announcement_kind ? { announcement_kind } : {}),
     ...resolveAnnouncement({ announce_revision, clear_announcement, revision_note }),
   }))
   .refine(hasAnnouncementNote, ANNOUNCEMENT_NOTE_ISSUE);

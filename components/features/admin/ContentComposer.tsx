@@ -1,4 +1,5 @@
 import { saveContentAction } from "@/app/(site)/admin/content/actions";
+import { AnnouncementShell } from "@/components/features/admin/AnnouncementShell";
 import { ContentForm } from "@/components/features/admin/ContentForm";
 import { ContentShell } from "@/components/features/admin/ContentShell";
 import { textToHtml } from "@/lib/content-html";
@@ -13,16 +14,16 @@ type Props = {
   content: Content | null;
   /** Only super admins may write templates; RLS says the same. */
   canManageTemplates: boolean;
-  /** `?type=announcement`, for a new piece. */
+  /** Writing for /blog, from the Announcements section. */
   announcement?: boolean;
   /** `?template=`: an id, or BLANK to open empty. */
   template?: string;
 };
 
-/** The article editor with everything it needs, for the New and Edit pages. */
+/** The article and announcement editor with everything it needs, for the New and Edit pages. */
 export async function ContentComposer({ content, canManageTemplates, announcement = false, template }: Props) {
   const client = await createClient();
-  const [items, templates, defaults, media, seo] = await Promise.all([
+  const [rows, templates, defaults, media, seo] = await Promise.all([
     listAllContent(client),
     listContentTemplates(client),
     getTemplateDefaults(client),
@@ -37,26 +38,28 @@ export async function ContentComposer({ content, canManageTemplates, announcemen
     types,
     html: textToHtml(body, false),
   }));
-  const starter = (type: "learn" | "announcements", asked: boolean) => {
-    if (content || template === BLANK) return "";
-    // A template picked by link belongs to the type it was picked for.
-    const id = (asked && template) || defaults[type];
-    return starterTemplates.find((item) => item.id === id)?.html ?? "";
-  };
+  const starterId = template || defaults[announcement ? "announcements" : "learn"];
+  const starter =
+    content || template === BLANK
+      ? ""
+      : (starterTemplates.find((item) => item.id === starterId)?.html ?? "");
+
+  const items = rows.filter((row) => (row.type === "announcement") === announcement);
+  const Shell = announcement ? AnnouncementShell : ContentShell;
 
   return (
-    <ContentShell tab={content ? "edit" : "new"} items={items}>
+    <Shell tab={content ? "edit" : "new"} items={items}>
       <ContentForm
-        key={content?.id ?? `${announcement}-${template}`}
+        key={content?.id ?? template}
         content={content}
         action={saveContentAction.bind(null, content?.id ?? null)}
         templates={starterTemplates}
-        starters={{ learn: starter("learn", !announcement), announcements: starter("announcements", announcement) }}
-        initialType={announcement ? "announcement" : "article"}
+        starter={starter}
+        announcement={announcement}
         canManageTemplates={canManageTemplates}
         media={media}
         titleTemplate={seo.titleTemplate}
       />
-    </ContentShell>
+    </Shell>
   );
 }

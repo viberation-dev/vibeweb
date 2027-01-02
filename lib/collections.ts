@@ -12,12 +12,6 @@ export const COLLECTION_CATEGORIES = [
   { value: "design", label: "Design & Video" },
 ] as const;
 
-/**
- * The collection in the spotlight on /collections. By slug, not
- * `is_featured`: that flag picks the home feed's three.
- */
-export const SPOTLIGHT_SLUG = "solo-saas-launch-stack";
-
 export type CollectionFilter = { category: string | null; query: string };
 
 /** Whether a collection survives the chips and the search box. */

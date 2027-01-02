@@ -346,7 +346,7 @@ export type ContentWrite = Pick<
   | "seo_description"
   | "noindex"
 >
-  & Partial<Pick<TablesInsert<"content">, "revised_at" | "revision_note">>;
+  & Partial<Pick<TablesInsert<"content">, "revised_at" | "revision_note" | "announcement_kind">>;
 
 export async function createContent(
   client: Client,

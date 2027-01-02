@@ -2,6 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { getContentByIds, type Content } from "@/lib/queries/content";
 import { getToolsByIds, type Tool } from "@/lib/queries/tools";
+import type { CollectionEditorInput } from "@/lib/validation/collection";
 import type { Database, Enums, Tables } from "@/types/supabase";
 
 export type Collection = Tables<"collections">;
@@ -20,7 +21,7 @@ export type CollectionEntry =
   | { kind: "tool"; item: CollectionItem; tool: Tool }
   | { kind: "content"; item: CollectionItem; content: Content };
 
-/** Every collection, featured first, then newest. */
+/** Every collection, featured first, then newest. Staff get drafts too, by RLS. */
 export async function listCollections(client: Client): Promise<Collection[]> {
   const { data, error } = await client
     .from("collections")
@@ -40,6 +41,7 @@ export async function listFeaturedCollections(client: Client, limit = 3): Promis
     .from("collections")
     .select("*")
     .eq("is_featured", true)
+    .eq("status", "published")
     .order("created_at", { ascending: false })
     .limit(limit);
 
@@ -49,7 +51,7 @@ export async function listFeaturedCollections(client: Client, limit = 3): Promis
   return data;
 }
 
-/** One collection by its URL slug. Null when it does not exist. */
+/** One live collection by its URL slug. Null when it does not exist or is a draft. */
 export async function getCollectionBySlug(
   client: Client,
   slug: string,
@@ -58,12 +60,71 @@ export async function getCollectionBySlug(
     .from("collections")
     .select("*")
     .eq("slug", slug)
+    .eq("status", "published")
     .maybeSingle();
 
   if (error) {
     throw new Error(`getCollectionBySlug(${slug}): ${error.message}`);
   }
   return data;
+}
+
+/** One collection by id, for its editor. Null when it does not exist. */
+export async function getCollectionById(client: Client, id: string): Promise<Collection | null> {
+  const { data, error } = await client.from("collections").select("*").eq("id", id).maybeSingle();
+
+  if (error) {
+    throw new Error(`getCollectionById(${id}): ${error.message}`);
+  }
+  return data;
+}
+
+/**
+ * Creates (`id` null) or updates a collection with its tools, all or nothing.
+ * Taking the spotlight gives up the last holder's. Staff only, by RLS.
+ */
+export async function saveCollection(
+  client: Client,
+  id: string | null,
+  { tool_ids, ...values }: CollectionEditorInput,
+): Promise<string> {
+  const { data, error } = await client.rpc("save_collection", {
+    p_id: id,
+    p_values: values,
+    p_tool_ids: tool_ids,
+  });
+
+  if (error) {
+    throw new Error(`saveCollection(${values.slug}): ${error.message}`);
+  }
+  return data;
+}
+
+/** Publish or unpublish one row from the staff list. A draft can't hold the spotlight. */
+export async function setCollectionStatus(
+  client: Client,
+  id: string,
+  status: Collection["status"],
+): Promise<void> {
+  const { error } = await client
+    .from("collections")
+    .update({
+      status,
+      updated_at: new Date().toISOString(),
+      ...(status === "draft" ? { is_spotlight: false } : {}),
+    })
+    .eq("id", id)
+    // .single() turns "no row matched" into an error instead of a silent no-op.
+    .select("id")
+    .single();
+
+  if (error) throw new Error(`setCollectionStatus(${id}): ${error.message}`);
+}
+
+/** Its `collection_items` go with it; the tools and guides themselves stay. */
+export async function deleteCollection(client: Client, id: string): Promise<void> {
+  const { error } = await client.from("collections").delete().eq("id", id).select("id").single();
+  if (error) throw new Error(`deleteCollection(${id}): ${error.message}`);
 }
 
 /**
@@ -188,8 +249,8 @@ export async function countCollectionItems(
  * Collections by id, for hydrating search hits.
  *
  * Returned in no particular order — the caller already knows the order it
- * cares about (search returns them ranked). Ids that no longer exist are
- * simply absent.
+ * cares about (search returns them ranked). Ids that no longer exist, or are
+ * drafts, are simply absent.
  */
 export async function getCollectionsByIds(
   client: Client,
@@ -199,7 +260,11 @@ export async function getCollectionsByIds(
     return [];
   }
 
-  const { data, error } = await client.from("collections").select("*").in("id", ids);
+  const { data, error } = await client
+    .from("collections")
+    .select("*")
+    .eq("status", "published")
+    .in("id", ids);
 
   if (error) {
     throw new Error(`getCollectionsByIds: ${error.message}`);
@@ -234,8 +299,8 @@ export async function countCollectionsContaining(
 /**
  * Collections newest first, for the What's new stream (VIB-230).
  *
- * Additions only: a collection has no status column — a row existing is the
- * row being live — and it is not revised in a way worth announcing.
+ * Additions only: a collection is not revised in a way worth announcing. Dated
+ * by when it was published, so a long-kept draft still arrives as new.
  */
 export async function listCollectionsSurfaced(
   client: Client,
@@ -244,7 +309,8 @@ export async function listCollectionsSurfaced(
   const { data, error } = await client
     .from("collections")
     .select("*")
-    .order("created_at", { ascending: false })
+    .eq("status", "published")
+    .order("published_at", { ascending: false })
     .order("slug", { ascending: true })
     .limit(limit);
 

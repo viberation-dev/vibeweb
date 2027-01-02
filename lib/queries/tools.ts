@@ -307,6 +307,18 @@ export async function listToolOptions(
   return data;
 }
 
+/** What the collection editor's tool menu needs. Category, because names repeat. */
+export type ToolChoice = Pick<Tool, "id" | "name" | "category">;
+
+export async function listToolChoices(client: Client): Promise<ToolChoice[]> {
+  const { data, error } = await client.from("tools").select("id, name, category").order("name");
+
+  if (error) {
+    throw new Error(`listToolChoices: ${error.message}`);
+  }
+  return data;
+}
+
 /** Tools by slug, in no particular order; unknown slugs are simply absent. */
 export async function getToolsBySlugs(
   client: Client,

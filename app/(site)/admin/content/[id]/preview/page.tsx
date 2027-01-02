@@ -6,6 +6,7 @@ import { ArticleBody } from "@/components/features/resource/ArticleBody";
 import { ArticleHeader } from "@/components/features/resource/ArticleHeader";
 import { ArticleShell } from "@/components/features/resource/ArticleShell";
 import { ArticleCover, ContentBody } from "@/components/features/resource/ContentBody";
+import { announcementKind } from "@/lib/announcement-kind";
 import { layoutArticle } from "@/lib/article-layout";
 import { articleOutline } from "@/lib/article-outline";
 import { person } from "@/lib/byline";
@@ -52,7 +53,7 @@ export default async function PreviewContentPage({ params }: { params: Promise<{
       </p>
       <ArticleShell outline={outline}>
         <ArticleHeader
-          kicker={item.pillar ? contentPillarLabel(item.pillar) : contentTypeLabel(item.type)}
+          kicker={item.type === "announcement" ? announcementKind(item.announcement_kind).label : item.pillar ? contentPillarLabel(item.pillar) : contentTypeLabel(item.type)}
           title={item.title}
           lede={blocks ? item.body : null}
           contributor={person(item.contributor_key)}

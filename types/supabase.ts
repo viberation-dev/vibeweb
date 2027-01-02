@@ -131,37 +131,64 @@ export type Database = {
       }
       collections: {
         Row: {
+          body_html: string | null
           category: string | null
+          cover_alt: string
           cover_image: string | null
           created_at: string
           description: string | null
           id: string
           is_featured: boolean
+          is_spotlight: boolean
+          noindex: boolean
+          published_at: string | null
           search_vector: unknown
+          seo_description: string | null
+          seo_title: string | null
           slug: string
+          status: Database["public"]["Enums"]["content_status"]
           title: string
+          updated_at: string
         }
         Insert: {
+          body_html?: string | null
           category?: string | null
+          cover_alt?: string
           cover_image?: string | null
           created_at?: string
           description?: string | null
           id?: string
           is_featured?: boolean
+          is_spotlight?: boolean
+          noindex?: boolean
+          published_at?: string | null
           search_vector?: unknown
+          seo_description?: string | null
+          seo_title?: string | null
           slug: string
+          status?: Database["public"]["Enums"]["content_status"]
           title: string
+          updated_at?: string
         }
         Update: {
+          body_html?: string | null
           category?: string | null
+          cover_alt?: string
           cover_image?: string | null
           created_at?: string
           description?: string | null
           id?: string
           is_featured?: boolean
+          is_spotlight?: boolean
+          noindex?: boolean
+          published_at?: string | null
           search_vector?: unknown
+          seo_description?: string | null
+          seo_title?: string | null
           slug?: string
+          status?: Database["public"]["Enums"]["content_status"]
           title?: string
+          updated_at?: string
         }
         Relationships: []
       }
@@ -261,6 +288,7 @@ export type Database = {
       }
       content: {
         Row: {
+          announcement_kind: string | null
           audience: Database["public"]["Enums"]["docs_audience"] | null
           blocks: Json | null
           body: string | null
@@ -288,6 +316,7 @@ export type Database = {
           view_count: number
         }
         Insert: {
+          announcement_kind?: string | null
           audience?: Database["public"]["Enums"]["docs_audience"] | null
           blocks?: Json | null
           body?: string | null
@@ -315,6 +344,7 @@ export type Database = {
           view_count?: number
         }
         Update: {
+          announcement_kind?: string | null
           audience?: Database["public"]["Enums"]["docs_audience"] | null
           blocks?: Json | null
           body?: string | null
@@ -1377,6 +1407,10 @@ export type Database = {
           kind: string
           rank: number
         }[]
+      }
+      save_collection: {
+        Args: { p_id: string | null; p_tool_ids: string[]; p_values: Json }
+        Returns: string
       }
       set_app_role: {
         Args: {

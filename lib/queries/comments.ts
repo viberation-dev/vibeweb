@@ -173,18 +173,20 @@ export async function setCommentHidden(
   commentId: string,
   hidden: boolean,
   staffId: string,
-): Promise<void> {
-  const { error } = await client
+): Promise<boolean> {
+  const { data, error } = await client
     .from("comments")
     .update({
       hidden_at: hidden ? new Date().toISOString() : null,
       hidden_by: hidden ? staffId : null,
     })
-    .eq("id", commentId);
+    .eq("id", commentId)
+    .select("id");
 
   if (error) {
     throw new Error(`setCommentHidden(${commentId}): ${error.message}`);
   }
+  return data.length > 0;
 }
 
 /** One comment as the moderation list shows it, hidden ones included. */

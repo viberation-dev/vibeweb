@@ -6,6 +6,7 @@ import { createClient } from "@/lib/integrations/supabase/server";
 import { setCommentHidden } from "@/lib/queries/comments";
 import { moderateTestimonial } from "@/lib/queries/moderation";
 import { updateSubmission } from "@/lib/queries/submissions";
+import { refreshCommentPages } from "@/lib/refresh-comment-pages";
 import { requireStaff } from "@/lib/staff";
 import { moderationDecisionSchema, type ModerationDecision } from "@/lib/validation/moderation";
 
@@ -24,10 +25,7 @@ export async function moderateAction(input: ModerationDecision): Promise<{ error
   try {
     if (item.kind === "comment") {
       await setCommentHidden(supabase, item.id, item.decision === "hide", profile.id);
-      // Cached for an hour otherwise, with the hidden comment still in them.
-      for (const section of ["blog", "learn", "walkthroughs"]) {
-        revalidatePath(`/(site)/${section}/[slug]`, "page");
-      }
+      refreshCommentPages();
     } else if (item.kind === "submission") {
       const changed = await updateSubmission(supabase, item.submissionKind, item.id, {
         status: item.decision === "hide" ? "declined" : "pending",

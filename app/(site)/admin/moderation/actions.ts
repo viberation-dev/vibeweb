@@ -47,7 +47,8 @@ export async function moderateAction(input: ModerationDecision): Promise<{ error
       });
       // Where the published quotes show.
       revalidatePath("/");
-      revalidatePath("/tools", "layout");
+      // With the route group, or it matches nothing and the cached page stays.
+      revalidatePath("/(site)/tools", "layout");
     }
   } catch (error) {
     console.error("moderateAction:", error);

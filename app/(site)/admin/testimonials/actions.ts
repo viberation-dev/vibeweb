@@ -38,7 +38,8 @@ function readForm(formData: FormData) {
 /** Everywhere a quote shows: the homepage, /tools and the staff screens. */
 function revalidateTestimonials() {
   revalidatePath("/");
-  revalidatePath("/tools", "layout");
+  // With the route group, or it matches nothing and the cached page stays.
+  revalidatePath("/(site)/tools", "layout");
   revalidatePath("/admin", "layout");
 }
 

@@ -20,6 +20,7 @@ export function EditorShell({
   title,
   blurb,
   synced,
+  status = `${synced} synced`,
   actions,
   stats,
   tabs,
@@ -27,14 +28,23 @@ export function EditorShell({
 }: {
   title: string;
   blurb: string;
-  /** "13 collections", for the chip at the top. */
-  synced: string;
   actions: ReactNode;
   /** `Stat`s, four across. */
   stats: ReactNode;
   tabs: Tab[];
   children: ReactNode;
-}) {
+} & (
+  | {
+      /** "13 collections", for the chip at the top. */
+      synced: string;
+      status?: undefined;
+    }
+  | {
+      synced?: undefined;
+      /** The whole chip, when "synced" is not what it should say. */
+      status: string;
+    }
+)) {
   return (
     <main>
       <div className="bg-secondary/60 border-b">
@@ -49,7 +59,7 @@ export function EditorShell({
             </Link>
             <span className="bg-card text-muted-foreground inline-flex items-center gap-1.5 rounded-chip border px-3 py-1 text-xs font-medium">
               <IconCircleCheck aria-hidden className="text-success size-4" />
-              {synced} synced
+              {status}
             </span>
           </div>
 

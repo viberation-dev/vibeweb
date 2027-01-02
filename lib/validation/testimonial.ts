@@ -1,5 +1,9 @@
 import { z } from "zod";
 
+// Relative, with the extension: a plain `node --test` loads this file.
+import { BLANK_LEFT, unfilledBlank } from "../content-templates.ts";
+import { SPEAKING_AS } from "../testimonials.ts";
+
 /**
  * Server-side validation for the testimonial editor (VIB-102).
  *
@@ -17,6 +21,8 @@ const optionalText = z
 
 export const testimonialEditorSchema = z.object({
   quote: z.string().trim().min(1, "A testimonial needs the quote itself."),
+  /* The same words with their formatting, already cleaned by the action. */
+  quote_html: z.string().max(50_000, "That quote is too long."),
   author_name: z
     .string()
     .trim()
@@ -26,10 +32,10 @@ export const testimonialEditorSchema = z.object({
     .string()
     .trim()
     .toUpperCase()
-    .max(2, "Initials are one or two letters.")
+    .max(3, "Initials are one to three letters.")
     .transform((value) => (value === "" ? null : value)),
-  role_level: z
-    .union([z.enum(["beginner", "intermediate", "expert"]), z.literal("")])
+  speaking_as: z
+    .union([z.enum(SPEAKING_AS), z.literal("")])
     .transform((value) => (value === "" ? null : value)),
   /*
    * Where they said it. Not shown to visitors — it is what makes the claim
@@ -65,6 +71,6 @@ export const testimonialEditorSchema = z.object({
     .number()
     .int("Order is a whole number.")
     .min(0, "Order cannot be negative."),
-});
+}).refine((value) => !value.published || !unfilledBlank(value.quote), BLANK_LEFT);
 
 export type TestimonialEditorInput = z.infer<typeof testimonialEditorSchema>;

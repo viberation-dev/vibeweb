@@ -870,9 +870,11 @@ export type Database = {
           location: string | null
           published: boolean
           quote: string
+          quote_html: string | null
           role_level: Database["public"]["Enums"]["role_level"] | null
           sort_order: number
           source_url: string | null
+          speaking_as: string | null
           updated_at: string
         }
         Insert: {
@@ -884,9 +886,11 @@ export type Database = {
           location?: string | null
           published?: boolean
           quote: string
+          quote_html?: string | null
           role_level?: Database["public"]["Enums"]["role_level"] | null
           sort_order?: number
           source_url?: string | null
+          speaking_as?: string | null
           updated_at?: string
         }
         Update: {
@@ -898,9 +902,11 @@ export type Database = {
           location?: string | null
           published?: boolean
           quote?: string
+          quote_html?: string | null
           role_level?: Database["public"]["Enums"]["role_level"] | null
           sort_order?: number
           source_url?: string | null
+          speaking_as?: string | null
           updated_at?: string
         }
         Relationships: []

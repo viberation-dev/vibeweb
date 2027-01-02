@@ -2,11 +2,14 @@
 
 import { revalidatePath } from "next/cache";
 
+import { BLANK_LEFT, unfilledBlank } from "@/lib/content-templates";
 import { createClient } from "@/lib/integrations/supabase/server";
 import { setCommentHidden } from "@/lib/queries/comments";
 import { moderateTestimonial } from "@/lib/queries/moderation";
 import { updateSubmission } from "@/lib/queries/submissions";
+import { getTestimonialById } from "@/lib/queries/testimonials";
 import { requireStaff } from "@/lib/staff";
+import { quoteCorrection } from "@/lib/testimonials";
 import { moderationDecisionSchema, type ModerationDecision } from "@/lib/validation/moderation";
 
 /**
@@ -34,13 +37,18 @@ export async function moderateAction(input: ModerationDecision): Promise<{ error
       });
       if (!changed) return { error: "This submission is gone or already approved. Refresh to see where it stands." };
     } else {
+      const current = await getTestimonialById(supabase, item.id);
+      if (!current) return { error: "This testimonial is gone. Refresh to see what is left." };
+      const live = item.decision === "approve" || (item.decision === "save" && current.published);
+      if (live && unfilledBlank(item.quote ?? current.quote)) return { error: BLANK_LEFT };
       await moderateTestimonial(supabase, item.id, {
-        quote: item.quote,
+        ...quoteCorrection(current.quote, item.quote),
         published: item.decision === "save" ? undefined : item.decision === "approve",
       });
       // Where the published quotes show.
       revalidatePath("/");
-      revalidatePath("/tools", "layout");
+      // With the route group, or it matches nothing and the cached page stays.
+      revalidatePath("/(site)/tools", "layout");
     }
   } catch (error) {
     console.error("moderateAction:", error);

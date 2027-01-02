@@ -20,6 +20,7 @@ import {
   unappreciateComment,
 } from "@/lib/queries/comments";
 import { getCurrentProfile } from "@/lib/queries/profiles";
+import { refreshCommentPages } from "@/lib/refresh-comment-pages";
 import { safeRedirect } from "@/lib/validation/auth";
 import {
   appreciateCommentSchema,
@@ -247,11 +248,14 @@ export async function moderateCommentAction(formData: FormData): Promise<void> {
   const supabase = await createClient();
   const staffId = await requireUserId(supabase, returnTo);
 
-  await setCommentHidden(
+  const changed = await setCommentHidden(
     supabase,
     parsed.data.comment_id,
     parsed.data.intent === "hide",
     staffId,
   );
+  // The dashboard posts this form too, and returns to /admin. Only on a real
+  // change, so a member posting it cannot rebuild every article.
+  if (changed) refreshCommentPages();
   revalidatePath(returnTo.split("?")[0]);
 }

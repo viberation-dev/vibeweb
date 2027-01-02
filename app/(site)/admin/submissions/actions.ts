@@ -25,8 +25,8 @@ const noteSchema = z
 const GONE = "This submission is gone or already approved. Refresh to see where it stands.";
 
 function revalidateQueue() {
-  revalidatePath("/admin");
-  revalidatePath("/admin/submissions", "layout");
+  // The dashboard, Submissions and Moderation all list these.
+  revalidatePath("/admin", "layout");
 }
 
 /** Lists the submission in the directory, with what staff changed on the way. */

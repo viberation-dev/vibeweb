@@ -60,7 +60,7 @@ const HEAD = { count: "exact", head: true } as const;
  * or skill nobody has looked at yet, newest first.
  *
  * Comments go live when posted, so there is nothing to approve: they are here
- * to be read, and leave after a week. The full list is /admin/comments.
+ * to be read, and leave after a week. The full list is /admin/moderation.
  */
 async function listReviewItems(
   client: Client,

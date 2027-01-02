@@ -75,7 +75,7 @@ export function SubmissionShell({
             </div>
             <div className="flex shrink-0 flex-wrap gap-2">
               <Link
-                href="/admin#review"
+                href="/admin/moderation"
                 className={buttonVariants({ variant: "outline", className: "bg-card rounded-chip px-4" })}
               >
                 <IconChecklist aria-hidden />

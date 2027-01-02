@@ -5,8 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
-import { moderateAction } from "@/app/(site)/admin/moderation/actions";
 import { contentCardClass, contentFieldClass } from "@/components/features/admin/content-styles";
+import { moderate } from "@/components/features/admin/moderate";
 import { ModerationStatusBadge } from "@/components/features/admin/ModerationShell";
 import { Button, buttonVariants } from "@/components/ui/button";
 import type { ModerationItem } from "@/lib/moderation";
@@ -32,8 +32,9 @@ export function ModerationInspector({ item, when }: { item: ModerationItem; when
   const words = text.trim() ? text.trim().split(/\s+/).length : 0;
 
   function decide(input: ModerationDecision) {
+    setError(null);
     startTransition(async () => {
-      const result = await moderateAction(input);
+      const result = await moderate(input);
       if (result.error) setError(result.error);
       else router.push(`/admin/moderation?queue=${kind}`);
     });

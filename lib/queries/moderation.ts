@@ -19,6 +19,8 @@ async function listSubmissions(client: Client): Promise<ModerationItem[]> {
   const { data, error } = await client
     .from("skill_submissions")
     .select("*")
+    // Waiting rows first ("pending" sorts last), so the limit never drops one for a decided row.
+    .order("status", { ascending: false })
     .order("created_at", { ascending: false })
     .limit(QUEUE_LIMIT);
   if (error) throw new Error(`listSubmissions: ${error.message}`);
@@ -120,7 +122,7 @@ async function listTestimonials(client: Client): Promise<ModerationItem[]> {
     at: row.updated_at,
     facts: [
       { label: "Name", value: row.author_name },
-      { label: "Location", value: row.location ?? "Not given" },
+      { label: "Location", value: row.location || "Not given" },
       { label: "Consent given", value: row.consent_at.slice(0, 10) },
       { label: "Order", value: String(row.sort_order) },
       row.source_url

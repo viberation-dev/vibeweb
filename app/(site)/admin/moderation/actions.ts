@@ -24,6 +24,10 @@ export async function moderateAction(input: ModerationDecision): Promise<{ error
   try {
     if (item.kind === "comment") {
       await setCommentHidden(supabase, item.id, item.decision === "hide", profile.id);
+      // Cached for an hour otherwise, with the hidden comment still in them.
+      for (const section of ["blog", "learn", "walkthroughs"]) {
+        revalidatePath(`/(site)/${section}/[slug]`, "page");
+      }
     } else if (item.kind === "submission") {
       await decideSkillSubmission(supabase, item.id, item.decision === "hide" ? "declined" : "pending");
     } else {

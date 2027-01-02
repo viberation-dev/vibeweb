@@ -4,9 +4,9 @@ import { IconSearch } from "@tabler/icons-react";
 import Link from "next/link";
 import { useState, useTransition } from "react";
 
-import { moderateAction } from "@/app/(site)/admin/moderation/actions";
 import { chipButtonClass, contentCardClass } from "@/components/features/admin/content-styles";
 import { pillTab } from "@/components/features/admin/MediaParts";
+import { moderate } from "@/components/features/admin/moderate";
 import { ModerationStatusBadge } from "@/components/features/admin/ModerationShell";
 import { Input } from "@/components/ui/input";
 import {
@@ -43,7 +43,7 @@ export function ModerationListing({
 
   function decide(input: ModerationDecision, done: string) {
     startTransition(async () => {
-      const { error } = await moderateAction(input);
+      const { error } = await moderate(input);
       setMessage(error ? { text: error, error: true } : { text: done, error: false });
     });
   }

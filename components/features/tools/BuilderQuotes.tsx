@@ -1,7 +1,7 @@
 import Link from "next/link";
 
+import { QuoteText } from "@/components/features/resource/QuoteText";
 import type { Testimonial } from "@/lib/queries/testimonials";
-import { ROLE_LEVELS } from "@/lib/role-level";
 import { initialsFrom } from "@/lib/testimonials";
 
 /**
@@ -43,17 +43,14 @@ export function BuilderQuotes({ quotes }: { quotes: Testimonial[] }) {
 
       <ul className="grid items-stretch gap-gutter-xl md:grid-cols-3">
         {quotes.map((t) => {
-          const level = ROLE_LEVELS.find((l) => l.value === t.role_level);
-          const meta = [t.location, level && `${level.label} builder`]
-            .filter(Boolean)
-            .join(" · ");
+          const meta = [t.location, t.speaking_as].filter(Boolean).join(" · ");
           return (
             <li
               key={t.id}
               className="bg-card border-border flex flex-col justify-between gap-gutter-xl rounded-2xl border p-card"
             >
               <blockquote className="text-[0.95rem] leading-relaxed text-pretty">
-                &ldquo;{t.quote}&rdquo;
+                <QuoteText quote={t.quote} html={t.quote_html} />
               </blockquote>
               <div className="flex items-center gap-3">
                 <span

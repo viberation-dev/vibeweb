@@ -3,6 +3,7 @@ import {
   IconArrowsLeftRight,
   IconBook2,
   IconFolders,
+  IconInbox,
   IconMessageCircle,
   IconPhoto,
   IconQuote,
@@ -16,6 +17,7 @@ import type { AdminModuleId } from "@/lib/admin-modules";
 export const MODULE_ICONS: Record<AdminModuleId, Icon> = {
   content: IconBook2,
   tools: IconStack2,
+  submissions: IconInbox,
   testimonials: IconQuote,
   comments: IconMessageCircle,
   comparisons: IconArrowsLeftRight,

@@ -47,6 +47,7 @@ export const toolEditorSchema = z
       ),
     category: z.enum([
       "models",
+      "desktop_apps",
       "agents",
       "chats",
       "app_builders",

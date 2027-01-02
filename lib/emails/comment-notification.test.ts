@@ -38,7 +38,7 @@ test("links to the thread and to moderation", () => {
     mail.html,
     /https:\/\/viberation\.dev\/learn\/playwright-mcp-guide#comments/,
   );
-  assert.match(mail.html, /https:\/\/viberation\.dev\/admin\/comments/);
+  assert.match(mail.html, /https:\/\/viberation\.dev\/admin\/moderation\?queue=comment/);
 });
 
 /*
